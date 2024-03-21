@@ -62,7 +62,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => \App\Modules\Account\Models\User::class,
+            'model' => \App\Modules\System\Models\User::class,
         ],
 
         // 'users' => [
