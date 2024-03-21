@@ -1,0 +1,41 @@
+# ХЗ НЕ ТЕСТИЛ
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:latest
+    volumes:
+      - ./:/var/www
+      - ./_docker/nginx/conf.d:/etc/nginx/conf.d
+    ports:
+      - 8810:80
+    depends_on:
+      - app
+    container_name: everest_nginx
+
+  app:
+    build:
+      context: .
+      dockerfile: _docker/app/Dockerfile
+    volumes:
+      - ./:/var/www
+    depends_on:
+      - postgres
+    container_name: everest_app
+  postgres:
+      image: postgres:16.1
+      environment:
+          POSTGRES_DB: "everest-dev"
+          POSTGRES_USER: "postgres"
+          POSTGRES_PASSWORD: "postgres"
+      ports:
+          - "5435:5432"
+      volumes:
+          - ./docker/postgres/:/docker-entrypoint-initdb.d/
+          - ./data:/var/lib/postgresql/data
+    container_name: everest_postgres
+  redis:
+    image: redis:7.0.5
+    ports:
+      - "6379:6379"
+    container_name: everest_redis
