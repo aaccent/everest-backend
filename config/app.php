@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Account\AccountServiceProvider;
+use App\Modules\Notification\NotificationServiceProvider;
+use App\Modules\System\SystemServiceProvider;
 use Illuminate\Support\Facades\Facade;
 
 return [
@@ -195,6 +198,12 @@ return [
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
 
+        /**
+         * Modules
+         */
+        SystemServiceProvider::class,
+        NotificationServiceProvider::class,
+        AccountServiceProvider::class
     ],
 
     /*

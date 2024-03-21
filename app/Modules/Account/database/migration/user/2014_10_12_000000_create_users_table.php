@@ -11,7 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('account.users', function (Blueprint $table) {
+//            МБ сделать uuid
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
