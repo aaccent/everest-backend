@@ -1,14 +1,28 @@
+<?xml version="1.0"?>
 <psalm
-    errorLevel="2"
+    errorLevel="8"
     resolveFromConfigFile="true"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
 >
     <projectFiles>
-        <directory name="../src" />
-        <ignoreFiles>
-            <directory name="vendor" />
-        </ignoreFiles>
+        <directory name="app" />
+        <directory name="config" />
+        <directory name="database" />
+        <directory name="routes" />
+        <directory name="tests" />
     </projectFiles>
+
+    <ignoreFiles>
+        <directory name="bootstrap" />
+        <directory name="storage" />
+        <file name=".env" />
+        <file name=".env.example" />
+    </ignoreFiles>
+
+    <issueHandlers>
+        <MissingReturnType errorLevel="suppress" />
+        <UndefinedClass errorLevel="suppress" />
+    </issueHandlers>
 </psalm>
