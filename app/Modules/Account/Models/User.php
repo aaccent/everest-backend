@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Modules\System\Models;
+namespace App\Modules\Account\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Modules\System\QueryBuilders\User\UserQueryBuilder;
-use Database\Factories\UserFactory;
+use App\Modules\Account\QueryBuilders\User\UserQueryBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;

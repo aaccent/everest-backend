@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\System\QueryBuilders\User;
+namespace App\Modules\Account\QueryBuilders\User;
 
 use Illuminate\Database\Eloquent\Builder;
 
