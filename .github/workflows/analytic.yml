@@ -47,9 +47,6 @@ jobs:
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Install psalm
-        run: composer require --dev vimeo/psalm
-
       - name: Generate Laravel application key
         run: php artisan key:generate
 
