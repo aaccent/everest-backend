@@ -46,10 +46,6 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    protected static function newFactory(): UserFactory
-    {
-        return UserFactory::new();
-    }
 
     public function newEloquentBuilder($query)
     {
