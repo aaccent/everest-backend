@@ -1,28 +1,15 @@
 <?xml version="1.0"?>
 <psalm
-    errorBaseline="false"
+    errorLevel="2"
     resolveFromConfigFile="true"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
-    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd">
-
-    <!-- Уровень строгости -->
-    <issueHandlers>
-        <LessSpecificReturnType errorLevel="suppress" />
-    </issueHandlers>
-
-    <!-- Исключения -->
-    <issueHandlers>
-        <InvalidReturnType errorLevel="suppress">
-            <directory name="vendor"/>
-        </InvalidReturnType>
-    </issueHandlers>
-
-    <!-- Правила анализа -->
-    <issueHandlers>
-        <MixedInferredReturnType errorLevel="suppress">
-            <directory name="src"/>
-        </MixedInferredReturnType>
-    </issueHandlers>
-
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+>
+    <projectFiles>
+        <directory name="src" />
+        <ignoreFiles>
+            <directory name="vendor" />
+        </ignoreFiles>
+    </projectFiles>
 </psalm>
