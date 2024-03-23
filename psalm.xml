@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <psalm
     errorLevel="8"
     resolveFromConfigFile="true"
@@ -11,14 +10,9 @@
         <directory name="tests" />
     </projectFiles>
 
-    <ignoreFiles>
-        <directory name="bootstrap" />
-        <file name=".env" />
-        <file name=".env.example" />
-    </ignoreFiles>
-
     <issueHandlers>
         <MissingReturnType errorLevel="suppress" />
         <UndefinedClass errorLevel="suppress" />
+        <UnusedClass errorLevel="suppress" />
     </issueHandlers>
 </psalm>
