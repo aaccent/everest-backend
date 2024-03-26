@@ -11,24 +11,21 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Update Local Repository
-        run: git pull origin main
-
-      #      - name: Generate Optimized Class Autoloader
-      #        run: composer dump-autoload --optimize
-
-      - name: Run Database Migrations
-        run: php artisan migrate
-
       - name: Run Deployment Script
         uses: easingthemes/ssh-deploy@main
         with:
           REMOTE_HOST: ${{ secrets.HOST_LEONPROG }}
           REMOTE_PORT: 49444
-          REMOTE_USER: ${{ secrets.SSH_USERNAME }} # Укажите имя пользователя SSH
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PASSWORD }} # Укажите пароль SSH или использовать SSH ключи для безопасности
+          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PASSWORD }}
           SOURCE: '/'
           TARGET: '/var/www/everest.leonprog.ru'
+
+      - name: Update Local Repository
+        run: git pull origin main
+
+      - name: Run Database Migrations
+        run: php artisan migrate
 
       - name: Clear Application Cache
         run: php artisan cache:clear
