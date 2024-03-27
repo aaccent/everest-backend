@@ -14,7 +14,7 @@ jobs:
         with:
           host: ${{ secrets.HOST_LEONPROG }}
           port: 49444
-          username: github
+          username: ${{ secrets.HOST_LEONPROG_USER }}
           key: ${{ secrets.HOST_LEONPROG_KEY }}
           script: |
             cd /var/www/everest.leonprog.ru &&
