@@ -19,6 +19,7 @@ jobs:
           key: ${{ secrets.HOST_LEONPROG_KEY }}
           script: |
             cd /var/www/everest.leonprog.ru &&
+            git pull &&
             php artisan cache:clear &&
             php artisan config:cache &&
             php artisan route:cache &&
