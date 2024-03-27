@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Account\AccountServiceProvider;
+use App\Modules\Logger\LoggerServiceProvider;
 use App\Modules\Notification\NotificationServiceProvider;
 use App\Modules\System\SystemServiceProvider;
 use Illuminate\Support\Facades\Facade;
@@ -203,7 +204,8 @@ return [
          */
         SystemServiceProvider::class,
         NotificationServiceProvider::class,
-        AccountServiceProvider::class
+        AccountServiceProvider::class,
+        LoggerServiceProvider::class,
     ],
 
     /*
