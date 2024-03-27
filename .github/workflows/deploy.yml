@@ -16,8 +16,8 @@ jobs:
         with:
           REMOTE_HOST: ${{ secrets.HOST_LEONPROG }}
           REMOTE_PORT: 49444
-          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PASSWORD }}
+          REMOTE_USER: root
+          SSH_PRIVATE_KEY: ${{ secrets.HOST_LEONPROG_KEY }}
           SOURCE: '/'
           TARGET: '/var/www/everest.leonprog.ru'
 
