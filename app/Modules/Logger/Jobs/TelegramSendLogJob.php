@@ -26,8 +26,10 @@ class TelegramSendLogJob implements ShouldQueue
          TelegramLoggerServiceContract $loggerServiceContract
     ): void
     {
-        $loggerServiceContract->send(
-
+        $loggerServiceContract->sendLogTelegram(
+            loggerTypeEnum: $this->data->getType(),
+            message: $this->data->getMessage(),
+            parseMode: $this->data->getParseType()
         );
     }
 }
