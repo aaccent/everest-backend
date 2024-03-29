@@ -6,7 +6,7 @@ use App\Modules\Logger\Contracts\TelegramLoggerRepositoryContract;
 use App\Modules\Logger\Contracts\TelegramLoggerServiceContract;
 use App\Modules\Logger\Enum\TelegramLoggerTypeEnum;
 
-readonly class TelegramLoggerService implements TelegramLoggerServiceContract
+class TelegramLoggerService implements TelegramLoggerServiceContract
 {
     public function __construct(
         private readonly TelegramLoggerRepositoryContract $loggerRepository

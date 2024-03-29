@@ -7,7 +7,7 @@ use App\Modules\Logger\Enum\TelegramLoggerTypeEnum;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
-readonly class TelegramLoggerRepository implements TelegramLoggerRepositoryContract
+class TelegramLoggerRepository implements TelegramLoggerRepositoryContract
 {
     public function sendLogTelegram(TelegramLoggerTypeEnum $loggerTypeEnum, string $message, string $parseMode = 'Markdown'): bool
     {

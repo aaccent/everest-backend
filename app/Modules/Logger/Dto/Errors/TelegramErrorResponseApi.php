@@ -5,7 +5,7 @@ namespace App\Modules\Logger\Dto\Errors;
 use App\Modules\Logger\Contracts\TelegramLoggerDataContract;
 use App\Modules\Logger\Enum\TelegramLoggerTypeEnum;
 
-readonly class TelegramErrorResponseApi implements TelegramLoggerDataContract
+class TelegramErrorResponseApi implements TelegramLoggerDataContract
 {
     public function __construct(
         public string  $url,

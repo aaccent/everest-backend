@@ -2,7 +2,7 @@
 
 namespace App\Modules\Logger\Dto;
 
-readonly class TelegramCredoDto
+class TelegramCredoDto
 {
     public function __construct(
         public string $chatId,
