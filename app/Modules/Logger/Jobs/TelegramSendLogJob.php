@@ -18,8 +18,8 @@ class TelegramSendLogJob
         public TelegramLoggerDataContract $data
     )
     {
-        $this->onConnection('database');
-        $this->onQueue('send_telegram_job');
+//        $this->onConnection('database');
+//        $this->onQueue('send_telegram_job');
     }
 
     public function handle(
