@@ -18,7 +18,7 @@ class LoggerServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/configs/telegram-bot-config.php');
-        $this->mergeConfigFrom(__DIR__ . '/configs/telegram-chat-config.php');
+        $this->mergeConfigFrom(path: __DIR__ . '/configs/telegram-bot-config.php', key: 'telegram-bot-config' );
+        $this->mergeConfigFrom(path: __DIR__ . '/configs/telegram-chat-config.php', key: 'telegram-chat-config');
     }
 }
