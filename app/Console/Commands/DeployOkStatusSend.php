@@ -27,10 +27,14 @@ class DeployOkStatusSend extends Command
      */
     public function handle()
     {
-        dispatch(new TelegramSendLogJob(
+        new TelegramSendLogJob(
             data: new TelegramInfo(
                 message: 'Деплой прошел успешно'
-            )
-        ));
+            ));
+//        dispatch(new TelegramSendLogJob(
+//            data: new TelegramInfo(
+//                message: 'Деплой прошел успешно'
+//            )
+//        ));
     }
 }
