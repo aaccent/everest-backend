@@ -9,6 +9,7 @@ enum TelegramLoggerTypeEnum: string
     case ERROR_RESPONSE_API = 'error_response_api';
     case INFO = 'info';
     case DEPLOY = 'deploy';
+    case TEST = 'TEST';
 
     public function getCredentials(): TelegramCredoDto
     {
