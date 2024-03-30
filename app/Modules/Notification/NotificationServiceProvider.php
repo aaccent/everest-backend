@@ -26,6 +26,6 @@ class NotificationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadMigrationsFrom(__DIR__ . FileHelper::getMigrationPaths('/database/migration'));
+        $this->loadMigrationsFrom(FileHelper::getMigrationPaths(dir: __DIR__ . '/database/migration'));
     }
 }
