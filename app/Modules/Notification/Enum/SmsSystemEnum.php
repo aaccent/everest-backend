@@ -15,7 +15,6 @@ enum SmsSystemEnum: string
     {
         return match ($this) {
             self::SMS_RU => 1,
-            default => throw new Exception('Ничего нет'),
         };
     }
 

@@ -41,9 +41,9 @@ class Sms extends Model
             phone: $this->phone,
             message: $this->message,
             smsSystem: $this->system,
-            code: $this->code,
-            userId: $this?->user_id,
-            responseMessage: $this?->response_message
+            code: (int)$this->code,
+            userId: $this->user_id ?? null,
+            responseMessage: $this->response_message ?? null
         );
     }
 }
