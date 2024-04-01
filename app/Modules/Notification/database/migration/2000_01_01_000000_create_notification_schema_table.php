@@ -10,12 +10,12 @@ return new class extends Migration {
         $schemaExist = DB::select("SELECT schema_name FROM information_schema.schemata WHERE schema_name = 'notification';");
 
         if (empty($schemaExist)) {
-            DB::statement("CREATE SCHEMA IF NOT EXISTS notification;");
+            DB::statement("CREATE SCHEMA notification;");
         }
     }
 
     public function down(): void
     {
-        DB::statement("DROP SCHEMA IF NOT EXISTS notification;");
+        DB::statement("DROP SCHEMA IF EXISTS notification;");
     }
 };
