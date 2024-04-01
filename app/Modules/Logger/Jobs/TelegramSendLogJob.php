@@ -4,13 +4,13 @@ namespace App\Modules\Logger\Jobs;
 
 use App\Modules\Logger\Contracts\TelegramLoggerDataContract;
 use App\Modules\Logger\Contracts\TelegramLoggerServiceContract;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
-class TelegramSendLogJob
+class TelegramSendLogJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
