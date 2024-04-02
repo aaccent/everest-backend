@@ -17,8 +17,8 @@ class SmsSendJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public function __construct(
+        public SendSmsDto         $smsDto,
         public ?SmsSystemContract $data,
-        public SendSmsDto         $smsDto
     )
     {
         $this->onConnection('database');
