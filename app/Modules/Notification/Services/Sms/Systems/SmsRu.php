@@ -45,6 +45,6 @@ class SmsRu implements SmsSystemContract
 
     private function getToken(): string
     {
-        return '7B68DF8A-0973-F6F0-CE86-0F7283F5624D';
+        return config('sms-config.sms_ru_key');
     }
 }

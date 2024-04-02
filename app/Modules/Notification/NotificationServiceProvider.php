@@ -27,5 +27,7 @@ class NotificationServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(FileHelper::getMigrationPaths(dir: __DIR__ . '/database/migration'));
+
+        $this->mergeConfigFrom(path: __DIR__ . '/configs/sms-config.php', key: 'sms-config');
     }
 }
