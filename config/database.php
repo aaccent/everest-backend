@@ -76,7 +76,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => [
                 'account',
-                'notification'
+                'notification',
+                'content'
             ],
             'sslmode' => 'prefer',
         ],
