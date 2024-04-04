@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Modules\Logger\Dto\Info\TelegramInfo;
-use App\Modules\Logger\Jobs\TelegramSendLogJob;
+use App\Modules\Logger\Helpers\LoggerHelper;
 use Illuminate\Console\Command;
 
 class DeployOkStatusSend extends Command
@@ -27,10 +27,10 @@ class DeployOkStatusSend extends Command
      */
     public function handle()
     {
-        dispatch(new TelegramSendLogJob(
-            data: new TelegramInfo(
+        LoggerHelper::log(
+            new TelegramInfo(
                 message: 'Деплой прошел успешно'
             )
-        ));
+        );
     }
 }
