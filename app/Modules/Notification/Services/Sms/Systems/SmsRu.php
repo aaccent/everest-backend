@@ -17,13 +17,6 @@ class SmsRu implements SmsSystemContract
 
     public function send(SendSmsDto $dto): SmsDto
     {
-//        $response = Http::post($this->getBaseUrl(), [
-//            "api_id" => "7B68DF8A-0973-F6F0-CE86-0F7283F5624D",
-//            "to" => $dto->phone,
-//            "msg" => $dto->message,
-//            "json" => 1,
-//        ]);
-
         $response = Http::get("https://sms.ru/sms/send?api_id={$this->getToken()}&to=$dto->phone&msg=$dto->message&json=1");
 
         $json = $response->json();
