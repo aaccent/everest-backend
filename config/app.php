@@ -5,6 +5,7 @@ use App\Modules\Content\ContentServiceProvider;
 use App\Modules\Logger\LoggerServiceProvider;
 use App\Modules\Notification\NotificationServiceProvider;
 use App\Modules\System\SystemServiceProvider;
+use App\Modules\Tool\ToolServiceProvider;
 use Illuminate\Support\Facades\Facade;
 
 return [
@@ -208,6 +209,7 @@ return [
         AccountServiceProvider::class,
         LoggerServiceProvider::class,
         ContentServiceProvider::class,
+        ToolServiceProvider::class,
     ],
 
     /*

@@ -77,7 +77,8 @@ return [
             'search_path' => [
                 'account',
                 'notification',
-                'content'
+                'content',
+                'tool'
             ],
             'sslmode' => 'prefer',
         ],
