@@ -28,7 +28,7 @@ return new class extends Migration
     public function down(): void
     {
         if(!app()->isProduction()) {
-            Schema::dropIfExists('catalog.categories');
+            Schema::dropIfExists('catalog.new_buildings');
         }
     }
 };
