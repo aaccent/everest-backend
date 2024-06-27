@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Account\AccountServiceProvider;
+use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Content\ContentServiceProvider;
 use App\Modules\Logger\LoggerServiceProvider;
 use App\Modules\Notification\NotificationServiceProvider;
@@ -210,6 +211,7 @@ return [
         LoggerServiceProvider::class,
         ContentServiceProvider::class,
         ToolServiceProvider::class,
+        CatalogServiceProvider::class,
     ],
 
     /*

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Modules\Tool\Models;
+namespace App\Modules\Tool\Models\Feedback;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Bank extends Model
+class Feedback extends Model
 {
     use HasFactory;
 
-    protected $table = 'tool.bank';
+    protected $table = 'tool.feedback';
 }
