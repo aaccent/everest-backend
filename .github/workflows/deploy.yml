@@ -1,0 +1,27 @@
+name: deployment
+on:
+  workflow_dispatch:
+
+jobs:
+
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Deployment Script
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST_LEONPROG }}
+          port: 49444
+          username: ${{ secrets.HOST_LEONPROG_USER }}
+          key: ${{ secrets.HOST_LEONPROG_KEY }}
+          script: |
+            cd /var/www/everest.leonprog.ru &&
+            git pull &&
+            php artisan cache:clear &&
+            php artisan config:cache &&
+            php artisan route:cache &&
+            php artisan optimize
+            php artisan app:deploy-ok-status-send

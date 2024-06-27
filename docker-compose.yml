@@ -1,4 +1,3 @@
-# ХЗ НЕ ТЕСТИЛ
 version: '3.8'
 
 services:
@@ -33,7 +32,7 @@ services:
       volumes:
           - ./docker/postgres/:/docker-entrypoint-initdb.d/
           - ./data:/var/lib/postgresql/data
-    container_name: everest_postgres
+      container_name: everest_postgres
   redis:
     image: redis:7.0.5
     ports:
