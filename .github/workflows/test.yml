@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [8.1]
-        laravel: [10]
+        php: [ 8.1 ]
+        laravel: [ 10 ]
 
     steps:
       - uses: shivammathur/setup-php@v2
@@ -49,6 +49,9 @@ jobs:
 
       - name: Generate Laravel application key
         run: php artisan key:generate
+
+      - name: Run migrate
+        run: php artisan migrate
 
       - name: Execute tests via PEST(PHPUnit)
         env:
