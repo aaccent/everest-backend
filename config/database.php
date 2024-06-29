@@ -78,6 +78,8 @@ return [
                 'account',
                 'notification',
                 'content',
+                'catalog',
+                'location',
                 'tool'
             ],
             'sslmode' => 'prefer',
