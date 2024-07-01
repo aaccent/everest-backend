@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('catalog.new_buildings', function (Blueprint $table) {
             $table->id();
-
             $table->string('name');
-
+            $table->string('code')->comment('Текстовый код (обязательно)');
+            $table->string('cod_category')->comment('Текстовый код категории (обязательно)');
+            $table->string('main_img')->comment('главная картинка');
             $table->string('description');
-
+            $table->string('developer_logo')->nullable()->comment('Лого застройщика');
+            $table->string('presentation_link')->nullable()->comment('Ссылка на презентацию ЖК (файл pdf)');
             $table->timestamps();
         });
     }
