@@ -16,9 +16,6 @@ return new class extends Migration
 
             $table->string('name');
 
-            $table->foreignId('type_id')
-                ->constrained('catalog.types');
-
             $table->timestamps();
         });
     }
