@@ -2,7 +2,9 @@
 
 namespace App\Modules\Tool\Models\Tag;
 
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ObjectTag extends Model
 {
@@ -14,5 +16,13 @@ class ObjectTag extends Model
         'type'
     ];
 
+    public function object(): BelongsTo
+    {
+        return $this->belongsTo(ObjectModel::class, 'object_id');
+    }
 
+    public function tag(): BelongsTo
+    {
+        return $this->belongsTo(Tag::class, 'tag_id');
+    }
 }

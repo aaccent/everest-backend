@@ -2,7 +2,15 @@
 
 namespace App\Modules\Catalog\Models\Object;
 
+use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Tool\Models\Attribute\AttributeValue;
+use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ObjectModel extends Model
 {
@@ -17,4 +25,36 @@ class ObjectModel extends Model
         'user_id',
         'main_img_path',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'object_category');
+    }
+
+    public function newBuildingLists(): HasMany
+    {
+        return $this->hasMany(NewBuildingList::class, 'object_id');
+    }
+
+    public function objectCategories(): HasMany
+    {
+        return $this->hasMany(ObjectCategory::class, 'object_id');
+    }
+
+    public function attributeValues(): HasMany
+    {
+        return $this->hasMany(AttributeValue::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'tool.object_tag', 'object_id', 'tag_id')
+            ->withPivot('type')
+            ->withTimestamps();
+    }
 }
