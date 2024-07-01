@@ -2,7 +2,9 @@
 
 namespace App\Modules\Catalog\Models\Type;
 
+use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TypeCategory extends Model
 {
@@ -13,4 +15,15 @@ class TypeCategory extends Model
         'category_id',
         'is_main'
     ];
+
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(Type::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
 }

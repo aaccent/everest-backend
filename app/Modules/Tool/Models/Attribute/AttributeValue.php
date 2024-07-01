@@ -2,7 +2,10 @@
 
 namespace App\Modules\Tool\Models\Attribute;
 
+use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Models\Value\Value;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AttributeValue extends Model
 {
@@ -13,4 +16,19 @@ class AttributeValue extends Model
         'value_id',
         'attribute_id',
     ];
+
+    public function object(): BelongsTo
+    {
+        return $this->belongsTo(ObjectModel::class);
+    }
+
+    public function value(): BelongsTo
+    {
+        return $this->belongsTo(Value::class);
+    }
+
+    public function attribute(): BelongsTo
+    {
+        return $this->belongsTo(Attribute::class);
+    }
 }
