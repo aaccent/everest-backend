@@ -17,6 +17,6 @@ class Type extends Model
 
     public function typeCategories(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class, 'catalog.type_category');
+        return $this->belongsToMany(Category::class, 'type_category');
     }
 }

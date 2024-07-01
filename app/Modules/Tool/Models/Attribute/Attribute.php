@@ -20,16 +20,16 @@ class Attribute extends Model
 
     public function entity(): BelongsTo
     {
-        return $this->belongsTo(Entity::class);
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     public function values(): HasMany
     {
-        return $this->hasMany(Value::class);
+        return $this->hasMany(Value::class, 'attribute_id');
     }
 
     public function attributeValues(): HasMany
     {
-        return $this->hasMany(AttributeValue::class);
+        return $this->hasMany(AttributeValue::class, 'attribute_id');
     }
 }

@@ -19,16 +19,16 @@ class AttributeValue extends Model
 
     public function object(): BelongsTo
     {
-        return $this->belongsTo(ObjectModel::class);
+        return $this->belongsTo(ObjectModel::class, 'object_id');
     }
 
     public function value(): BelongsTo
     {
-        return $this->belongsTo(Value::class);
+        return $this->belongsTo(Value::class, 'value_id');
     }
 
     public function attribute(): BelongsTo
     {
-        return $this->belongsTo(Attribute::class);
+        return $this->belongsTo(Attribute::class, 'attribute_id');
     }
 }

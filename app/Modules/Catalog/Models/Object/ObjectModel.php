@@ -33,7 +33,7 @@ class ObjectModel extends Model
 
     public function categories(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class, 'catalog.object_category');
+        return $this->belongsToMany(Category::class, 'object_category');
     }
 
     public function newBuildingLists(): HasMany
