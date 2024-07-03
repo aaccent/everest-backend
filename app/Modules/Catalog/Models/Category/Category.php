@@ -3,21 +3,24 @@
 namespace App\Modules\Catalog\Models\Category;
 
 use App\Modules\Catalog\Models\Object\ObjectCategory;
-use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Kalnoy\Nestedset\NodeTrait;
 
 class Category extends Model
 {
+    use NodeTrait;
+
     protected $table = 'catalog.categories';
 
     protected $fillable = [
         'name',
+        'seo_title',
+        'seo_keywords',
+        'seo_description',
+        'seo_url',
+        '_lft',
+        '_rgt',
+        'parent_id',
     ];
-
-    public function objectCategories(): HasMany
-    {
-        return $this->hasMany(ObjectCategory::class, 'category_id');
-    }
 }
