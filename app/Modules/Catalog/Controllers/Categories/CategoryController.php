@@ -9,7 +9,7 @@ class CategoryController extends Controller
 {
     public function getAllCategories()
     {
-        $categories = Category::all()->toTree();
+        $categories = Category::all();
 
         return response()->json($categories);
 
