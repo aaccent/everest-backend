@@ -9,34 +9,37 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
-    {
-        Schema::create('catalog.categories', function (Blueprint $table) {
-            $table->id();
+        public function up(): void
+        {
+            Schema::create('catalog.categories', function (Blueprint $table) {
+                $table->id();
 
-            $table->string('name');
+                $table->string('name');
 
-            $table->string('seo_title', 255)->nullable();
+                $table->string('seo_title', 255)->nullable();
 
-            $table->string('seo_keywords', 255)->nullable();
+                $table->string('seo_keywords', 255)->nullable();
 
-            $table->string('seo_description', 255)->nullable();
+                $table->string('seo_description', 255)->nullable();
 
-            $table->string('seo_url', 255);
+                $table->string('seo_url', 255);
 
-            $table->nestedSet();
+                $table->foreignId('type_id')
+                    ->constrained('catalog.types');
 
-            $table->timestamps();
-        });
-    }
+                $table->nestedSet();
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        if(!app()->isProduction()) {
-            Schema::dropIfExists('catalog.categories');
+                $table->timestamps();
+            });
         }
-    }
-};
+
+        /**
+         * Reverse the migrations.
+         */
+        public function down(): void
+        {
+            if(!app()->isProduction()) {
+                Schema::dropIfExists('catalog.categories');
+            }
+        }
+    };

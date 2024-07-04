@@ -2,10 +2,10 @@
 
 namespace App\Modules\Catalog\Models\Category;
 
-use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Kalnoy\Nestedset\NodeTrait;
 
 class Category extends Model
@@ -24,5 +24,11 @@ class Category extends Model
         '_lft',
         '_rgt',
         'parent_id',
+        'type_id',
     ];
+
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(Type::class, 'type_id');
+    }
 }
