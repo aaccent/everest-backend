@@ -2,17 +2,20 @@
 
 namespace App\Modules\Catalog\Controllers\Categories;
 
+use AdvancedJsonRpc\Request;
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Resources\Category\CategoryCollection;
 
 class CategoryController extends Controller
 {
     public function getAllCategories()
     {
-        $categories = Category::all();
+        $categories = Category::whereNull('parent_id')
+            ->with('children')
+            ->get();
 
-        return response()->json($categories);
-
+        return new CategoryCollection($categories);
     }
 
     public function getSecondaryHousing()
