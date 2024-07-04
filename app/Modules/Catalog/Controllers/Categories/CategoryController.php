@@ -15,4 +15,13 @@ class CategoryController extends Controller
 
     }
 
+    public function getSecondaryHousing()
+    {
+        $categories = Category::query()
+            ->where('type_id', 4)
+            ->get();
+
+        return response()->json($categories);
+    }
+
 }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\database\seeders;
 
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Seeder;
@@ -10,9 +11,25 @@ class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        $generaType = Type::create(['name' => 'genera']);
-        $complexType = Type::create(['name' => 'complex']);
-        $newBuildingType = Type::create(['name' => 'new-building']);
+        $generaType = Type::create([
+            'id' => ObjectTypeEnum::GENERA->value,
+            'name' => 'genera'
+        ]);
+
+        $complexType = Type::create([
+            'id' => ObjectTypeEnum::COMPLEX->value,
+            'name' => 'complex'
+        ]);
+
+        $newBuildingType = Type::create([
+            'id' => ObjectTypeEnum::NEW_BUILDING->value,
+            'name' => 'new-building'
+        ]);
+
+        $secondaryType = Type::create([
+            'id' => ObjectTypeEnum::SECONDARY->value,
+            'name' => 'secondary'
+        ]);
 
         $categories = [
             [
@@ -94,6 +111,7 @@ class CategorySeeder extends Seeder
                 ],
             ],
         ];
+
 
         foreach ($categories as $categoryData) {
             Category::create($categoryData);

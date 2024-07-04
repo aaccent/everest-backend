@@ -26,6 +26,7 @@ return new class extends Migration
                 ->nullable();
 
             $table->foreignId('user_id')
+                ->nullable()
                 ->constrained('account.users');
 
             $table->string('main_img_path')

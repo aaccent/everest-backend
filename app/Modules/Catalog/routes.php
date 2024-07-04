@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Catalog\Controllers\Categories\CategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -7,4 +8,7 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
+    Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
+        ->name('get-secondary-housing');
+
 });

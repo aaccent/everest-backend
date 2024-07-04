@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Models\Object;
 
 use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Models\Attribute\AttributeValue;
@@ -24,6 +25,10 @@ class ObjectModel extends Model
         'price_discount',
         'user_id',
         'main_img_path',
+    ];
+
+    protected $casts = [
+      'type_object' => ObjectTypeEnum::class,
     ];
 
     public function user(): BelongsTo
