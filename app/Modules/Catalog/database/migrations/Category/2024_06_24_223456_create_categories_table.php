@@ -25,6 +25,7 @@ return new class extends Migration
                 $table->string('seo_url', 255);
 
                 $table->foreignId('type_id')
+                    ->nullable()
                     ->constrained('catalog.types');
 
                 $table->nestedSet();
