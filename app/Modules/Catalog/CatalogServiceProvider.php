@@ -14,6 +14,7 @@ class CatalogServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-       $this->loadMigrationsFrom(FileHelper::getMigrationPaths(dir: __DIR__ . '/database/migrations'));
+        $this->loadMigrationsFrom(FileHelper::getMigrationPaths(dir: __DIR__ . '/database/migrations'));
+        $this->loadRoutesFrom(path: __DIR__ . '/routes.php');
     }
 }

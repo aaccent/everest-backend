@@ -1,25 +1,49 @@
 FROM php:8.1-fpm
 
+ARG USER=dev
+ARG UID=1000
+ARG GROUP=dev
+ARG GID=1000
+
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
-      apt-utils \
-      libpq-dev \
-      libpng-dev \
-      libzip-dev \
-      zip unzip \
-      git && \
-      docker-php-ext-install pdo_mysql && \
-      docker-php-ext-install bcmath && \
-      docker-php-ext-install gd && \
-      docker-php-ext-install zip && \
-      apt-get clean && \
-      rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+    git \
+    curl \
+    libpq-dev \
+    libpng-dev \
+    libicu-dev \
+    libonig-dev \
+    libxml2-dev \
+    libzip-dev \
+    zip \
+    unzip
 
-COPY ./_docker/app/php.ini /usr/local/etc/php/conf.d/php.ini
+# Clear cache
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install composer
-ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN curl -sS https://getcomposer.org/installer | php -- \
-    --filename=composer \
-    --install-dir=/usr/local/bin
+# Install PHP extensions
+RUN docker-php-ext-install mbstring exif pcntl bcmath gd sockets
+RUN docker-php-ext-configure intl \
+    && docker-php-ext-install intl
 
+RUN docker-php-ext-install zip
+
+RUN docker-php-ext-configure pgsql -with-pgsql=/usr/local/pgsql \
+    && docker-php-ext-install pgsql pdo_pgsql
+
+# Get latest Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+RUN addgroup --gid $GID $GROUP
+
+RUN adduser \
+    --disabled-password \
+    --gecos "" \
+    --home "$(pwd)" \
+    --ingroup $USER \
+    --no-create-home \
+    --uid $UID \
+    $USER
+
+# Set working directory
 WORKDIR /var/www
