@@ -8,6 +8,10 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
+
+    Route::post('/all-categories', [CategoryController::class, 'getAllCategories'])
+    ->name('get-all-categories');
+
     Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-secondary-housing');
 });

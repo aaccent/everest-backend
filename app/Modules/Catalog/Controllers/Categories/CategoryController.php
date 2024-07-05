@@ -3,18 +3,20 @@
 namespace App\Modules\Catalog\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Resources\Category\CategoryCollection;
 
 class CategoryController extends Controller
 {
     public function getAllCategories()
     {
-        $categories = Category::all();
+        $categories = Category::whereNull('parent_id')
+            ->with('children')
+            ->get();
 
-        return response()->json($categories);
+        return $this->successResponse((new CategoryCollection($categories))->toArray(request()));
 
     }
 
