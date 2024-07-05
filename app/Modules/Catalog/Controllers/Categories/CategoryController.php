@@ -2,9 +2,7 @@
 
 namespace App\Modules\Catalog\Controllers\Categories;
 
-use AdvancedJsonRpc\Request;
 use App\Http\Controllers\Controller;
-use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;

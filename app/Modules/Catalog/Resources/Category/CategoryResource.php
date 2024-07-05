@@ -19,7 +19,7 @@ class CategoryResource extends JsonResource
             'id' => $this->id,
             'icon_url' => $this->icon_url,
             'title' => $this->name,
-            'code' => $this->type->name,
+            'code' => $this->type ? $this->type->name : null,
             'url' => $this->getFullUrl(),
             'subCategories' => CategoryResource::collection(
                 $this->whenLoaded('children') ? $this->children->sortBy('name') : []
