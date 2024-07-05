@@ -16,7 +16,8 @@ class CategoryController extends Controller
             ->with('children')
             ->get();
 
-        return new CategoryCollection($categories);
+        return $this->successResponse((new CategoryCollection($categories))->toArray(request()));
+
     }
 
     public function getSecondaryHousing()
