@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Catalog\Controllers\Categories\CategoryController;
+use App\Modules\Catalog\Http\Controllers\Categories\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

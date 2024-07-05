@@ -31,6 +31,7 @@ class CategorySeeder extends Seeder
             'name' => 'secondary'
         ]);
 
+
         $categories = [
             [
                 'name' => 'Новостройки',
