@@ -10,5 +10,4 @@ Route::group([
 ], function () {
     Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-secondary-housing');
-
 });
