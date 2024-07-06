@@ -1,12 +1,14 @@
 <?php
 
-namespace App\Modules\Catalog\Controllers\Categories;
+namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Resources\Category\CategoryCollection;
+use Illuminate\Http\JsonResponse;
 
 class CategoryController extends Controller
 {
@@ -20,19 +22,21 @@ class CategoryController extends Controller
 
     }
 
-    public function getSecondaryHousing()
+    public function getSecondaryHousing(): JsonResponse
     {
         $path = '/kvartiua/kvartiry-odnakomnatnye';
-//        $path = '/kvartiua';
+        $path = '/kvartiua';
+        $path = '/';
 
         $pathParts = explode('/', ltrim($path, '/'));
 
         $categories = Category::query()
-            ->when(!isset($pathParts[0]), function ($query) {
-                $query->whereNull('parent_id');
+            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                $query->get();
             })
-            ->when(isset($pathParts[0]), function ($queryPart) use ($pathParts) {
-                $queryPart->where('seo_url', isset($pathParts[1]) ? $pathParts[1] : $pathParts[0]);
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
+                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
             })
             ->with('children')
             ->get();
@@ -50,7 +54,7 @@ class CategoryController extends Controller
             ->whereIn('id', $objectCategory)
             ->get();
 
-        return response()->json($objects);
+        return $this->successResponse($objects->toArray());
     }
 
     private function getAllIds($categories)
