@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Modules\Catalog\Http\Resources;
+
+use App\Modules\Catalog\Dto\CatalogDto;
+use Illuminate\Http\Resources\Json\JsonResource;
+use OpenApi\Attributes as OA;
+
+class CatalogResource extends JsonResource
+{
+    /**
+     * @return array<string, int|boolean|JsonResource>
+     */
+    #[OA\Schema(
+        schema: 'CatalogResource',
+        properties: [
+            new OA\Property(
+                property: 'breadcrumbs',
+                description: 'Хлебные крошки',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'objects',
+                description: 'Объекты',
+                type: 'array',
+                items: new OA\Items(
+                    ref: "#/components/schemas/ObjectResource"
+                ),
+            ),
+        ]
+    )]
+    public function toArray($request): array
+    {
+        /** @var CatalogDto $this */
+
+        return [
+            'breadcrumbs' => $this->breadcrumbs,
+            'objects' => ObjectResource::collection($this->objectList)
+        ];
+    }
+}

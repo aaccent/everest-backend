@@ -5,7 +5,51 @@
         "version": "1.0.0"
     },
     "paths": {
-        "/api/v1/": {}
+        "/api/v1/": {},
+        "api/v1/catalog/secondary-housing": {
+            "get": {
+                "tags": [
+                    "Catalog"
+                ],
+                "description": "Получение вторички",
+                "operationId": "e8510f28e0944e7537f1b864056a64ce",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CatalogResource"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Упех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
     },
     "components": {
         "schemas": {
@@ -48,6 +92,70 @@
                             },
                             "type": "object"
                         }
+                    }
+                },
+                "type": "object"
+            },
+            "CatalogRequest": {
+                "properties": {
+                    "query.chainUrl": {
+                        "description": "Ссылка",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CatalogResource": {
+                "properties": {
+                    "breadcrumbs": {
+                        "description": "Хлебные крошки",
+                        "type": "string"
+                    },
+                    "objects": {
+                        "description": "Объекты",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ObjectResource": {
+                "properties": {
+                    "id": {
+                        "description": "id объекта",
+                        "type": "integer"
+                    },
+                    "title": {
+                        "description": "Название",
+                        "type": "string"
+                    },
+                    "typeObject": {
+                        "description": "Тип объекта",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "Описание",
+                        "type": "string"
+                    },
+                    "price": {
+                        "description": "Цена",
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "priceDiscount": {
+                        "description": "Цена со скидкой",
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "userId": {
+                        "description": "ID пользователя",
+                        "type": "integer"
+                    },
+                    "mainImagePath": {
+                        "description": "Путь к главному изображению",
+                        "type": "string"
                     }
                 },
                 "type": "object"

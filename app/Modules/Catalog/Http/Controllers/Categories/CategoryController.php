@@ -3,15 +3,24 @@
 namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Dto\CatalogDto;
+use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Http\Requests\CatalogRequest;
+use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\Object\ObjectCategory;
-use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Resources\Category\CategoryCollection;
 use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
 {
+    public function __construct(
+        public CatalogServiceContract $catalogService
+    )
+    {
+    }
+
     public function getAllCategories()
     {
         $categories = Category::whereNull('parent_id')
@@ -22,54 +31,55 @@ class CategoryController extends Controller
 
     }
 
-    public function getSecondaryHousing(): JsonResponse
+    #[OA\Get(
+        path: 'api/v1/catalog/secondary-housing',
+        description: 'Получение вторички',
+        security: [
+            ['bearerAuth' => []]
+        ],
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/CatalogRequest",
+            )
+        ),
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/CatalogResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Упех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getSecondaryHousing(CatalogRequest $request): JsonResponse
     {
-        $path = '/kvartiua/kvartiry-odnakomnatnye';
-        $path = '/kvartiua';
-        $path = '/';
+        $pathParts = explode('/', ltrim(
+            string: $request->string('query.chainUrl'),
+            characters: '/'
+        ));
 
-        $pathParts = explode('/', ltrim($path, '/'));
+        $objects = $this->catalogService->getSecondaryHousing(new GetSecondaryHousingDto(
+            pathParts: $pathParts,
+        ));
 
-        $categories = Category::query()
-            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
-            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
-                $query->get();
-            })
-            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
-                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
-            })
-            ->with('children')
-            ->get();
+        $data = new CatalogDto(
+            breadcrumbs: '',
+            objectList: $objects,
+        );
 
-
-        $ids = $this->getAllIds($categories);
-
-        $objectCategory = ObjectCategory::query()
-            ->whereIn('category_id', $ids)
-            ->get()
-            ->pluck('object_id')
-            ->toArray();
-
-        $objects = ObjectModel::query()
-            ->whereIn('id', $objectCategory)
-            ->get();
-
-        return $this->successResponse($objects->toArray());
-    }
-
-    private function getAllIds($categories)
-    {
-        $ids = [];
-
-        foreach ($categories as $category) {
-            array_push($ids, $category->id);
-
-            if ($category->children->isNotEmpty()) {
-                $ids = array_merge($ids, $this->getAllIds($category->children));
-            }
-        }
-
-        return $ids;
+        return $this->successResponse(new CatalogResource($data));
     }
 
 }

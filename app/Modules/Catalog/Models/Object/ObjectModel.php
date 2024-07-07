@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Models\Object;
 
 use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -28,7 +29,7 @@ class ObjectModel extends Model
     ];
 
     protected $casts = [
-      'type_object' => ObjectTypeEnum::class,
+        'type_object' => ObjectTypeEnum::class,
     ];
 
     public function user(): BelongsTo
@@ -61,5 +62,19 @@ class ObjectModel extends Model
         return $this->belongsToMany(Tag::class, 'tool.object_tag', 'object_id', 'tag_id')
             ->withPivot('type')
             ->withTimestamps();
+    }
+
+    public function toDto(): ObjectDto
+    {
+        return new ObjectDto(
+            id: $this->id,
+            title: $this->title,
+            typeObject: $this->type_object,
+            description: $this->description,
+            price: $this->price,
+            priceDiscount: $this->price_discount,
+            userId: $this->user_id,
+            mainImagePath: $this->main_img_path
+        );
     }
 }

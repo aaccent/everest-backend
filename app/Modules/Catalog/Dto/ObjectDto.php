@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Modules\Catalog\Dto;
+
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
+
+class ObjectDto
+{
+    public function __construct(
+        public int            $id,
+        public string         $title,
+        public ObjectTypeEnum $typeObject,
+        public string         $description,
+        public int            $price,
+        public int            $priceDiscount,
+        public int|null       $userId,
+        public string|null    $mainImagePath,
+    )
+    {
+    }
+}
