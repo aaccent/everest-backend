@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Modules\Catalog\Repositories;
+
+use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Models\Object\ObjectModel;
+
+class ObjectRepository implements ObjectRepositoryContract
+{
+    /**
+     * @param array<int> $ids
+     * @return array<ObjectDto>
+     */
+    public function getByIds(array $ids): array
+    {
+        return ObjectModel::query()
+            ->whereIn('id', $ids)
+            ->get()
+            ->map(function (ObjectModel $objectModel) {
+                return $objectModel->toDto();
+            })
+            ->toArray();
+    }
+}

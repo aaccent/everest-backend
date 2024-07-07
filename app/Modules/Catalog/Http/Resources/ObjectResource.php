@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Modules\Catalog\Http\Resources;
+
+use App\Modules\Catalog\Dto\ObjectDto;
+use Illuminate\Http\Resources\Json\JsonResource;
+use OpenApi\Attributes as OA;
+
+class ObjectResource extends JsonResource
+{
+    /**
+     * @return array<string, int|boolean|JsonResource>
+     */
+    #[OA\Schema(
+        schema: 'ObjectResource',
+        properties: [
+            new OA\Property(
+                property: 'id',
+                description: 'id объекта',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'title',
+                description: 'Название',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'typeObject',
+                description: 'Тип объекта',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'description',
+                description: 'Описание',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'price',
+                description: 'Цена',
+                type: 'number',
+                format: 'float',
+            ),
+            new OA\Property(
+                property: 'priceDiscount',
+                description: 'Цена со скидкой',
+                type: 'number',
+                format: 'float',
+            ),
+            new OA\Property(
+                property: 'userId',
+                description: 'ID пользователя',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'mainImagePath',
+                description: 'Путь к главному изображению',
+                type: 'string',
+            ),
+        ]
+    )]
+    public function toArray($request): array
+    {
+        /** @var ObjectDto $this */
+
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'typeObject' => $this->typeObject->value,
+            'description' => $this->description,
+            'price' => $this->price,
+            'priceDiscount' => $this->priceDiscount,
+            'userId' => $this->userId,
+            'mainImagePath' => $this->mainImagePath,
+        ];
+    }
+}
