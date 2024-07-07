@@ -8,8 +8,8 @@ use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
-use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Resources\Category\CategoryCollection;
+use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -21,13 +21,47 @@ class CategoryController extends Controller
     {
     }
 
-    public function getAllCategories()
+    /**
+     * Get all categories and their types.
+     *
+     * @return JsonResponse
+     */
+    #[OA\Get(
+        path: '/api/v1/catalog/all-categories',
+        description: 'Retrieve all categories along with their associated types.',
+        summary: 'Get all categories and their types',
+        security: [['bearerAuth' => []]],
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: [
+                    'application/json' => [
+                        'schema' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'data' => [
+                                    'type' => 'array',
+                                    'items' => ['$ref' => '#/components/schemas/TypeResource']
+                                ],
+                                'message' => ['type' => 'string', 'default' => 'Success']
+                            ]
+                        ]
+                    ]
+                ]
+            )
+        ]
+    )]
+    public function getAllCategories(): JsonResponse
     {
-        $categories = Category::whereNull('parent_id')
-            ->with('children')
-            ->get();
+        $objects = $this->catalogService->getAllCategories();
 
-        return $this->successResponse((new CategoryCollection($categories))->toArray(request()));
+        return $this->successResponse(TypeResource::collection($objects));
+    }
+
+    public function getAllSubCategories($category)
+    {
 
     }
 

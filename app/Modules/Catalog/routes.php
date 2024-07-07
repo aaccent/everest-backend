@@ -9,8 +9,13 @@ Route::group([
     'middleware' => ['api'],
 ], function () {
 
-    Route::post('/all-categories', [CategoryController::class, 'getAllCategories'])
+    Route::get('/all-categories', [CategoryController::class, 'getAllCategories'])
     ->name('get-all-categories');
+
+    Route::post('/all-SubCategories', [CategoryController::class, 'getAllSubCategories'])
+        ->name('get-all-categories');
+
+    Route::post('/new-buildings', [CategoryController::class, 'getNewBuildings'])->name('get-new-buildings');
 
     Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-secondary-housing');

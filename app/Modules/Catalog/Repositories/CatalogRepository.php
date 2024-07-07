@@ -6,9 +6,17 @@ use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Type\Type;
+use Illuminate\Database\Eloquent\Collection;
 
 class CatalogRepository implements CatalogRepositoryContract
 {
+
+    public function getAllWithCategories()
+    {
+        return Type::with('categories')->get();
+    }
+
     /**
      * @return array<int>
      */

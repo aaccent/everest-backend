@@ -22,7 +22,9 @@ return new class extends Migration
 
                 $table->string('seo_description', 255)->nullable();
 
-                $table->string('seo_url', 255);
+                $table->string('seo_url', 255)->unique();
+
+                $table->string('icon_url', 255)->nullable();
 
                 $table->foreignId('type_id')
                     ->nullable()

@@ -3,7 +3,8 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use App\Modules\Catalog\database\seeders\CategorySeeder;
+use App\Modules\Catalog\database\seeders\TypeSeeder;
+use App\Modules\Catalog\database\seeders\NewBuildingSeeder;
 use App\Modules\Catalog\database\seeders\SecondarySeeder;
 use Illuminate\Database\Seeder;
 
@@ -15,7 +16,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            CategorySeeder::class,
+            TypeSeeder::class,
+            NewBuildingSeeder::class,
             SecondarySeeder::class
         ]);
 

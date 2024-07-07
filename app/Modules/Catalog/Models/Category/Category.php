@@ -31,4 +31,15 @@ class Category extends Model
     {
         return $this->belongsTo(Type::class, 'type_id');
     }
+
+    public function children()
+    {
+        return $this->hasMany(Category::class, 'parent_id');
+    }
+
+    public function parentType(): BelongsTo
+    {
+        return $this->belongsTo(Type::class, 'parent_id');
+    }
+
 }

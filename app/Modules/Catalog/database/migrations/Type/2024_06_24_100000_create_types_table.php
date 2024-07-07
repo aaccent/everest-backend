@@ -16,6 +16,18 @@ return new class extends Migration
 
             $table->string('name');
 
+            $table->string('seo_title', 255)->nullable();
+
+            $table->string('seo_keywords', 255)->nullable();
+
+            $table->string('seo_description', 255)->nullable();
+
+            $table->string('icon_url', 255)->nullable();
+
+            $table->string('seo_url', 255)->unique();
+
+            $table->nestedSet();
+
             $table->timestamps();
         });
     }

@@ -7,6 +7,9 @@ use App\Modules\Catalog\Dto\ObjectDto;
 
 interface CatalogServiceContract
 {
+
+    public function getAllCategories();
+
     /**
      * @param GetSecondaryHousingDto $getSecondaryHousingDto
      * @return array<ObjectDto>

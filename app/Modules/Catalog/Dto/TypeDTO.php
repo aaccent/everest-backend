@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Modules\Catalog\Dto;
+
+class TypeDTO
+{
+    public function __construct(
+        public int    $id,
+        public string $name,
+        public string $seo_url,
+    )
+    {
+    }
+}
