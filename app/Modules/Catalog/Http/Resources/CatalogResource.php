@@ -35,7 +35,8 @@ class CatalogResource extends JsonResource
 
         return [
             'breadcrumbs' => $this->breadcrumbs,
-            'objects' => ObjectResource::collection($this->objectList)
+            'categories' => $this->categories,
+            'objects' => ObjectResource::collection($this->objectList),
         ];
     }
 }

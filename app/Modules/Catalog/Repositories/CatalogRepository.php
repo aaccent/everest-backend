@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
+use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
@@ -34,6 +35,38 @@ class CatalogRepository implements CatalogRepositoryContract
             ->whereIn('category_id', $ids)
             ->get()
             ->pluck('object_id')
+            ->toArray();
+    }
+
+    /**
+     * @param array<string> $pathParts
+     * @return array<CategoryWithSubCategoryDto>
+     */
+    public function getCategories(array $pathParts): array
+    {
+        return Category::query()
+            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
+            ->whereNull('parent_id')
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                $query->get();
+            })
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
+                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
+            })
+            ->get()
+            ->map(function (Category $category) {
+                return new CategoryWithSubCategoryDto(
+                    id: $category->id,
+                    name: $category->name,
+                    seoTitle: $category->seo_title,
+                    seoDescription: $category->seo_description,
+                    seoUrl: $category->seo_url,
+                    typeId: $category->type_id,
+                    subCategories: $category->children->map(function (Category $category) {
+                       return $category->toDto();
+                    })->toArray()
+                );
+            })
             ->toArray();
     }
 

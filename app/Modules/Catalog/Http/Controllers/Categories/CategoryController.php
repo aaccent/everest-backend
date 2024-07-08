@@ -74,9 +74,12 @@ class CategoryController extends Controller
             pathParts: $pathParts,
         ));
 
+        $categories = $this->catalogService->getCategoriesByPath($pathParts);
+
         $data = new CatalogDto(
             breadcrumbs: '',
             objectList: $objects,
+            categories: $categories
         );
 
         return $this->successResponse(new CatalogResource($data));
