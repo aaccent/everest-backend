@@ -2,6 +2,9 @@
 
 namespace App\Modules\Catalog\Models\Category;
 
+use App\Modules\Catalog\Dto\CatalogDto;
+use App\Modules\Catalog\Dto\CategoryDto;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +17,10 @@ class Category extends Model
     use NodeTrait;
 
     protected $table = 'catalog.categories';
+
+    protected $casts = [
+      'type_id' => ObjectTypeEnum::class,
+    ];
 
     protected $fillable = [
         'name',
@@ -30,5 +37,17 @@ class Category extends Model
     public function type(): BelongsTo
     {
         return $this->belongsTo(Type::class, 'type_id');
+    }
+
+    public function toDto(): CategoryDto
+    {
+        return new CategoryDto(
+            id: $this->id,
+            name: $this->name,
+            seoTitle: $this->seo_title,
+            seoDescription: $this->seo_description,
+            seoUrl: $this->seo_url,
+            typeId: $this->type_id,
+        );
     }
 }

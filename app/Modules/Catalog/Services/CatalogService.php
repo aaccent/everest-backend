@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Services;
 use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 
@@ -32,5 +33,14 @@ class CatalogService implements CatalogServiceContract
         );
 
         return $this->objectRepository->getByIds($objectCategory);
+    }
+
+    /**
+     * @param array<string> $pathParts
+     * @return array<CategoryWithSubCategoryDto>
+     */
+    public function getCategoriesByPath(array $pathParts): array
+    {
+        return $this->catalogRepository->getCategories($pathParts);
     }
 }
