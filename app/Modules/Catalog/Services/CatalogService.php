@@ -6,7 +6,9 @@ use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Dto\GetSubCategoriesDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class CatalogService implements CatalogServiceContract
@@ -35,8 +37,16 @@ class CatalogService implements CatalogServiceContract
         return $this->objectRepository->getByIds($objectCategory);
     }
 
-    public function getAllCategories()
+    /**
+     * @return Builder[]|Collection
+     */
+    public function getAllCategories(): Collection|array
     {
         return $this->catalogRepository->getAllWithCategories();
+    }
+
+    public function getSubCategories(GetSubCategoriesDto $getSubCategoriesDto): array
+    {
+
     }
 }

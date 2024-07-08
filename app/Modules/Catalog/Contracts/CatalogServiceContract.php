@@ -2,13 +2,22 @@
 
 namespace App\Modules\Catalog\Contracts;
 
+use App\Modules\Catalog\Dto\CategoryDTO;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Dto\GetSubCategoriesDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Models\Category\Category;
 
 interface CatalogServiceContract
 {
 
     public function getAllCategories();
+
+    /**
+     * @param GetSubCategoriesDto $getSubCategoriesDto
+     * @return array<CategoryDTO>
+     */
+    public function getSubCategories(GetSubCategoriesDto $getSubCategoriesDto): array;
 
     /**
      * @param GetSecondaryHousingDto $getSecondaryHousingDto

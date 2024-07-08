@@ -9,7 +9,6 @@ use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -28,28 +27,30 @@ class CategoryController extends Controller
      */
     #[OA\Get(
         path: '/api/v1/catalog/all-categories',
-        description: 'Retrieve all categories along with their associated types.',
-        summary: 'Get all categories and their types',
-        security: [['bearerAuth' => []]],
+        description: 'Получение всех категорий с их подкатегориями',
+        security: [
+            ['bearerAuth' => []]
+        ],
         tags: ['Catalog'],
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Success',
-                content: [
-                    'application/json' => [
-                        'schema' => [
-                            'type' => 'object',
-                            'properties' => [
-                                'data' => [
-                                    'type' => 'array',
-                                    'items' => ['$ref' => '#/components/schemas/TypeResource']
-                                ],
-                                'message' => ['type' => 'string', 'default' => 'Success']
-                            ]
-                        ]
-                    ]
-                ]
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/TypeResource')
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Success'
+                        )
+                    ],
+                    type: 'object'
+                )
             )
         ]
     )]
@@ -60,8 +61,62 @@ class CategoryController extends Controller
         return $this->successResponse(TypeResource::collection($objects));
     }
 
-    public function getAllSubCategories($category)
+//    /**
+//     * Get all subcategories for a given category.
+//     *
+//     * @param CatalogRequest $request
+//     * @return JsonResponse
+//     */
+//    #[OA\Post(
+//        path: '/api/v1/catalog/categories/subcategories',
+//        description: 'Retrieve all subcategories for a given category.',
+//        security: [
+//            ['bearerAuth' => []]
+//        ],
+//        requestBody: new OA\RequestBody(
+//            content: new OA\JsonContent(
+//                properties: [
+//                    new OA\Property(
+//                        property: 'query.chainUrl',
+//                        description: 'URL chain of the category',
+//                        type: 'string'
+//                    )
+//                ]
+//            )
+//        ),
+//        tags: ['Catalog'],
+//        responses: [
+//            new OA\Response(
+//                response: 200,
+//                description: 'Success',
+//                content: new OA\JsonContent(
+//                    properties: [
+//                        new OA\Property(
+//                            property: 'data',
+//                            type: 'array',
+//                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+//                        ),
+//                        new OA\Property(
+//                            property: 'message',
+//                            type: 'string',
+//                            default: 'Success'
+//                        )
+//                    ],
+//                    type: 'object'
+//                )
+//            )
+//        ]
+//    )]
+    public function getAllSubCategories(CatalogRequest $request)
     {
+        $pathParts = explode('/', ltrim(
+            string: $request->string('query.chainUrl'),
+            characters: '/'
+        ));
+
+        $objects = $this->catalogService->getSecondaryHousing(new GetSecondaryHousingDto(
+            pathParts: $pathParts,
+        ));
 
     }
 

@@ -7,7 +7,8 @@ class TypeDTO
     public function __construct(
         public int    $id,
         public string $name,
-        public string $seo_url,
+        public string $seoUrl,
+        public array  $subCategoryList,
     )
     {
     }

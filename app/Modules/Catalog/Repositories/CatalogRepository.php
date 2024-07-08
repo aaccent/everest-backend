@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 class CatalogRepository implements CatalogRepositoryContract
 {
 
-    public function getAllWithCategories()
+    public function getAllWithCategories(): Collection
     {
         return Type::with('categories')->get();
     }
