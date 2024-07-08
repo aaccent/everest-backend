@@ -41,13 +41,16 @@ class CatalogService implements CatalogServiceContract
     /**
      * @return Builder[]|Collection
      */
-    public function getAllCategories(): Collection|array
+    public function getAllCategories(): Collection
     {
         return $this->catalogRepository->getAllWithCategories();
     }
 
-    public function getSubCategories(GetSubCategoriesDto $getSubCategoriesDto): array
+    public function getNewBuildings(GetSubCategoriesDto $getSubCategoriesDto): array
     {
+        return $this->catalogRepository->getNewBuildingCatalog(
+            pathParts: $getSubCategoriesDto->pathParts
+        );
 
     }
 
@@ -58,5 +61,10 @@ class CatalogService implements CatalogServiceContract
     public function getCategoriesByPath(array $pathParts): array
     {
         return $this->catalogRepository->getCategories($pathParts);
+    }
+
+    public function getSubCategories(GetSubCategoriesDto $getSubCategoriesDto): array
+    {
+        return [];
     }
 }

@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Dto\GetSubCategoriesDto;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -61,63 +65,97 @@ class CategoryController extends Controller
         return $this->successResponse(TypeResource::collection($objects));
     }
 
-//    /**
-//     * Get all subcategories for a given category.
-//     *
-//     * @param CatalogRequest $request
-//     * @return JsonResponse
-//     */
-//    #[OA\Post(
-//        path: '/api/v1/catalog/categories/subcategories',
-//        description: 'Retrieve all subcategories for a given category.',
-//        security: [
-//            ['bearerAuth' => []]
-//        ],
-//        requestBody: new OA\RequestBody(
-//            content: new OA\JsonContent(
-//                properties: [
-//                    new OA\Property(
-//                        property: 'query.chainUrl',
-//                        description: 'URL chain of the category',
-//                        type: 'string'
-//                    )
-//                ]
-//            )
-//        ),
-//        tags: ['Catalog'],
-//        responses: [
-//            new OA\Response(
-//                response: 200,
-//                description: 'Success',
-//                content: new OA\JsonContent(
-//                    properties: [
-//                        new OA\Property(
-//                            property: 'data',
-//                            type: 'array',
-//                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
-//                        ),
-//                        new OA\Property(
-//                            property: 'message',
-//                            type: 'string',
-//                            default: 'Success'
-//                        )
-//                    ],
-//                    type: 'object'
-//                )
-//            )
-//        ]
-//    )]
-    public function getAllSubCategories(CatalogRequest $request)
+    /**
+     * Get all subcategories for a given category "new-building".
+     *
+     * @param CatalogRequest $request
+     * @return JsonResponse
+     */
+    #[OA\Post(
+        path: '/api/v1/catalog/new-buildings',
+        description: 'Получить все объекты подкатегории "new-building"',
+        security: [
+            ['bearerAuth' => []]
+        ],
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(
+                        property: 'query',
+                        description: 'Запрос с URL цепочки категории',
+                        properties: [
+                            new OA\Property(
+                                property: 'chainUrl',
+                                description: 'URL цепочки категории',
+                                type: 'string',
+                                example: 'complexes'
+                            )
+                        ],
+                        type: 'object'
+                    )
+                ]
+            )
+        ),
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Успех',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'integer'),
+                                    new OA\Property(property: 'name', type: 'string'),
+                                    new OA\Property(property: 'code', type: 'string'),
+                                    new OA\Property(property: 'main_img', type: 'string'),
+                                    new OA\Property(property: 'description', type: 'string'),
+                                    new OA\Property(property: 'developer_logo', type: 'string'),
+                                    new OA\Property(property: 'presentation_link', type: 'string'),
+                                    new OA\Property(
+                                        property: 'objects',
+                                        type: 'array',
+                                        items: new OA\Items(
+                                            properties: [
+                                                new OA\Property(property: 'id', type: 'integer'),
+                                                new OA\Property(property: 'title', type: 'string'),
+                                                new OA\Property(property: 'type_object', type: 'string'),
+                                                new OA\Property(property: 'description', type: 'string'),
+                                                new OA\Property(property: 'price', type: 'number', format: 'float'),
+                                                new OA\Property(property: 'price_discount', type: 'number', format: 'float'),
+                                                new OA\Property(property: 'main_img_path', type: 'string'),
+                                            ]
+                                        )
+                                    )
+                                ]
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успешно'
+                        )
+                    ],
+                    type: 'object'
+                )
+            )
+        ]
+    )]
+    public function getNewBuildings(CatalogRequest $request): JsonResponse
     {
         $pathParts = explode('/', ltrim(
             string: $request->string('query.chainUrl'),
             characters: '/'
         ));
 
-        $objects = $this->catalogService->getSecondaryHousing(new GetSecondaryHousingDto(
+        $objects = $this->catalogService->getNewBuildings(new GetSubCategoriesDto(
             pathParts: $pathParts,
         ));
 
+        return $this->successResponse($objects);
     }
 
     #[OA\Get(
