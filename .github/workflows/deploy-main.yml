@@ -1,4 +1,4 @@
-name: deployment-developer
+name: deployment-main
 on:
   workflow_dispatch:
 

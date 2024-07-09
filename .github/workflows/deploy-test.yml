@@ -1,4 +1,4 @@
-name: deployment-developer
+name: deployment-test
 on:
   workflow_dispatch:
 
