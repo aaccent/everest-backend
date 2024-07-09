@@ -16,8 +16,7 @@ jobs:
           host: ${{ secrets.EVEREST_HOST }}
           port: 22
           username: ${{ secrets.EVEREST_USER }}
-#          key: ${{ secrets.EVEREST_KEY }}
-          password: MLYczL%E2TJT
+          key: ${{ secrets.EVEREST_KEY }}
           script: |
             cd /var/www/everest.backend.develop &&
             git pull &&
