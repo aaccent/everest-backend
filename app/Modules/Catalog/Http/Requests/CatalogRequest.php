@@ -15,7 +15,7 @@ class CatalogRequest extends FormRequest
         schema: 'CatalogRequest',
         properties: [
             new OA\Property(
-                property: 'query.chainUrl',
+                property: 'chainUrl',
                 description: 'Ссылка',
                 type: 'string',
             ),
@@ -24,7 +24,7 @@ class CatalogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'query.chainUrl' => ['sometimes', 'string'],
+            'chainUrl' => ['string'],
         ];
     }
 }

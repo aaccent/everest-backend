@@ -11,6 +11,7 @@ use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Resources\Category\CategoryCollection;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
@@ -32,17 +33,21 @@ class CategoryController extends Controller
     }
 
     #[OA\Get(
-        path: 'api/v1/catalog/secondary-housing',
+        path: '/api/v1/catalog/secondary-housing',
         description: 'Получение вторички',
-        security: [
-            ['bearerAuth' => []]
-        ],
-        requestBody: new OA\RequestBody(
-            content: new OA\JsonContent(
-                ref: "#/components/schemas/CatalogRequest",
-            )
-        ),
         tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'chainUrl',
+                description: 'ссылка',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null
+                ),
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -66,7 +71,7 @@ class CategoryController extends Controller
     public function getSecondaryHousing(CatalogRequest $request): JsonResponse
     {
         $pathParts = explode('/', ltrim(
-            string: $request->string('query.chainUrl'),
+            string: $request->get('chainUrl'),
             characters: '/'
         ));
 
