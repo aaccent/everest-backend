@@ -8,6 +8,7 @@ use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\GetSubCategoriesDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
@@ -197,8 +198,10 @@ class CategoryController extends Controller
     )]
     public function getSecondaryHousing(CatalogRequest $request): JsonResponse
     {
+        $path = $request->get('chainUrl');
+
         $pathParts = explode('/', ltrim(
-            string: $request->get('chainUrl'),
+            string: $path,
             characters: '/'
         ));
 
@@ -209,7 +212,7 @@ class CategoryController extends Controller
         $categories = $this->catalogService->getCategoriesByPath($pathParts);
 
         $data = new CatalogDto(
-            breadcrumbs: '',
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
             objectList: $objects,
             categories: $categories
         );
