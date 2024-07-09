@@ -12,7 +12,8 @@ use App\Modules\Catalog\Models\Category\Category;
 interface CatalogServiceContract
 {
 
-    public function getAllCategories();
+    //указать возвращаемый тип
+    public function getAllCategories(): array;
 
     /**
      * @param GetSubCategoriesDto $getSubCategoriesDto

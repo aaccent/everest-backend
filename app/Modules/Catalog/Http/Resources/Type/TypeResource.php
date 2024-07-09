@@ -29,24 +29,9 @@ class TypeResource extends JsonResource
             'id' => $this->id,
             'iconUrl' => $this->icon_url,
             'title' => $this->name,
-            'seoUrl' => $this->getFullUrl(),
-            'subCategories' => CategoryResource::collection($this->categories),
+            'seoUrl' => $this->seo_url,
+            'subCategoryList' => CategoryResource::collection($this->categories),
         ];
-    }
-
-    private function getFullUrl()
-    {
-        $url = $this->seo_url;
-        $parent = $this->parentType;
-
-
-
-        while ($parent) {
-            $url = $parent->seo_url . '/' . $url;
-            $parent = $parent->parent;
-        }
-
-        return $url;
     }
 
 }

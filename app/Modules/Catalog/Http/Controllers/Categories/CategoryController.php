@@ -7,6 +7,7 @@ use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\GetSubCategoriesDto;
+use App\Modules\Catalog\Dto\TypeDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;

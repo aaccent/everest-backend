@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 interface CatalogRepositoryContract
 {
 
-    public function getAllWithCategories(): Collection;
+    public function getAllWithCategories(): array;
 
     public function getNewBuildingCatalog(array $pathParts);
 

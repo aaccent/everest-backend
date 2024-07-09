@@ -12,7 +12,8 @@ class CategoryDto
      * @param string $name
      * @param string|null $seoTitle
      * @param string|null $seoDescription
-     * @param string $seoUrl
+     * @param string $seo_url
+     * @param string|null $icon_url
      * @param ObjectTypeEnum $typeId
      */
     public function __construct(
@@ -20,7 +21,8 @@ class CategoryDto
         public string         $name,
         public string|null    $seoTitle,
         public string|null    $seoDescription,
-        public string         $seoUrl,
+        public string         $seo_url,
+        public ?string        $icon_url,
         public ObjectTypeEnum $typeId,
     )
     {

@@ -3,7 +3,9 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
+use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
+use App\Modules\Catalog\Dto\TypeDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -14,9 +16,33 @@ use Illuminate\Database\Eloquent\Collection;
 class CatalogRepository implements CatalogRepositoryContract
 {
 
-    public function getAllWithCategories(): Collection
+
+    /**
+     * @return array
+     */
+    public function getAllWithCategories(): array
     {
-        return Type::with('categories')->get();
+        $types = Type::with('categories')->get();
+
+        return $types->map(function ($type) {
+            return new TypeDTO(
+                id: $type['id'],
+                name: $type['name'],
+                seo_url: $type['seo_url'],
+                icon_url: $type['icon_url'],
+                categories: $type['categories']->map(function ($category) {
+                    return new CategoryDto(
+                        id: $category['id'],
+                        name: $category['name'],
+                        seoTitle: $category['seo_title'] ?? null,
+                        seoDescription: $category['seo_description'] ?? null,
+                        seo_url: $category['seo_url'],
+                        icon_url: $category['icon_url'],
+                        typeId: $category['type_id']
+                    );
+                })->toArray()
+            );
+        })->toArray();
     }
 
     /**

@@ -22,22 +22,8 @@ class CategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'seoUrl' => $this->getFullUrl(),
+            'seoUrl' => $this->seo_url,
             'iconUrl' => $this->icon_url,
-
         ];
-    }
-
-    private function getFullUrl()
-    {
-        $url = $this->seo_url;
-        $parent = $this->parentType;
-
-        while ($parent) {
-            $url = $parent->seo_url . '/' . $url;
-            $parent = $parent->parentType;
-        }
-
-        return $url;
     }
 }
