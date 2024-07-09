@@ -6,22 +6,25 @@
     },
     "paths": {
         "/api/v1/": {},
-        "api/v1/catalog/secondary-housing": {
+        "/api/v1/catalog/secondary-housing": {
             "get": {
                 "tags": [
                     "Catalog"
                 ],
                 "description": "Получение вторички",
-                "operationId": "e8510f28e0944e7537f1b864056a64ce",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CatalogRequest"
-                            }
+                "operationId": "ed8fb178a84204de76fb159a3500a2a8",
+                "parameters": [
+                    {
+                        "name": "chainUrl",
+                        "in": "query",
+                        "description": "ссылка",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
                         }
                     }
-                },
+                ],
                 "responses": {
                     "200": {
                         "description": "Ok",
@@ -42,12 +45,7 @@
                             }
                         }
                     }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
+                }
             }
         }
     },
@@ -98,7 +96,7 @@
             },
             "CatalogRequest": {
                 "properties": {
-                    "query.chainUrl": {
+                    "chainUrl": {
                         "description": "Ссылка",
                         "type": "string"
                     }
