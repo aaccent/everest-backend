@@ -14,6 +14,10 @@ return new class extends Migration
         Schema::create('catalog.new_buildings', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->foreignId('category_id')
+                ->nullable()
+                ->constrained('catalog.categories')
+                ->onDelete('cascade');
             $table->string('code')->comment('Текстовый код (обязательно)');
             $table->string('cod_category')->comment('Текстовый код категории (обязательно)');
             $table->string('main_img')->comment('главная картинка');

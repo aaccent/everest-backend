@@ -6,10 +6,19 @@ use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Type\Type;
+use Illuminate\Database\Eloquent\Collection;
 
 class CatalogRepository implements CatalogRepositoryContract
 {
+
+    public function getAllWithCategories(): Collection
+    {
+        return Type::with('categories')->get();
+    }
+
     /**
      * @return array<int>
      */
@@ -83,5 +92,47 @@ class CatalogRepository implements CatalogRepositoryContract
         }
 
         return $ids;
+    }
+
+    public function getNewBuildingCatalog(array $pathParts): array
+    {
+        $category = Category::query()
+            ->where('seo_url', $pathParts)
+            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
+            ->first();
+
+        if (!$category) {
+            return [];
+        }
+
+        $newBuildings = NewBuilding::query()
+            ->where('category_id', $category->id)
+            ->with(['objects'])
+            ->get();
+
+        $result = $newBuildings->map(function($newBuilding) {
+            return [
+                'id' => $newBuilding->id,
+                'name' => $newBuilding->name,
+                'code' => $newBuilding->code,
+                'main_img' => $newBuilding->main_img,
+                'description' => $newBuilding->description,
+                'developer_logo' => $newBuilding->developer_logo,
+                'presentation_link' => $newBuilding->presentation_link,
+                'objects' => $newBuilding->objects->map(function($object) {
+                    return [
+                        'id' => $object->id,
+                        'title' => $object->title,
+                        'type_object' => $object->type_object,
+                        'description' => $object->description,
+                        'price' => $object->price,
+                        'price_discount' => $object->price_discount,
+                        'main_img_path' => $object->main_img_path,
+                    ];
+                })->toArray()
+            ];
+        });
+
+        return $result->toArray();
     }
 }

@@ -7,7 +7,10 @@ use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Dto\GetSubCategoriesDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -36,11 +39,32 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
+     * @return Builder[]|Collection
+     */
+    public function getAllCategories(): Collection
+    {
+        return $this->catalogRepository->getAllWithCategories();
+    }
+
+    public function getNewBuildings(GetSubCategoriesDto $getSubCategoriesDto): array
+    {
+        return $this->catalogRepository->getNewBuildingCatalog(
+            pathParts: $getSubCategoriesDto->pathParts
+        );
+
+    }
+
+    /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
     public function getCategoriesByPath(array $pathParts): array
     {
         return $this->catalogRepository->getCategories($pathParts);
+    }
+
+    public function getSubCategories(GetSubCategoriesDto $getSubCategoriesDto): array
+    {
+        return [];
     }
 }

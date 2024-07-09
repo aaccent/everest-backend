@@ -6,6 +6,7 @@ enum ObjectTypeEnum: int
 {
     case NEW_BUILDING = 1;
     case SECONDARY = 2;
-    case COMPLEX = 3;
-    case GENERA = 4;
+//    case COMPLEX = 3;
+////
+//    case GENERAL = 4;
 }

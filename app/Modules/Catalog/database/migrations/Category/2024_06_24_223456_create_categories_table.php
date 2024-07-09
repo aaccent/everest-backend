@@ -24,6 +24,8 @@ return new class extends Migration
 
                 $table->string('seo_url', 255);
 
+                $table->string('icon_url', 255)->nullable();
+
                 $table->foreignId('type_id')
                     ->nullable()
                     ->constrained('catalog.types');
