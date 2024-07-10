@@ -21,9 +21,9 @@ class CategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'iconUrl' => $this->iconUrl,
+            'iconPath' => $this->iconPath,
             'name' => $this->name,
-            'seoUrl' => $this->seoUrl,
+            'code' => $this->code,
         ];
     }
 }

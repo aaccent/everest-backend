@@ -3,7 +3,6 @@
 namespace App\Modules\Catalog\Models\Type;
 
 use App\Modules\Catalog\Dto\TypeDto;
-use App\Modules\Catalog\Dto\TypeWithCategoriesDto;
 use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,6 +16,7 @@ class Type extends Model
 
     protected $fillable = [
         'name',
+        'icon_url',
         'seo_url',
         '_lft',
         '_rgt',
@@ -32,11 +32,12 @@ class Type extends Model
     {
         return new TypeDto(
             id: $this->id,
+            iconPath: $this->icon_url,
             name: $this->name,
             seoTitle: $this->seo_title,
             seoDescription: $this->seo_description,
             seoKeywords: $this->seo_keywords,
-            icon_path: $this->icon_url
+            categories: (array)$this->categories
         );
     }
 }

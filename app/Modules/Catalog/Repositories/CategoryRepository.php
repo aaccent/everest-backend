@@ -26,19 +26,19 @@ class CategoryRepository implements CategoryRepositoryContract
         return $types->map(function ($type) {
             return new TypeDTO(
                 id: $type['id'],
+                iconPath: $type['icon_url'],
                 name: $type['name'],
                 seoTitle: $type['seo_url'],
                 seoDescription: $type['seo_description'],
                 seoKeywords: $type['seo_keywords'],
-                iconPath: $type['icon_url'],
                 categories: $type['categories']->map(function ($category) {
                     return new CategoryDto(
                         id: $category['id'],
+                        iconPath: $category['icon_url'],
                         name: $category['name'],
+                        code: $category['seo_url'],
                         seoTitle: $category['seo_title'] ?? null,
                         seoDescription: $category['seo_description'] ?? null,
-                        seoUrl: $category['seo_url'],
-                        iconUrl: $category['icon_url'],
                         typeId: $category['type_id']
                     );
                 })->toArray()

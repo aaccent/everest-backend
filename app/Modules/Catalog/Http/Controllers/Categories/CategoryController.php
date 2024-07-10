@@ -145,8 +145,10 @@ class CategoryController extends Controller
     )]
     public function getNewBuildings(CatalogRequest $request): JsonResponse
     {
+        $path = $request->get('chainUrl');
+
         $pathParts = explode('/', ltrim(
-            string: $request->string('query.chainUrl'),
+            string: $path,
             characters: '/'
         ));
 
