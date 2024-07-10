@@ -6,19 +6,16 @@ use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
-use App\Modules\Catalog\Dto\TypeDTO;
+use App\Modules\Catalog\Dto\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
-use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
 {
-
-
     /**
      * @return array
      */
@@ -30,16 +27,18 @@ class CategoryRepository implements CategoryRepositoryContract
             return new TypeDTO(
                 id: $type['id'],
                 name: $type['name'],
-                seo_url: $type['seo_url'],
-                icon_url: $type['icon_url'],
+                seoTitle: $type['seo_url'],
+                seoDescription: $type['seo_description'],
+                seoKeywords: $type['seo_keywords'],
+                iconPath: $type['icon_url'],
                 categories: $type['categories']->map(function ($category) {
                     return new CategoryDto(
                         id: $category['id'],
                         name: $category['name'],
                         seoTitle: $category['seo_title'] ?? null,
                         seoDescription: $category['seo_description'] ?? null,
-                        seo_url: $category['seo_url'],
-                        icon_url: $category['icon_url'],
+                        seoUrl: $category['seo_url'],
+                        iconUrl: $category['icon_url'],
                         typeId: $category['type_id']
                     );
                 })->toArray()

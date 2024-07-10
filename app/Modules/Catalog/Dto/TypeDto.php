@@ -10,7 +10,8 @@ class TypeDto
         public string  $seoTitle,
         public ?string $seoDescription,
         public ?string $seoKeywords,
-        public ?string $icon_path,
+        public ?string $iconPath,
+        public array $categories
     )
     {
     }

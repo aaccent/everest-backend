@@ -11,9 +11,9 @@ class CategoryResource extends JsonResource
         schema: 'CategoryResource',
         properties: [
             new OA\Property(property: 'id', type: 'integer'),
+            new OA\Property(property: 'iconUrl', type: 'string'),
             new OA\Property(property: 'name', type: 'string'),
             new OA\Property(property: 'seoUrl', type: 'string'),
-            new OA\Property(property: 'iconUrl', type: 'string'),
         ],
         type: 'object'
     )]
@@ -21,9 +21,9 @@ class CategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'iconUrl' => $this->iconUrl,
             'name' => $this->name,
-            'seoUrl' => $this->seo_url,
-            'iconUrl' => $this->icon_url,
+            'seoUrl' => $this->seoUrl,
         ];
     }
 }

@@ -27,9 +27,9 @@ class TypeResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'iconUrl' => $this->icon_url,
-            'title' => $this->name,
-            'seoUrl' => $this->seo_url,
+            'iconUrl' => $this->iconPath,
+            'name' => $this->name,
+            'seoUrl' => $this->seoTitle,
             'subCategoryList' => CategoryResource::collection($this->categories),
         ];
     }

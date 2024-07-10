@@ -7,16 +7,12 @@ use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\GetSubCategoriesDto;
-use App\Modules\Catalog\Dto\TypeDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
