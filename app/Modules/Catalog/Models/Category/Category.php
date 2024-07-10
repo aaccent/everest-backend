@@ -25,6 +25,7 @@ class Category extends Model
 
     protected $fillable = [
         'name',
+        'icon_psth',
         'seo_title',
         'seo_keywords',
         'seo_description',
@@ -44,10 +45,11 @@ class Category extends Model
     {
         return new CategoryDto(
             id: $this->id,
+            iconPath: $this->icon_url,
             name: $this->name,
+            code: $this->seo_url,
             seoTitle: $this->seo_title,
             seoDescription: $this->seo_description,
-            seoUrl: $this->seo_url,
             typeId: $this->type_id,
         );
     }

@@ -6,20 +6,44 @@ use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
+use App\Modules\Catalog\Dto\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
-use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
 {
-
-    public function getAllWithCategories(): Collection
+    /**
+     * @return array
+     */
+    public function getAllWithCategories(): array
     {
-        return Type::with('categories')->get();
+        $types = Type::with('categories')->get();
+
+        return $types->map(function ($type) {
+            return new TypeDTO(
+                id: $type['id'],
+                iconPath: $type['icon_url'],
+                name: $type['name'],
+                seoTitle: $type['seo_url'],
+                seoDescription: $type['seo_description'],
+                seoKeywords: $type['seo_keywords'],
+                categories: $type['categories']->map(function ($category) {
+                    return new CategoryDto(
+                        id: $category['id'],
+                        iconPath: $category['icon_url'],
+                        name: $category['name'],
+                        code: $category['seo_url'],
+                        seoTitle: $category['seo_title'] ?? null,
+                        seoDescription: $category['seo_description'] ?? null,
+                        typeId: $category['type_id']
+                    );
+                })->toArray()
+            );
+        })->toArray();
     }
 
     /**

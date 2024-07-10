@@ -39,9 +39,9 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
-     * @return Builder[]|Collection
+     * @return array
      */
-    public function getAllCategories(): Collection
+    public function getAllCategories(): array
     {
         return $this->catalogRepository->getAllWithCategories();
     }

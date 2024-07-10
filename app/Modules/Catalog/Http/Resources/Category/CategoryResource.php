@@ -11,9 +11,9 @@ class CategoryResource extends JsonResource
         schema: 'CategoryResource',
         properties: [
             new OA\Property(property: 'id', type: 'integer'),
+            new OA\Property(property: 'iconUrl', type: 'string'),
             new OA\Property(property: 'name', type: 'string'),
             new OA\Property(property: 'seoUrl', type: 'string'),
-            new OA\Property(property: 'iconUrl', type: 'string'),
         ],
         type: 'object'
     )]
@@ -21,23 +21,9 @@ class CategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'iconPath' => $this->iconPath,
             'name' => $this->name,
-            'seoUrl' => $this->getFullUrl(),
-            'iconUrl' => $this->icon_url,
-
+            'code' => $this->code,
         ];
-    }
-
-    private function getFullUrl()
-    {
-        $url = $this->seo_url;
-        $parent = $this->parentType;
-
-        while ($parent) {
-            $url = $parent->seo_url . '/' . $url;
-            $parent = $parent->parentType;
-        }
-
-        return $url;
     }
 }

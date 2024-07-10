@@ -7,8 +7,9 @@ class TypeWithCategoriesDto
     public function __construct(
         public int    $id,
         public string $name,
-        public string $seoUrl,
-        public array  $subCategoryList,
+        public string $seo_url,
+        public ?string $icon_url,
+        public array  $categories,
     )
     {
     }
