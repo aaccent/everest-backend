@@ -3,7 +3,7 @@
 namespace App\Modules\Catalog\Contracts;
 
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
-use App\Modules\Catalog\Dto\CategoryDTO;
+use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\GetSubCategoriesDto;
 use App\Modules\Catalog\Dto\ObjectDto;
@@ -17,7 +17,7 @@ interface CatalogServiceContract
 
     /**
      * @param GetSubCategoriesDto $getSubCategoriesDto
-     * @return array<CategoryDTO>
+     * @return array<Category2Dto>
      */
     public function getSubCategories(GetSubCategoriesDto $getSubCategoriesDto): array;
 

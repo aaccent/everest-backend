@@ -2,7 +2,8 @@
 
 namespace App\Modules\Catalog\Repositories;
 
-use App\Modules\Catalog\Contracts\CatalogRepositoryContract;
+use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
+use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\TypeDTO;
@@ -12,8 +13,9 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Collection;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-class CatalogRepository implements CatalogRepositoryContract
+class CategoryRepository implements CategoryRepositoryContract
 {
 
 
@@ -160,5 +162,19 @@ class CatalogRepository implements CatalogRepositoryContract
         });
 
         return $result->toArray();
+    }
+
+    public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto
+    {
+        $category = Category::query()
+            ->where('type_id', $typeEnum)
+            ->where('seo_url', $url)
+            ->first();
+
+        if (is_null($category)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $category->toDto();
     }
 }

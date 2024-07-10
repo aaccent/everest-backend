@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Models\Category;
 
 use App\Modules\Catalog\Dto\CatalogDto;
+use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Type\Type;

@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalog\Dto;
 
-class TypeDTO
+class TypeWithCategoriesDto
 {
     public function __construct(
         public int    $id,

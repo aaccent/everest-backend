@@ -6,12 +6,12 @@ class CatalogDto
 {
 
     /**
-     * @param string $breadcrumbs
+     * @param array<string> $breadcrumbs
      * @param array<ObjectDto> $objectList
      * @param array<CategoryWithSubCategoryDto> $categories
      */
     public function __construct(
-        public string $breadcrumbs,
+        public array $breadcrumbs,
         public array  $objectList,
         public array  $categories = [],
     )
