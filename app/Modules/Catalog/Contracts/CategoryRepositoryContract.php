@@ -2,11 +2,13 @@
 
 namespace App\Modules\Catalog\Contracts;
 
+use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use Illuminate\Database\Eloquent\Collection;
 
-interface CatalogRepositoryContract
+interface CategoryRepositoryContract
 {
 
     public function getAllWithCategories(): Collection;
@@ -22,4 +24,6 @@ interface CatalogRepositoryContract
      * @return array<CategoryWithSubCategoryDto>
      */
     public function getCategories(array $pathParts): array;
+
+    public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto;
 }

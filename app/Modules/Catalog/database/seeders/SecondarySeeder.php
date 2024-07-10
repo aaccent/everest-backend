@@ -17,16 +17,19 @@ class SecondarySeeder extends Seeder
         $categories = [
             [
                 'name' => 'Квартиры',
+                'seo_title' => 'Квартиры',
                 'seo_url' => 'kvartiua',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
                 'children' => [
                     [
                         'name' => 'Квартира 1 комнатная',
+                        'seo_title' => 'Квартира 1 комнатная',
                         'seo_url' => 'kvartiry-odnakomnatnye',
                         'type_id' => ObjectTypeEnum::SECONDARY->value,
                     ],
                     [
                         'name' => 'Квартира 2 комнатная',
+                        'seo_title' => 'Квартира 2 комнатная',
                         'seo_url' => 'kvartiry-dvyxcomnatnya',
                         'type_id' => ObjectTypeEnum::SECONDARY->value,
                     ],
@@ -34,26 +37,31 @@ class SecondarySeeder extends Seeder
             ],
             [
                 'name' => 'Комнаты',
+                'seo_title' => 'Комнаты',
                 'seo_url' => 'room',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Аппартаменты',
+                'seo_title' => 'Аппартаменты',
                 'seo_url' => 'apartment',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Малосемейки',
+                'seo_title' => 'Малосемейки',
                 'seo_url' => 'small-house',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Общежитие',
+                'seo_title' => 'Общежитие',
                 'seo_url' => 'dormitory',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Пентхаусы',
+                'seo_title' => 'Пентхаусы',
                 'seo_url' => 'penthouses',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ]
