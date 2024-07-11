@@ -74,7 +74,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Описаание вторичного жилья 1 однокомнатная',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
             ]);
 
         $kvartiua2 = ObjectModel::query()
@@ -83,7 +84,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Описаание вторичного жилья 2 двухуомнатная',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png'
             ]);
 
         $room = ObjectModel::query()
@@ -92,7 +94,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Комната 1',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/room.png'
             ]);
 
         $apartament = ObjectModel::query()
@@ -101,7 +104,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Аппартаменты 1',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/apartment.png'
             ]);
 
         $smallHouse = ObjectModel::query()
@@ -110,7 +114,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Малосемейки 1',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/small-house.png'
             ]);
 
         $dormitory = ObjectModel::query()
@@ -119,7 +124,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Общежитие 1',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/dormitory.png'
             ]);
 
         $penthouses = ObjectModel::query()
@@ -128,7 +134,8 @@ class SecondarySeeder extends Seeder
                 'description' => 'Пентхаусы 1',
                 'price' => 850000,
                 'price_discount' => 850000,
-                'type_object' => ObjectTypeEnum::SECONDARY->value
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/penthouses.png'
             ]);
 
         foreach ($categories as $categoryData) {

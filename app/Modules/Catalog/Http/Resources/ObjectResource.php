@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\ObjectDto;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 class ObjectResource extends JsonResource
@@ -70,7 +71,7 @@ class ObjectResource extends JsonResource
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
-            'mainImagePath' => $this->mainImagePath,
+            'mainImagePath' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath) : null,
         ];
     }
 }
