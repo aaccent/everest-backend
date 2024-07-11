@@ -32,7 +32,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ОДИН',
                 'code' => 'gk-testovyi-odin',
                 'cod_category' => 'complex',
-                'main_img' => 'path_to_main_img_1.jpg',
+                'main_img' => '/images/jk1.png',
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ОДИН',
                 'developer_logo' => 'path_to_logo_1.jpg',
                 'presentation_link' => 'path_to_presentation_1.pdf',
@@ -42,7 +42,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ДВА',
                 'code' => 'gk-testovyi-dva',
                 'cod_category' => 'complex',
-                'main_img' => 'path_to_main_img_2.jpg',
+                'main_img' => '/images/jk2.png',
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ДВА',
                 'developer_logo' => 'path_to_logo_2.jpg',
                 'presentation_link' => 'path_to_presentation_2.pdf',
@@ -52,7 +52,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
                 'code' => 'gk-testovyi-tri',
                 'cod_category' => 'complex',
-                'main_img' => 'path_to_main_img_3.jpg',
+                'main_img' => '/images/jk3.png',
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ТРИ',
                 'developer_logo' => 'path_to_logo_3.jpg',
                 'presentation_link' => 'path_to_presentation_3.pdf',
@@ -76,7 +76,7 @@ class NewBuildingSeeder extends Seeder
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => 'path_to_img_1.jpg'
+                'main_img_path' => '/images/kvartiry-dvyxcomnatnya'
             ],
             [
                 'title' => 'Квартира 2 однокомнатная',
@@ -84,7 +84,7 @@ class NewBuildingSeeder extends Seeder
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => 'path_to_img_2.jpg'
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
             ],
             [
                 'title' => 'Квартира 3 однокомнатная',
@@ -92,7 +92,7 @@ class NewBuildingSeeder extends Seeder
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => 'path_to_img_3.jpg'
+                'main_img_path' => '/images/room.png'
             ],
             [
                 'title' => 'Квартира студия',
@@ -100,7 +100,7 @@ class NewBuildingSeeder extends Seeder
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => 'path_to_img_4.jpg'
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
             ]
         ];
 
