@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Http\Resources\Category;
 
+use App\Modules\Catalog\Helpers\CatalogHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
@@ -24,6 +25,7 @@ class CategoryResource extends JsonResource
             'iconPath' => $this->iconPath,
             'name' => $this->name,
             'code' => $this->code,
+            'count' => CatalogHelper::getCountCategories($this->id)
         ];
     }
 }
