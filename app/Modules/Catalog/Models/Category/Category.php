@@ -6,10 +6,12 @@ use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Kalnoy\Nestedset\NodeTrait;
 
 class Category extends Model

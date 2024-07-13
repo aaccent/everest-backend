@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -74,6 +75,64 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
     }
 
+    public function getObjectNeBuildingCategories(array $ids): array
+    {
+        $objectCategoryIds = ObjectCategory::query()
+            ->whereIn('category_id', $ids)
+            ->get()
+            ->pluck('object_id')
+            ->toArray();
+
+        $newBuildings = NewBuilding::query()
+            ->whereIn('category_id', $ids)
+            ->get();
+
+        $newBuildingObjectIds = [];
+
+        foreach ($newBuildings as $newBuilding) {
+            $newBuildingObjectIds = array_merge(
+                $newBuildingObjectIds,
+                NewBuildingList::query()
+                    ->where('new_building_id', $newBuilding->id)
+                    ->pluck('object_id')
+                    ->toArray()
+            );
+        }
+
+        return array_unique(array_merge($objectCategoryIds, $newBuildingObjectIds));
+    }
+
+    /**
+     * @param array<string> $pathParts
+     * @return array<CategoryWithSubCategoryDto>
+     */
+    public function getCategoriesNewBuildings(array $pathParts): array
+    {
+        return Category::query()
+            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
+            ->whereNull('parent_id')
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                return $query->get();
+            })
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($query) use ($pathParts) {
+                return $query->where('seo_url', $pathParts[1] ?? $pathParts[0])->get();
+            })
+            ->map(function (Category $category) {
+                return new CategoryWithSubCategoryDto(
+                    id: $category->id,
+                    name: $category->name,
+                    seoTitle: $category->seo_title,
+                    seoDescription: $category->seo_description,
+                    seoUrl: $category->seo_url,
+                    typeId: $category->type_id,
+                    subCategories: $category->children->map(function (Category $category) {
+                        return $category->toDto();
+                    })->toArray()
+                );
+            })
+            ->toArray();
+    }
+
     /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
@@ -123,44 +182,17 @@ class CategoryRepository implements CategoryRepositoryContract
 
     public function getNewBuildingCatalog(array $pathParts): array
     {
-        $category = Category::query()
-            ->where('seo_url', $pathParts)
+        $categories = Category::query()
             ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
-            ->first();
-
-        if (!$category) {
-            return [];
-        }
-
-        $newBuildings = NewBuilding::query()
-            ->where('category_id', $category->id)
-            ->with(['objects'])
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                $query->get();
+            })
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
+                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
+            })
             ->get();
 
-        $result = $newBuildings->map(function($newBuilding) {
-            return [
-                'id' => $newBuilding->id,
-                'name' => $newBuilding->name,
-                'code' => $newBuilding->code,
-                'main_img' => $newBuilding->main_img,
-                'description' => $newBuilding->description,
-                'developer_logo' => $newBuilding->developer_logo,
-                'presentation_link' => $newBuilding->presentation_link,
-                'objects' => $newBuilding->objects->map(function($object) {
-                    return [
-                        'id' => $object->id,
-                        'title' => $object->title,
-                        'type_object' => $object->type_object,
-                        'description' => $object->description,
-                        'price' => $object->price,
-                        'price_discount' => $object->price_discount,
-                        'main_img_path' => $object->main_img_path,
-                    ];
-                })->toArray()
-            ];
-        });
-
-        return $result->toArray();
+        return $this->getAllIds($categories);
     }
 
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto

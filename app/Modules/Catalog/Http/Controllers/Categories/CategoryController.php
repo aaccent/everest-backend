@@ -6,14 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
-use App\Modules\Catalog\Dto\GetSubCategoriesDto;
+use App\Modules\Catalog\Dto\GetNewBuildingsDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
@@ -153,11 +152,19 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
-        $objects = $this->catalogService->getNewBuildings(new GetSubCategoriesDto(
+        $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
         ));
 
-        return $this->successResponse($objects);
+        $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
+
+        $data = new CatalogDto(
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
+            objectList: $objects,
+            categories: $categories
+        );
+
+        return $this->successResponse(new CatalogResource($data));
     }
 
     #[OA\Get(

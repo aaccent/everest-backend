@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalog\Dto;
 
-class GetSubCategoriesDto
+class GetNewBuildingsDto
 {
     public function __construct(
         public array $pathParts

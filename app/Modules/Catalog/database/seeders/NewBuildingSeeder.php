@@ -6,6 +6,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Seeder;
 
@@ -71,32 +72,32 @@ class NewBuildingSeeder extends Seeder
     {
         $objects = [
             [
-                'title' => 'Квартира 1 однокомнатная',
-                'description' => 'Описание этой квартиры 1 комнатной',
+                'title' => 'Квартира 1 однокомнатная ЖК',
+                'description' => 'Описание этой квартиры 1 комнатной ЖК',
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-dvyxcomnatnya'
             ],
             [
-                'title' => 'Квартира 2 однокомнатная',
-                'description' => 'Описание этой квартиры 2 комнатной',
+                'title' => 'Квартира 2 однокомнатная ЖК',
+                'description' => 'Описание этой квартиры 2 комнатной ЖК',
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
             ],
             [
-                'title' => 'Квартира 3 однокомнатная',
-                'description' => 'Описание этой квартиры 3 комнатной',
+                'title' => 'Квартира 3 однокомнатная ЖК',
+                'description' => 'Описание этой квартиры 3 комнатной ЖК',
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/room.png'
             ],
             [
-                'title' => 'Квартира студия',
-                'description' => 'Описание квартиры студии',
+                'title' => 'Квартира студия ЖК',
+                'description' => 'Описание квартиры студии ЖК',
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
@@ -112,6 +113,46 @@ class NewBuildingSeeder extends Seeder
                 'object_id' => $object->id,
             ]);
         }
+
+        $this->createCategoryObjects();
+    }
+
+    private function createCategoryObjects(): void
+    {
+        $categories = Category::whereIn('seo_url', ['apartments', 'penthouses'])->get();
+        $objectCategoryData = [];
+
+        foreach ($categories as $category) {
+            $objects = [
+                [
+                    'title' => $category->name . ' 1',
+                    'description' => 'Описание не жк' . $category->name . ' 1',
+                    'price' => 120000,
+                    'price_discount' => 115000,
+                    'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
+                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '1.png'
+                ],
+                [
+                    'title' => $category->name . ' 2',
+                    'description' => 'Описание не жк' . $category->name . ' 2',
+                    'price' => 130000,
+                    'price_discount' => 125000,
+                    'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
+                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '2.png'
+                ]
+            ];
+
+            foreach ($objects as $objectData) {
+                $object = ObjectModel::create($objectData);
+
+                $objectCategoryData[] = [
+                    'object_id' => $object->id,
+                    'category_id' => $category->id,
+                ];
+            }
+        }
+
+        ObjectCategory::query()->insert($objectCategoryData);
     }
 
     private function getCategories(): array
@@ -119,19 +160,19 @@ class NewBuildingSeeder extends Seeder
         return [
             [
                 'name' => 'Квартиры',
-                'seo_title' => 'apartments',
+                'seo_title' => 'Квартиры',
                 'seo_url' => 'apartments',
                 'type_id' => ObjectTypeEnum::NEW_BUILDING->value
             ],
             [
                 'name' => 'Пентхаусы',
-                'seo_title' => 'penthouses',
+                'seo_title' => 'Пентхаусы',
                 'seo_url' => 'penthouses',
                 'type_id' => ObjectTypeEnum::NEW_BUILDING->value
             ],
             [
                 'name' => 'Жилые комплексы',
-                'seo_title' => 'complexes',
+                'seo_title' => 'Жилые комплексы',
                 'seo_url' => 'complexes',
                 'type_id' => ObjectTypeEnum::NEW_BUILDING->value
             ],
