@@ -55,11 +55,21 @@ class CatalogService implements CatalogServiceContract
             pathParts: $getSubCategoriesDto->pathParts
         );
 
-        $objectCategory = $this->catalogRepository->getObjectNeBuildingCategories(
-            ids: $ids
-        );
+        $objectCategory = $this->catalogRepository->getObjectCategories($ids);
 
-        return $this->objectRepository->getByIds($objectCategory);
+        $newBuildingsObject = $this->catalogRepository->newBuildingsObjects($ids);
+
+        $newBuildingObjectIds = [];
+
+        foreach ($newBuildingsObject as $newBuildingId) {
+            $newBuildingObjectIds = array_merge(
+                $newBuildingObjectIds, $this->catalogRepository->getNewBuildingObjectIds($newBuildingId)
+            );
+        }
+
+        $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
+
+        return $this->objectRepository->getByIds($allObjectsNewBuildings);
     }
 
     /**

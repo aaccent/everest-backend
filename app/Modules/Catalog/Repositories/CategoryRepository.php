@@ -75,31 +75,21 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
     }
 
-    public function getObjectNeBuildingCategories(array $ids): array
+    public function newBuildingsObjects(array $ids): array
     {
-        $objectCategoryIds = ObjectCategory::query()
+        return NewBuilding::query()
             ->whereIn('category_id', $ids)
             ->get()
+            ->pluck('id')
+            ->toArray();
+    }
+
+    public function getNewBuildingObjectIds(int $newBuildingId): array
+    {
+        return NewBuildingList::query()
+            ->where('new_building_id', $newBuildingId)
             ->pluck('object_id')
             ->toArray();
-
-        $newBuildings = NewBuilding::query()
-            ->whereIn('category_id', $ids)
-            ->get();
-
-        $newBuildingObjectIds = [];
-
-        foreach ($newBuildings as $newBuilding) {
-            $newBuildingObjectIds = array_merge(
-                $newBuildingObjectIds,
-                NewBuildingList::query()
-                    ->where('new_building_id', $newBuilding->id)
-                    ->pluck('object_id')
-                    ->toArray()
-            );
-        }
-
-        return array_unique(array_merge($objectCategoryIds, $newBuildingObjectIds));
     }
 
     /**
@@ -158,7 +148,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     seoUrl: $category->seo_url,
                     typeId: $category->type_id,
                     subCategories: $category->children->map(function (Category $category) {
-                       return $category->toDto();
+                        return $category->toDto();
                     })->toArray()
                 );
             })
