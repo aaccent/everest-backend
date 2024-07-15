@@ -66,7 +66,7 @@ class ObjectResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'typeObject' => $this->typeObject->value,
+            'typeObject' => $this->typeObject->getStringValue(),
             'description' => $this->description,
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,

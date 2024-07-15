@@ -14,14 +14,14 @@ class TypeSeeder extends Seeder
             'id' => ObjectTypeEnum::NEW_BUILDING->value,
             'name' => 'Новостройки',
             'seo_title' => 'Новостройки',
-            'seo_url' => 'new-building'
+            'seo_url' => ObjectTypeEnum::NEW_BUILDING->getStringValue()
         ]);
 
         $secondaryType = Type::create([
             'id' => ObjectTypeEnum::SECONDARY->value,
             'name' => 'Вторичная недвижимость',
             'seo_title' => 'Вторичная недвижимость',
-            'seo_url' => 'secondary',
+            'seo_url' => ObjectTypeEnum::SECONDARY->getStringValue(),
         ]);
     }
 }
