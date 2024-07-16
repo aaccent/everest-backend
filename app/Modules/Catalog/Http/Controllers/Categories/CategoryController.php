@@ -24,7 +24,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get all categories and their types.
+     * Получение всех категорий с их подкатегориями
      *
      * @return JsonResponse
      */
@@ -65,7 +65,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get all subcategories for a given category "new-building".
+     * Получить все объекты подкатегории "new-building"
      *
      * @param CatalogRequest $request
      * @return JsonResponse
@@ -73,72 +73,35 @@ class CategoryController extends Controller
     #[OA\Post(
         path: '/api/v1/catalog/new-buildings',
         description: 'Получить все объекты подкатегории "new-building"',
-        security: [
-            ['bearerAuth' => []]
-        ],
-        requestBody: new OA\RequestBody(
-            content: new OA\JsonContent(
-                properties: [
-                    new OA\Property(
-                        property: 'query',
-                        description: 'Запрос с URL цепочки категории',
-                        properties: [
-                            new OA\Property(
-                                property: 'chainUrl',
-                                description: 'URL цепочки категории',
-                                type: 'string',
-                                example: 'complexes'
-                            )
-                        ],
-                        type: 'object'
-                    )
-                ]
-            )
-        ),
         tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'chainUrl',
+                description: 'ссылка',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null
+                ),
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Успех',
+                description: 'Ok',
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            type: 'array',
-                            items: new OA\Items(
-                                properties: [
-                                    new OA\Property(property: 'id', type: 'integer'),
-                                    new OA\Property(property: 'name', type: 'string'),
-                                    new OA\Property(property: 'code', type: 'string'),
-                                    new OA\Property(property: 'main_img', type: 'string'),
-                                    new OA\Property(property: 'description', type: 'string'),
-                                    new OA\Property(property: 'developer_logo', type: 'string'),
-                                    new OA\Property(property: 'presentation_link', type: 'string'),
-                                    new OA\Property(
-                                        property: 'objects',
-                                        type: 'array',
-                                        items: new OA\Items(
-                                            properties: [
-                                                new OA\Property(property: 'id', type: 'integer'),
-                                                new OA\Property(property: 'title', type: 'string'),
-                                                new OA\Property(property: 'type_object', type: 'string'),
-                                                new OA\Property(property: 'description', type: 'string'),
-                                                new OA\Property(property: 'price', type: 'number', format: 'float'),
-                                                new OA\Property(property: 'price_discount', type: 'number', format: 'float'),
-                                                new OA\Property(property: 'main_img_path', type: 'string'),
-                                            ]
-                                        )
-                                    )
-                                ]
-                            )
+                            ref: "#/components/schemas/CatalogResource"
                         ),
                         new OA\Property(
                             property: 'message',
                             type: 'string',
-                            default: 'Успешно'
-                        )
+                            default: 'Успех'
+                        ),
                     ],
-                    type: 'object'
                 )
             )
         ]
@@ -196,7 +159,7 @@ class CategoryController extends Controller
                         new OA\Property(
                             property: 'message',
                             type: 'string',
-                            default: 'Упех'
+                            default: 'Успех'
                         ),
                     ]
                 )
