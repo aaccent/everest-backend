@@ -72,6 +72,30 @@ class CatalogService implements CatalogServiceContract
         return $this->objectRepository->getByIds($allObjectsNewBuildings);
     }
 
+    public function getNewBuildingsComplexes(GetNewBuildingsDto $getSubCategoriesDto): array
+    {
+        $idsComplexes = $this->catalogRepository->getNewBuildingCatalogComplexesCategory(
+            pathParts: $getSubCategoriesDto->pathParts
+        );
+
+        $newBuildingObjectIds = [];
+
+        foreach ($idsComplexes as $newBuildingId) {
+            $newBuildingObjectIds = array_merge(
+                $newBuildingObjectIds, $this->catalogRepository->getNewBuildingObjectIds($newBuildingId)
+            );
+        }
+
+        $allObjectsNewBuildings = array_unique(array_merge($idsComplexes, $newBuildingObjectIds));
+
+        return $this->objectRepository->getByIds($allObjectsNewBuildings);
+    }
+
+    public function getCategoriesByPathComplex(array $pathParts): array
+    {
+        return $this->catalogRepository->getCategoriesComplex($pathParts);
+    }
+
     /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>

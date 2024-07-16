@@ -22,4 +22,14 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->toArray();
     }
+
+    public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array
+    {
+        return ObjectModel::query()
+            ->whereIn('id', $objectIds)
+            ->orderBy('price', 'asc')
+            ->limit($limit)
+            ->get()
+            ->toArray();
+    }
 }

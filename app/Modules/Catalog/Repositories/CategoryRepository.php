@@ -12,6 +12,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -92,6 +93,56 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
     }
 
+    public function getNewBuildingCatalogComplexesCategory(array $pathParts): array
+    {
+        $categories = Category::query()
+            ->where('seo_url', 'complexes')
+            ->get()
+            ->pluck('id')
+            ->toArray();
+
+        if (empty($categories)) {
+            return [];
+        }
+
+        $newBuildingQuery = NewBuilding::query()
+            ->whereIn('category_id', $categories);
+
+        if (isset($pathParts[0])) {
+            if ($pathParts[0] === '') {
+                $newBuildingQuery->get();
+            } else {
+                $newBuildingQuery->where('code', $pathParts[1] ?? $pathParts[0]);
+            }
+        }
+
+        return $newBuildingQuery->get()->pluck('id')->toArray();
+    }
+
+    public function getCategoriesComplex(array $pathParts)
+    {
+        $categories = Category::query()
+            ->where('seo_url', 'complexes')
+            ->get()
+            ->pluck('id')
+            ->toArray();
+
+        if (empty($categories)) {
+            return [];
+        }
+
+        return NewBuilding::query()
+            ->whereIn('category_id', $categories)
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                $query->get();
+            })
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
+                $queryPart->where('code', $pathParts[1] ?? $pathParts[0]);
+            })
+            ->get()
+            ->toArray();
+    }
+
     /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
@@ -162,7 +213,7 @@ class CategoryRepository implements CategoryRepositoryContract
         foreach ($categories as $category) {
             array_push($ids, $category->id);
 
-            if ($category->children->isNotEmpty()) {
+            if ($category->children !== null && $category->children->isNotEmpty()) {
                 $ids = array_merge($ids, $this->getAllIds($category->children));
             }
         }
