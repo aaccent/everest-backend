@@ -130,6 +130,30 @@ class CategoryController extends Controller
         return $this->successResponse(new CatalogResource($data));
     }
 
+    public function getNewBuildingsComplexes(CatalogRequest $request): JsonResponse
+    {
+        $path = $request->get('chainUrl');
+
+        $pathParts = explode('/', ltrim(
+            string: $path,
+            characters: '/'
+        ));
+
+        $objects = $this->catalogService->getNewBuildingsComplexes(new GetNewBuildingsDto(
+            pathParts: $pathParts,
+        ));
+
+        $categories = $this->catalogService->getCategoriesByPathComplex($pathParts);
+
+        $data = new CatalogDto(
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts), //универсальный метод получения
+            objectList: $objects,
+            categories: $categories
+        );
+
+        return $this->successResponse(new CatalogResource($data));
+    }
+
     #[OA\Get(
         path: '/api/v1/catalog/secondary-housing',
         description: 'Получение вторички',
