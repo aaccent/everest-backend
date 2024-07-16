@@ -198,4 +198,11 @@ class CategoryRepository implements CategoryRepositoryContract
 
         return $category->toDto();
     }
+
+    public function getCountCategories(int $categoryId): int
+    {
+        return Category::query()
+            ->where('type_id', $categoryId)
+            ->count();
+    }
 }

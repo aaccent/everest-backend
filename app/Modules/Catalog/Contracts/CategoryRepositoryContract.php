@@ -26,4 +26,6 @@ interface CategoryRepositoryContract
     public function getCategories(array $pathParts): array;
 
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto;
+
+    public function getCountCategories(int $categoryId): int;
 }
