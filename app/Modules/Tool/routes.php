@@ -9,5 +9,9 @@ Route::group([
     'as' => 'feedback.',
     'middleware' => ['api'],
 ], function () {
-    Route::post('/', [FeedbackController::class, 'send']);
+    Route::post('/', [FeedbackController::class, 'send'])
+        ->name('send');
+
+    Route::get('/', [FeedbackController::class, 'getBranch'])
+        ->name('get');
 });

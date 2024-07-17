@@ -3,7 +3,9 @@
 namespace App\Modules\Tool\Repositories;
 
 use App\Modules\Tool\Contracts\Feedback\FeedbackRepositoryContract;
-use App\Modules\Tool\Dto\SendFeedBackDto;
+use App\Modules\Tool\Dto\FeedBack\BranchDto;
+use App\Modules\Tool\Dto\FeedBack\SendFeedBackDto;
+use App\Modules\Tool\Models\branch\Branch;
 use App\Modules\Tool\Models\Feedback\Feedback;
 
 class FeedbackRepository implements FeedbackRepositoryContract
@@ -16,5 +18,18 @@ class FeedbackRepository implements FeedbackRepositoryContract
                 'phone' => $feedbackDto->phone,
                 'text' => $feedbackDto->text,
             ]);
+    }
+
+    /**
+     * @return array<BranchDto>
+     */
+    public function getBranchs(): array
+    {
+        return Branch::query()
+            ->get()
+            ->map(function (Branch $branch) {
+                return $branch->toDto();
+            })
+            ->toArray();
     }
 }

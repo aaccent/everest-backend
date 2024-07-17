@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Tool\Dto;
+namespace App\Modules\Tool\Dto\FeedBack;
 
 class SendFeedBackDto
 {

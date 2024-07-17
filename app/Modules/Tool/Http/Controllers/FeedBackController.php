@@ -4,7 +4,7 @@ namespace App\Modules\Tool\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Tool\Contracts\Feedback\FeedbackServiceContract;
-use App\Modules\Tool\Dto\SendFeedBackDto;
+use App\Modules\Tool\Dto\FeedBack\SendFeedBackDto;
 use App\Modules\Tool\Http\Requests\SendFeedBackRequest;
 use Illuminate\Http\JsonResponse;
 
@@ -28,5 +28,13 @@ class FeedBackController extends Controller
         return $this->successResponse(
             message: 'Заявка отправлена'
         );
+    }
+
+    public function getBranch(): JsonResponse
+    {
+        $response = $this->feedbackService->getBranchs();
+
+//        TODO: сделать Resource
+        return $this->successResponse($response);
     }
 }
