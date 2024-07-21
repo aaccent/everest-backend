@@ -6,6 +6,7 @@ use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ class Category extends Model
     protected $table = 'catalog.categories';
 
     protected $casts = [
-      'type_id' => ObjectTypeEnum::class,
+        'type_id' => ObjectTypeEnum::class,
     ];
 
     protected $fillable = [
@@ -53,6 +54,7 @@ class Category extends Model
             seoTitle: $this->seo_title,
             seoDescription: $this->seo_description,
             typeId: $this->type_id,
+            count: CatalogHelper::getCountCategories($this->id),
         );
     }
 }

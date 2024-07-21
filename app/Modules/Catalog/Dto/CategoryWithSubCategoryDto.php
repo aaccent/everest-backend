@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Dto;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use phpDocumentor\Reflection\Types\Integer;
 
 class CategoryWithSubCategoryDto
 {
@@ -14,6 +15,7 @@ class CategoryWithSubCategoryDto
      * @param string|null $seoDescription
      * @param string $seoUrl
      * @param ObjectTypeEnum $typeId
+     * @param int $count
      * @param array $subCategories
      */
     public function __construct(
@@ -23,6 +25,7 @@ class CategoryWithSubCategoryDto
         public string|null    $seoDescription,
         public string         $seoUrl,
         public ObjectTypeEnum $typeId,
+        public int            $count,
         public array          $subCategories,
     )
     {
