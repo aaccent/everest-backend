@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\GetNewBuildingsDto;
@@ -11,6 +12,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
@@ -31,9 +33,6 @@ class CategoryController extends Controller
     #[OA\Get(
         path: '/api/v1/catalog/all-categories',
         description: 'Получение всех категорий с их подкатегориями',
-        security: [
-            ['bearerAuth' => []]
-        ],
         tags: ['Catalog'],
         responses: [
             new OA\Response(
@@ -72,7 +71,7 @@ class CategoryController extends Controller
      */
     #[OA\Post(
         path: '/api/v1/catalog/new-buildings',
-        description: 'Получить все объекты подкатегории "new-building"',
+        description: 'Получить все объекты подкатегории "new-building" включая страницу всех ЖК',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
@@ -82,7 +81,8 @@ class CategoryController extends Controller
                 required: false,
                 schema: new OA\Schema(
                     type: 'string',
-                    default: null
+                    default: null,
+                    enum: ['complexes', 'apartments', 'penthouses']
                 ),
             ),
         ],
@@ -91,20 +91,67 @@ class CategoryController extends Controller
                 response: 200,
                 description: 'Ok',
                 content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            ref: "#/components/schemas/CatalogResource"
+                    examples: [
+                        'NewBuildingComplex' => new OA\Examples(
+                            example: 'NewBuildingComplexResource',
+                            summary: 'Пример ответа для complexes',
+                            value: [
+                                "breadcrumbs" => "string",
+                                "categories" => [
+                                    [
+                                        "id" => 1,
+                                        "name" => "string",
+                                        "code" => "string",
+                                        "mainImg" => "string",
+                                        "description" => "string",
+                                        "developerLogo" => "string",
+                                        "presentationLink" => "string",
+                                        "objectsType" => [
+                                            "id" => 0,
+                                            "name" => "string",
+                                            "minArea" => 0,
+                                            "minPrice" => 0
+                                        ],
+                                    ]
+                                ]
+                            ]
                         ),
-                        new OA\Property(
-                            property: 'message',
-                            type: 'string',
-                            default: 'Успех'
+                        'Catalog' => new OA\Examples(
+                            example: 'CatalogResource',
+                            summary: 'Пример ответа для apartments, penthouses и показать все',
+                            value: [
+                                "breadcrumbs" => "string",
+                                "categories" => [
+                                    [
+                                        "id" => 0,
+                                        "name" => "string",
+                                        "seoTitle" => "string",
+                                        "seoDescription" => "string",
+                                        "seoUrl" => "string",
+                                        "typeId" => 0,
+                                        "subCategories" => []
+                                    ]
+                                ],
+                                "objects" => [
+                                    [
+                                        "id" => 0,
+                                        "title" => "string",
+                                        "name" => "string",
+                                        "minArea" => 40,
+                                        "typeObject" => "string",
+                                        "description" => "string",
+                                        "price" => 0,
+                                        "priceDiscount" => 0,
+                                        "userId" => 0,
+                                        "mainImagePath" => "string"
+                                    ]
+                                ]
+                            ]
                         ),
                     ],
-                )
-            )
-        ]
+                ),
+            ),
+        ],
     )]
     public function getNewBuildings(CatalogRequest $request): JsonResponse
     {
@@ -115,40 +162,28 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
+        $isComplexes = in_array('complexes', $pathParts);
+
         $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
         ));
 
         $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
 
+
+        if ($isComplexes) {
+            $dataComplexes = new CatalogComplexesDto(
+                breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
+                categories: $categories,
+            );
+
+            return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
+        }
+
         $data = new CatalogDto(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
-            objectList: $objects,
-            categories: $categories
-        );
-
-        return $this->successResponse(new CatalogResource($data));
-    }
-
-    public function getNewBuildingsComplexes(CatalogRequest $request): JsonResponse
-    {
-        $path = $request->get('chainUrl');
-
-        $pathParts = explode('/', ltrim(
-            string: $path,
-            characters: '/'
-        ));
-
-        $objects = $this->catalogService->getNewBuildingsComplexes(new GetNewBuildingsDto(
-            pathParts: $pathParts,
-        ));
-
-        $categories = $this->catalogService->getCategoriesByPathComplex($pathParts);
-
-        $data = new CatalogDto(
-            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts), //универсальный метод получения
-            objectList: $objects,
-            categories: $categories
+            objectList: $isComplexes ? [] : $objects,
+            categories: $categories,
         );
 
         return $this->successResponse(new CatalogResource($data));

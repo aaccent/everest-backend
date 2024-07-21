@@ -6,13 +6,14 @@ use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
+use App\Modules\Catalog\Dto\NewBuildingDto;
+use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
-use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -67,6 +68,21 @@ class CategoryRepository implements CategoryRepositoryContract
         return $this->getAllIds($categories);
     }
 
+    public function getNewBuildingCatalog(array $pathParts): array
+    {
+        $categories = Category::query()
+            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                $query->get();
+            })
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
+                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
+            })
+            ->get();
+
+        return $this->getAllIds($categories);
+    }
+
     public function getObjectCategories(array $ids): array
     {
         return ObjectCategory::query()
@@ -93,85 +109,93 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
     }
 
-    public function getNewBuildingCatalogComplexesCategory(array $pathParts): array
-    {
-        $categories = Category::query()
-            ->where('seo_url', 'complexes')
-            ->get()
-            ->pluck('id')
-            ->toArray();
-
-        if (empty($categories)) {
-            return [];
-        }
-
-        $newBuildingQuery = NewBuilding::query()
-            ->whereIn('category_id', $categories);
-
-        if (isset($pathParts[0])) {
-            if ($pathParts[0] === '') {
-                $newBuildingQuery->get();
-            } else {
-                $newBuildingQuery->where('code', $pathParts[1] ?? $pathParts[0]);
-            }
-        }
-
-        return $newBuildingQuery->get()->pluck('id')->toArray();
-    }
-
-    public function getCategoriesComplex(array $pathParts)
-    {
-        $categories = Category::query()
-            ->where('seo_url', 'complexes')
-            ->get()
-            ->pluck('id')
-            ->toArray();
-
-        if (empty($categories)) {
-            return [];
-        }
-
-        return NewBuilding::query()
-            ->whereIn('category_id', $categories)
-            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
-                $query->get();
-            })
-            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
-                $queryPart->where('code', $pathParts[1] ?? $pathParts[0]);
-            })
-            ->get()
-            ->toArray();
-    }
-
     /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
     public function getCategoriesNewBuildings(array $pathParts): array
     {
-        return Category::query()
+        if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
+            return $this->getComplexes();
+        }
+
+        return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts);
+    }
+
+    private function getCategoriesWithSubCategoriesNewBuilding(array $pathParts): array
+    {
+        $query = Category::query()
             ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
-            ->whereNull('parent_id')
-            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
-                return $query->get();
-            })
-            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($query) use ($pathParts) {
-                return $query->where('seo_url', $pathParts[1] ?? $pathParts[0])->get();
-            })
-            ->map(function (Category $category) {
-                return new CategoryWithSubCategoryDto(
-                    id: $category->id,
-                    name: $category->name,
-                    seoTitle: $category->seo_title,
-                    seoDescription: $category->seo_description,
-                    seoUrl: $category->seo_url,
-                    typeId: $category->type_id,
-                    subCategories: $category->children->map(function (Category $category) {
-                        return $category->toDto();
-                    })->toArray()
+            ->whereNull('parent_id');
+
+        if (isset($pathParts[0])) {
+            if ($pathParts[0] === '') {
+                $categories = $query->get();
+            } else {
+                $categories = $query->where('seo_url', $pathParts[1] ?? $pathParts[0])->get();
+            }
+        } else {
+            $categories = $query->get();
+        }
+
+        return $categories->map(function (Category $category) {
+            return new CategoryWithSubCategoryDto(
+                id: $category->id,
+                name: $category->name,
+                seoTitle: $category->seo_title,
+                seoDescription: $category->seo_description,
+                seoUrl: $category->seo_url,
+                typeId: $category->type_id,
+                subCategories: $category->children->map(function (Category $category) {
+                    return $category->toDto();
+                })->toArray()
+            );
+        })->toArray();
+    }
+
+    private function getComplexes(): array
+    {
+        $category = Category::query()
+            ->where('seo_url', 'complexes')
+            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
+            ->first();
+
+        if (!$category) {
+            return [];
+        }
+
+        $newBuildings = NewBuilding::query()
+            ->where('category_id', $category->id)
+            ->with(['objects'])
+            ->get();
+
+        return $newBuildings->map(function ($newBuilding) {
+            $objects = $newBuilding->objects->map(function ($object) {
+                return new ObjectDto(
+                    id: $object->id,
+                    title: $object->title,
+                    name: $object->name,
+                    min_area: $object->min_area,
+                    typeObject: $object->type_object,
+                    description: $object->description,
+                    price: $object->price,
+                    priceDiscount: $object->price_discount,
+                    userId: null,
+                    mainImagePath: $object->main_img_path
                 );
-            })
-            ->toArray();
+            })->toArray();
+
+            return new NewBuildingDto(
+                id: $newBuilding->id,
+                name: $newBuilding->name,
+                code: $newBuilding->code,
+                main_img: $newBuilding->main_img,
+                description: $newBuilding->description,
+                developer_logo: $newBuilding->developer_logo,
+                presentation_link: $newBuilding->presentation_link,
+                objects: $objects
+            );
+        })->toArray();
     }
 
     /**
@@ -221,20 +245,7 @@ class CategoryRepository implements CategoryRepositoryContract
         return $ids;
     }
 
-    public function getNewBuildingCatalog(array $pathParts): array
-    {
-        $categories = Category::query()
-            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
-            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
-                $query->get();
-            })
-            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
-                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
-            })
-            ->get();
 
-        return $this->getAllIds($categories);
-    }
 
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto
     {

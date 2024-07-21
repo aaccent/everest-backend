@@ -12,9 +12,10 @@ class CategoryResource extends JsonResource
         schema: 'CategoryResource',
         properties: [
             new OA\Property(property: 'id', type: 'integer'),
-            new OA\Property(property: 'iconUrl', type: 'string'),
+            new OA\Property(property: 'iconPath', type: 'string'),
             new OA\Property(property: 'name', type: 'string'),
-            new OA\Property(property: 'seoUrl', type: 'string'),
+            new OA\Property(property: 'code', type: 'string'),
+            new OA\Property(property: 'count', type: 'integer'),
         ],
         type: 'object'
     )]
