@@ -63,41 +63,49 @@ class NewBuildingSeeder extends Seeder
 
         foreach ($newBuildings as $buildingData) {
             $building = NewBuilding::create($buildingData);
-            $this->createObjects($building);
+            $this->createObjects($building, $buildingData['name']);
         }
 
     }
 
-    private function createObjects($building): void
+    private function createObjects($building, $buildingName): void
     {
         $objects = [
             [
-                'title' => 'Квартира 1 однокомнатная ЖК',
-                'description' => 'Описание этой квартиры 1 комнатной ЖК',
+                'title' => 'Квартира 1 однокомнатная в ' . $buildingName,
+                'name' => '1 - комнатные',
+                'min_area' => 40,
+                'description' => 'Описание этой квартиры 1 комнатной в ' . $buildingName,
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-dvyxcomnatnya'
             ],
             [
-                'title' => 'Квартира 2 однокомнатная ЖК',
-                'description' => 'Описание этой квартиры 2 комнатной ЖК',
+                'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
+                'name' => '2 - комнатные',
+                'min_area' => 55,
+                'description' => 'Описание этой квартиры 2 комнатной в ' . $buildingName,
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
             ],
             [
-                'title' => 'Квартира 3 однокомнатная ЖК',
-                'description' => 'Описание этой квартиры 3 комнатной ЖК',
+                'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
+                'name' => '3 - комнатные',
+                'min_area' => 70,
+                'description' => 'Описание этой квартиры 3 комнатной в ' . $buildingName,
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/room.png'
             ],
             [
-                'title' => 'Квартира студия ЖК',
-                'description' => 'Описание квартиры студии ЖК',
+                'title' => 'Квартира студия ЖК в ' . $buildingName,
+                'name' => 'Студии',
+                'min_area' => 20,
+                'description' => 'Описание квартиры студии в ' . $buildingName,
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,

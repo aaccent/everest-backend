@@ -15,9 +15,6 @@ Route::group([
     Route::post('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
-    Route::post('/new-buildings/complexes', [CategoryController::class, 'getNewBuildingsComplexes'])
-        ->name('get-new-building-complexes');
-
     Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-secondary-housing');
 });

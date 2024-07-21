@@ -20,6 +20,8 @@ class ObjectModel extends Model
 
     protected $fillable = [
         'title',
+        'name',
+        'min_area',
         'type_object',
         'description',
         'price',
@@ -69,6 +71,8 @@ class ObjectModel extends Model
         return new ObjectDto(
             id: $this->id,
             title: $this->title,
+            name: $this->name,
+            min_area: $this->min_area,
             typeObject: $this->type_object,
             description: $this->description,
             price: $this->price,
