@@ -5,9 +5,11 @@ namespace App\Modules\Catalog;
 use App\Helpers\FileHelper;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
 use App\Modules\Catalog\Repositories\CategoryRepository;
+use App\Modules\Catalog\Repositories\NewBuilding\NewBuildingRepository;
 use App\Modules\Catalog\Repositories\ObjectRepository;
 use App\Modules\Catalog\Repositories\TypeRepository;
 use App\Modules\Catalog\Services\CatalogService;
@@ -23,6 +25,8 @@ class CatalogServiceProvider extends ServiceProvider
         $this->app->bind(ObjectRepositoryContract::class, ObjectRepository::class);
 
         $this->app->bind(TypeRepositoryContract::class, TypeRepository::class);
+
+        $this->app->bind(NewBuildingRepositoryContract::class, NewBuildingRepository::class);
     }
 
     public function boot(): void
