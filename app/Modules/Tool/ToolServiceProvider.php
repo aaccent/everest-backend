@@ -13,12 +13,13 @@ class ToolServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(abstract: FeedbackService::class, concrete: FeedbackServiceContract::class);
-        $this->app->bind(abstract: FeedbackRepository::class, concrete: FeedbackRepositoryContract::class);
+        $this->app->bind(abstract: FeedbackServiceContract::class, concrete: FeedbackService::class);
+        $this->app->bind(abstract: FeedbackRepositoryContract::class, concrete: FeedbackRepository::class);
     }
 
     public function boot(): void
     {
+        $this->loadRoutesFrom(path:__DIR__. '/routes.php');
         $this->loadMigrationsFrom(FileHelper::getMigrationPaths(dir: __DIR__ . '/database/migrations'));
     }
 }
