@@ -24,6 +24,8 @@ return new class extends Migration
             $table->string('description');
             $table->string('developer_logo')->nullable()->comment('Лого застройщика');
             $table->string('presentation_link')->nullable()->comment('Ссылка на презентацию ЖК (файл pdf)');
+            $table->boolean('on_home_page')
+                ->default(false);
             $table->timestamps();
         });
     }
