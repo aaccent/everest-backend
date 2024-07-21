@@ -16,6 +16,10 @@ return new class extends Migration
 
             $table->string('title');
 
+            $table->string('name')->nullable()->comment('добавлено поле для вывода в typeObjects ЖК временно');
+
+            $table->decimal('min_area')->nullable()->comment('добавлено поле для вывода в typeObjects ЖК временно');
+
             $table->string('type_object');
 
             $table->string('description');

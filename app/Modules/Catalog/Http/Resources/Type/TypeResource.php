@@ -13,11 +13,11 @@ class TypeResource extends JsonResource
         schema: 'TypeResource',
         properties: [
             new OA\Property(property: 'id', type: 'integer'),
-            new OA\Property(property: 'iconUrl',  type: 'string'),
-            new OA\Property(property: 'title', type: 'string'),
-            new OA\Property(property: 'seoUrl', type: 'string'),
+            new OA\Property(property: 'iconPath',  type: 'string'),
+            new OA\Property(property: 'name', type: 'string'),
+            new OA\Property(property: 'code', type: 'string'),
             new OA\Property(
-                property: 'subCategories',
+                property: 'subCategoryList',
                 type: 'array',
                 items: new OA\Items(ref: '#/components/schemas/CategoryResource')
             )

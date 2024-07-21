@@ -20,6 +20,14 @@ class CatalogResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
+                property: 'categories',
+                description: 'Категории',
+                type: 'array',
+                items: new OA\Items(
+                    ref: "#/components/schemas/ObjectResource"
+                ),
+            ),
+            new OA\Property(
                 property: 'objects',
                 description: 'Объекты',
                 type: 'array',
