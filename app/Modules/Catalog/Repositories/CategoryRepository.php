@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -42,7 +43,8 @@ class CategoryRepository implements CategoryRepositoryContract
                         code: $category['seo_url'],
                         seoTitle: $category['seo_title'] ?? null,
                         seoDescription: $category['seo_description'] ?? null,
-                        typeId: $category['type_id']
+                        typeId: $category['type_id'],
+                        count:CatalogHelper::getCountCategories($category['id']),
                     );
                 })->toArray()
             );
@@ -146,9 +148,10 @@ class CategoryRepository implements CategoryRepositoryContract
                 seoDescription: $category->seo_description,
                 seoUrl: $category->seo_url,
                 typeId: $category->type_id,
+                count: CatalogHelper::getCountCategories($category->id),
                 subCategories: $category->children->map(function (Category $category) {
                     return $category->toDto();
-                })->toArray()
+                })->toArray(),
             );
         })->toArray();
     }
@@ -222,6 +225,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     seoDescription: $category->seo_description,
                     seoUrl: $category->seo_url,
                     typeId: $category->type_id,
+                    count: CatalogHelper::getCountCategories($category->id),
                     subCategories: $category->children->map(function (Category $category) {
                         return $category->toDto();
                     })->toArray()

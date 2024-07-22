@@ -11,10 +11,11 @@ class CategoryDto
      * @param int $id
      * @param string|null $iconPath
      * @param string $name
+     * @param string $code
      * @param string|null $seoTitle
      * @param string|null $seoDescription
-     * @param string $code
      * @param ObjectTypeEnum $typeId
+     * @param int $count
      */
     public function __construct(
         public int            $id,
@@ -24,6 +25,7 @@ class CategoryDto
         public string|null    $seoTitle,
         public string|null    $seoDescription,
         public ObjectTypeEnum $typeId,
+        public int            $count
     )
     {
     }

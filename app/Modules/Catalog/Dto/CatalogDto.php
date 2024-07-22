@@ -12,8 +12,8 @@ class CatalogDto
      */
     public function __construct(
         public array $breadcrumbs,
-        public array  $objectList,
-        public array  $categories = [],
+        public array $objectList,
+        public array $categories = [],
     )
     {
     }
