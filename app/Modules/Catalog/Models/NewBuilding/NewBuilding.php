@@ -44,7 +44,10 @@ class NewBuilding extends Model
             description: $this->description,
             developer_logo: $this->developer_logo,
             presentation_link: $this->presentation_link,
-            objects: []
+            objects: $this->objects->map(function (ObjectModel $object) {
+                return $object->toDto();
+            })->toArray()
+
         );
     }
 }
