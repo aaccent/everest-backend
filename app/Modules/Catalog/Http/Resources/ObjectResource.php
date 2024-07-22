@@ -26,6 +26,18 @@ class ObjectResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
+                property: 'name',
+                description: 'Имя (если есть)',
+                type: 'string',
+                nullable: true,
+            ),
+            new OA\Property(
+                property: 'minArea',
+                description: 'Минимальная площадь (если есть)',
+                type: 'integer',
+                nullable: true,
+            ),
+            new OA\Property(
                 property: 'typeObject',
                 description: 'Тип объекта',
                 type: 'string',
@@ -66,6 +78,8 @@ class ObjectResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
+            'name' => $this->name,
+            'minArea' => $this->min_area,
             'typeObject' => $this->typeObject->getStringValue(),
             'description' => $this->description,
             'price' => $this->price,

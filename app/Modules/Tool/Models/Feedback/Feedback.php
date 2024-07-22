@@ -10,4 +10,10 @@ class Feedback extends Model
     use HasFactory;
 
     protected $table = 'tool.feedback';
+
+    protected $fillable = [
+        'name',
+        'phone',
+        'text'
+    ];
 }

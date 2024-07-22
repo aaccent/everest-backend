@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Models\NewBuilding;
 
+use App\Modules\Catalog\Dto\NewBuildingDto;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -19,7 +20,8 @@ class NewBuilding extends Model
         'main_img',
         'developer_logo',
         'presentation_link',
-        'type_id'
+        'type_id',
+        'on_home_page',
     ];
 
     public function newBuildingLists(): HasMany
@@ -30,5 +32,19 @@ class NewBuilding extends Model
     public function objects(): BelongsToMany
     {
         return $this->belongsToMany(ObjectModel::class, 'catalog.new_building_list', 'new_building_id', 'object_id');
+    }
+
+    public function toDto(): NewBuildingDto
+    {
+        return new NewBuildingDto(
+            id: $this->id,
+            name: $this->name,
+            code: $this->code,
+            main_img: $this->main_img,
+            description: $this->description,
+            developer_logo: $this->developer_logo,
+            presentation_link: $this->presentation_link,
+            objects: []
+        );
     }
 }

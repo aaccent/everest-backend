@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Modules\Catalog\Repositories\NewBuilding;
+
+use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Dto\NewBuildingDto;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+
+class NewBuildingRepository implements NewBuildingRepositoryContract
+{
+    /**
+     * @return array<NewBuildingDto>
+     */
+    public function getToMainPage(): array
+    {
+        return NewBuilding::query()
+            ->where('on_home_page', true)
+            ->limit(5)
+            ->get()
+            ->map(function (NewBuilding $newBuilding) {
+                return $newBuilding->toDto();
+            })
+            ->toArray();
+    }
+}

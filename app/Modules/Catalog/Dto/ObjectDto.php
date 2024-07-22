@@ -9,6 +9,8 @@ class ObjectDto
     public function __construct(
         public int            $id,
         public string         $title,
+        public string|null    $name,
+        public int|null    $min_area,
         public ObjectTypeEnum $typeObject,
         public string         $description,
         public int            $price,
