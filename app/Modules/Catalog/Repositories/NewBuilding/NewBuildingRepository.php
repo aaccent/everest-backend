@@ -16,6 +16,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
         return NewBuilding::query()
             ->where('on_home_page', true)
             ->limit(5)
+            ->with(['objects'])
             ->get()
             ->map(function (NewBuilding $newBuilding) {
                 return $newBuilding->toDto();

@@ -28,6 +28,31 @@ class NewBuildingMainPageResource extends JsonResource
                 description: 'Код новостройки',
                 type: 'string',
             ),
+            new OA\Property(
+                property: 'mainImg',
+                description: 'Главное изображение',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'description',
+                description: 'Описание',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'developerLogo',
+                description: 'Логотип застройщика',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'presentationLink',
+                description: 'Ссылка на презентацию',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'objectsType',
+                type: 'array',
+                items: new OA\Items(ref: '#/components/schemas/NewBuildingObjectTypeResource')
+            )
         ]
     )]
     public function toArray(Request $request): array
@@ -42,6 +67,7 @@ class NewBuildingMainPageResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => $this->developer_logo,
             'presentationLink' => $this->presentation_link,
+            'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
         ];
     }
 }
