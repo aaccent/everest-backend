@@ -3,12 +3,11 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
-use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
-use App\Modules\Catalog\Dto\NewBuildingDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
-use App\Modules\Catalog\Dto\TypeDto;
+use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\Category\Category;
@@ -35,6 +34,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 seoTitle: $type['seo_url'],
                 seoDescription: $type['seo_description'],
                 seoKeywords: $type['seo_keywords'],
+                seoUrl: $type['seo_url'],
                 categories: $type['categories']->map(function ($category) {
                     return new CategoryDto(
                         id: $category['id'],
@@ -46,7 +46,7 @@ class CategoryRepository implements CategoryRepositoryContract
                         typeId: $category['type_id'],
                         count:CatalogHelper::getCountCategories($category['id']),
                     );
-                })->toArray()
+                })->toArray(),
             );
         })->toArray();
     }
@@ -184,7 +184,8 @@ class CategoryRepository implements CategoryRepositoryContract
                     price: $object->price,
                     priceDiscount: $object->price_discount,
                     userId: null,
-                    mainImagePath: $object->main_img_path
+                    mainImagePath: $object->main_img_path,
+                    createdAt: $this->created_at
                 );
             })->toArray();
 

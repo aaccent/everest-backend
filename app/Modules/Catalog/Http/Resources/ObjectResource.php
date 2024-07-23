@@ -86,6 +86,7 @@ class ObjectResource extends JsonResource
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
             'mainImagePath' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath) : null,
+            'createAt' => $this->createdAt
         ];
     }
 }

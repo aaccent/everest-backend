@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalog\Models\NewBuilding;
 
-use App\Modules\Catalog\Dto\NewBuildingDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;

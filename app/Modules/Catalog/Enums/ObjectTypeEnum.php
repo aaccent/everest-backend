@@ -11,7 +11,7 @@ enum ObjectTypeEnum: int
     {
         return match ($this) {
             self::NEW_BUILDING => 'new-building',
-            self::SECONDARY => 'secondary',
+            self::SECONDARY => 'secondary-housing',
         };
     }
 }

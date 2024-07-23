@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalog\Contracts\Type;
 
-use App\Modules\Catalog\Dto\TypeDto;
+use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 
 interface TypeRepositoryContract
