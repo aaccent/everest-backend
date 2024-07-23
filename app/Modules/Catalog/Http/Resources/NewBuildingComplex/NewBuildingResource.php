@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 class NewBuildingResource extends JsonResource
@@ -43,10 +44,10 @@ class NewBuildingResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'code' => $this->code,
-            'mainImg' => $this->main_img,
+            'mainImg' => !is_null($this->main_img) ? Storage::disk('s3')->url($this->main_img) : null,
             'description' => $this->description,
-            'developerLogo' => $this->developer_logo,
-            'presentationLink' => $this->presentation_link,
+            'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
+            'presentationLink' => !is_null($this->presentation_link) ? Storage::disk('s3')->url($this->presentation_link) : null,
             'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
         ];
     }
