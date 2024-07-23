@@ -25,6 +25,9 @@ Route::group([
 ], function () {
     Route::get('/get-new-buildings', [ContentController::class, 'getNewBuildings'])
         ->name('get-new-buildings');
+
+    Route::get('/new-objects', [ContentController::class, 'getNewObjects'])
+        ->name('get-new-objects');
 });
 
 

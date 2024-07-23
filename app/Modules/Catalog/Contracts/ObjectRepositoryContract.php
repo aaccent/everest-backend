@@ -11,4 +11,9 @@ interface ObjectRepositoryContract
      * @return array<ObjectDto>
      */
     public function getByIds(array $ids): array;
+
+    /**
+     * @return array<ObjectDto>
+     */
+    public function getNewObjects(): array;
 }

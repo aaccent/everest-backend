@@ -36,6 +36,9 @@ return new class extends Migration
             $table->string('main_img_path')
                 ->nullable();
 
+            $table->boolean('on_home_page')
+                ->default(false);
+
             $table->timestamps();
         });
     }
