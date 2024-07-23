@@ -16,6 +16,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
@@ -44,7 +45,7 @@ class CategoryRepository implements CategoryRepositoryContract
                         seoTitle: $category['seo_title'] ?? null,
                         seoDescription: $category['seo_description'] ?? null,
                         typeId: $category['type_id'],
-                        count:CatalogHelper::getCountCategories($category['id']),
+                        count: CatalogHelper::getCountCategories($category['id']),
                     );
                 })->toArray()
             );
@@ -250,7 +251,6 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
 
-
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto
     {
         $category = Category::query()
@@ -270,5 +270,46 @@ class CategoryRepository implements CategoryRepositoryContract
         return Category::query()
             ->where('type_id', $categoryId)
             ->count();
+    }
+
+    public function getCategoriesAllSale(): array
+    {
+        $query1 = Category::query()
+            ->join('catalog.object_category as oc', 'catalog.categories.id', '=', 'oc.category_id')
+            ->join('catalog.objects as o', 'oc.object_id', '=', 'o.id')
+            ->where('o.deal_type', 'sale')
+            ->select('catalog.categories.*')
+            ->distinct();
+
+        $query2 = Category::query()
+            ->join('catalog.new_buildings as nb', 'catalog.categories.id', '=', 'nb.category_id')
+            ->join('catalog.new_building_list as nbl', 'nb.id', '=', 'nbl.new_building_id')
+            ->join('catalog.objects as o', 'nbl.object_id', '=', 'o.id')
+            ->where('o.deal_type', 'sale')
+            ->select('catalog.categories.*')
+            ->distinct();
+
+        $categories = $query1->union($query2)->get();
+
+        return $categories->map(function (Category $category) {
+            return $category->toDto();
+        })->toArray();
+    }
+
+    public function getCategoriesAllRent(): array
+    {
+        $query = Category::query()
+            ->join('catalog.object_category as oc', 'catalog.categories.id', '=', 'oc.category_id')
+            ->join('catalog.objects as o', 'oc.object_id', '=', 'o.id')
+            ->where('o.deal_type', 'rent');
+
+        $query->select('catalog.categories.*')
+            ->distinct();
+
+        $categories = $query->get();
+
+        return $categories->map(function (Category $category) {
+            return $category->toDto();
+        })->toArray();
     }
 }

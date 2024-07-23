@@ -28,4 +28,8 @@ interface CategoryRepositoryContract
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto;
 
     public function getCountCategories(int $categoryId): int;
+
+    public function getCategoriesAllSale() : array;
+
+    public function getCategoriesAllRent() : array;
 }

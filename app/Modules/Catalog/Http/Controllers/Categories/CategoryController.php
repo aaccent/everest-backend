@@ -12,8 +12,10 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -187,6 +189,21 @@ class CategoryController extends Controller
         );
 
         return $this->successResponse(new CatalogResource($data));
+    }
+
+    public function getCategoriesSale(): JsonResponse
+    {
+        $categories = $this->catalogService->getCategoryCatalogSales();
+
+        return $this->successResponse(CategoryResource::collection($categories));
+
+    }
+
+    public function getCategoriesRent(): JsonResponse
+    {
+        $categories = $this->catalogService->getCategoryCatalogRent();
+
+        return $this->successResponse(CategoryResource::collection($categories));
     }
 
     #[OA\Get(

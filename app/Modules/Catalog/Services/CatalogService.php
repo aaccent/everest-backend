@@ -89,4 +89,14 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->catalogRepository->getCategories($pathParts);
     }
+
+    public function getCategoryCatalogSales(): array
+    {
+        return $this->catalogRepository->getCategoriesAllSale();
+    }
+
+    public function getCategoryCatalogRent(): array
+    {
+        return $this->catalogRepository->getCategoriesAllRent();
+    }
 }

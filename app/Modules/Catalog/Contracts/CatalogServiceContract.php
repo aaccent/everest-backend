@@ -39,4 +39,8 @@ interface CatalogServiceContract
      */
     public function getCategoriesByPath(array $pathParts): array;
 
+    public function getCategoryCatalogSales(): array;
+
+    public function getCategoryCatalogRent(): array;
+
 }
