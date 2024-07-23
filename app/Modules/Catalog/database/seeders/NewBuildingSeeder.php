@@ -38,6 +38,7 @@ class NewBuildingSeeder extends Seeder
                 'developer_logo' => 'path_to_logo_1.jpg',
                 'presentation_link' => 'path_to_presentation_1.pdf',
                 'category_id' => $categoryComplex->id,
+                'on_home_page' => true,
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ДВА',
@@ -48,6 +49,7 @@ class NewBuildingSeeder extends Seeder
                 'developer_logo' => 'path_to_logo_2.jpg',
                 'presentation_link' => 'path_to_presentation_2.pdf',
                 'category_id' => $categoryComplex->id,
+                'on_home_page' => true,
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
@@ -58,6 +60,7 @@ class NewBuildingSeeder extends Seeder
                 'developer_logo' => 'path_to_logo_3.jpg',
                 'presentation_link' => 'path_to_presentation_3.pdf',
                 'category_id' => $categoryComplex->id,
+                'on_home_page' => false,
             ]
         ];
 
