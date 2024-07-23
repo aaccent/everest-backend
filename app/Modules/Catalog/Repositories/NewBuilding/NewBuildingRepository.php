@@ -17,6 +17,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->where('on_home_page', true)
             ->limit(5)
             ->with(['objects'])
+            ->orderByDesc('created_at')
             ->get()
             ->map(function (NewBuilding $newBuilding) {
                 return $newBuilding->toDto();
