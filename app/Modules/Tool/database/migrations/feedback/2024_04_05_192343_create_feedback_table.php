@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->string('name');
             $table->string('phone');
             $table->text('text');
+            $table->string('time');
             $table->timestamps();
         });
     }

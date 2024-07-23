@@ -25,7 +25,7 @@ class SendFeedBackRequest extends FormRequest
                 type: 'string',
             ),
             new OA\Property(
-                property: 'text',
+                property: 'time',
                 description: 'текст',
                 type: 'string',
             ),
@@ -36,7 +36,7 @@ class SendFeedBackRequest extends FormRequest
         return [
             'name' => ['required'],
             'phone' => ['required'],
-            'text' => ['required'],
+            'time' => ['required'],
         ];
     }
 }

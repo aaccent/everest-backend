@@ -51,7 +51,7 @@ class FeedBackController extends Controller
         $this->feedbackService->send(new SendFeedBackDto(
                 name: $request->string('name'),
                 phone: $request->string('phone'),
-                text: $request->string('text'),
+                time: $request->string('time'),
             )
         );
 
@@ -81,11 +81,11 @@ class FeedBackController extends Controller
                                     ),
                                     new OA\Property(
                                         property: 'latitude',
-                                        type: 'string',
+                                        type: 'float',
                                     ),
                                     new OA\Property(
                                         property: 'longitude',
-                                        type: 'boolean',
+                                        type: 'float',
                                     ),
                                 ]
                             )

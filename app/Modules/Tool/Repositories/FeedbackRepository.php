@@ -7,6 +7,7 @@ use App\Modules\Tool\Dto\FeedBack\BranchDto;
 use App\Modules\Tool\Dto\FeedBack\SendFeedBackDto;
 use App\Modules\Tool\Models\branch\Branch;
 use App\Modules\Tool\Models\Feedback\Feedback;
+use Carbon\Carbon;
 
 class FeedbackRepository implements FeedbackRepositoryContract
 {
@@ -16,7 +17,7 @@ class FeedbackRepository implements FeedbackRepositoryContract
             ->create([
                 'name' => $feedbackDto->name,
                 'phone' => $feedbackDto->phone,
-                'text' => $feedbackDto->text,
+                'time' => Carbon::make($feedbackDto->time),
             ]);
     }
 
