@@ -36,9 +36,9 @@ return new class extends Migration
             $table->string('main_img_path')
                 ->nullable();
 
-            $table->enum('deal_type', ['sale', 'rent'])->default('sale');
+            $table->enum('deal_type', ['sale', 'rent'])->default('sale')->comment('аренда/продажа');
 
-            $table->boolean('short_term_rent')->default(false);
+            $table->boolean('short_term_rent')->default(false)->comment('признак сдачи посуточно');
 
             $table->timestamps();
         });

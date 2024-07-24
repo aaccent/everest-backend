@@ -32,4 +32,6 @@ interface CategoryRepositoryContract
     public function getCategoriesAllSale() : array;
 
     public function getCategoriesAllRent() : array;
+
+    public function getCategoriesByDealTypeShortTermRent(): array;
 }

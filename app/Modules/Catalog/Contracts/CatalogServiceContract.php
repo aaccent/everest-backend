@@ -43,4 +43,6 @@ interface CatalogServiceContract
 
     public function getCategoryCatalogRent(): array;
 
+    public function getCategoryCatalogRentOneDay(): array;
+
 }

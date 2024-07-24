@@ -71,7 +71,7 @@ class CategoryController extends Controller
      * @param CatalogRequest $request
      * @return JsonResponse
      */
-    #[OA\Post(
+    #[OA\Get(
         path: '/api/v1/catalog/new-buildings',
         description: 'Получить все объекты подкатегории "new-building" включая страницу всех ЖК',
         tags: ['Catalog'],
@@ -191,6 +191,37 @@ class CategoryController extends Controller
         return $this->successResponse(new CatalogResource($data));
     }
 
+    /**
+     * Получение всех категорий Каталога Продажа
+     *
+     * @return JsonResponse
+     */
+    #[OA\Get(
+        path: '/api/v1/catalog/categories-sale',
+        description: 'Получение всех категорий Каталога Продажа',
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Success'
+                        )
+                    ],
+                    type: 'object'
+                )
+            )
+        ]
+    )]
     public function getCategoriesSale(): JsonResponse
     {
         $categories = $this->catalogService->getCategoryCatalogSales();
@@ -199,9 +230,78 @@ class CategoryController extends Controller
 
     }
 
+    /**
+     * Получение всех категорий Каталога Аренда
+     *
+     * @return JsonResponse
+     */
+    #[OA\Get(
+        path: '/api/v1/catalog/categories-rent',
+        description: 'Получение всех категорий Каталога Аренда',
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Success'
+                        )
+                    ],
+                    type: 'object'
+                )
+            )
+        ]
+    )]
     public function getCategoriesRent(): JsonResponse
     {
         $categories = $this->catalogService->getCategoryCatalogRent();
+
+        return $this->successResponse(CategoryResource::collection($categories));
+    }
+
+    /**
+     * Получение всех категорий Каталога Аренда посуточно
+     *
+     * @return JsonResponse
+     */
+    #[OA\Get(
+        path: '/api/v1/catalog/categories-rent-one-day',
+        description: 'Получение всех категорий Каталога Аренда посуточно',
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Success'
+                        )
+                    ],
+                    type: 'object'
+                )
+            )
+        ]
+    )]
+    public function getCategoriesRentOneDayRent(): JsonResponse
+    {
+        $categories = $this->catalogService->getCategoryCatalogRentOneDay();
 
         return $this->successResponse(CategoryResource::collection($categories));
     }
