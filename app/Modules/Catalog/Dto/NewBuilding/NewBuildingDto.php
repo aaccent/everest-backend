@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Catalog\Dto;
+namespace App\Modules\Catalog\Dto\NewBuilding;
 
 class NewBuildingDto
 {

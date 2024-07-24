@@ -3,11 +3,9 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
-use App\Modules\Catalog\Dto\TypeDto;
-use App\Modules\Catalog\Dto\TypeWithCategoriesDto;
+use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Type\Type;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 
 class TypeRepository implements TypeRepositoryContract

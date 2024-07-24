@@ -2,12 +2,12 @@
 
 namespace App\Modules\Catalog\Services;
 
-use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
-use App\Modules\Catalog\Dto\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 
 class CatalogService implements CatalogServiceContract

@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Helpers;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
+use App\Modules\Catalog\Dto\BreadcrumbDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\System\Helpers\Makeable;
 
@@ -20,14 +21,24 @@ class BreadcrumbHelper
 
         $array = [];
 
+        $type = new BreadcrumbDto(
+            name: $typeTitle->seoTitle,
+            seo: $typeTitle->seoUrl
+        );
+
         if ($path[0] === '') {
-            return [$typeTitle->seoTitle];
+            return [$type];
         }
 
         foreach ($path as $item) {
-            $array[] = $categoryRepository->getByTypeAndId($typeEnum, $item)->seoTitle;
+            $category = $categoryRepository->getByTypeAndId($typeEnum, $item);
+
+            $array[] = new BreadcrumbDto(
+                name: $category->seoTitle,
+                seo: $category->code
+            );
         }
 
-        return [$typeTitle->seoTitle, ...$array];
+        return [$type, ...$array];
     }
 }
