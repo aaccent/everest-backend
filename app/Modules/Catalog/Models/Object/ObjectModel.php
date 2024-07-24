@@ -79,7 +79,8 @@ class ObjectModel extends Model
             price: $this->price,
             priceDiscount: $this->price_discount,
             userId: $this->user_id,
-            mainImagePath: $this->main_img_path
+            mainImagePath: $this->main_img_path,
+            createdAt: $this->created_at
         );
     }
 }

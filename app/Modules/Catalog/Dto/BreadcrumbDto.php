@@ -2,10 +2,11 @@
 
 namespace App\Modules\Catalog\Dto;
 
-class GetNewBuildingsDto
+class BreadcrumbDto
 {
     public function __construct(
-        public array $pathParts
+        public string $name,
+        public string $seo
     )
     {
     }

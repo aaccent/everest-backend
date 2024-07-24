@@ -2,10 +2,10 @@
 
 namespace App\Modules\Catalog\Contracts;
 
-use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\Category2Dto;
+use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
-use App\Modules\Catalog\Dto\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 
 interface CatalogServiceContract
@@ -38,5 +38,11 @@ interface CatalogServiceContract
      * @return array<CategoryWithSubCategoryDto>
      */
     public function getCategoriesByPath(array $pathParts): array;
+
+    public function getCategoryCatalogSales(): array;
+
+    public function getCategoryCatalogRent(): array;
+
+    public function getCategoryCatalogRentOneDay(): array;
 
 }

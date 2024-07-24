@@ -2,12 +2,12 @@
 
 namespace App\Modules\Catalog\Services;
 
-use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
-use App\Modules\Catalog\Dto\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 
 class CatalogService implements CatalogServiceContract
@@ -88,5 +88,29 @@ class CatalogService implements CatalogServiceContract
     public function getCategoriesByPath(array $pathParts): array
     {
         return $this->catalogRepository->getCategories($pathParts);
+    }
+
+    /**
+     * @return array
+     */
+    public function getCategoryCatalogSales(): array
+    {
+        return $this->catalogRepository->getCategoriesAllSale();
+    }
+
+    /**
+     * @return array
+     */
+    public function getCategoryCatalogRent(): array
+    {
+        return $this->catalogRepository->getCategoriesAllRent();
+    }
+
+    /**
+     * @return array
+     */
+    public function getCategoryCatalogRentOneDay(): array
+    {
+        return $this->catalogRepository->getCategoriesByDealTypeShortTermRent();
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalog\Models\Type;
 
-use App\Modules\Catalog\Dto\TypeDto;
+use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,7 +37,8 @@ class Type extends Model
             seoTitle: $this->seo_title,
             seoDescription: $this->seo_description,
             seoKeywords: $this->seo_keywords,
-            categories: (array)$this->categories
+            seoUrl: $this->seo_url,
+            categories: (array)$this->categories,
         );
     }
 }

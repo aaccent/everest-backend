@@ -3,9 +3,13 @@
 namespace App\Modules\Tool\Services;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
-use App\Modules\Catalog\Dto\NewBuildingDto;
+
 use App\Modules\Catalog\Dto\ObjectDto;
+
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 
 class ContentService implements ContentServiceContract

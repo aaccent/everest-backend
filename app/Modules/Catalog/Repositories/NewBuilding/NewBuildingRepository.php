@@ -3,7 +3,7 @@
 namespace App\Modules\Catalog\Repositories\NewBuilding;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
-use App\Modules\Catalog\Dto\NewBuildingDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 
 class NewBuildingRepository implements NewBuildingRepositoryContract

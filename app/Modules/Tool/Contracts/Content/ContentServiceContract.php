@@ -2,8 +2,9 @@
 
 namespace App\Modules\Tool\Contracts\Content;
 
-use App\Modules\Catalog\Dto\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+
 
 interface ContentServiceContract
 {
