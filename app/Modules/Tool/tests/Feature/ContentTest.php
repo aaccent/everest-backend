@@ -12,4 +12,11 @@ class ContentTest extends TestCase
 
         $response->assertOk();
     }
+
+    public function testGetNewObjects(): void
+    {
+        $response = $this->get(route('info.get-new-objects'));
+
+        $response->assertOk();
+    }
 }

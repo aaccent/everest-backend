@@ -32,4 +32,20 @@ class ObjectRepository implements ObjectRepositoryContract
             ->get()
             ->toArray();
     }
+
+    /**
+     * @return array<ObjectDto>
+     */
+    public function getNewObjects(): array
+    {
+        return ObjectModel::query()
+            ->where('on_home_page', true)
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get()
+            ->map(function (ObjectModel $objectModel) {
+                return $objectModel->toDto();
+            })
+            ->toArray();
+    }
 }

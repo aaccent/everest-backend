@@ -28,6 +28,7 @@ class ObjectModel extends Model
         'price_discount',
         'user_id',
         'main_img_path',
+        'on_home_page',
     ];
 
     protected $casts = [
