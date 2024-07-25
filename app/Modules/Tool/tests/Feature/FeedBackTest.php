@@ -19,7 +19,7 @@ class FeedBackTest extends TestCase
         $response = $this->post(route('feedback.send'), [
             'name' => $str,
             'phone' => '2222',
-            'text' => 'ллл'
+            'time' => '11'
         ]);
 
         $response->assertOk();

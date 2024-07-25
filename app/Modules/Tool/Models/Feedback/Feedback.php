@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $name
  * @property string $phone
- * @property string $text
  * @property string $time
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -36,7 +35,6 @@ class Feedback extends Model
     protected $fillable = [
         'name',
         'phone',
-        'text',
         'time'
     ];
 }

@@ -17,7 +17,7 @@ class FeedbackRepository implements FeedbackRepositoryContract
             ->create([
                 'name' => $feedbackDto->name,
                 'phone' => $feedbackDto->phone,
-                'time' => Carbon::make($feedbackDto->time),
+                'time' => $feedbackDto->time,
             ]);
     }
 
