@@ -195,14 +195,14 @@ class CategoryRepository implements CategoryRepositoryContract
                     id: $object->id,
                     title: $object->title,
                     name: $object->name,
-                    min_area: $object->min_area,
+                    minArea: $object->min_area,
                     typeObject: $object->type_object,
                     description: $object->description,
                     price: $object->price,
                     priceDiscount: $object->price_discount,
                     userId: null,
                     mainImagePath: $object->main_img_path,
-                    createdAt: $this->created_at
+                    publicationTime: $object->publication_time
                 );
             })->toArray();
 
@@ -298,7 +298,7 @@ class CategoryRepository implements CategoryRepositoryContract
     public function getCountCategories(int $categoryId): int
     {
         return Category::query()
-            ->where('type_id', $categoryId)
+            ->where('id', $categoryId)
             ->count();
     }
 

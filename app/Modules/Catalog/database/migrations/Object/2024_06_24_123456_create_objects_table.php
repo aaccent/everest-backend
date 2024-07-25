@@ -43,6 +43,8 @@ return new class extends Migration
 
             $table->boolean('short_term_rent')->default(false)->comment('признак сдачи посуточно');
 
+            $table->timestamp('publication_time')
+                ->nullable();
 
             $table->timestamps();
         });

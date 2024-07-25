@@ -2,8 +2,20 @@
 
 namespace App\Modules\Catalog\Dto\NewBuilding;
 
+use App\Modules\Catalog\Dto\ObjectDto;
+
 class NewBuildingDto
 {
+    /**
+     * @param int $id
+     * @param string $name
+     * @param string $code
+     * @param string $main_img
+     * @param string $description
+     * @param string $developer_logo
+     * @param string $presentation_link
+     * @param ObjectDto[] $objects
+     */
     public function __construct(
         public int $id,
         public string $name,
