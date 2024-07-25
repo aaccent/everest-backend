@@ -8,7 +8,7 @@ use OpenApi\Attributes as OA;
 class SendFeedBackRequest extends FormRequest
 {
     /**
-     * @return array<string>
+     * @return array<string, array<string|int>>
      */
     #[OA\Schema(
         schema: 'SendFeedBackRequest',

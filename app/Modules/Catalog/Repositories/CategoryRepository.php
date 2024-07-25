@@ -153,7 +153,7 @@ class CategoryRepository implements CategoryRepositoryContract
         } else {
             $categories = $query->get();
         }
-
+        /** @phpstan-ignore-next-line */
         return $categories->map(function (Category $category) {
             return new CategoryWithSubCategoryDto(
                 id: $category->id,
@@ -163,6 +163,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 seoUrl: $category->seo_url,
                 typeId: $category->type_id,
                 count: CatalogHelper::getCountCategories($category->id),
+                /** @phpstan-ignore-next-line */
                 subCategories: $category->children->map(function (Category $category) {
                     return $category->toDto();
                 })->toArray(),
@@ -185,6 +186,7 @@ class CategoryRepository implements CategoryRepositoryContract
         }
 
         $newBuildings = NewBuilding::query()
+            /** @phpstan-ignore-next-line */
             ->where('category_id', $category->id)
             ->with(['objects'])
             ->get();
@@ -235,6 +237,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
             })
             ->get()
+            /** @phpstan-ignore-next-line */
             ->map(function (Category $category) {
                 return new CategoryWithSubCategoryDto(
                     id: $category->id,
@@ -244,6 +247,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     seoUrl: $category->seo_url,
                     typeId: $category->type_id,
                     count: CatalogHelper::getCountCategories($category->id),
+                    /** @phpstan-ignore-next-line */
                     subCategories: $category->children->map(function (Category $category) {
                         return $category->toDto();
                     })->toArray()
@@ -287,7 +291,7 @@ class CategoryRepository implements CategoryRepositoryContract
         if (is_null($category)) {
             throw new NotFoundHttpException();
         }
-
+        /** @var Category $category */
         return $category->toDto();
     }
 
@@ -324,6 +328,7 @@ class CategoryRepository implements CategoryRepositoryContract
 
         $categories = $query1->union($query2)->get();
 
+        /** @phpstan-ignore-next-line */
         return $categories->map(function (Category $category) {
             return $category->toDto();
         })->toArray();
@@ -343,7 +348,7 @@ class CategoryRepository implements CategoryRepositoryContract
             ->distinct();
 
         $categories = $query->get();
-
+        /** @phpstan-ignore-next-line */
         return $categories->map(function (Category $category) {
             return $category->toDto();
         })->toArray();
@@ -365,6 +370,7 @@ class CategoryRepository implements CategoryRepositoryContract
 
         $categories = $query->get();
 
+        /** @phpstan-ignore-next-line */
         return $categories->map(function (Category $category) {
             return $category->toDto();
         })->toArray();

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Http\Resources\Category;
 
+use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
@@ -21,6 +22,7 @@ class CategoryResource extends JsonResource
     )]
     public function toArray($request): array
     {
+        /** @var CategoryDto $this */
         return [
             'id' => $this->id,
             'iconPath' => $this->iconPath,

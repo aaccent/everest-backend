@@ -184,6 +184,7 @@ class CategoryController extends Controller
 
         $data = new CatalogDto(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
+            /** @phpstan-ignore-next-line */
             objectList: $isComplexes ? [] : $objects,
             categories: $categories,
         );

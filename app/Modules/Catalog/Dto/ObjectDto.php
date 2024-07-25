@@ -11,14 +11,14 @@ class ObjectDto
         public int            $id,
         public string         $title,
         public string|null    $name,
-        public int|null       $minArea,
+        public string|null    $minArea,
         public ObjectTypeEnum $typeObject,
         public string         $description,
-        public int            $price,
-        public int            $priceDiscount,
+        public string         $price,
+        public string         $priceDiscount,
         public int|null       $userId,
         public string|null    $mainImagePath,
-        public ?Carbon        $publicationTime
+        public ?string        $publicationTime
     )
     {
     }

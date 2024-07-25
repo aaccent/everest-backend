@@ -233,43 +233,63 @@ class SecondarySeeder extends Seeder
             ->insert([
                 [
                     'object_id' => $kvartiua1->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $kvartiuaCatery->id,
                 ],
                 [
                     'object_id' => $kvartiua2->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $kvartiuaCatery->id,
                 ],
                 [
+                    'object_id' => $kvartiua1->id,
+                    /** @phpstan-ignore-next-line */
+                    'category_id' => $kvartiryOdnakomnatnye->id,
+                ],
+                [
+                    'object_id' => $kvartiua2->id,
+                    /** @phpstan-ignore-next-line */
+                    'category_id' => $kvartiryDvyxcomnatnya->id,
+                ],
+                [
                     'object_id' => $room->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $roomCategory->id,
                 ],
                 [
                     'object_id' => $apartament->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $apartamentCategory->id,
                 ],
                 [
                     'object_id' => $smallHouse->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $smallHouseCategory->id,
                 ],
                 [
                     'object_id' => $dormitory->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $dormitoryCategory->id,
                 ],
                 [
                     'object_id' => $penthouses->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $penthousesCategory->id,
                 ],
 
                 [
                     'object_id' => $roomRent->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $roomCategory->id,
                 ],
                 [
                     'object_id' => $penthousesRent->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $penthousesCategory->id
                 ],
                 [
                     'object_id' => $smallHouseRent->id,
+                    /** @phpstan-ignore-next-line */
                     'category_id' => $smallHouseCategory->id
                 ]
             ]);

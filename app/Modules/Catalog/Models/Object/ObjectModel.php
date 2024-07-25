@@ -15,6 +15,57 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ *
+ *
+ * @property int $id
+ * @property string $title
+ * @property string|null $name добавлено поле для вывода в typeObjects ЖК временно
+ * @property string|null $min_area добавлено поле для вывода в typeObjects ЖК временно
+ * @property ObjectTypeEnum $type_object
+ * @property string $description
+ * @property string $price
+ * @property string|null $price_discount
+ * @property int|null $user_id
+ * @property string|null $main_img_path
+ * @property bool $on_home_page
+ * @property string $deal_type аренда/продажа
+ * @property bool $short_term_rent признак сдачи посуточно
+ * @property string|null $publication_time
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, AttributeValue> $attributeValues
+ * @property-read int|null $attribute_values_count
+ * @property-read \Kalnoy\Nestedset\Collection<int, Category> $categories
+ * @property-read int|null $categories_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, NewBuildingList> $newBuildingLists
+ * @property-read int|null $new_building_lists_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Catalog\Models\Object\ObjectCategory> $objectCategories
+ * @property-read int|null $object_categories_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Tag> $tags
+ * @property-read int|null $tags_count
+ * @property-read User|null $user
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereDealType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereMainImgPath($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereMinArea($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereOnHomePage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel wherePriceDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel wherePublicationTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereShortTermRent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereTypeObject($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ObjectModel whereUserId($value)
+ * @mixin \Eloquent
+ */
 class ObjectModel extends Model
 {
     protected $table = 'catalog.objects';

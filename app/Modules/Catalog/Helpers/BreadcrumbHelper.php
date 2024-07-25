@@ -12,7 +12,12 @@ class BreadcrumbHelper
 {
     use Makeable;
 
-    public function getBreadcrumbs(ObjectTypeEnum  $typeEnum, array $path)
+    /**
+     * @param ObjectTypeEnum $typeEnum
+     * @param array<string> $path
+     * @return array[]|BreadcrumbDto[]
+     */
+    public function getBreadcrumbs(ObjectTypeEnum $typeEnum, array $path): array
     {
         $typeRepository = app(TypeRepositoryContract::class);
         $categoryRepository = app(CategoryRepositoryContract::class);

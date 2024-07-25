@@ -19,6 +19,7 @@ class TypeRepository implements TypeRepositoryContract
         if (is_null($type)) {
             throw new BadRequestException();
         }
+        /** @var Type $type */
 
         return $type->toDto();
     }

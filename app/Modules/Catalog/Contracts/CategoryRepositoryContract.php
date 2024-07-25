@@ -19,6 +19,12 @@ interface CategoryRepositoryContract
 
     public function getObjectCategories(array $ids): array;
 
+    public function newBuildingsObjects(array $ids): array;
+
+    public function getNewBuildingObjectIds(int $newBuildingId): array;
+
+    public function getCategoriesNewBuildings(array $pathParts): array;
+
     /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>

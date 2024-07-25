@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  *
+ *
  * @property string $phone
  * @property string $message
  * @property string|SmsSystemEnum $system
@@ -18,6 +19,19 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Sms newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Sms newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Sms query()
+ * @property int $id
+ * @property string $sms_system
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereMessage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms wherePhone($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereResponseMessage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereSmsSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Sms whereUserId($value)
  * @mixin \Eloquent
  */
 class Sms extends Model

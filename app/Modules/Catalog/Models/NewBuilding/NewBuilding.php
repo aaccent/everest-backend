@@ -8,6 +8,42 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ *
+ *
+ * @property int $id
+ * @property string $name
+ * @property int|null $category_id
+ * @property string $code Текстовый код (обязательно)
+ * @property string $cod_category Текстовый код категории (обязательно)
+ * @property string $main_img главная картинка
+ * @property string $description
+ * @property string|null $developer_logo Лого застройщика
+ * @property string|null $presentation_link Ссылка на презентацию ЖК (файл pdf)
+ * @property bool $on_home_page
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Catalog\Models\NewBuilding\NewBuildingList> $newBuildingLists
+ * @property-read int|null $new_building_lists_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ObjectModel> $objects
+ * @property-read int|null $objects_count
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding query()
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCodCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereDeveloperLogo($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereMainImg($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereOnHomePage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding wherePresentationLink($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class NewBuilding extends Model
 {
     protected $table = 'catalog.new_buildings';

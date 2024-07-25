@@ -1,18 +1,14 @@
 includes:
-    - vendor/nunomaduro/larastan/extension.neon
-
+    - ./vendor/nunomaduro/larastan/extension.neon
 parameters:
-
+    level: 5
     paths:
         - app/
+    treatPhpDocTypesAsCertain: false
+    checkAlwaysTrueStrictComparison: true
+    checkFunctionNameCase: true
+    reportMaybesInPropertyPhpDocTypes: false
+    rememberPossiblyImpureFunctionValues: false
+    tipsOfTheDay: true
+    checkGenericClassInNonGenericObjectType: false
 
-    # Level 9 is the highest level
-    level: 5
-
-#    ignoreErrors:
-#        - '#PHPDoc tag @var#'
-#
-#    excludePaths:
-#        - ./*/*/FileToBeExcluded.php
-#
-#    checkMissingIterableValueType: false

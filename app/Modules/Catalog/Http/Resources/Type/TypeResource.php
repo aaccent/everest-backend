@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Http\Resources\Type;
 
+use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
@@ -25,6 +26,8 @@ class TypeResource extends JsonResource
     )]
     public function toArray($request): array
     {
+        /** @var TypeDto $this */
+
         return [
             'id' => $this->id,
             'iconPath' => $this->iconPath,

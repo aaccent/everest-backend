@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 
+use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
@@ -29,6 +30,8 @@ class NewBuildingComplexResource extends JsonResource
     )]
     public function toArray(Request $request): array
     {
+        /** @var CatalogComplexesDto $this */
+
         return [
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => NewBuildingResource::collection($this->categories)
