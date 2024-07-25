@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Models\Attribute\AttributeValue;
 use App\Modules\Tool\Models\Tag\Tag;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -29,10 +30,12 @@ class ObjectModel extends Model
         'user_id',
         'main_img_path',
         'on_home_page',
+        'publication_time'
     ];
 
     protected $casts = [
         'type_object' => ObjectTypeEnum::class,
+        'publication_time' => 'datetime'
     ];
 
     public function user(): BelongsTo
@@ -73,14 +76,14 @@ class ObjectModel extends Model
             id: $this->id,
             title: $this->title,
             name: $this->name,
-            min_area: $this->min_area,
+            minArea: $this->min_area,
             typeObject: $this->type_object,
             description: $this->description,
             price: $this->price,
             priceDiscount: $this->price_discount,
             userId: $this->user_id,
             mainImagePath: $this->main_img_path,
-            createdAt: $this->created_at
+            publicationTime: $this->publication_time
         );
     }
 }

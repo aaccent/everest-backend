@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
+use App\Modules\Catalog\Dto\ObjectDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
@@ -21,18 +22,22 @@ class NewBuildingObjectTypeResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
-                property: 'code',
-                description: 'Код новостройки',
+                property: 'minArea',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'minPrice',
                 type: 'string',
             ),
         ]
     )]
     public function toArray(Request $request): array
     {
+        /** @var ObjectDto $this */
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'minArea' => $this->min_area,
+            'minArea' => $this->minArea,
             'minPrice' => $this->price,
         ];
     }

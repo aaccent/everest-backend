@@ -69,6 +69,30 @@ class ObjectResource extends JsonResource
                 description: 'Путь к главному изображению',
                 type: 'string',
             ),
+            new OA\Property(
+                property: 'publicationTime',
+                description: 'Время публикации',
+                type: 'datetime',
+            ),
+            new OA\Property(
+                property: 'tags',
+                description: 'теги',
+                type: 'array',
+                items: new OA\Items(
+                    properties: [
+                        new OA\Property(
+                            property: 'id',
+                            description: 'id тега',
+                            type: 'integer'
+                        ),
+                        new OA\Property(
+                            property: 'name',
+                            description: 'Название тега',
+                            type: 'string',
+                        ),
+                    ]
+                )
+            ),
         ]
     )]
     public function toArray($request): array
@@ -79,14 +103,24 @@ class ObjectResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'name' => $this->name,
-            'minArea' => $this->min_area,
+            'minArea' => $this->minArea,
             'typeObject' => $this->typeObject->getStringValue(),
             'description' => $this->description,
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
             'mainImagePath' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath) : null,
-            'createAt' => $this->createdAt
+            'publicationTime' => $this->publicationTime,
+            'tags' => [
+                [
+                    'id' => 1,
+                    'name' => 'tag test'
+                ],
+                [
+                    'id' => 2,
+                    'name' => 'tag 2 test'
+                ]
+            ]
         ];
     }
 }

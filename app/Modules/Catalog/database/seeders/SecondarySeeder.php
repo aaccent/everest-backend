@@ -2,11 +2,13 @@
 
 namespace App\Modules\Catalog\database\seeders;
 
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class SecondarySeeder extends Seeder
@@ -20,20 +22,6 @@ class SecondarySeeder extends Seeder
                 'seo_title' => 'Квартиры',
                 'seo_url' => 'kvartiua',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
-                'children' => [
-                    [
-                        'name' => 'Квартира 1 комнатная',
-                        'seo_title' => 'Квартира 1 комнатная',
-                        'seo_url' => 'kvartiry-odnakomnatnye',
-                        'type_id' => ObjectTypeEnum::SECONDARY->value,
-                    ],
-                    [
-                        'name' => 'Квартира 2 комнатная',
-                        'seo_title' => 'Квартира 2 комнатная',
-                        'seo_url' => 'kvartiry-dvyxcomnatnya',
-                        'type_id' => ObjectTypeEnum::SECONDARY->value,
-                    ],
-                ],
             ],
             [
                 'name' => 'Комнаты',
@@ -75,7 +63,8 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'publication_time' => Carbon::now()->getTimestamp()
             ]);
 
         $kvartiua2 = ObjectModel::query()
@@ -85,7 +74,20 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png'
+                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
+                'publication_time' => Carbon::now()->getTimestamp()
+            ]);
+
+        $kvartiuaRecent = ObjectModel::query()
+            ->create([
+                'title' => 'Вторичное жилье 2 двухуомнатная',
+                'description' => 'Описаание вторичного жилья 2 двухуомнатная',
+                'price' => 850000,
+                'price_discount' => 850000,
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
+                'publication_time' => Carbon::now()->getTimestamp(),
+                'deal_type' => ObjectDealTypeEnum::RENT->value
             ]);
 
         $room = ObjectModel::query()
@@ -95,7 +97,20 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/room.png'
+                'main_img_path' => '/images/room.png',
+                'publication_time' => Carbon::now()->getTimestamp()
+            ]);
+
+        $roomRent = ObjectModel::query()
+            ->create([
+                'title' => 'Комната 1',
+                'description' => 'Комната 1',
+                'price' => 850000,
+                'price_discount' => 850000,
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/room.png',
+                'publication_time' => Carbon::now()->getTimestamp(),
+                'deal_type' => ObjectDealTypeEnum::RENT->value
             ]);
 
         $apartament = ObjectModel::query()
@@ -105,7 +120,8 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/apartment.png'
+                'main_img_path' => '/images/apartment.png',
+                'publication_time' => Carbon::now()->getTimestamp()
             ]);
 
         $smallHouse = ObjectModel::query()
@@ -115,7 +131,20 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/small-house.png'
+                'main_img_path' => '/images/small-house.png',
+                'publication_time' => Carbon::now()->getTimestamp()
+            ]);
+
+        $smallHouseRent = ObjectModel::query()
+            ->create([
+                'title' => 'Малосемейки 1',
+                'description' => 'Малосемейки 1',
+                'price' => 850000,
+                'price_discount' => 850000,
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/small-house.png',
+                'publication_time' => Carbon::now()->getTimestamp(),
+                'deal_type' => ObjectDealTypeEnum::RENT->value
             ]);
 
         $dormitory = ObjectModel::query()
@@ -125,7 +154,9 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/dormitory.png'
+                'main_img_path' => '/images/dormitory.png',
+                'publication_time' => Carbon::now()->getTimestamp()
+
             ]);
 
         $penthouses = ObjectModel::query()
@@ -135,7 +166,21 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/penthouses.png'
+                'main_img_path' => '/images/penthouses.png',
+                'publication_time' => Carbon::now()->getTimestamp()
+
+            ]);
+
+        $penthousesRent = ObjectModel::query()
+            ->create([
+                'title' => 'Пентхаусы 1',
+                'description' => 'Пентхаусы 1',
+                'price' => 850000,
+                'price_discount' => 850000,
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/penthouses.png',
+                'publication_time' => Carbon::now()->getTimestamp(),
+                'deal_type' => ObjectDealTypeEnum::RENT->value
             ]);
 
         foreach ($categories as $categoryData) {
@@ -195,14 +240,6 @@ class SecondarySeeder extends Seeder
                     'category_id' => $kvartiuaCatery->id,
                 ],
                 [
-                    'object_id' => $kvartiua1->id,
-                    'category_id' => $kvartiryOdnakomnatnye->id,
-                ],
-                [
-                    'object_id' => $kvartiua2->id,
-                    'category_id' => $kvartiryDvyxcomnatnya->id,
-                ],
-                [
                     'object_id' => $room->id,
                     'category_id' => $roomCategory->id,
                 ],
@@ -221,6 +258,19 @@ class SecondarySeeder extends Seeder
                 [
                     'object_id' => $penthouses->id,
                     'category_id' => $penthousesCategory->id,
+                ],
+
+                [
+                    'object_id' => $roomRent->id,
+                    'category_id' => $roomCategory->id,
+                ],
+                [
+                    'object_id' => $penthousesRent->id,
+                    'category_id' => $penthousesCategory->id
+                ],
+                [
+                    'object_id' => $smallHouseRent->id,
+                    'category_id' => $smallHouseCategory->id
                 ]
             ]);
 
