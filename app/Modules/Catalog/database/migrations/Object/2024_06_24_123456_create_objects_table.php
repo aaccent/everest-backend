@@ -39,7 +39,7 @@ return new class extends Migration
             $table->boolean('on_home_page')
                 ->default(false);
 
-            $table->enum('deal_type', ['sale', 'rent'])->default('sale')->comment('аренда/продажа');
+            $table->string('deal_type')->comment('аренда/продажа');
 
             $table->boolean('short_term_rent')->default(false)->comment('признак сдачи посуточно');
 
