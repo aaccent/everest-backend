@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Dto\BreadcrumbDto;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
@@ -13,10 +14,13 @@ use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
@@ -365,6 +369,74 @@ class CategoryController extends Controller
         );
 
         return $this->successResponse(new CatalogResource($data));
+    }
+
+    /**
+     * Получить детальную информацию о жилом комплексе и его объекты
+     *
+     * @param CatalogRequest $request
+     * @return JsonResponse
+     */
+    #[OA\Get(
+        path: '/api/v1/catalog/new-building-complex-detail',
+        description: 'Получить детальную информацию о жилом комплексе и его объекты',
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'chainUrl',
+                description: 'Код жилого комплекса',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/NewBuildingComplexDetailResource'
+                )
+            )
+        ]
+    )]
+    public function getNewBuildingComplexDetail(CatalogRequest $request): JsonResponse
+    {
+        $path = $request->get('chainUrl');
+
+        $pathParts = explode('/', ltrim($path, '/'));
+
+        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+
+        if (!$newBuilding) {
+            return response()->json([
+                'message' => 'Жилой комплекс не найден'
+            ], 404);
+        }
+
+        $objects = DB::table('catalog.new_building_list')
+            ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
+            ->where('catalog.new_building_list.new_building_id', $newBuilding->id)
+            ->select('catalog.objects.*')
+            ->get();
+
+
+        $breadcrumbs = BreadcrumbHelper::make()->getBreadcrumbsComplex(
+            ObjectTypeEnum::NEW_BUILDING,
+            $pathParts,
+            $newBuilding->name,
+            $newBuilding->code
+        );
+
+        $data = [
+            'breadcrumbs' => $breadcrumbs,
+            'newBuilding' => $newBuilding,
+            'objects' => $objects
+        ];
+
+        return $this->successResponse(new NewBuildingComplexDetailResource($data));
     }
 
 }

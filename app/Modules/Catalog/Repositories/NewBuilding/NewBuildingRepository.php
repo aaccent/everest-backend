@@ -24,4 +24,14 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             })
             ->toArray();
     }
+
+    public function getById(int $id): ?NewBuilding
+    {
+        return NewBuilding::find($id);
+    }
+
+    public function getByCode(string $code): ?NewBuilding
+    {
+        return NewBuilding::where('code', $code)->first();
+    }
 }

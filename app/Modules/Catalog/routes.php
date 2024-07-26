@@ -26,7 +26,9 @@ Route::group([
     Route::get('/categories-rent-one-day', [CategoryController::class, 'getCategoriesRentOneDayRent'])
         ->name('get-categories-rent-one-day');
 
-
     Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-secondary-housing');
+
+    Route::get('/new-building-complex-detail', [CategoryController::class, 'getNewBuildingComplexDetail'])
+        ->name('get-new-building-complex-detail');
 });

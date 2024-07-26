@@ -104,6 +104,13 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
     }
 
+    public function getByTypeAndCode(ObjectTypeEnum $typeEnum, string $code): ?Category
+    {
+        return Category::where('type_id', $typeEnum->value)
+            ->where('seo_url', $code)
+            ->first();
+    }
+
     public function newBuildingsObjects(array $ids): array
     {
         return NewBuilding::query()

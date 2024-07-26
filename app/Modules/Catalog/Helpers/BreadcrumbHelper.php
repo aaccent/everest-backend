@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Helpers;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
 use App\Modules\Catalog\Dto\BreadcrumbDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
@@ -46,4 +47,56 @@ class BreadcrumbHelper
 
         return [$type, ...$array];
     }
+
+    /**
+     * @param ObjectTypeEnum $typeEnum
+     * @param array<string> $path
+     * @param ?string $lastBreadcrumbName
+     * @param ?string $lastBreadcrumbCode
+     * @return array<array-key, BreadcrumbDto>
+     */
+    public function getBreadcrumbsComplex(ObjectTypeEnum $typeEnum, array $path, ?string $lastBreadcrumbName = null, ?string $lastBreadcrumbCode = null): array
+    {
+        $typeRepository = app(TypeRepositoryContract::class);
+        $categoryRepository = app(CategoryRepositoryContract::class);
+
+        $typeTitle = $typeRepository->getByEnumType($typeEnum);
+
+        $breadcrumbs = [
+            new BreadcrumbDto(
+                name: $typeTitle->seoTitle ?? '',
+                seo: $typeTitle->seoUrl ?? ''
+            )
+        ];
+
+        $parentCategory = $categoryRepository->getByTypeAndCode($typeEnum, 'complexes');
+
+        if ($parentCategory) {
+            $breadcrumbs[] = new BreadcrumbDto(
+                name: $parentCategory->name ?? '',
+                seo: $parentCategory->seo_url ?? ''
+            );
+        }
+
+        foreach ($path as $item) {
+            $category = $categoryRepository->getByTypeAndCode($typeEnum, $item);
+
+            if ($category && $category->name !== '') {
+                $breadcrumbs[] = new BreadcrumbDto(
+                    name: $category->name ?? '',
+                    seo: $category->seo_url ?? ''
+                );
+            }
+        }
+
+        if ($lastBreadcrumbName) {
+            $breadcrumbs[] = new BreadcrumbDto(
+                name: $lastBreadcrumbName,
+                seo: $lastBreadcrumbCode ?? ''
+            );
+        }
+
+        return $breadcrumbs;
+    }
+
 }
