@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Models\Object;
 
 use App\Modules\Account\Models\User;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -81,11 +82,14 @@ class ObjectModel extends Model
         'user_id',
         'main_img_path',
         'on_home_page',
+        'deal_type',
+        'short_term_rent',
         'publication_time'
     ];
 
     protected $casts = [
         'type_object' => ObjectTypeEnum::class,
+        'deal_type' => ObjectDealTypeEnum::class,
         'publication_time' => 'datetime'
     ];
 
