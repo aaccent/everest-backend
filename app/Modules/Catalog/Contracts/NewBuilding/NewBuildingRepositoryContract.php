@@ -12,6 +12,6 @@ interface NewBuildingRepositoryContract
      */
     public function getToMainPage(): array;
 
-    public function getById(int $id): ?NewBuilding;
-    public function getByCode(string $code): ?NewBuilding;
+    public function getById(int $newBuildingId): NewBuildingDto;
+    public function getByCode(string $code): NewBuildingDto;
 }

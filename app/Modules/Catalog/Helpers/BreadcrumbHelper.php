@@ -55,7 +55,12 @@ class BreadcrumbHelper
      * @param ?string $lastBreadcrumbCode
      * @return array<array-key, BreadcrumbDto>
      */
-    public function getBreadcrumbsComplex(ObjectTypeEnum $typeEnum, array $path, ?string $lastBreadcrumbName = null, ?string $lastBreadcrumbCode = null): array
+    public function getBreadcrumbsComplex(
+        ObjectTypeEnum $typeEnum,
+        array $path,
+        ?string $lastBreadcrumbName = null,
+        ?string $lastBreadcrumbCode = null
+    ): array
     {
         $typeRepository = app(TypeRepositoryContract::class);
         $categoryRepository = app(CategoryRepositoryContract::class);

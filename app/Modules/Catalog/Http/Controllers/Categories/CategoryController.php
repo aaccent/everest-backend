@@ -19,6 +19,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexReso
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
@@ -416,7 +417,7 @@ class CategoryController extends Controller
             ], 404);
         }
 
-        $objects = DB::table('catalog.new_building_list')
+        $objects = NewBuildingList::query()
             ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
             ->where('catalog.new_building_list.new_building_id', $newBuilding->id)
             ->select('catalog.objects.*')
@@ -424,10 +425,10 @@ class CategoryController extends Controller
 
 
         $breadcrumbs = BreadcrumbHelper::make()->getBreadcrumbsComplex(
-            ObjectTypeEnum::NEW_BUILDING,
-            $pathParts,
-            $newBuilding->name,
-            $newBuilding->code
+            typeEnum: ObjectTypeEnum::NEW_BUILDING,
+            path: $pathParts,
+            lastBreadcrumbName: $newBuilding->name,
+            lastBreadcrumbCode: $newBuilding->code
         );
 
         $data = [

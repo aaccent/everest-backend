@@ -5,6 +5,8 @@ namespace App\Modules\Catalog\Repositories\NewBuilding;
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use Exception;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class NewBuildingRepository implements NewBuildingRepositoryContract
 {
@@ -25,13 +27,29 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->toArray();
     }
 
-    public function getById(int $id): ?NewBuilding
+    public function getById(int $newBuildingId): NewBuildingDto
     {
-        return NewBuilding::find($id);
+        $newBuilding = NewBuilding::query()
+            ->where('id', '=', $newBuildingId)
+            ->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $newBuilding->toDto();
     }
 
-    public function getByCode(string $code): ?NewBuilding
+    public function getByCode(string $code): NewBuildingDto
     {
-        return NewBuilding::where('code', $code)->first();
+        $newBuilding = NewBuilding::query()
+            ->where('code', '=', $code)
+            ->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $newBuilding->toDto();
     }
 }

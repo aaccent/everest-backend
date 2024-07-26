@@ -29,6 +29,7 @@ Route::group([
     Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-secondary-housing');
 
+    // Переделать добавить название роута
     Route::get('/new-building-complex-detail', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 });
