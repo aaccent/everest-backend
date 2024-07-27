@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\database\seeders;
 
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -82,7 +83,8 @@ class NewBuildingSeeder extends Seeder
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya'
+                'main_img_path' => '/images/kvartiry-dvyxcomnatnya',
+                'deal_type' => ObjectDealTypeEnum::SALE->value,
             ],
             [
                 'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
@@ -92,7 +94,8 @@ class NewBuildingSeeder extends Seeder
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'deal_type' => ObjectDealTypeEnum::SALE->value,
             ],
             [
                 'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
@@ -102,7 +105,8 @@ class NewBuildingSeeder extends Seeder
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/room.png'
+                'main_img_path' => '/images/room.png',
+                'deal_type' => ObjectDealTypeEnum::SALE->value,
             ],
             [
                 'title' => 'Квартира студия ЖК в ' . $buildingName,
@@ -112,7 +116,8 @@ class NewBuildingSeeder extends Seeder
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png'
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'deal_type' => ObjectDealTypeEnum::SALE->value,
             ]
         ];
 
@@ -141,7 +146,8 @@ class NewBuildingSeeder extends Seeder
                     'price' => 120000,
                     'price_discount' => 115000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '1.png'
+                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '1.png',
+                    'deal_type' => ObjectDealTypeEnum::SALE->value,
                 ],
                 [
                     'title' => $category->name . ' 2',
@@ -149,7 +155,8 @@ class NewBuildingSeeder extends Seeder
                     'price' => 130000,
                     'price_discount' => 125000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '2.png'
+                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '2.png',
+                    'deal_type' => ObjectDealTypeEnum::SALE->value,
                 ]
             ];
 
