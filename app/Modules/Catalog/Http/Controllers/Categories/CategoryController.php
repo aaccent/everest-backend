@@ -8,7 +8,9 @@ use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
@@ -60,9 +62,11 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getAllCategories(): JsonResponse
+    public function getAllCategories(?string $dealType = null): JsonResponse
     {
-        $objects = $this->catalogService->getAllCategories();
+        $dealType = !is_null($dealType) ? ObjectDealTypeEnum::from($dealType): null;
+
+        $objects = CategoryFactory::getCatalogMethod($dealType);
 
         return $this->successResponse(TypeResource::collection($objects));
     }
@@ -200,7 +204,7 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/catalog/categories-sale',
+        path: '/api/v1/catalog/sale',
         description: 'Получение всех категорий Каталога Продажа',
         tags: ['Catalog'],
         responses: [
@@ -227,10 +231,9 @@ class CategoryController extends Controller
     )]
     public function getCategoriesSale(): JsonResponse
     {
-        $categories = $this->catalogService->getCategoryCatalogSales();
-
-        return $this->successResponse(CategoryResource::collection($categories));
-
+//        $categories = $this->catalogService->getCategoryCatalogSales();
+//
+//        return $this->successResponse(CategoryResource::collection($categories));
     }
 
     /**
@@ -239,7 +242,7 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/catalog/categories-rent',
+        path: '/api/v1/catalog/rent',
         description: 'Получение всех категорий Каталога Аренда',
         tags: ['Catalog'],
         responses: [
@@ -266,9 +269,9 @@ class CategoryController extends Controller
     )]
     public function getCategoriesRent(): JsonResponse
     {
-        $categories = $this->catalogService->getCategoryCatalogRent();
-
-        return $this->successResponse(CategoryResource::collection($categories));
+//        $categories = $this->catalogService->getCategoryCatalogRent();
+//
+//        return $this->successResponse(CategoryResource::collection($categories));
     }
 
     /**
@@ -278,7 +281,7 @@ class CategoryController extends Controller
      */
     #[OA\Get(
         path: '/api/v1/catalog/categories-rent-one-day',
-        description: 'Получение всех категорий Каталога Аренда посуточно',
+        description: 'Получение всех категорий Каталога Аренда посуточно (пока не работает)',
         tags: ['Catalog'],
         responses: [
             new OA\Response(
@@ -345,8 +348,10 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getSecondaryHousing(CatalogRequest $request): JsonResponse
+    public function getSecondaryHousing(string $typeObject, CatalogRequest $request): JsonResponse
     {
+        $objectType = ObjectTypeEnum::getEnumByStringValue($typeObject);
+
         $path = $request->get('chainUrl');
 
         $pathParts = explode('/', ltrim(
@@ -355,6 +360,7 @@ class CategoryController extends Controller
         ));
 
         $objects = $this->catalogService->getSecondaryHousing(new GetSecondaryHousingDto(
+            objectType: $objectType,
             pathParts: $pathParts,
         ));
 

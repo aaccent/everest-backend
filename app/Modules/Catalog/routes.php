@@ -11,20 +11,12 @@ Route::group([
     Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
-    //получить все категории Каталога продажа + объекты
-    Route::get('/categories-sale', [CategoryController::class, 'getCategoriesSale'])
-        ->name('get-categories-sale');
-
-    //получить все категории Каталога аренда + объекты
-    Route::get('/categories-rent', [CategoryController::class, 'getCategoriesRent'])
-        ->name('get-categories-rent');
-
     Route::get('/categories-rent-one-day', [CategoryController::class, 'getCategoriesRentOneDayRent'])
         ->name('get-categories-rent-one-day');
 
 
-    Route::get('/secondary-housing', [CategoryController::class, 'getSecondaryHousing'])
-        ->name('get-secondary-housing');
+    Route::get('/{typeObject}', [CategoryController::class, 'getSecondaryHousing'])
+        ->name('get-catalog');
 });
 
 Route::group([
@@ -32,6 +24,14 @@ Route::group([
     'as' => 'category.',
     'middleware' => ['api'],
 ], function () {
-    Route::get('/all', [CategoryController::class, 'getAllCategories'])
+    Route::get('{dealType?}', [CategoryController::class, 'getAllCategories'])
         ->name('get-all-categories');
+
+//    //получить все категории Каталога продажа + объекты
+//    Route::get('/{dealType}', [CategoryController::class, 'getCategoriesSale'])
+//        ->name('get-categories-sale');
+//
+//    //получить все категории Каталога аренда + объекты
+//    Route::get('/{dealType}', [CategoryController::class, 'getCategoriesRent'])
+//        ->name('get-categories-rent');
 });

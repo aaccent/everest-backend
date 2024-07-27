@@ -56,10 +56,10 @@ class CategoryRepository implements CategoryRepositoryContract
     /**
      * @return array<int>
      */
-    public function getSecondaryHousingCatalog(array $pathParts): array
+    public function getSecondaryHousingCatalog(ObjectTypeEnum $objectType, array $pathParts): array
     {
         $categories = Category::query()
-            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
+            ->where('type_id', $objectType->value)
             ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
                 $query->get();
             })
@@ -158,11 +158,10 @@ class CategoryRepository implements CategoryRepositoryContract
             return new CategoryWithSubCategoryDto(
                 id: $category->id,
                 name: $category->name,
-                seoTitle: $category->seo_title,
-                seoDescription: $category->seo_description,
+                description: $category->seo_description,
                 seoUrl: $category->seo_url,
-                typeId: $category->type_id,
-                count: CatalogHelper::getCountCategories($category->id),
+                type: $category->type_id,
+                imagePath: null,
                 /** @phpstan-ignore-next-line */
                 subCategories: $category->children->map(function (Category $category) {
                     return $category->toDto();
@@ -195,8 +194,8 @@ class CategoryRepository implements CategoryRepositoryContract
             $objects = $newBuilding->objects->map(function ($object) {
                 return new ObjectDto(
                     id: $object->id,
-                    title: $object->title,
                     name: $object->name,
+                    seoUrl: $object->seo_url,
                     minArea: $object->min_area,
                     typeObject: $object->type_object,
                     description: $object->description,
@@ -242,11 +241,10 @@ class CategoryRepository implements CategoryRepositoryContract
                 return new CategoryWithSubCategoryDto(
                     id: $category->id,
                     name: $category->name,
-                    seoTitle: $category->seo_title,
-                    seoDescription: $category->seo_description,
+                    description: $category->seo_description,
                     seoUrl: $category->seo_url,
-                    typeId: $category->type_id,
-                    count: CatalogHelper::getCountCategories($category->id),
+                    type: $category->type_id,
+                    imagePath: null,
                     /** @phpstan-ignore-next-line */
                     subCategories: $category->children->map(function (Category $category) {
                         return $category->toDto();
@@ -306,15 +304,21 @@ class CategoryRepository implements CategoryRepositoryContract
             ->count();
     }
 
+    public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
+    {
+        return $this->getCategoriesAllRent($dealTypeEnum);
+    }
+
     /**
      * @return array
      */
-    public function getCategoriesAllSale(): array
+//    TODO: проверить правильно ли выводит
+    private function getCategoriesAllRent(ObjectDealTypeEnum $dealType): array
     {
         $query1 = Category::query()
             ->join('catalog.object_category as oc', 'catalog.categories.id', '=', 'oc.category_id')
             ->join('catalog.objects as o', 'oc.object_id', '=', 'o.id')
-            ->where('o.deal_type', ObjectDealTypeEnum::SALE)
+            ->where('o.deal_type', $dealType)
             ->select('catalog.categories.*')
             ->distinct();
 
@@ -322,35 +326,48 @@ class CategoryRepository implements CategoryRepositoryContract
             ->join('catalog.new_buildings as nb', 'catalog.categories.id', '=', 'nb.category_id')
             ->join('catalog.new_building_list as nbl', 'nb.id', '=', 'nbl.new_building_id')
             ->join('catalog.objects as o', 'nbl.object_id', '=', 'o.id')
-            ->where('o.deal_type', ObjectDealTypeEnum::SALE)
+            ->where('o.deal_type', $dealType)
             ->select('catalog.categories.*')
             ->distinct();
 
-        $categories = $query1->union($query2)->get();
+        $categoriesOnSale = $query1->union($query2)->get();
 
-        /** @phpstan-ignore-next-line */
-        return $categories->map(function (Category $category) {
+        // Convert categories on sale to DTOs
+        $categoriesOnSaleDtos = $categoriesOnSale->map(function (Category $category) {
             return $category->toDto();
         })->toArray();
-    }
 
-    /**
-     * @return array
-     */
-    public function getCategoriesAllRent(): array
-    {
-        $query = Category::query()
-            ->join('catalog.object_category as oc', 'catalog.categories.id', '=', 'oc.category_id')
-            ->join('catalog.objects as o', 'oc.object_id', '=', 'o.id')
-            ->where('o.deal_type', ObjectDealTypeEnum::RENT);
+        // Step 2: Get all types with their associated categories
+        $types = Type::with('categories')->get();
 
-        $query->select('catalog.categories.*')
-            ->distinct();
+        // Combine the results
+        return $types->map(function ($type) use ($categoriesOnSaleDtos) {
+            $categories = $type['categories']->map(function ($category) {
+                return new CategoryDto(
+                    id: $category['id'],
+                    iconPath: $category['icon_url'],
+                    name: $category['name'],
+                    code: $category['seo_url'],
+                    seoTitle: $category['seo_title'] ?? null,
+                    seoDescription: $category['seo_description'] ?? null,
+                    typeId: $category['type_id'],
+                    count: CatalogHelper::getCountCategories($category['id']),
+                );
+            })->toArray();
 
-        $categories = $query->get();
-        /** @phpstan-ignore-next-line */
-        return $categories->map(function (Category $category) {
-            return $category->toDto();
+            // Merge categories on sale with the type's categories
+            $allCategories = array_merge($categories, $categoriesOnSaleDtos);
+
+            return new TypeDTO(
+                id: $type['id'],
+                iconPath: $type['icon_url'],
+                name: $type['name'],
+                seoTitle: $type['seo_url'],
+                seoDescription: $type['seo_description'],
+                seoKeywords: $type['seo_keywords'],
+                seoUrl: $type['seo_url'],
+                categories: $allCategories,
+            );
         })->toArray();
     }
 
@@ -374,5 +391,16 @@ class CategoryRepository implements CategoryRepositoryContract
         return $categories->map(function (Category $category) {
             return $category->toDto();
         })->toArray();
+    }
+
+    public function getObjectCountByType(int $typeId): int
+    {
+        $objectCategoryTable = (new ObjectCategory())->getTable();
+        $categoryTable = (new Category())->getTable();
+
+        return Category::query()
+            ->where('type_id', $typeId)
+            ->join($objectCategoryTable, "$objectCategoryTable.category_id", "=", "$categoryTable.id")
+            ->count();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\CatalogDto;
+use App\Modules\Catalog\Http\Resources\Type\CategoryWithSubCategoriesResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
@@ -43,7 +44,7 @@ class CatalogResource extends JsonResource
 
         return [
             'breadcrumbs' => $this->breadcrumbs,
-            'categories' => $this->categories,
+            'categories' => CategoryWithSubCategoriesResource::collection($this->categories),
             'objects' => ObjectResource::collection($this->objectList),
         ];
     }
