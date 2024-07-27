@@ -33,7 +33,7 @@ class TypeResource extends JsonResource
             'iconPath' => $this->iconPath,
             'name' => $this->name,
             'code' => $this->seoTitle,
-            'subCategoryList' => CategoryResource::collection($this->categories),
+            'subCategories' => CategoryResource::collection($this->categories),
         ];
     }
 

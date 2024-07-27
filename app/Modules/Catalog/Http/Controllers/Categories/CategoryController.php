@@ -33,7 +33,7 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/catalog/all-categories',
+        path: '/api/v1/category/all',
         description: 'Получение всех категорий с их подкатегориями',
         tags: ['Catalog'],
         responses: [
@@ -45,7 +45,9 @@ class CategoryController extends Controller
                         new OA\Property(
                             property: 'data',
                             type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/TypeResource')
+                            items: new OA\Items(
+                                ref: '#/components/schemas/TypeResource'
+                            )
                         ),
                         new OA\Property(
                             property: 'message',
