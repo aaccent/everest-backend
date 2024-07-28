@@ -15,6 +15,9 @@ Route::group([
     Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
+    Route::get('/new-building-complex-detail', [CategoryController::class, 'getNewBuildingComplexDetail'])
+        ->name('get-new-building-complex-detail');
+
     //получить все категории Каталога продажа + объекты
     Route::get('/categories-sale', [CategoryController::class, 'getCategoriesSale'])
         ->name('get-categories-sale');
@@ -30,6 +33,5 @@ Route::group([
         ->name('get-secondary-housing');
 
     // Переделать добавить название роута
-    Route::get('/new-building-complex-detail', [CategoryController::class, 'getNewBuildingComplexDetail'])
-        ->name('get-new-building-complex-detail');
+
 });

@@ -54,25 +54,6 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
     /**
-     * @return array<int>
-     */
-    public function getSecondaryHousingCatalog(array $pathParts): array
-    {
-        $categories = Category::query()
-            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
-            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
-                $query->get();
-            })
-            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
-                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
-            })
-            ->with('children')
-            ->get();
-
-        return $this->getAllIds($categories);
-    }
-
-    /**
      * @param array $pathParts
      * @return array
      */
@@ -86,6 +67,25 @@ class CategoryRepository implements CategoryRepositoryContract
             ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
                 $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
             })
+            ->get();
+
+        return $this->getAllIds($categories);
+    }
+
+    /**
+     * @return array<int>
+     */
+    public function getSecondaryHousingCatalog(array $pathParts): array
+    {
+        $categories = Category::query()
+            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
+            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
+                $query->get();
+            })
+            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
+                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
+            })
+            ->with('children')
             ->get();
 
         return $this->getAllIds($categories);
@@ -381,5 +381,30 @@ class CategoryRepository implements CategoryRepositoryContract
         return $categories->map(function (Category $category) {
             return $category->toDto();
         })->toArray();
+    }
+
+    /**
+     * @param array $pathParts
+     * @return NewBuildingDto
+     */
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDto
+    {
+        return NewBuilding::where('code', $pathParts)->first()->toDto();
+    }
+
+    /**
+     * Get objects by new building ID
+     *
+     * @param int $newBuildingId
+     * @return array
+     */
+    public function getObjectsByNewBuildingId(int $newBuildingId): array
+    {
+        return NewBuildingList::query()
+            ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
+            ->where('catalog.new_building_list.new_building_id', $newBuildingId)
+            ->select('catalog.objects.*')
+            ->get()
+            ->toArray();
     }
 }

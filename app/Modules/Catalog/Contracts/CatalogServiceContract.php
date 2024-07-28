@@ -6,6 +6,7 @@ use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 
 interface CatalogServiceContract
@@ -39,10 +40,31 @@ interface CatalogServiceContract
      */
     public function getCategoriesByPath(array $pathParts): array;
 
+    /**
+     * @return array
+     */
     public function getCategoryCatalogSales(): array;
 
+    /**
+     * @return array
+     */
     public function getCategoryCatalogRent(): array;
 
+    /**
+     * @return array
+     */
     public function getCategoryCatalogRentOneDay(): array;
+
+    /**
+     * @param array $pathParts
+     * @return NewBuildingDto
+     */
+    public function getNewBuildingComplex(array $pathParts): NewBuildingDto;
+
+    /**
+     * @param $newBuildingId
+     * @return array
+     */
+    public function getObjectsByNewBuildingId($newBuildingId): array;
 
 }

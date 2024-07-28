@@ -2,7 +2,10 @@
 
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
+use App\Modules\Catalog\Http\Resources\ObjectResource;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use OpenApi\Attributes as OA;
 
 class NewBuildingComplexDetailResource extends JsonResource
 {
@@ -10,38 +13,69 @@ class NewBuildingComplexDetailResource extends JsonResource
      * @param \Illuminate\Http\Request $request
      * @return array
      */
-    public function toArray(\Illuminate\Http\Request $request): array
+    #[OA\Schema(
+        schema: 'NewBuildingComplexDetailResource',
+        properties: [
+            new OA\Property(
+                property: 'breadcrumbs',
+                description: 'Хлебные крошки',
+                type: 'string'
+            ),
+            new OA\Property(
+                property: 'complex',
+                properties: [
+                    new OA\Property(
+                        property: 'id',
+                        description: 'ID жилого комплекса',
+                        type: 'integer'),
+                    new OA\Property(
+                        property: 'name',
+                        description: 'Название жилого комплекса',
+                        type: 'string'),
+                    new OA\Property(property: 'seoUrl',
+                        description: 'SEO URL жилого комплекса',
+                        type: 'string'),
+                    new OA\Property(
+                        property: 'mainImg',
+                        description: 'Главное изображение жилого комплекса',
+                        type: 'string'),
+                    new OA\Property(
+                        property: 'description',
+                        description: 'Описание жилого комплекса',
+                        type: 'string'),
+                    new OA\Property(
+                        property: 'developerLogo',
+                        description: 'Логотип застройщика',
+                        type: 'string'),
+                    new OA\Property(
+                        property: 'presentationLink',
+                        description: 'Ссылка на презентацию',
+                        type: 'string'),
+                ],
+                type: 'object'
+            ),
+            new OA\Property(
+                property: 'objects',
+                type: 'array',
+                items: new OA\Items(ref: '#/components/schemas/ObjectResource')
+            )
+        ],
+        type: 'object'
+    )]
+    public function toArray(Request $request): array
     {
         return [
-            'breadcrumbs' => $this['breadcrumbs'],
-            'newBuilding' => [
-                'id' => $this['newBuilding']->id,
-                'name' => $this['newBuilding']->name,
-                'code' => $this['newBuilding']->code,
-                'mainImg' => $this['newBuilding']->main_img,
-                'description' => $this['newBuilding']->description,
-                'developerLogo' => $this['newBuilding']->developer_logo,
-                'presentationLink' => $this['newBuilding']->presentation_link,
-                'onHomePage' => $this['newBuilding']->on_home_page
+            'breadcrumbs' => $this->breadcrumbs,
+            'complex' => [
+                'id' => $this->complex->id,
+                'name' => $this->complex->name,
+                'seoUrl' => $this->complex->code,
+                'mainImg' => $this->complex->main_img,
+                'description' => $this->complex->description,
+                'developerLogo' => $this->complex->developer_logo,
+                'presentationLink' => $this->complex->presentation_link,
             ],
-            'objects' => $this->resource['objects']->map(function ($object) {
-                return [
-                    'id' => $object->id,
-                    'title' => $object->title,
-                    'name' => $object->name,
-                    'minArea' => $object->min_area,
-                    'typeObject' => $object->type_object,
-                    'description' => $object->description,
-                    'price' => $object->price,
-                    'priceDiscount' => $object->price_discount,
-                    'userId' => $object->user_id,
-                    'mainImagePath' => $object->main_img_path,
-                    'onHomePage' => $object->on_home_page,
-                    'dealType' => $object->deal_type,
-                    'shortTermRent' => $object->short_term_rent,
-                    'publicationTime' => $object->publication_time
-                ];
-            })
+            'objects' => ObjectResource::collection($this->complex->objects),
         ];
     }
 }

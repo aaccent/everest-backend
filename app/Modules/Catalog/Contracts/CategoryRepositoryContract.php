@@ -5,15 +5,23 @@ namespace App\Modules\Catalog\Contracts;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use Illuminate\Database\Eloquent\Collection;
 
 interface CategoryRepositoryContract
 {
 
+    /**
+     * @return array
+     */
     public function getAllWithCategories(): array;
 
-    public function getNewBuildingCatalog(array $pathParts);
+    /**
+     * @param array $pathParts
+     * @return mixed
+     */
+    public function getNewBuildingCatalog(array $pathParts): array;
 
     public function getSecondaryHousingCatalog(array $pathParts);
 
@@ -40,4 +48,8 @@ interface CategoryRepositoryContract
     public function getCategoriesAllRent() : array;
 
     public function getCategoriesByDealTypeShortTermRent(): array;
+
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDto;
+
+    public function getObjectsByNewBuildingId(int $newBuildingId): array;
 }

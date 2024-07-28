@@ -4,11 +4,11 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
-use App\Modules\Catalog\Dto\BreadcrumbDto;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
@@ -17,12 +17,11 @@ use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryController extends Controller
 {
@@ -179,9 +178,10 @@ class CategoryController extends Controller
 
 
         if ($isComplexes) {
-            $dataComplexes = new CatalogComplexesDto(
+            $dataComplexes = new CatalogDto(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
-                categories: $categories,
+                objectList: [],
+
             );
 
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
@@ -407,37 +407,28 @@ class CategoryController extends Controller
     {
         $path = $request->get('chainUrl');
 
-        $pathParts = explode('/', ltrim($path, '/'));
+        $pathParts = explode('/', ltrim(
+            string: $path,
+            characters: '/'
+        ));
 
-        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+        $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
 
-        if (!$newBuilding) {
-            return response()->json([
-                'message' => 'Жилой комплекс не найден'
-            ], 404);
-        }
+        $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
-        $objects = NewBuildingList::query()
-            ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
-            ->where('catalog.new_building_list.new_building_id', $newBuilding->id)
-            ->select('catalog.objects.*')
-            ->get();
-
-
-        $breadcrumbs = BreadcrumbHelper::make()->getBreadcrumbsComplex(
-            typeEnum: ObjectTypeEnum::NEW_BUILDING,
-            path: $pathParts,
-            lastBreadcrumbName: $newBuilding->name,
-            lastBreadcrumbCode: $newBuilding->code
+        $data = new NewBuildingComplexDetailDTO(
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
+                ObjectTypeEnum::NEW_BUILDING,
+                $pathParts,
+                $newBuilding->name,
+                $newBuilding->code
+            ),
+            complex: $newBuilding,
+            objects: $objects
         );
 
-        $data = [
-            'breadcrumbs' => $breadcrumbs,
-            'newBuilding' => $newBuilding,
-            'objects' => $objects
-        ];
-
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
+
     }
 
 }
