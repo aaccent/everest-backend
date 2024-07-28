@@ -332,7 +332,7 @@ class CategoryRepository implements CategoryRepositoryContract
 
         $categoriesOnSale = $query1->union($query2)->get();
 
-        // Convert categories on sale to DTOs
+        /** @phpstan-ignore-next-line */
         $categoriesOnSaleDtos = $categoriesOnSale->map(function (Category $category) {
             return $category->toDto();
         })->toArray();

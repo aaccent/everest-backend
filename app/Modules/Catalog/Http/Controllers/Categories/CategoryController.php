@@ -229,12 +229,6 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getCategoriesSale(): JsonResponse
-    {
-//        $categories = $this->catalogService->getCategoryCatalogSales();
-//
-//        return $this->successResponse(CategoryResource::collection($categories));
-    }
 
     /**
      * Получение всех категорий Каталога Аренда
@@ -267,13 +261,6 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getCategoriesRent(): JsonResponse
-    {
-//        $categories = $this->catalogService->getCategoryCatalogRent();
-//
-//        return $this->successResponse(CategoryResource::collection($categories));
-    }
-
     /**
      * Получение всех категорий Каталога Аренда посуточно
      *
@@ -305,12 +292,6 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getCategoriesRentOneDayRent(): JsonResponse
-    {
-        $categories = $this->catalogService->getCategoryCatalogRentOneDay();
-
-        return $this->successResponse(CategoryResource::collection($categories));
-    }
 
     #[OA\Get(
         path: '/api/v1/catalog/secondary-housing',
