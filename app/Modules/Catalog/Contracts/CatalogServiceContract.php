@@ -8,11 +8,12 @@ use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Dto\Type\TypeDto;
 
 interface CatalogServiceContract
 {
     /**
-     * @return array
+     * @return array<TypeDto>
      */
     public function getAllCategories(): array;
 
@@ -24,7 +25,7 @@ interface CatalogServiceContract
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto
-     * @return array
+     * @return array<ObjectDto>
      */
     public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto): array;
 
@@ -63,7 +64,7 @@ interface CatalogServiceContract
 
     /**
      * @param $newBuildingId
-     * @return array
+     * @return array<int>
      */
     public function getObjectsByNewBuildingId($newBuildingId): array;
 

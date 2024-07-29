@@ -34,7 +34,8 @@ class NewBuildingComplexResource extends JsonResource
 
         return [
             'breadcrumbs' => $this->breadcrumbs,
-            'categories' => NewBuildingResource::collection($this->categories)
+            'categories' => NewBuildingResource::collection($this->categories),
+            'objects' => []
         ];
     }
 }

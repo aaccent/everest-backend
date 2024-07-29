@@ -178,10 +178,10 @@ class CategoryController extends Controller
 
 
         if ($isComplexes) {
-            $dataComplexes = new CatalogDto(
+            $dataComplexes = new CatalogComplexesDto(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
-                objectList: [],
-
+                categories: $categories,
+                objects: []
             );
 
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
@@ -407,27 +407,27 @@ class CategoryController extends Controller
     {
         $path = $request->get('chainUrl');
 
-        $pathParts = explode('/', ltrim(
-            string: $path,
-            characters: '/'
-        ));
+        $pathParts = explode('/', ltrim($path, '/'));
 
-        $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+        try {
+            $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+            $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
-        $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+            $data = new NewBuildingComplexDetailDTO(
+                breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
+                    ObjectTypeEnum::NEW_BUILDING,
+                    $pathParts,
+                    $newBuilding->name,
+                    $newBuilding->code
+                ),
+                complex: $newBuilding,
+                objects: $objects
+            );
 
-        $data = new NewBuildingComplexDetailDTO(
-            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
-                ObjectTypeEnum::NEW_BUILDING,
-                $pathParts,
-                $newBuilding->name,
-                $newBuilding->code
-            ),
-            complex: $newBuilding,
-            objects: $objects
-        );
-
-        return $this->successResponse(new NewBuildingComplexDetailResource($data));
+            return $this->successResponse(new NewBuildingComplexDetailResource($data));
+        } catch (NotFoundHttpException $e) {
+            return$this->successResponse(['error' => $e->getMessage()], 404);
+        }
 
     }
 

@@ -16,7 +16,6 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
@@ -389,7 +388,13 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto
     {
-        return NewBuilding::where('code', $pathParts)->first()->toDto();
+        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException('New building not found.');
+        }
+
+        return $newBuilding->toDto();
     }
 
     /**
