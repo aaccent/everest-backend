@@ -39,9 +39,22 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/category/all',
+        path: '/api/v1/category/{category_type}',
         description: 'Получение всех категорий с их подкатегориями',
         tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'category',
+                description: 'ссылка',
+                in: 'path',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null
+                ),
+
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -203,100 +216,100 @@ class CategoryController extends Controller
         return $this->successResponse(new CatalogResource($data));
     }
 
-    /**
-     * Получение всех категорий Каталога Продажа
-     *
-     * @return JsonResponse
-     */
-    #[OA\Get(
-        path: '/api/v1/catalog/sale',
-        description: 'Получение всех категорий Каталога Продажа',
-        tags: ['Catalog'],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Success',
-                content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
-                        ),
-                        new OA\Property(
-                            property: 'message',
-                            type: 'string',
-                            default: 'Success'
-                        )
-                    ],
-                    type: 'object'
-                )
-            )
-        ]
-    )]
+//    /**
+//     * Получение всех категорий Каталога Продажа
+//     *
+//     * @return JsonResponse
+//     */
+//    #[OA\Get(
+//        path: '/api/v1/catalog/sale',
+//        description: 'Получение всех категорий Каталога Продажа',
+//        tags: ['Catalog'],
+//        responses: [
+//            new OA\Response(
+//                response: 200,
+//                description: 'Success',
+//                content: new OA\JsonContent(
+//                    properties: [
+//                        new OA\Property(
+//                            property: 'data',
+//                            type: 'array',
+//                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+//                        ),
+//                        new OA\Property(
+//                            property: 'message',
+//                            type: 'string',
+//                            default: 'Success'
+//                        )
+//                    ],
+//                    type: 'object'
+//                )
+//            )
+//        ]
+//    )]
 
     /**
      * Получение всех категорий Каталога Аренда
      *
      * @return JsonResponse
      */
-    #[OA\Get(
-        path: '/api/v1/catalog/rent',
-        description: 'Получение всех категорий Каталога Аренда',
-        tags: ['Catalog'],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Success',
-                content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
-                        ),
-                        new OA\Property(
-                            property: 'message',
-                            type: 'string',
-                            default: 'Success'
-                        )
-                    ],
-                    type: 'object'
-                )
-            )
-        ]
-    )]
+//    #[OA\Get(
+//        path: '/api/v1/catalog/rent',
+//        description: 'Получение всех категорий Каталога Аренда',
+//        tags: ['Catalog'],
+//        responses: [
+//            new OA\Response(
+//                response: 200,
+//                description: 'Success',
+//                content: new OA\JsonContent(
+//                    properties: [
+//                        new OA\Property(
+//                            property: 'data',
+//                            type: 'array',
+//                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+//                        ),
+//                        new OA\Property(
+//                            property: 'message',
+//                            type: 'string',
+//                            default: 'Success'
+//                        )
+//                    ],
+//                    type: 'object'
+//                )
+//            )
+//        ]
+//    )]
     /**
      * Получение всех категорий Каталога Аренда посуточно
      *
      * @return JsonResponse
      */
-    #[OA\Get(
-        path: '/api/v1/catalog/categories-rent-one-day',
-        description: 'Получение всех категорий Каталога Аренда посуточно (пока не работает)',
-        tags: ['Catalog'],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Success',
-                content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            type: 'array',
-                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
-                        ),
-                        new OA\Property(
-                            property: 'message',
-                            type: 'string',
-                            default: 'Success'
-                        )
-                    ],
-                    type: 'object'
-                )
-            )
-        ]
-    )]
+//    #[OA\Get(
+//        path: '/api/v1/catalog/categories-rent-one-day',
+//        description: 'Получение всех категорий Каталога Аренда посуточно (пока не работает)',
+//        tags: ['Catalog'],
+//        responses: [
+//            new OA\Response(
+//                response: 200,
+//                description: 'Success',
+//                content: new OA\JsonContent(
+//                    properties: [
+//                        new OA\Property(
+//                            property: 'data',
+//                            type: 'array',
+//                            items: new OA\Items(ref: '#/components/schemas/CategoryResource')
+//                        ),
+//                        new OA\Property(
+//                            property: 'message',
+//                            type: 'string',
+//                            default: 'Success'
+//                        )
+//                    ],
+//                    type: 'object'
+//                )
+//            )
+//        ]
+//    )]
 
     #[OA\Get(
         path: '/api/v1/catalog/secondary-housing',
