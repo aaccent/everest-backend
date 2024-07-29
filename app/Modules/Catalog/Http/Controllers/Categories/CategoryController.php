@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
@@ -25,7 +26,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class CategoryController extends Controller
 {
     public function __construct(
-        public CatalogServiceContract $catalogService
+        public CatalogServiceContract $catalogService,
+        public TypeServiceContract    $typeService,
     )
     {
     }
@@ -80,7 +82,7 @@ class CategoryController extends Controller
     )]
     public function getAllCategories(?string $dealType = null): JsonResponse
     {
-        $dealType = !is_null($dealType) ? ObjectDealTypeEnum::from($dealType): null;
+        $dealType = !is_null($dealType) ? ObjectDealTypeEnum::from($dealType) : null;
 
         $objects = CategoryFactory::getCatalogMethod($dealType);
 
@@ -194,6 +196,7 @@ class CategoryController extends Controller
 
         $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
 
+        $typeDto = $this->typeService->getTypeByEnum(ObjectTypeEnum::NEW_BUILDING);
 
         if ($isComplexes) {
             $dataComplexes = new CatalogComplexesDto(
@@ -205,7 +208,9 @@ class CategoryController extends Controller
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
         }
 
+
         $data = new CatalogDto(
+            type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
             /** @phpstan-ignore-next-line */
             objectList: $isComplexes ? [] : $objects,
@@ -364,10 +369,14 @@ class CategoryController extends Controller
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);
 
+        $typeDto = $this->typeService->getTypeByEnum($objectType);
+
         $data = new CatalogDto(
+            type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
             objectList: $objects,
-            categories: $categories
+            categories: $categories,
+
         );
 
         return $this->successResponse(new CatalogResource($data));
@@ -427,7 +436,7 @@ class CategoryController extends Controller
 
             return $this->successResponse(new NewBuildingComplexDetailResource($data));
         } catch (NotFoundHttpException $e) {
-            return$this->successResponse(['error' => $e->getMessage()], 404);
+            return $this->successResponse(['error' => $e->getMessage()], 404);
         }
 
     }
