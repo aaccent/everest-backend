@@ -382,22 +382,51 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getCategoriesByDealTypeShortTermRent(): array
     {
-        $query = Category::query()
+        $shortTermRentQuery = Category::query()
             ->join('catalog.object_category as oc', 'catalog.categories.id', '=', 'oc.category_id')
             ->join('catalog.objects as o', 'oc.object_id', '=', 'o.id')
             ->where('o.deal_type', ObjectDealTypeEnum::RENT)
-            ->where('o.short_term_rent', true);
-
-        $query->select('catalog.categories.*')
+            ->where('o.short_term_rent', true)
+            ->select('catalog.categories.*')
             ->distinct();
 
-        $categories = $query->get();
+        $shortTermRentCategories = $shortTermRentQuery->get();
 
-        /** @phpstan-ignore-next-line */
-        return $categories->map(function (Category $category) {
+        $shortTermRentCategoryDtos = $shortTermRentCategories->map(function (Category $category) {
             return $category->toDto();
         })->toArray();
+
+        $types = Type::with('categories')->get();
+
+        return $types->map(function ($type) use ($shortTermRentCategoryDtos) {
+            $typeCategoryDtos = $type['categories']->map(function ($category) {
+                return new CategoryDto(
+                    id: $category['id'],
+                    iconPath: $category['icon_url'],
+                    name: $category['name'],
+                    code: $category['seo_url'],
+                    seoTitle: $category['seo_title'] ?? null,
+                    seoDescription: $category['seo_description'] ?? null,
+                    typeId: $category['type_id'],
+                    count: CatalogHelper::getCountCategories($category['id']),
+                );
+            })->toArray();
+
+            $allCategories = array_merge($typeCategoryDtos, $shortTermRentCategoryDtos);
+
+            return new TypeDTO(
+                id: $type['id'],
+                iconPath: $type['icon_url'],
+                name: $type['name'],
+                seoTitle: $type['seo_url'],
+                seoDescription: $type['seo_description'],
+                seoKeywords: $type['seo_keywords'],
+                seoUrl: $type['seo_url'],
+                categories: $allCategories,
+            );
+        })->toArray();
     }
+
 
     public function getObjectCountByType(int $typeId): int
     {
