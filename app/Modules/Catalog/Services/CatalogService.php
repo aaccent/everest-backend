@@ -9,6 +9,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -34,6 +35,7 @@ class CatalogService implements CatalogServiceContract
     public function getSecondaryHousing(GetSecondaryHousingDto $getSecondaryHousingDto): array
     {
         $ids = $this->catalogRepository->getSecondaryHousingCatalog(
+            objectType: $getSecondaryHousingDto->objectType,
             pathParts: $getSecondaryHousingDto->pathParts
         );
 
@@ -90,22 +92,10 @@ class CatalogService implements CatalogServiceContract
         return $this->catalogRepository->getCategories($pathParts);
     }
 
-    /**
-     * @return array
-     */
-    public function getCategoryCatalogSales(): array
+    public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
     {
-        return $this->catalogRepository->getCategoriesAllSale();
+        return $this->catalogRepository->getCategoriesByObjectDealType($dealTypeEnum);
     }
-
-    /**
-     * @return array
-     */
-    public function getCategoryCatalogRent(): array
-    {
-        return $this->catalogRepository->getCategoriesAllRent();
-    }
-
     /**
      * @return array
      */

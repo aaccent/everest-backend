@@ -12,4 +12,11 @@ class CatalogHelper
 
         return $categoryRepository->getCountCategories($categoryId);
     }
+
+    public static function getObjectCountByType(int $typeId): int
+    {
+        $categoryRepository = app(CategoryRepositoryContract::class);
+
+        return $categoryRepository->getObjectCountByType($typeId);
+    }
 }

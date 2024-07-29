@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  *
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ObjectTypeEnum $type_object
  * @property string $description
  * @property string $price
+ * @property string $seo_url
  * @property string|null $price_discount
  * @property int|null $user_id
  * @property string|null $main_img_path
@@ -84,7 +86,8 @@ class ObjectModel extends Model
         'on_home_page',
         'deal_type',
         'short_term_rent',
-        'publication_time'
+        'publication_time',
+        'seoUrl'
     ];
 
     protected $casts = [
@@ -125,12 +128,21 @@ class ObjectModel extends Model
             ->withTimestamps();
     }
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        parent::creating(function (ObjectModel $model) {
+           $model->seo_url =  Str::slug($model->title);
+        });
+    }
+
     public function toDto(): ObjectDto
     {
         return new ObjectDto(
             id: $this->id,
-            title: $this->title,
-            name: $this->name,
+            name: $this->title,
+            seoUrl: $this->seo_url,
             minArea: $this->min_area,
             typeObject: $this->type_object,
             description: $this->description,

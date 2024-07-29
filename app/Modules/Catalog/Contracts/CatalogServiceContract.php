@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 
 interface CatalogServiceContract
 {
@@ -39,10 +40,7 @@ interface CatalogServiceContract
      */
     public function getCategoriesByPath(array $pathParts): array;
 
-    public function getCategoryCatalogSales(): array;
-
-    public function getCategoryCatalogRent(): array;
-
     public function getCategoryCatalogRentOneDay(): array;
 
+    public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array;
 }

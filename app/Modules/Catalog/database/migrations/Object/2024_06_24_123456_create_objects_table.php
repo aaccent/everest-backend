@@ -16,6 +16,8 @@ return new class extends Migration
 
             $table->string('title');
 
+            $table->string('seo_url');
+
             $table->string('name')->nullable()->comment('добавлено поле для вывода в typeObjects ЖК временно');
 
             $table->decimal('min_area')->nullable()->comment('добавлено поле для вывода в typeObjects ЖК временно');
