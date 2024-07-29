@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Contracts;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,7 +24,7 @@ interface CategoryRepositoryContract
      */
     public function getNewBuildingCatalog(array $pathParts): array;
 
-    public function getSecondaryHousingCatalog(array $pathParts);
+    public function getSecondaryHousingCatalog(ObjectTypeEnum $objectType, array $pathParts);
 
     public function getObjectCategories(array $ids): array;
 
@@ -41,13 +42,13 @@ interface CategoryRepositoryContract
 
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto;
 
+    public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array;
+
     public function getCountCategories(int $categoryId): int;
 
-    public function getCategoriesAllSale() : array;
-
-    public function getCategoriesAllRent() : array;
-
     public function getCategoriesByDealTypeShortTermRent(): array;
+
+    public function getObjectCountByType(int $typeId): int;
 
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto;
 

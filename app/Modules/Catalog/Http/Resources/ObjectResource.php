@@ -26,8 +26,14 @@ class ObjectResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
-                property: 'name',
-                description: 'Имя (если есть)',
+                property: 'address',
+                description: 'Адрес',
+                type: 'string',
+                nullable: true,
+            ),
+            new OA\Property(
+                property: 'seoUrl',
+                description: 'SEO URL',
                 type: 'string',
                 nullable: true,
             ),
@@ -65,14 +71,16 @@ class ObjectResource extends JsonResource
                 type: 'integer',
             ),
             new OA\Property(
-                property: 'mainImagePath',
-                description: 'Путь к главному изображению',
+                property: 'mainImageUrl',
+                description: 'URL главного изображения',
                 type: 'string',
+                nullable: true,
             ),
             new OA\Property(
                 property: 'publicationTime',
                 description: 'Время публикации',
-                type: 'datetime',
+                type: 'string',
+                format: 'date-time',
             ),
             new OA\Property(
                 property: 'tags',
@@ -101,15 +109,16 @@ class ObjectResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'title' => $this->title,
             'name' => $this->name,
+            'address' => null,
+            'seoUrl' => $this->seoUrl,
             'minArea' => $this->minArea,
             'typeObject' => $this->typeObject->getStringValue(),
             'description' => $this->description,
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
-            'mainImagePath' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath) : null,
+            'mainImageUrl' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath): null,
             'publicationTime' => $this->publicationTime,
             'tags' => [
                 [

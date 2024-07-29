@@ -9,8 +9,8 @@ class ObjectDto
 {
     public function __construct(
         public int            $id,
-        public string         $title,
-        public string|null    $name,
+        public string         $name,
+        public string         $seoUrl,
         public string|null    $minArea,
         public ObjectTypeEnum $typeObject,
         public string         $description,
