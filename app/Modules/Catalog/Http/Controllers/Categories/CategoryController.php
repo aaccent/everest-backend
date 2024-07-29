@@ -15,12 +15,9 @@ use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
-use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -44,14 +41,16 @@ class CategoryController extends Controller
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'category',
+                name: 'category_type',
                 description: 'ссылка',
                 in: 'path',
                 required: false,
+                allowEmptyValue: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    default: null
-                ),
+                    default: null,
+                    example: 'sale'
+                )
 
             ),
         ],
