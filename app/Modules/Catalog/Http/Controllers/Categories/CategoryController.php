@@ -35,9 +35,22 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/category/',
+        path: '/api/v1/category/{category_type}',
         description: 'Получение всех категорий с их подкатегориями',
         tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'category',
+                description: 'ссылка',
+                in: 'path',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null
+                ),
+
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
