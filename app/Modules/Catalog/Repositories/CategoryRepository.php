@@ -16,7 +16,6 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Type\Type;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
@@ -102,6 +101,13 @@ class CategoryRepository implements CategoryRepositoryContract
             ->get()
             ->pluck('object_id')
             ->toArray();
+    }
+
+    public function getByTypeAndCode(ObjectTypeEnum $typeEnum, string $code): ?Category
+    {
+        return Category::where('type_id', $typeEnum->value)
+            ->where('seo_url', $code)
+            ->first();
     }
 
     public function newBuildingsObjects(array $ids): array
@@ -402,5 +408,36 @@ class CategoryRepository implements CategoryRepositoryContract
             ->where('type_id', $typeId)
             ->join($objectCategoryTable, "$objectCategoryTable.category_id", "=", "$categoryTable.id")
             ->count();
+    }
+
+    /**
+     * @param array $pathParts
+     * @return NewBuildingDto
+     */
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDto
+    {
+        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException('New building not found.');
+        }
+
+        return $newBuilding->toDto();
+    }
+
+    /**
+     * Get objects by new building ID
+     *
+     * @param int $newBuildingId
+     * @return array
+     */
+    public function getObjectsByNewBuildingId(int $newBuildingId): array
+    {
+        return NewBuildingList::query()
+            ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
+            ->where('catalog.new_building_list.new_building_id', $newBuildingId)
+            ->select('catalog.objects.*')
+            ->get()
+            ->toArray();
     }
 }

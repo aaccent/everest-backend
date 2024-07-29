@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Contracts\NewBuilding;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 
 interface NewBuildingRepositoryContract
 {
@@ -10,4 +11,7 @@ interface NewBuildingRepositoryContract
      * @return array<NewBuildingDto>
      */
     public function getToMainPage(): array;
+
+    public function getById(int $newBuildingId): NewBuildingDto;
+    public function getByCode(string $code): NewBuildingDto;
 }

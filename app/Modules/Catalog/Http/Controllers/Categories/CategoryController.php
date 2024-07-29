@@ -9,17 +9,18 @@ use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
-use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryController extends Controller
 {
@@ -40,14 +41,16 @@ class CategoryController extends Controller
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'category',
+                name: 'category_type',
                 description: 'ссылка',
                 in: 'path',
                 required: false,
+                allowEmptyValue: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    default: null
-                ),
+                    default: null,
+                    example: 'sale'
+                )
 
             ),
         ],
@@ -196,6 +199,7 @@ class CategoryController extends Controller
             $dataComplexes = new CatalogComplexesDto(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
                 categories: $categories,
+                objects: []
             );
 
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
@@ -367,6 +371,65 @@ class CategoryController extends Controller
         );
 
         return $this->successResponse(new CatalogResource($data));
+    }
+
+    /**
+     * Получить детальную информацию о жилом комплексе и его объекты
+     *
+     * @param CatalogRequest $request
+     * @return JsonResponse
+     */
+    #[OA\Get(
+        path: '/api/v1/catalog/new-building-complex-detail',
+        description: 'Получить детальную информацию о жилом комплексе и его объекты',
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'chainUrl',
+                description: 'Код жилого комплекса',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/NewBuildingComplexDetailResource'
+                )
+            )
+        ]
+    )]
+    public function getNewBuildingComplexDetail(CatalogRequest $request): JsonResponse
+    {
+        $path = $request->get('chainUrl');
+
+        $pathParts = explode('/', ltrim($path, '/'));
+
+        try {
+            $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+            $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+
+            $data = new NewBuildingComplexDetailDTO(
+                breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
+                    ObjectTypeEnum::NEW_BUILDING,
+                    $pathParts,
+                    $newBuilding->name,
+                    $newBuilding->code
+                ),
+                complex: $newBuilding,
+                objects: $objects
+            );
+
+            return $this->successResponse(new NewBuildingComplexDetailResource($data));
+        } catch (NotFoundHttpException $e) {
+            return$this->successResponse(['error' => $e->getMessage()], 404);
+        }
+
     }
 
 }

@@ -11,6 +11,17 @@ Route::group([
     Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
+    Route::get('/new-building-complex-detail', [CategoryController::class, 'getNewBuildingComplexDetail'])
+        ->name('get-new-building-complex-detail');
+
+    //получить все категории Каталога продажа + объекты
+    Route::get('/categories-sale', [CategoryController::class, 'getCategoriesSale'])
+        ->name('get-categories-sale');
+
+    //получить все категории Каталога аренда + объекты
+    Route::get('/categories-rent', [CategoryController::class, 'getCategoriesRent'])
+        ->name('get-categories-rent');
+
     Route::get('/categories-rent-one-day', [CategoryController::class, 'getCategoriesRentOneDayRent'])
         ->name('get-categories-rent-one-day');
 

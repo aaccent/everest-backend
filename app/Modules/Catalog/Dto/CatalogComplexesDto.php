@@ -7,6 +7,7 @@ class CatalogComplexesDto
     public function __construct(
         public array $breadcrumbs,
         public array $categories = [],
+        public array $objects = [],
     )
     {
     }

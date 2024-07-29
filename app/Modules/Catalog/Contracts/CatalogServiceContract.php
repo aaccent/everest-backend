@@ -6,13 +6,15 @@ use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use App\Modules\Catalog\Dto\Type\TypeDto;
 
 interface CatalogServiceContract
 {
     /**
-     * @return array
+     * @return array<TypeDto>
      */
     public function getAllCategories(): array;
 
@@ -24,7 +26,7 @@ interface CatalogServiceContract
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto
-     * @return array
+     * @return array<ObjectDto>
      */
     public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto): array;
 
@@ -43,4 +45,16 @@ interface CatalogServiceContract
     public function getCategoryCatalogRentOneDay(): array;
 
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array;
+    /**
+     * @param array $pathParts
+     * @return NewBuildingDto
+     */
+    public function getNewBuildingComplex(array $pathParts): NewBuildingDto;
+
+    /**
+     * @param $newBuildingId
+     * @return array<int>
+     */
+    public function getObjectsByNewBuildingId($newBuildingId): array;
+
 }

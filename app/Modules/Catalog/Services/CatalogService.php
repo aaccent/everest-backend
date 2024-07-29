@@ -8,8 +8,12 @@ use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Helpers\BreadcrumbHelper;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -102,5 +106,23 @@ class CatalogService implements CatalogServiceContract
     public function getCategoryCatalogRentOneDay(): array
     {
         return $this->catalogRepository->getCategoriesByDealTypeShortTermRent();
+    }
+
+    /**
+     * @param array $pathParts
+     * @return NewBuildingDto
+     */
+    public function getNewBuildingComplex(array $pathParts): NewBuildingDto
+    {
+        return $this->catalogRepository->getNewBuildingByCode($pathParts);
+    }
+
+    /**
+     * @param $newBuildingId
+     * @return array
+     */
+    public function getObjectsByNewBuildingId($newBuildingId): array
+    {
+        return $this->catalogRepository->getObjectsByNewBuildingId($newBuildingId);
     }
 }
