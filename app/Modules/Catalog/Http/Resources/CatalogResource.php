@@ -66,7 +66,7 @@ class CatalogResource extends JsonResource
             'id' => $this->type->id,
             'name' => $this->type->name,
             'seoUrl' => $this->type->seoUrl,
-            'description' => $this->type->seoDescription,
+            'description' => $this->type->description,
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => CategoryWithSubCategoriesResource::collection($this->categories),
             'objects' => ObjectResource::collection($this->objectList),
