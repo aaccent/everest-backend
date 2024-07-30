@@ -16,6 +16,26 @@ class CatalogResource extends JsonResource
         schema: 'CatalogResource',
         properties: [
             new OA\Property(
+                property: 'id',
+                description: 'ID типа',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'name',
+                description: 'Название типа',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'seoUrl',
+                description: 'код',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'description',
+                description: 'описание',
+                type: 'string',
+            ),
+            new OA\Property(
                 property: 'breadcrumbs',
                 description: 'Хлебные крошки',
                 type: 'string',
@@ -43,6 +63,10 @@ class CatalogResource extends JsonResource
         /** @var CatalogDto $this */
 
         return [
+            'id' => $this->type->id,
+            'name' => $this->type->name,
+            'seoUrl' => $this->type->seoUrl,
+            'description' => $this->type->seoDescription,
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => CategoryWithSubCategoriesResource::collection($this->categories),
             'objects' => ObjectResource::collection($this->objectList),
