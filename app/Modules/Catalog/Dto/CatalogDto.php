@@ -2,6 +2,8 @@
 
 namespace App\Modules\Catalog\Dto;
 
+use App\Modules\Catalog\Dto\Type\TypeDto;
+
 class CatalogDto
 {
 
@@ -9,11 +11,13 @@ class CatalogDto
      * @param array<string>|array[]|BreadcrumbDto[] $breadcrumbs
      * @param ObjectDto[]|array[] $objectList
      * @param CategoryWithSubCategoryDto[] $categories
+     * @param TypeDto $type,
      */
     public function __construct(
-        public array $breadcrumbs,
-        public array $objectList,
-        public array $categories = [],
+        public TypeDto $type,
+        public array   $breadcrumbs,
+        public array   $objectList,
+        public array   $categories = [],
     )
     {
     }
