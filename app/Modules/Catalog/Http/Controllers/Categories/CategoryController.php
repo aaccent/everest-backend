@@ -80,9 +80,10 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getAllCategories(?string $dealType = null): JsonResponse
+    public function getAllCategories(?ObjectDealTypeEnum $dealType = null): JsonResponse
     {
-        $dealType = !is_null($dealType) ? ObjectDealTypeEnum::from($dealType) : null;
+        $dealType = !is_null($dealType) ? $dealType: null;
+
 
         $objects = CategoryFactory::getCatalogMethod($dealType);
 

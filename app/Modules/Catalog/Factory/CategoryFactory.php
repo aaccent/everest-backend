@@ -18,6 +18,7 @@ class CategoryFactory
     {
         return match ($type) {
             ObjectDealTypeEnum::RENT, ObjectDealTypeEnum::SALE => app()->make(CatalogServiceContract::class)->getCategoriesByObjectDealType($type),
+            ObjectDealTypeEnum::RENT_ONE_DAY => app()->make(CatalogServiceContract::class)->getCategoryCatalogRentOneDay(),
             null => app()->make(CatalogServiceContract::class)->getAllCategories()
         };
     }
