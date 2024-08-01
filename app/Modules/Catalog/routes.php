@@ -16,6 +16,9 @@ Route::group([
 
     Route::get('/{typeObject}', [CategoryController::class, 'getSecondaryHousing'])
         ->name('get-catalog');
+
+    Route::get('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
+        ->name('get-object');
 });
 
 Route::group([

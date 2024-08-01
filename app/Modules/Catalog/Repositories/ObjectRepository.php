@@ -3,7 +3,10 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
+use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 
 class ObjectRepository implements ObjectRepositoryContract
@@ -48,4 +51,144 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->toArray();
     }
+
+    public function getObjectBySeoUrl(string $seoUrl): ObjectDetailDto
+    {
+        $object = ObjectModel::query()
+            ->where('seo_url', $seoUrl)
+            ->first();
+
+        return new ObjectDetailDto(
+            id: $object->id,
+            h1: $object->h1,
+            name: $object->name,
+            description: $object->description,
+            mainImagePath: $object->main_img_path,
+            address: $object->address,
+            text: $object->text,
+            publicationTime: $object->publication_time,
+            priceForMeter: $object->price,
+        );
+    }
+
+    /**
+     * @param int $objectId
+     * @return ObjectGalleryDto[]
+     */
+    public function getObjectGalleryByObjectId(int $objectId): array
+    {
+        return ObjectGallery::query()
+            ->where('object_id', $objectId)
+            ->get()
+            ->map(function (ObjectGallery $gallery) {
+                return new ObjectGalleryDto(
+                    imagePath: $gallery->image_path,
+                    objectId: $gallery->object_id
+                );
+            })
+            ->toArray();
+
+    }
+
+    public function getCharacteristics(): array
+    {
+        return [
+            [
+                'name' => 'Основные',
+                'сharacteristics' => [
+                    [
+                        'name' => 'ID объекта',
+                        'value' => 1272130,
+                    ],
+                    [
+                        'name' => 'Тип недвижимости',
+                        'value' => 'Квартира',
+                    ],
+                    [
+                        'name' => 'Комнатность',
+                        'value' => 1,
+                    ],
+                    [
+                        'name' => 'Этаж',
+                        'value' => '2/19',
+                    ],
+                    [
+                        'name' => 'Общая площадь',
+                        'value' => '35 м²',
+                    ],
+                    [
+                        'name' => 'Чистовая отделка',
+                        'value' => 'Нет',
+                    ],
+                    [
+                        'name' => 'Площадь кухни',
+                        'value' => '8 м²',
+                    ],
+                    [
+                        'name' => 'Площадь комнаты',
+                        'value' => '15 м²',
+                    ],
+                    [
+                        'name' => 'Площадь санузла',
+                        'value' => '4 м²',
+                    ],
+                    [
+                        'name' => 'Площадь лоджии',
+                        'value' => '3 м²',
+                    ],
+                    [
+                        'name' => 'Вид из окон',
+                        'value' => 'Во двор',
+                    ]
+                ]
+            ],
+            [
+                'name' => 'Дом',
+                'сharacteristics' => [
+                    [
+                        'name' => 'Год постройки',
+                        'value' => 2016,
+                    ],
+                    [
+                        'name' => 'Тип постройки',
+                        'value' => 'Кирпич',
+                    ],
+                    [
+                        'name' => 'Количество этажей',
+                        'value' => 19,
+                    ],
+                    [
+                        'name' => 'Лифт',
+                        'value' => 'Да',
+                    ],
+                    [
+                        'name' => 'Тип отопления',
+                        'value' => 'Централизованное',
+                    ],
+                    [
+                        'name' => 'Тип водоснабжения',
+                        'value' => 'Централизованное',
+                    ]
+                ]
+            ],
+            [
+                'name' => 'Двор',
+                'сharacteristics' => [
+                    [
+                        'name' => 'Тип двора',
+                        'value' => 'Закрытый',
+                    ],
+                    [
+                        'name' => 'Парковка',
+                        'value' => 'Подземная',
+                    ],
+                    [
+                        'name' => 'Благоустройство',
+                        'value' => 'Зоны отдыха'
+                    ],
+                ]
+            ]
+        ];
+    }
 }
+

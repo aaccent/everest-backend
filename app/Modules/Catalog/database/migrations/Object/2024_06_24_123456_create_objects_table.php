@@ -16,6 +16,9 @@ return new class extends Migration
 
             $table->string('title');
 
+            $table->string('h1')
+                ->nullable();
+
             $table->string('seo_url');
 
             $table->string('name')->nullable()->comment('добавлено поле для вывода в typeObjects ЖК временно');
@@ -26,9 +29,7 @@ return new class extends Migration
 
             $table->string('description');
 
-            $table->decimal('price');
-
-            $table->decimal('price_discount')
+            $table->decimal('price_discount', 10)
                 ->nullable();
 
             $table->foreignId('user_id')
@@ -46,6 +47,18 @@ return new class extends Migration
             $table->boolean('short_term_rent')->default(false)->comment('признак сдачи посуточно');
 
             $table->timestamp('publication_time')
+                ->nullable();
+
+            $table->string('address')
+                ->nullable();
+
+            $table->text('text')
+                ->nullable();
+
+            $table->decimal('price', 10, 2)
+                ->nullable();
+
+            $table->decimal('price_per_metre', 10, 2)
                 ->nullable();
 
             $table->timestamps();

@@ -9,6 +9,7 @@ use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
@@ -18,6 +19,7 @@ use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
+use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
@@ -82,7 +84,7 @@ class CategoryController extends Controller
     )]
     public function getAllCategories(?ObjectDealTypeEnum $dealType = null): JsonResponse
     {
-        $dealType = !is_null($dealType) ? $dealType: null;
+        $dealType = !is_null($dealType) ? $dealType : null;
 
 
         $objects = CategoryFactory::getCatalogMethod($dealType);
@@ -439,7 +441,19 @@ class CategoryController extends Controller
         } catch (NotFoundHttpException $e) {
             return $this->successResponse(['error' => $e->getMessage()], 404);
         }
+    }
 
+    public function getObject(string $objectType, string $codeObject, CatalogRequest $request)
+    {
+        $path = $request->get('chainUrl');
+
+        $pathParts = explode('/', ltrim($path, '/'));
+
+        $objectType = ObjectTypeEnum::getEnumByStringValue($objectType);
+
+        $response = $this->catalogService->getObjectDetailPage($objectType, $codeObject, $pathParts);
+
+        return $this->successResponse(ObjectPageDetailResource::make($response));
     }
 
 }

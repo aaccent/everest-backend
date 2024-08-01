@@ -7,9 +7,11 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\Type\TypeDto;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 
 interface CatalogServiceContract
 {
@@ -57,4 +59,5 @@ interface CatalogServiceContract
      */
     public function getObjectsByNewBuildingId($newBuildingId): array;
 
+    public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto;
 }
