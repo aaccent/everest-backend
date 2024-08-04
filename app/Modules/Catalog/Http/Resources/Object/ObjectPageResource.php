@@ -6,9 +6,65 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
+use OpenApi\Attributes as OA;
 
 class ObjectPageResource extends JsonResource
 {
+    #[OA\Schema(
+        schema: 'ObjectPageResource',
+        properties: [
+            new OA\Property(
+                property: 'id',
+                description: 'ID объекта',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'h1',
+                description: 'Заголовок страницы',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'name',
+                description: 'Название объекта',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'description',
+                description: 'Описание объекта',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'mainImageUrl',
+                description: 'URL главного изображения',
+                type: 'string',
+                nullable: true,
+            ),
+            new OA\Property(
+                property: 'address',
+                description: 'Адрес объекта',
+                type: 'string',
+                nullable: true,
+            ),
+            new OA\Property(
+                property: 'text',
+                description: 'Текстовое описание',
+                type: 'string',
+                nullable: true,
+            ),
+            new OA\Property(
+                property: 'publicationTime',
+                description: 'Время публикации',
+                type: 'string',
+                format: 'date-time',
+            ),
+            new OA\Property(
+                property: 'priceForMeter',
+                description: 'Цена за метр',
+                type: 'number',
+                format: 'float',
+            ),
+        ]
+    )]
     public function toArray(Request $request): array
     {
         /** @var ObjectDetailDto $this */

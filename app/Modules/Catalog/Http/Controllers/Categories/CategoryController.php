@@ -443,6 +443,61 @@ class CategoryController extends Controller
         }
     }
 
+    #[OA\Get(
+        path: '/api/v1/catalog/{objectType}/{object}',
+        description: 'Получение объекта',
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'objectType',
+                description: 'Тип объекта',
+                in: 'path',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'integer'
+                ),
+                example: ObjectTypeEnum::SECONDARY,
+            ),
+            new OA\Parameter(
+                name: 'object',
+                description: 'код объекта',
+                in: 'path',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string'
+                ),
+            ),
+            new OA\Parameter(
+                name: 'chainUrl',
+                description: 'ссылка',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null
+                ),
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/ObjectPageDetailResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function getObject(string $objectType, string $codeObject, CatalogRequest $request)
     {
         $path = $request->get('chainUrl');

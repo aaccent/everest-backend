@@ -8,10 +8,8 @@ use Illuminate\Support\Facades\Storage;
 
 class GalleryResource extends JsonResource
 {
-    public function toArray(Request $request): array
+    public function toArray(Request $request): ?string
     {
-        return [
-            'imageUrl' => !is_null($this->imagePath) ? Storage::disk('s3')->url($this->imagePath): null,
-        ];
+        return !is_null($this->imagePath) ? Storage::disk('s3')->url($this->imagePath): null;
     }
 }
