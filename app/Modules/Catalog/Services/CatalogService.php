@@ -9,6 +9,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
@@ -124,5 +125,21 @@ class CatalogService implements CatalogServiceContract
     public function getObjectsByNewBuildingId($newBuildingId): array
     {
         return $this->catalogRepository->getObjectsByNewBuildingId($newBuildingId);
+    }
+
+    public function getObjectDetailPage(ObjectTypeEnum $objectType,string $objectCode, array $pathParts): ObjectDetailPageDto
+    {
+        $object = $this->objectRepository->getObjectBySeoUrl($objectCode);
+
+        $gallery = $this->objectRepository->getObjectGalleryByObjectId($object->id);
+
+        $characteristics = $this->objectRepository->getCharacteristics();
+
+        return new ObjectDetailPageDto(
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($objectType, $pathParts),
+            object: $object,
+            gallery: $gallery,
+            characteristics: $characteristics
+        );
     }
 }
