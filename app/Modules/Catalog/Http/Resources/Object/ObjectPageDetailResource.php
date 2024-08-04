@@ -33,10 +33,6 @@ class ObjectPageDetailResource extends JsonResource
             new OA\Property(
                 property: 'gallery',
                 description: 'Галерея',
-                type: 'array',
-                items: new OA\Items(
-                    ref: "#/components/schemas/GalleryResource"
-                ),
             ),
             new OA\Property(
                 property: 'characteristics',

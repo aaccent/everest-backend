@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\Object;
 
 use App\Modules\Catalog\Dto\CatalogDto;
+use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\CategoryWithSubCategoriesResource;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -14,7 +15,7 @@ class ObjectDetailResource extends JsonResource
      * @return array<string, int|boolean|JsonResource>
      */
     #[OA\Schema(
-        schema: 'CatalogResource',
+        schema: 'ObjectDetailResource',
         properties: [
             new OA\Property(
                 property: 'id',
