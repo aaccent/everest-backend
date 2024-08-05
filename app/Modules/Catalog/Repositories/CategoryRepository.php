@@ -110,23 +110,6 @@ class CategoryRepository implements CategoryRepositoryContract
             ->first();
     }
 
-    public function newBuildingsObjects(array $ids): array
-    {
-        return NewBuilding::query()
-            ->whereIn('category_id', $ids)
-            ->get()
-            ->pluck('id')
-            ->toArray();
-    }
-
-    public function getNewBuildingObjectIds(int $newBuildingId): array
-    {
-        return NewBuildingList::query()
-            ->where('new_building_id', $newBuildingId)
-            ->pluck('object_id')
-            ->toArray();
-    }
-
     /**
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
@@ -452,21 +435,5 @@ class CategoryRepository implements CategoryRepositoryContract
         }
 
         return $newBuilding->toDto();
-    }
-
-    /**
-     * Get objects by new building ID
-     *
-     * @param int $newBuildingId
-     * @return array
-     */
-    public function getObjectsByNewBuildingId(int $newBuildingId): array
-    {
-        return NewBuildingList::query()
-            ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
-            ->where('catalog.new_building_list.new_building_id', $newBuildingId)
-            ->select('catalog.objects.*')
-            ->get()
-            ->toArray();
     }
 }

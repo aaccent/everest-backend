@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
@@ -19,8 +20,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class CatalogService implements CatalogServiceContract
 {
     public function __construct(
-        public CategoryRepositoryContract $catalogRepository,
-        public ObjectRepositoryContract   $objectRepository,
+        public CategoryRepositoryContract    $catalogRepository,
+        public ObjectRepositoryContract      $objectRepository,
+        public NewBuildingRepositoryContract $newBuildingRepository,
     )
     {
     }
@@ -64,13 +66,13 @@ class CatalogService implements CatalogServiceContract
 
         $objectCategory = $this->catalogRepository->getObjectCategories($ids);
 
-        $newBuildingsObject = $this->catalogRepository->newBuildingsObjects($ids);
+        $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
 
         $newBuildingObjectIds = [];
 
         foreach ($newBuildingsObject as $newBuildingId) {
             $newBuildingObjectIds = array_merge(
-                $newBuildingObjectIds, $this->catalogRepository->getNewBuildingObjectIds($newBuildingId)
+                $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
             );
         }
 
@@ -101,6 +103,7 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->catalogRepository->getCategoriesByObjectDealType($dealTypeEnum);
     }
+
     /**
      * @return array
      */
@@ -124,10 +127,10 @@ class CatalogService implements CatalogServiceContract
      */
     public function getObjectsByNewBuildingId($newBuildingId): array
     {
-        return $this->catalogRepository->getObjectsByNewBuildingId($newBuildingId);
+        return $this->newBuildingRepository->getObjectsByNewBuildingId($newBuildingId);
     }
 
-    public function getObjectDetailPage(ObjectTypeEnum $objectType,string $objectCode, array $pathParts): ObjectDetailPageDto
+    public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto
     {
         $object = $this->objectRepository->getObjectBySeoUrl($objectCode);
 

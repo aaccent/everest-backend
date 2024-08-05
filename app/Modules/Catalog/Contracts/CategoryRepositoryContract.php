@@ -28,10 +28,6 @@ interface CategoryRepositoryContract
 
     public function getObjectCategories(array $ids): array;
 
-    public function newBuildingsObjects(array $ids): array;
-
-    public function getNewBuildingObjectIds(int $newBuildingId): array;
-
     public function getCategoriesNewBuildings(array $pathParts): array;
 
     /**
@@ -51,6 +47,4 @@ interface CategoryRepositoryContract
     public function getObjectCountByType(int $typeId): int;
 
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto;
-
-    public function getObjectsByNewBuildingId(int $newBuildingId): array;
 }
