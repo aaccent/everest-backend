@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Seeder;
 
@@ -85,6 +86,12 @@ class NewBuildingSeeder extends Seeder
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-dvyxcomnatnya',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
+                'house_number' => '1',
+                'section' => '1',
+                'images' => [
+                    '/images/kvartiry-dvyxcomnatnya/img1.png',
+                    '/images/kvartiry-dvyxcomnatnya/img2.png'
+                ]
             ],
             [
                 'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
@@ -96,6 +103,12 @@ class NewBuildingSeeder extends Seeder
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
+                'house_number' => '1',
+                'section' => '1',
+                'images' => [
+                    '/images/kvartiry-odnakomnatnye/img1.png',
+                    '/images/kvartiry-odnakomnatnye/img2.png'
+                ]
             ],
             [
                 'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
@@ -107,6 +120,12 @@ class NewBuildingSeeder extends Seeder
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/room.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
+                'house_number' => '2',
+                'section' => '1',
+                'images' => [
+                    '/images/room/img1.png',
+                    '/images/room/img2.png'
+                ]
             ],
             [
                 'title' => 'Квартира студия ЖК в ' . $buildingName,
@@ -118,11 +137,27 @@ class NewBuildingSeeder extends Seeder
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                 'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
+                'house_number' => '2',
+                'section' => '2',
+                'images' => [
+                    '/images/kvartiry-odnakomnatnye/img1.png',
+                    '/images/kvartiry-odnakomnatnye/img2.png'
+                ]
             ]
         ];
 
         foreach ($objects as $objectData) {
+            $images = $objectData['images'];
+            unset($objectData['images']);
+
             $object = ObjectModel::create($objectData);
+
+            foreach ($images as $imagePath) {
+                ObjectGallery::create([
+                    'object_id' => $object->id,
+                    'image_path' => $imagePath,
+                ]);
+            }
 
             NewBuildingList::create([
                 'new_building_id' => $building->id,

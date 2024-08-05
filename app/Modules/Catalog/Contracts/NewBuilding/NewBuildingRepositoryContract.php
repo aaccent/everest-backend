@@ -14,4 +14,6 @@ interface NewBuildingRepositoryContract
 
     public function getById(int $newBuildingId): NewBuildingDto;
     public function getByCode(string $code): NewBuildingDto;
+
+    public function getComplexCharacteristics(): array;
 }

@@ -22,6 +22,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexReso
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -424,7 +425,12 @@ class CategoryController extends Controller
 
         try {
             $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+
             $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+
+            $gallery = [];
+
+            $characteristics = $this->catalogService->getComplexCharacteristics();
 
             $data = new NewBuildingComplexDetailDTO(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
@@ -434,6 +440,8 @@ class CategoryController extends Controller
                     $newBuilding->code
                 ),
                 complex: $newBuilding,
+                characteristics: $characteristics,
+                gallery: $gallery,
                 objects: $objects
             );
 

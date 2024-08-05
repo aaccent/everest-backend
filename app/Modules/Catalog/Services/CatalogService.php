@@ -4,23 +4,25 @@ namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-
 class CatalogService implements CatalogServiceContract
 {
     public function __construct(
         public CategoryRepositoryContract $catalogRepository,
         public ObjectRepositoryContract   $objectRepository,
+        public NewBuildingRepositoryContract   $newBuildingRepository,
     )
     {
     }
@@ -111,9 +113,9 @@ class CatalogService implements CatalogServiceContract
 
     /**
      * @param array $pathParts
-     * @return NewBuildingDto
+     * @return NewBuildingDetailDto
      */
-    public function getNewBuildingComplex(array $pathParts): NewBuildingDto
+    public function getNewBuildingComplex(array $pathParts): NewBuildingDetailDto
     {
         return $this->catalogRepository->getNewBuildingByCode($pathParts);
     }
@@ -125,6 +127,11 @@ class CatalogService implements CatalogServiceContract
     public function getObjectsByNewBuildingId($newBuildingId): array
     {
         return $this->catalogRepository->getObjectsByNewBuildingId($newBuildingId);
+    }
+
+    public function getComplexCharacteristics(): array
+    {
+        return $this->newBuildingRepository->getComplexCharacteristics();
     }
 
     public function getObjectDetailPage(ObjectTypeEnum $objectType,string $objectCode, array $pathParts): ObjectDetailPageDto
