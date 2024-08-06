@@ -39,13 +39,13 @@ class RouteServiceProvider extends ServiceProvider
     /**
      * Configure the rate limiters for the application.
      */
-    protected function configureRateLimiting(): void
-    {
-        RateLimiter::for('api', function (Request $request) {
-            $perMinute = env('APP_DEBUG') === true ? 10000 : 60;
-
-            return Limit::perMinute($perMinute)
-                ->by(optional($request->user())->id ?: $request->ip());
-        });
-    }
+//    protected function configureRateLimiting(): void
+//    {
+//        RateLimiter::for('api', function (Request $request) {
+//            $perMinute = env('APP_DEBUG') === true ? 10000 : 60;
+//
+//            return Limit::perMinute($perMinute)
+//                ->by(optional($request->user())->id ?: $request->ip());
+//        });
+//    }
 }
