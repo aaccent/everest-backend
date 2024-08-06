@@ -68,6 +68,7 @@ class ObjectRepository implements ObjectRepositoryContract
             text: $object->text,
             publicationTime: $object->publication_time,
             priceForMeter: $object->price,
+            price: $object->price,
         );
     }
 
@@ -95,7 +96,7 @@ class ObjectRepository implements ObjectRepositoryContract
         return [
             [
                 'name' => 'Основные',
-                'сharacteristics' => [
+                'characteristics' => [
                     [
                         'name' => 'ID объекта',
                         'value' => 1272130,
@@ -144,7 +145,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ],
             [
                 'name' => 'Дом',
-                'сharacteristics' => [
+                'characteristics' => [
                     [
                         'name' => 'Год постройки',
                         'value' => 2016,
@@ -173,7 +174,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ],
             [
                 'name' => 'Двор',
-                'сharacteristics' => [
+                'characteristics' => [
                     [
                         'name' => 'Тип двора',
                         'value' => 'Закрытый',

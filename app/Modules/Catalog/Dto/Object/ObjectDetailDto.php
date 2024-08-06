@@ -16,6 +16,7 @@ class ObjectDetailDto
         public string  $text,
         public ?string $publicationTime,
         public float   $priceForMeter,
+        public float   $price
 
     )
     {

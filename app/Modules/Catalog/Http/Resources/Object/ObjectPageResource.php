@@ -63,6 +63,12 @@ class ObjectPageResource extends JsonResource
                 type: 'number',
                 format: 'float',
             ),
+            new OA\Property(
+                property: 'price',
+                description: 'Цена',
+                type: 'number',
+                format: 'float',
+            ),
         ]
     )]
     public function toArray(Request $request): array
@@ -79,6 +85,7 @@ class ObjectPageResource extends JsonResource
             'text' => $this->text,
             'publicationTime' => $this->publicationTime,
             'priceForMeter' => $this->priceForMeter,
+            'price' => $this->price,
         ];
     }
 }
