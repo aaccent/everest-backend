@@ -67,7 +67,7 @@ class ObjectRepository implements ObjectRepositoryContract
             address: $object->address,
             text: $object->text,
             publicationTime: $object->publication_time,
-            priceForMeter: $object->price_for_meter,
+            priceForMeter: $object->price,
             price: $object->price,
         );
     }
