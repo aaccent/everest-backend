@@ -407,14 +407,25 @@ class CategoryController extends Controller
                 )
             )
         ],
+
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Success',
                 content: new OA\JsonContent(
-                    ref: '#/components/schemas/NewBuildingComplexDetailResource'
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/NewBuildingComplexDetailResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
                 )
-            )
+            ),
         ]
     )]
     public function getNewBuildingComplexDetail(CatalogRequest $request): JsonResponse
@@ -425,6 +436,7 @@ class CategoryController extends Controller
 
         try {
             $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+
 
             $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
