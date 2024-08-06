@@ -474,9 +474,11 @@ class CategoryController extends Controller
                 in: 'path',
                 required: false,
                 schema: new OA\Schema(
-                    type: 'integer'
+                    type: 'string'
                 ),
-                example: ObjectTypeEnum::SECONDARY,
+                example: [
+                    "secondary-housing",
+                ],
             ),
             new OA\Parameter(
                 name: 'object',

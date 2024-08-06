@@ -143,7 +143,7 @@ class CatalogService implements CatalogServiceContract
         $characteristics = $this->objectRepository->getCharacteristics();
 
         return new ObjectDetailPageDto(
-            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($objectType, $pathParts),
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsWithObject($objectType, $pathParts, $objectCode),
             object: $object,
             gallery: $gallery,
             characteristics: $characteristics

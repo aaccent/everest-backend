@@ -72,6 +72,15 @@ class ObjectRepository implements ObjectRepositoryContract
         );
     }
 
+    public function getByCode(string $code): ObjectDto
+    {
+        $object = ObjectModel::query()
+            ->where('seo_url', $code)
+            ->first();
+
+        return $object->toDto();
+    }
+
     /**
      * @param int $objectId
      * @return ObjectGalleryDto[]
