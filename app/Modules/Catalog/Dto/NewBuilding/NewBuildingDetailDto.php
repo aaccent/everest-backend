@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Modules\Catalog\Dto\NewBuilding;
+
+class NewBuildingDetailDto
+{
+    /**
+     * @param int $id
+     * @param string $name
+     * @param string $code
+     * @param string $main_img
+     * @param string $description
+     * @param string $developer_logo
+     * @param string $presentation_link
+     */
+    public function __construct(
+        public int $id,
+        public string $name,
+        public string $code,
+        public string $main_img,
+        public string $description,
+        public string $developer_logo,
+        public string $presentation_link,
+    ) {}
+}

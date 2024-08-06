@@ -11,7 +11,9 @@ class NewBuildingComplexDetailDTO
      */
     public function __construct(
         public array $breadcrumbs,
-        public NewBuildingDto $complex,
+        public NewBuildingDetailDto $complex,
+        public array $characteristics,
+        public array $gallery,
         public array $objects,
     )
     {

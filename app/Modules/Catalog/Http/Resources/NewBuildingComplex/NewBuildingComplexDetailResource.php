@@ -10,7 +10,7 @@ use OpenApi\Attributes as OA;
 class NewBuildingComplexDetailResource extends JsonResource
 {
     /**
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @return array
      */
     #[OA\Schema(
@@ -55,10 +55,39 @@ class NewBuildingComplexDetailResource extends JsonResource
                 type: 'object'
             ),
             new OA\Property(
+                property: 'characteristics',
+                type: 'array',
+                items: new OA\Items(
+                    properties: [
+                        new OA\Property(
+                            property: 'name',
+                            description: 'Название вложенной характеристики',
+                            type: 'string'
+                        ),
+                        new OA\Property(
+                            property: 'value',
+                            description: 'Значение вложенной характеристики',
+                            type: 'string'
+                        ),
+                    ],
+                    type: 'object'
+                )
+            ),
+            new OA\Property(
+                property: 'gallery',
+                description: 'Галерея изображений ЖК',
+                type: 'array',
+                items: new OA\Items(
+                    description: 'Список путей к изображениям в галерее',
+                    type: 'string'
+                )
+            ),
+            new OA\Property(
                 property: 'objects',
                 type: 'array',
-                items: new OA\Items(ref: '#/components/schemas/ObjectResource')
-            )
+                items: new OA\Items(ref: '#/components/schemas/ObjectComplexDetailResource')
+            ),
+
         ],
         type: 'object'
     )]
@@ -69,13 +98,15 @@ class NewBuildingComplexDetailResource extends JsonResource
             'complex' => [
                 'id' => $this->complex->id,
                 'name' => $this->complex->name,
-                'seoUrl' => $this->complex->code,
+                'code' => $this->complex->code,
                 'mainImg' => $this->complex->main_img,
                 'description' => $this->complex->description,
                 'developerLogo' => $this->complex->developer_logo,
                 'presentationLink' => $this->complex->presentation_link,
+                'characteristics' => $this->characteristics,
             ],
-            'objects' => ObjectResource::collection($this->complex->objects),
+            'gallery' => [],
+            'objects' => ObjectComplexDetailResource::collection($this->objects),
         ];
     }
 }

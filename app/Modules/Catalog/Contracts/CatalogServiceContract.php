@@ -6,6 +6,8 @@ use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
@@ -51,11 +53,11 @@ interface CatalogServiceContract
      * @param array $pathParts
      * @return NewBuildingDto
      */
-    public function getNewBuildingComplex(array $pathParts): NewBuildingDto;
+    public function getNewBuildingComplex(array $pathParts): NewBuildingDetailDto;
 
     /**
      * @param $newBuildingId
-     * @return array<int>
+     * @return GroupedObjectDTO
      */
     public function getObjectsByNewBuildingId($newBuildingId): array;
 

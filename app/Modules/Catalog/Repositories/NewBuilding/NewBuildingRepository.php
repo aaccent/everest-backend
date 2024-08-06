@@ -52,4 +52,48 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
 
         return $newBuilding->toDto();
     }
+
+    public function getComplexCharacteristics(): array
+    {
+        return [
+            [
+                    [
+                        'name' => 'Застройщик',
+                        'value' => 'Донстрой',
+                    ],
+                    [
+                        'name' => 'Класс объекта',
+                        'value' => 'Бизнес',
+                    ],
+                    [
+                        'name' => 'Срок сдачи',
+                        'value' => 'II кв. 2025 год',
+                    ],
+                    [
+                        'name' => 'Корпусов',
+                        'value' => 2,
+                    ],
+                    [
+                        'name' => 'Этажность',
+                        'value' => 24,
+                    ],
+                    [
+                        'name' => 'Кол-во квартир',
+                        'value' => 223,
+                    ],
+                    [
+                        'name' => 'Площадь квартир',
+                        'value' => '23.41 - 75.67 м²',
+                    ],
+                    [
+                        'name' => 'Материал стен',
+                        'value' => 'Кирпич',
+                    ],
+                    [
+                        'name' => 'Кол-во машино-мест',
+                        'value' => 321,
+                    ],
+            ],
+        ];
+    }
 }

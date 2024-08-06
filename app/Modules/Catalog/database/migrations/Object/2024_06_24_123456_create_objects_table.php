@@ -61,6 +61,9 @@ return new class extends Migration
             $table->decimal('price_per_metre', 10, 2)
                 ->nullable();
 
+            $table->string('house_number')->nullable()->comment('Номер дома');
+            $table->string('section')->nullable()->comment('Секция');
+
             $table->timestamps();
         });
     }
