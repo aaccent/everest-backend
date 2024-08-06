@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 class NewBuildingComplexDetailResource extends JsonResource
