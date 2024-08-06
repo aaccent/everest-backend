@@ -99,7 +99,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'id' => $this->complex->id,
                 'name' => $this->complex->name,
                 'code' => $this->complex->code,
-                'mainImg' => $this->complex->main_img,
+                'mainImg' => !is_null($this->complex->main_img) ? Storage::disk('s3')->url($this->complex->main_img) : null,
                 'description' => $this->complex->description,
                 'developerLogo' => $this->complex->developer_logo,
                 'presentationLink' => $this->complex->presentation_link,
