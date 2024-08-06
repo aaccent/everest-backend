@@ -26,7 +26,38 @@ class NewBuildingResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
-                property: 'code',
+                property: 'minPrice',
+                description: 'минимальная цена квартиры в ЖК',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'tags',
+                description: 'Теги',
+                type: 'array',
+                items: new OA\Items(
+                    properties: [
+                        new OA\Property(
+                            property: 'id',
+                            description: 'ID тега',
+                            type: 'integer',
+                        ),
+                        new OA\Property(
+                            property: 'name',
+                            description: 'Название тега',
+                            type: 'string',
+                        )
+                    ],
+                    type: 'object'
+                )
+            ),
+            new OA\Property(
+                property: 'status',
+                description: 'Статус',
+                type: 'string',
+                format: 'date-time',
+            ),
+            new OA\Property(
+                property: 'seoUrl',
                 description: 'Код новостройки',
                 type: 'string',
             ),
@@ -47,7 +78,19 @@ class NewBuildingResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'code' => $this->code,
+            'minPrice' => 8500000,
+            'tags' => [
+                [
+                    'id' => 1,
+                    'name' => '🔥 tag test'
+                ],
+                [
+                    'id' => 2,
+                    'name' => '🔥 tag 2 test'
+                ]
+            ],
+            'status' => now(),
+            'seoUrl' => $this->code,
             'mainImg' => !is_null($this->main_img) ? Storage::disk('s3')->url($this->main_img) : null,
             'description' => $this->description,
             'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
