@@ -95,7 +95,7 @@ class ObjectRepository implements ObjectRepositoryContract
         return [
             [
                 'name' => 'Основные',
-                'сharacteristics' => [
+                'characteristics' => [
                     [
                         'name' => 'ID объекта',
                         'value' => 1272130,
@@ -144,7 +144,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ],
             [
                 'name' => 'Дом',
-                'сharacteristics' => [
+                'characteristics' => [
                     [
                         'name' => 'Год постройки',
                         'value' => 2016,
@@ -173,7 +173,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ],
             [
                 'name' => 'Двор',
-                'сharacteristics' => [
+                'characteristics' => [
                     [
                         'name' => 'Тип двора',
                         'value' => 'Закрытый',
