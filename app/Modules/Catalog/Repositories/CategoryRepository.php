@@ -492,14 +492,12 @@ class CategoryRepository implements CategoryRepositoryContract
                         'house_number' => $object->house_number,
                         'section' => $object->section,
                         'gallery' => $object->gallery->map(function ($image) {
-                            return [
-                                'image_path' => !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null,
-                            ];
+                            return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
                         })->toArray(),
                     ];
                 })->toArray()
             );
-        })->values()->toArray();
+        })->toArray();
 
     }
 
