@@ -66,13 +66,13 @@ class CatalogService implements CatalogServiceContract
 
         $objectCategory = $this->catalogRepository->getObjectCategories($ids);
 
-        $newBuildingsObject = $this->catalogRepository->newBuildingsObjects($ids);
+        $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
 
         $newBuildingObjectIds = [];
 
         foreach ($newBuildingsObject as $newBuildingId) {
             $newBuildingObjectIds = array_merge(
-                $newBuildingObjectIds, $this->catalogRepository->getNewBuildingObjectIds($newBuildingId)
+                $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
             );
         }
 
@@ -103,6 +103,7 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->catalogRepository->getCategoriesByObjectDealType($dealTypeEnum);
     }
+
     /**
      * @return array
      */
@@ -117,7 +118,7 @@ class CatalogService implements CatalogServiceContract
      */
     public function getNewBuildingComplex(array $pathParts): NewBuildingDetailDto
     {
-        return $this->catalogRepository->getNewBuildingByCode($pathParts);
+        return $this->catalogRepository->getNewBuildingDetailByCode($pathParts);
     }
 
     /**
@@ -126,7 +127,7 @@ class CatalogService implements CatalogServiceContract
      */
     public function getObjectsByNewBuildingId($newBuildingId): array
     {
-        return $this->catalogRepository->getObjectsByNewBuildingId($newBuildingId);
+        return $this->newBuildingRepository->getObjectsByNewBuildingId($newBuildingId);
     }
 
     public function getComplexCharacteristics(): array
@@ -134,7 +135,7 @@ class CatalogService implements CatalogServiceContract
         return $this->newBuildingRepository->getComplexCharacteristics();
     }
 
-    public function getObjectDetailPage(ObjectTypeEnum $objectType,string $objectCode, array $pathParts): ObjectDetailPageDto
+    public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto
     {
         $object = $this->objectRepository->getObjectBySeoUrl($objectCode);
 

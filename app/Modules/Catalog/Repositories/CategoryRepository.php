@@ -29,23 +29,31 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getAllWithCategories(): array
     {
-        return Type::query()
-            ->with('categories')
-            ->get()
-            ->map(function (Type $type) {
-                return new TypeDTO(
-                    id: $type->id,
-                    iconPath: $type->icon_url,
-                    name: $type->name,
-                    title: $type->seo_url,
-                    description: $type->seo_description,
-                    seoKeywords: $type->seo_keywords,
-                    seoUrl: $type->seo_url,
-                    categories: $type->categories->map(function (Category $category) {
-                        return $category->toDto();
-                    })->toArray()
-                );
-            })->toArray();
+        $types = Type::with('categories')->get();
+
+        return $types->map(function ($type) {
+            return new TypeDTO(
+                id: $type['id'],
+                iconPath: $type['icon_url'],
+                name: $type['name'],
+                title: $type['seo_url'],
+                description: $type['seo_description'],
+                seoKeywords: $type['seo_keywords'],
+                seoUrl: $type['seo_url'],
+                categories: $type['categories']->map(function ($category) {
+                    return new CategoryDto(
+                        id: $category['id'],
+                        iconPath: $category['icon_url'],
+                        name: $category['name'],
+                        code: $category['seo_url'],
+                        seoTitle: $category['seo_title'] ?? null,
+                        seoDescription: $category['seo_description'] ?? null,
+                        typeId: $category['type_id'],
+                        count: CatalogHelper::getCountCategories($category['id']),
+                    );
+                })->toArray(),
+            );
+        })->toArray();
     }
 
     /**
@@ -104,23 +112,6 @@ class CategoryRepository implements CategoryRepositoryContract
         return Category::where('type_id', $typeEnum->value)
             ->where('seo_url', $code)
             ->first();
-    }
-
-    public function newBuildingsObjects(array $ids): array
-    {
-        return NewBuilding::query()
-            ->whereIn('category_id', $ids)
-            ->get()
-            ->pluck('id')
-            ->toArray();
-    }
-
-    public function getNewBuildingObjectIds(int $newBuildingId): array
-    {
-        return NewBuildingList::query()
-            ->where('new_building_id', $newBuildingId)
-            ->pluck('object_id')
-            ->toArray();
     }
 
     /**
@@ -434,7 +425,7 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array $pathParts
      * @return NewBuildingDto
      */
-    public function getNewBuildingByCode(array $pathParts): NewBuildingDetailDto
+    public function getNewBuildingDetailByCode(array $pathParts): NewBuildingDetailDto
     {
         $newBuilding = NewBuilding::where('code', $pathParts)->first();
 
@@ -443,6 +434,17 @@ class CategoryRepository implements CategoryRepositoryContract
         }
 
         return $newBuilding->toDetailDto();
+    }
+
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDto
+    {
+        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException('New building not found.');
+        }
+
+        return $newBuilding->toDto();
     }
 
     /**

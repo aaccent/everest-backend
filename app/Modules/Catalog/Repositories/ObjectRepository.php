@@ -58,6 +58,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ->where('seo_url', $seoUrl)
             ->first();
 
+
         return new ObjectDetailDto(
             id: $object->id,
             h1: $object->h1,

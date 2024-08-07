@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 
@@ -28,10 +29,6 @@ interface CategoryRepositoryContract
 
     public function getObjectCategories(array $ids): array;
 
-    public function newBuildingsObjects(array $ids): array;
-
-    public function getNewBuildingObjectIds(int $newBuildingId): array;
-
     public function getCategoriesNewBuildings(array $pathParts): array;
 
     /**
@@ -50,7 +47,8 @@ interface CategoryRepositoryContract
 
     public function getObjectCountByType(int $typeId): int;
 
-    public function getNewBuildingByCode(array $pathParts): NewBuildingDetailDto;
+    public function getNewBuildingDetailByCode(array $pathParts): NewBuildingDetailDto;
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDto;
 
     public function getObjectsByNewBuildingId(int $newBuildingId): array;
 }
