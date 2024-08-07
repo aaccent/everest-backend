@@ -5,6 +5,8 @@ namespace App\Modules\Catalog\Repositories;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\Type\TypeDto;
@@ -15,7 +17,9 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
@@ -32,8 +36,8 @@ class CategoryRepository implements CategoryRepositoryContract
                 id: $type['id'],
                 iconPath: $type['icon_url'],
                 name: $type['name'],
-                seoTitle: $type['seo_url'],
-                seoDescription: $type['seo_description'],
+                title: $type['seo_url'],
+                description: $type['seo_description'],
                 seoKeywords: $type['seo_keywords'],
                 seoUrl: $type['seo_url'],
                 categories: $type['categories']->map(function ($category) {
@@ -295,69 +299,64 @@ class CategoryRepository implements CategoryRepositoryContract
 
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
     {
-        return $this->getCategoriesAllRent($dealTypeEnum);
+        return $this->getCategorieByDealType($dealTypeEnum);
     }
 
     /**
-     * @return array
+     * @return TypeDto[]
      */
 //    TODO: проверить правильно ли выводит
-    private function getCategoriesAllRent(ObjectDealTypeEnum $dealType): array
+    private function getCategorieByDealType(ObjectDealTypeEnum $dealType): array
     {
-        $query1 = Category::query()
-            ->join('catalog.object_category as oc', 'catalog.categories.id', '=', 'oc.category_id')
-            ->join('catalog.objects as o', 'oc.object_id', '=', 'o.id')
-            ->where('o.deal_type', $dealType)
-            ->select('catalog.categories.*')
-            ->distinct();
+        $objectCategoryTable = (new ObjectCategory())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $categoryTable = (new Category())->getTable();
+        $typeTable = (new Type())->getTable();
 
-        $query2 = Category::query()
-            ->join('catalog.new_buildings as nb', 'catalog.categories.id', '=', 'nb.category_id')
-            ->join('catalog.new_building_list as nbl', 'nb.id', '=', 'nbl.new_building_id')
-            ->join('catalog.objects as o', 'nbl.object_id', '=', 'o.id')
-            ->where('o.deal_type', $dealType)
-            ->select('catalog.categories.*')
-            ->distinct();
+        return Type::query()
+            ->select([
+                "$typeTable.id as type_id",
+                "$typeTable.icon_url as type_icon_path",
+                "$typeTable.name as type_name",
+                "$typeTable.seo_url as type_seo_url",
+                "$typeTable.seo_description as type_seo_description",
+                "$typeTable.seo_keywords as type_seo_keywords",
+                "$typeTable.seo_url as type_seo_url",
+                "$categoryTable.*"
 
-        $categoriesOnSale = $query1->union($query2)->get();
-
-        /** @phpstan-ignore-next-line */
-        $categoriesOnSaleDtos = $categoriesOnSale->map(function (Category $category) {
-            return $category->toDto();
-        })->toArray();
-
-        // Step 2: Get all types with their associated categories
-        $types = Type::with('categories')->get();
-
-        // Combine the results
-        return $types->map(function ($type) use ($categoriesOnSaleDtos) {
-            $categories = $type['categories']->map(function ($category) {
-                return new CategoryDto(
-                    id: $category['id'],
-                    iconPath: $category['icon_url'],
-                    name: $category['name'],
-                    code: $category['seo_url'],
-                    seoTitle: $category['seo_title'] ?? null,
-                    seoDescription: $category['seo_description'] ?? null,
-                    typeId: $category['type_id'],
-                    count: CatalogHelper::getCountCategories($category['id']),
+            ])
+            ->join("$categoryTable", "$categoryTable.type_id", "$typeTable.id")
+            ->join("$objectCategoryTable", "$objectCategoryTable.category_id", "$categoryTable.id")
+            ->join("$objectTable", "$objectTable.id", "$objectCategoryTable.object_id")
+            ->where("$objectTable.deal_type", "=", $dealType)
+            ->distinct()
+            ->get()
+            ->groupBy("type_id")
+            ->map(function ($types) {
+                $type = $types->first();
+                /** @var Object $type */
+                return new TypeDto(
+                    id: $type->type_id,
+                    iconPath: $type->type_icon_path,
+                    name: $type->type_name,
+                    title: $type->type_seo_url,
+                    description: $type->type_seo_description,
+                    seoKeywords: $type->type_seo_keywords,
+                    seoUrl: $type->type_seo_url,
+                    categories: $types->map(function ($category) {
+                        return new CategoryDto(
+                            id: $category->id,
+                            iconPath: $category->icon_url,
+                            name: $category->name,
+                            code: $category->seo_url,
+                            seoTitle: $category->seo_title ?? null,
+                            seoDescription: $category->seo_description ?? null,
+                            typeId: ObjectTypeEnum::from($category->type_id),
+                            count: CatalogHelper::getCountCategories($category['id']),
+                        );
+                    })->toArray(),
                 );
             })->toArray();
-
-            // Merge categories on sale with the type's categories
-            $allCategories = array_merge($categories, $categoriesOnSaleDtos);
-
-            return new TypeDTO(
-                id: $type['id'],
-                iconPath: $type['icon_url'],
-                name: $type['name'],
-                seoTitle: $type['seo_url'],
-                seoDescription: $type['seo_description'],
-                seoKeywords: $type['seo_keywords'],
-                seoUrl: $type['seo_url'],
-                categories: $allCategories,
-            );
-        })->toArray();
     }
 
     /**
@@ -401,8 +400,8 @@ class CategoryRepository implements CategoryRepositoryContract
                 id: $type['id'],
                 iconPath: $type['icon_url'],
                 name: $type['name'],
-                seoTitle: $type['seo_url'],
-                seoDescription: $type['seo_description'],
+                title: $type['seo_url'],
+                description: $type['seo_description'],
                 seoKeywords: $type['seo_keywords'],
                 seoUrl: $type['seo_url'],
                 categories: $allCategories,
@@ -426,7 +425,7 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array $pathParts
      * @return NewBuildingDto
      */
-    public function getNewBuildingByCode(array $pathParts): NewBuildingDto
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDetailDto
     {
         $newBuilding = NewBuilding::where('code', $pathParts)->first();
 
@@ -434,6 +433,52 @@ class CategoryRepository implements CategoryRepositoryContract
             throw new NotFoundHttpException('New building not found.');
         }
 
-        return $newBuilding->toDto();
+        return $newBuilding->toDetailDto();
     }
+
+    /**
+     * Get objects by new building ID
+     *
+     * @param int $newBuildingId
+     * @return array
+     */
+    public function getObjectsByNewBuildingId(int $newBuildingId): array
+    {
+        $objects = NewBuildingList::query()
+            ->where('new_building_id', $newBuildingId)
+            ->with('object.gallery')
+            ->get()
+            ->pluck('object');
+
+        $groupedByHouseNumber = $objects->groupBy('house_number');
+
+        return $groupedByHouseNumber->map(function ($group) {
+            return new GroupedObjectDTO(
+                objects: $group->map(function ($object) {
+                    return [
+                        'id' => $object->id,
+                        'title' => $object->title,
+                        'h1' => $object->h1,
+                        'seoUrl' => $object->seo_url,
+                        'name' => $object->name,
+                        'min_area' => $object->min_area,
+                        'description' => $object->description,
+                        'price' => $object->price,
+                        'price_discount' => $object->price_discount,
+                        'type_object' => $object->type_object,
+                        'main_img_path' => $object->main_img_path,
+                        'deal_type' => $object->deal_type,
+                        'house_number' => $object->house_number,
+                        'section' => $object->section,
+                        'gallery' => $object->gallery->map(function ($image) {
+                            return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+                        })->toArray(),
+                    ];
+                })->toArray()
+            );
+        })->toArray();
+
+    }
+
+
 }

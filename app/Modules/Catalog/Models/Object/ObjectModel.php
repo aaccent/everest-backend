@@ -105,6 +105,10 @@ class ObjectModel extends Model
     {
         return $this->belongsToMany(Category::class, 'object_category');
     }
+    public function gallery(): HasMany
+    {
+        return $this->hasMany(ObjectGallery::class, 'object_id');
+    }
 
     public function newBuildingLists(): HasMany
     {

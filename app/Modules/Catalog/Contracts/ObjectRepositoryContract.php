@@ -25,6 +25,8 @@ interface ObjectRepositoryContract
      */
     public function getObjectBySeoUrl(string $seoUrl): ObjectDetailDto;
 
+    public function getByCode(string $code): ObjectDto;
+
     /**
      * @param int $objectId
      * @return ObjectGalleryDto[]

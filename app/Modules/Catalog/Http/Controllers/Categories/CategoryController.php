@@ -22,6 +22,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexReso
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -406,14 +407,25 @@ class CategoryController extends Controller
                 )
             )
         ],
+
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Success',
                 content: new OA\JsonContent(
-                    ref: '#/components/schemas/NewBuildingComplexDetailResource'
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/NewBuildingComplexDetailResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
                 )
-            )
+            ),
         ]
     )]
     public function getNewBuildingComplexDetail(CatalogRequest $request): JsonResponse
@@ -424,7 +436,13 @@ class CategoryController extends Controller
 
         try {
             $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+
+
             $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+
+            $gallery = [];
+
+            $characteristics = $this->catalogService->getComplexCharacteristics();
 
             $data = new NewBuildingComplexDetailDTO(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
@@ -434,6 +452,8 @@ class CategoryController extends Controller
                     $newBuilding->code
                 ),
                 complex: $newBuilding,
+                characteristics: $characteristics,
+                gallery: $gallery,
                 objects: $objects
             );
 
@@ -454,9 +474,11 @@ class CategoryController extends Controller
                 in: 'path',
                 required: false,
                 schema: new OA\Schema(
-                    type: 'integer'
+                    type: 'string'
                 ),
-                example: ObjectTypeEnum::SECONDARY,
+                example: [
+                    "secondary-housing",
+                ],
             ),
             new OA\Parameter(
                 name: 'object',

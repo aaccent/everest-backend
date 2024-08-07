@@ -20,4 +20,6 @@ interface NewBuildingRepositoryContract
     public function newBuildingsObjects(array $ids): array;
 
     public function getNewBuildingObjectIds(int $newBuildingId): array;
+
+    public function getComplexCharacteristics(): array;
 }

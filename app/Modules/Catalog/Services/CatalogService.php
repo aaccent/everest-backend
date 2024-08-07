@@ -9,20 +9,20 @@ use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-
 class CatalogService implements CatalogServiceContract
 {
     public function __construct(
-        public CategoryRepositoryContract    $catalogRepository,
-        public ObjectRepositoryContract      $objectRepository,
-        public NewBuildingRepositoryContract $newBuildingRepository,
+        public CategoryRepositoryContract $catalogRepository,
+        public ObjectRepositoryContract   $objectRepository,
+        public NewBuildingRepositoryContract   $newBuildingRepository,
     )
     {
     }
@@ -114,9 +114,9 @@ class CatalogService implements CatalogServiceContract
 
     /**
      * @param array $pathParts
-     * @return NewBuildingDto
+     * @return NewBuildingDetailDto
      */
-    public function getNewBuildingComplex(array $pathParts): NewBuildingDto
+    public function getNewBuildingComplex(array $pathParts): NewBuildingDetailDto
     {
         return $this->catalogRepository->getNewBuildingByCode($pathParts);
     }
@@ -130,6 +130,11 @@ class CatalogService implements CatalogServiceContract
         return $this->newBuildingRepository->getObjectsByNewBuildingId($newBuildingId);
     }
 
+    public function getComplexCharacteristics(): array
+    {
+        return $this->newBuildingRepository->getComplexCharacteristics();
+    }
+
     public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto
     {
         $object = $this->objectRepository->getObjectBySeoUrl($objectCode);
@@ -139,7 +144,7 @@ class CatalogService implements CatalogServiceContract
         $characteristics = $this->objectRepository->getCharacteristics();
 
         return new ObjectDetailPageDto(
-            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($objectType, $pathParts),
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsWithObject($objectType, $pathParts, $objectCode),
             object: $object,
             gallery: $gallery,
             characteristics: $characteristics

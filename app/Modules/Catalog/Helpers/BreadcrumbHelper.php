@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Helpers;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
 use App\Modules\Catalog\Dto\BreadcrumbDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
@@ -28,7 +29,7 @@ class BreadcrumbHelper
         $array = [];
 
         $type = new BreadcrumbDto(
-            name: $typeTitle->seoTitle,
+            name: $typeTitle->title,
             seo: $typeTitle->seoUrl
         );
 
@@ -69,7 +70,7 @@ class BreadcrumbHelper
 
         $breadcrumbs = [
             new BreadcrumbDto(
-                name: $typeTitle->seoTitle ?? '',
+                name: $typeTitle->title ?? '',
                 seo: $typeTitle->seoUrl ?? ''
             )
         ];
@@ -103,5 +104,53 @@ class BreadcrumbHelper
 
         return $breadcrumbs;
     }
+
+    public function getBreadcrumbsWithObject(ObjectTypeEnum $typeEnum, array $path, ?string $seoObjectCode = null): array
+    {
+        $typeRepository = app(TypeRepositoryContract::class);
+        $categoryRepository = app(CategoryRepositoryContract::class);
+        $objectRepository = app(ObjectRepositoryContract::class);
+
+        $typeTitle = $typeRepository->getByEnumType($typeEnum);
+
+        $array = [];
+
+        $type = new BreadcrumbDto(
+            name: $typeTitle->title,
+            seo: $typeTitle->seoUrl
+        );
+        if (!is_null($seoObjectCode)) {
+            $objectDto = $objectRepository->getByCode($seoObjectCode);
+
+            $object = new BreadcrumbDto(
+                name: $objectDto->name,
+                seo: $objectDto->seoUrl,
+            );
+        }
+
+        if ($path[0] === '') {
+            if (is_null($seoObjectCode)) {
+                return [$type];
+            }
+
+            return [$type, $object];
+        }
+
+        foreach ($path as $item) {
+            $category = $categoryRepository->getByTypeAndId($typeEnum, $item);
+
+            $array[] = new BreadcrumbDto(
+                name: $category->seoTitle,
+                seo: $category->code
+            );
+        }
+
+        if (is_null($seoObjectCode)) {
+            return [$type, ...$array];
+        }
+
+        return [$type, ...$array, $object];
+    }
+
 
 }

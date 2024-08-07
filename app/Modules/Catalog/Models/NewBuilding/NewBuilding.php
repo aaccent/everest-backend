@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Models\NewBuilding;
 
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Eloquent\Model;
@@ -85,5 +86,18 @@ class NewBuilding extends Model
             })->toArray()
 
         );
+    }
+
+    public function toDetailDto(): NewBuildingDetailDto
+    {
+        return new NewBuildingDetailDto(
+            id: $this->id,
+            name: $this->name,
+            code: $this->code,
+            main_img: $this->main_img,
+            description: $this->description,
+            developer_logo: $this->developer_logo,
+            presentation_link: $this->presentation_link,
+           );
     }
 }
