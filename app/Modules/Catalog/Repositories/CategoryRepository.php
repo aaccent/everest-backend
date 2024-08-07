@@ -425,7 +425,7 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array $pathParts
      * @return NewBuildingDto
      */
-    public function getNewBuildingByCode(array $pathParts): NewBuildingDetailDto
+    public function getNewBuildingDetailByCode(array $pathParts): NewBuildingDetailDto
     {
         $newBuilding = NewBuilding::where('code', $pathParts)->first();
 
@@ -434,6 +434,17 @@ class CategoryRepository implements CategoryRepositoryContract
         }
 
         return $newBuilding->toDetailDto();
+    }
+
+    public function getNewBuildingByCode(array $pathParts): NewBuildingDto
+    {
+        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException('New building not found.');
+        }
+
+        return $newBuilding->toDto();
     }
 
     /**
