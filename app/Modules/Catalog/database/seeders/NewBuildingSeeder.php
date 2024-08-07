@@ -84,13 +84,13 @@ class NewBuildingSeeder extends Seeder
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya',
+                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
                 'images' => [
-                    '/images/kvartiry-dvyxcomnatnya/img1.png',
-                    '/images/kvartiry-dvyxcomnatnya/img2.png'
+                    '/images/kvartiry-dvyxcomnatnya.png',
+                    '/images/kvartiry-dvyxcomnatnya.png'
                 ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
@@ -105,13 +105,13 @@ class NewBuildingSeeder extends Seeder
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
                 'images' => [
-                    '/images/kvartiry-odnakomnatnye/img1.png',
-                    '/images/kvartiry-odnakomnatnye/img2.png'
+                    '/images/kvartiry-dvyxcomnatnya.png',
+                    '/images/kvartiry-dvyxcomnatnya.png'
                 ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
@@ -131,8 +131,8 @@ class NewBuildingSeeder extends Seeder
                 'house_number' => '2',
                 'section' => '1',
                 'images' => [
-                    '/images/room/img1.png',
-                    '/images/room/img2.png'
+                    '/images/room.png',
+                    '/images/room.png'
                 ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
@@ -152,8 +152,8 @@ class NewBuildingSeeder extends Seeder
                 'house_number' => '2',
                 'section' => '2',
                 'images' => [
-                    '/images/kvartiry-odnakomnatnye/img1.png',
-                    '/images/kvartiry-odnakomnatnye/img2.png'
+                    '/images/kvartiry-odnakomnatnye.png',
+                    '/images/kvartiry-odnakomnatnye.png'
                 ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
