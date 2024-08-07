@@ -91,7 +91,11 @@ class NewBuildingSeeder extends Seeder
                 'images' => [
                     '/images/kvartiry-dvyxcomnatnya/img1.png',
                     '/images/kvartiry-dvyxcomnatnya/img2.png'
-                ]
+                ],
+                'price_per_metre' => 17000.0,
+                'text' => 'Полное описание объекта.',
+                'address' => 'Адрес 1',
+                'h1' => 'Вторичное жилье 1',
             ],
             [
                 'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
@@ -108,7 +112,11 @@ class NewBuildingSeeder extends Seeder
                 'images' => [
                     '/images/kvartiry-odnakomnatnye/img1.png',
                     '/images/kvartiry-odnakomnatnye/img2.png'
-                ]
+                ],
+                'price_per_metre' => 17000.0,
+                'text' => 'Полное описание объекта.',
+                'address' => 'Адрес 1',
+                'h1' => 'Вторичное жилье 1',
             ],
             [
                 'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
@@ -125,7 +133,11 @@ class NewBuildingSeeder extends Seeder
                 'images' => [
                     '/images/room/img1.png',
                     '/images/room/img2.png'
-                ]
+                ],
+                'price_per_metre' => 17000.0,
+                'text' => 'Полное описание объекта.',
+                'address' => 'Адрес 1',
+                'h1' => 'Вторичное жилье 1',
             ],
             [
                 'title' => 'Квартира студия ЖК в ' . $buildingName,
@@ -142,7 +154,11 @@ class NewBuildingSeeder extends Seeder
                 'images' => [
                     '/images/kvartiry-odnakomnatnye/img1.png',
                     '/images/kvartiry-odnakomnatnye/img2.png'
-                ]
+                ],
+                'price_per_metre' => 17000.0,
+                'text' => 'Полное описание объекта.',
+                'address' => 'Адрес 1',
+                'h1' => 'Вторичное жилье 1',
             ]
         ];
 
