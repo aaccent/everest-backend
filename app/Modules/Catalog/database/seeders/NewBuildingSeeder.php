@@ -95,7 +95,7 @@ class NewBuildingSeeder extends Seeder
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
-                'h1' => 'Вторичное жилье 1',
+                'h1' => '1 - комнатные',
             ],
             [
                 'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
@@ -116,7 +116,7 @@ class NewBuildingSeeder extends Seeder
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
-                'h1' => 'Вторичное жилье 1',
+                'h1' => '2 - комнатные',
             ],
             [
                 'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
@@ -137,7 +137,7 @@ class NewBuildingSeeder extends Seeder
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
-                'h1' => 'Вторичное жилье 1',
+                'h1' => '3 - комнатные',
             ],
             [
                 'title' => 'Квартира студия ЖК в ' . $buildingName,
@@ -158,7 +158,7 @@ class NewBuildingSeeder extends Seeder
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
-                'h1' => 'Вторичное жилье 1',
+                'h1' => 'Студии',
             ]
         ];
 
