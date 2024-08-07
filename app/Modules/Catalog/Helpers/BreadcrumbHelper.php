@@ -29,7 +29,7 @@ class BreadcrumbHelper
         $array = [];
 
         $type = new BreadcrumbDto(
-            name: $typeTitle->seoTitle,
+            name: $typeTitle->title,
             seo: $typeTitle->seoUrl
         );
 
@@ -70,7 +70,7 @@ class BreadcrumbHelper
 
         $breadcrumbs = [
             new BreadcrumbDto(
-                name: $typeTitle->seoTitle ?? '',
+                name: $typeTitle->title ?? '',
                 seo: $typeTitle->seoUrl ?? ''
             )
         ];

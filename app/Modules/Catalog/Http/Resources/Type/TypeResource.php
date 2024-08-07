@@ -45,7 +45,7 @@ class TypeResource extends JsonResource
             'id' => $this->id,
             'iconUrl' => $this->iconPath,
             'name' => $this->name,
-            'seoUrl' => $this->seoTitle,
+            'seoUrl' => $this->title,
             'total' => CatalogHelper::getObjectCountByType($this->id),
             'subCategories' => CategoryResource::collection($this->categories),
         ];
