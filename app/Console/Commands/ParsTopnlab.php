@@ -62,7 +62,7 @@ class ParsTopnlab extends Command
                         $details = $detailsResponse->json();
                         $this->info("Details for ID $id: " . json_encode($details));
 
-                        // Process the details or save them to the database here
+                        // TODO: seving to database
                     } else {
                         $this->error('Failed to fetch details for ID: ' . $id);
                     }
