@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\Type;
 
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
+use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -65,6 +66,7 @@ class CategoryWithSubCategoriesResource extends JsonResource
             'seoUrl' => $this->seoUrl,
             'type' => $this->type->getStringValue(),
             'imageUrl' => !is_null($this->imagePath) ? Storage::disk('s3')->url($this->imagePath): null,
+            'count' => CatalogHelper::getCountCategories($this->id),
             'subCategories' => CategoryResource::collection($this->subCategories),
         ];
     }
