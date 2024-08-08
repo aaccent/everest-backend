@@ -87,7 +87,6 @@ class CategoryController extends Controller
     {
         $dealType = !is_null($dealType) ? $dealType : null;
 
-
         $objects = CategoryFactory::getCatalogMethod($dealType);
 
         return $this->successResponse(TypeResource::collection($objects));
