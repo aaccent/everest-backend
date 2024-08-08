@@ -19,6 +19,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -358,6 +359,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 );
             })->toArray();
     }
+
 
     /**
      * @return array
