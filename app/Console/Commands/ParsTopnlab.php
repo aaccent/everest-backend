@@ -54,7 +54,7 @@ class ParsTopnlab extends Command
                 'verify' => storage_path('cacert.pem'),
             ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
                 'key' => 'b1da8104e15922ef460b19732e1f',
-                'type' => 'order',
+                'type' => 'realty',
             ]);
 
             if ($response->successful()) {
@@ -70,7 +70,7 @@ class ParsTopnlab extends Command
                     ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
                         'id' => $id,
                         'key' => 'b1da8104e15922ef460b19732e1f',
-                        'type' => 'order',
+                        'type' => 'realty',
                     ]);
 
                     if ($detailsResponse->successful()) {
@@ -97,9 +97,8 @@ class ParsTopnlab extends Command
                                     );
                                     DB::table('catalog.objects')->updateOrInsert(
                                         [
-                                            'title' => $data['firstname'],
-                                            'price' => $data['price_from'] % 100, // сделать больше
-                                            'price_discount' => $data['price_to']% 100, // сделать больше
+                                            'price' => $data['price'] % 100, // сделать больше
+                                            'price_discount' => $data['price_per_meter']% 100, // сделать больше
                                             'name' => $data['user_department']['departmentsHierarchyTitles'][0],//
                                             'h1' => $data['user']['adv_name'],
                                             'main_img_path' => $data['user']['img_avatar'],
@@ -108,7 +107,7 @@ class ParsTopnlab extends Command
                                             'deal_type' => $data['deal_state'] ?? null,
                                             'address' =>  $data['user_department']['address']['street_name'] ?? null,
                                             'type_object' => $data['object_type'],
-                                            'description' => fake()->text(100), // поле лишнее
+                                            'description' => $data['mydescription'],
                                         ]
                                     );
                                     $cityId = DB::table('location.cities')->insertGetId(
