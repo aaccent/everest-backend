@@ -43,6 +43,12 @@ class ParsTopnlab extends Command
         $this->info('Starting to fetch order IDs...');
 
         try {
+            $countryId = DB::table('location.countries')->insertGetId(
+                [
+                    'name' => "Россия",
+                    'slug'=> 'russia',
+                ]
+            );
             // Получение списка ID из API
             $response = Http::withOptions([
                 'verify' => storage_path('cacert.pem'),
@@ -69,13 +75,17 @@ class ParsTopnlab extends Command
 
                     if ($detailsResponse->successful()) {
                         $details = $detailsResponse->json();
+
 //                        $this->info("Details for ID $id: " . json_encode($details, JSON_UNESCAPED_UNICODE));
 
                         // Подготовка данных для вставки в базу данных
-                        DB::transaction(function () use ($details) {
+                        DB::transaction(function () use ($details, $countryId) {
                             foreach ($details as $id => $data) {
 //                                dd($data['address_tags']['region_name'] ?? null);
                                 // Сохранение пользователя
+
+
+
                                 if (isset($data['user'])) {
                                     DB::table('account.users')->updateOrInsert(
                                         ['id' => $data['user']['id']],
@@ -88,37 +98,47 @@ class ParsTopnlab extends Command
                                     DB::table('catalog.objects')->updateOrInsert(
                                         [
                                             'title' => $data['firstname'],
-                                            'price' => $data['price_from'] % 100,
-                                            'price_discount' => $data['price_to']% 100,
+                                            'price' => $data['price_from'] % 100, // сделать больше
+                                            'price_discount' => $data['price_to']% 100, // сделать больше
+                                            'name' => $data['user_department']['departmentsHierarchyTitles'][0],//
+                                            'h1' => $data['user']['adv_name'],
+                                            'main_img_path' => $data['user']['img_avatar'],
                                             'user_id'=>$data['user']['id'],
+                                            'seo_url' => $data['open_source_url'] ?? $data['id'],
+                                            'deal_type' => $data['deal_state'] ?? null,
+                                            'address' =>  $data['user_department']['address']['street_name'] ?? null,
                                             'type_object' => $data['object_type'],
-                                            'description' => fake()->text(100),
-
+                                            'description' => fake()->text(100), // поле лишнее
                                         ]
                                     );
-                                    //TODO: Exception: SQLSTATE[42000]: Syntax error or access violation: 1049 Unknown database 'location' (Connection: mysql, SQL: select exists(select * from `location`.`object_locations` where (`name` = Абакан and `latitude` = 53.741425 and `longitude` = 91.421852 and `city_id` = 42a02e11-a337-4d50-8596-fc76dae7c62a)) as `exists`)       во всех полях с БД нужно пофиксить, в остальные поля добавляет
-                                    DB::table('location.areas')->updateOrInsert(
-                                        [
-                                            'name' => $data['address_tags']['region_name'] ?? $data['user_department']['address']['region_name'],
-                                            'city_id' => $data['user_department']['address']['region_id'],
-                                        ]
-                                    );
-                                    DB::table('location.cities')->updateOrInsert(
+                                    $cityId = DB::table('location.cities')->insertGetId(
                                         [
                                             'name' => $data['address_tags']['city_name'] ?? $data['user_department']['address']['city_name'],
                                             'latitude' => $data['user_department']['address']['latitude'],
                                             'longitude' => $data['user_department']['address']['longitude'],
+                                            'slug' => fake()->text(100),
+                                            'country_id' => $countryId,
                                         ]
                                     );
 
-                                    DB::table('location.object_locations')->updateOrInsert(
-                                        [
-                                            'name' => $data['address_tags']['city_name'] ?? $data['user_department']['address']['city_name'] ,
-                                            'latitude' => $data['user_department']['address']['latitude'],
-                                            'longitude' => $data['user_department']['address']['longitude'],
-                                            'city_id' => $data['user_department']['address']['city_id'],
-                                        ]
-                                    );
+                                         // city_id нужно переделать, чтобы заблоговременно были созданы списки городов
+                                        DB::table('location.areas')->insert(
+                                            [
+                                                'name' => $data['address_tags']['region_name'] ?? $data['user_department']['address']['region_name'],
+                                                'city_id' => $cityId,
+                                            ]
+                                        );
+                                        DB::table('location.object_locations')->insertOrIgnore(
+                                            [
+                                                'name' => $data['address_tags']['city_name'] ?? $data['user_department']['address']['city_name'],
+                                                'latitude' => $data['user_department']['address']['latitude'],
+                                                'longitude' => $data['user_department']['address']['longitude'],
+                                                'city_id' => $cityId,
+                                            ]
+                                        );
+
+
+
                                 }
 
                                 // Сохранение нового здания
@@ -139,10 +159,7 @@ class ParsTopnlab extends Command
 
                                 // Сохранение страны
 //                                if (isset($data['country'])) {
-//                                    DB::table('location.countries')->updateOrInsert(
-//                                        ['id' => $data['country']['id']],
-//
-//                                    );
+
 //                                }
 
                                 // Сохранение местоположения объекта
