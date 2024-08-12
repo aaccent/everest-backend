@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Location\Models\Area\Area;
@@ -49,7 +50,23 @@ class ParsTopnlab extends Command
                     'slug'=> 'russia',
                 ]
             );
-            // Получение списка ID из API
+            $realtyTypeMap = [
+                'flat' => 'Квартира',
+                'room' => 'Комната',
+                'commerce' => 'Коммерция',
+                'house' => 'Загородный дом',
+                'land' => 'Участок',
+                'garage' => 'Машиноместо/гараж'
+            ];
+            foreach ($realtyTypeMap as $key => $value) {
+                DB::table('catalog.categories') ->insert(
+                    [
+                        'name' => $value,
+                        'seo_url' => $key,
+                        'seo_title' => $key,
+                    ]
+                );
+            }
             $response = Http::withOptions([
                 'verify' => storage_path('cacert.pem'),
             ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
@@ -59,12 +76,10 @@ class ParsTopnlab extends Command
 
             if ($response->successful()) {
                 $ids = $response->json();
-//                $this->info('Fetched IDs: ' . implode(', ', $ids));
 
                 foreach ($ids as $id) {
                     $this->info("Fetching details for ID: $id");
 
-                    // Получение деталей для каждого ID из API
                     $detailsResponse = Http::withOptions([
                         'verify' => storage_path('cacert.pem'),
                     ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
@@ -75,93 +90,81 @@ class ParsTopnlab extends Command
 
                     if ($detailsResponse->successful()) {
                         $details = $detailsResponse->json();
-
-//                        $this->info("Details for ID $id: " . json_encode($details, JSON_UNESCAPED_UNICODE));
-
-                        // Подготовка данных для вставки в базу данных
-                        DB::transaction(function () use ($details, $countryId) {
+                        $transaction = DB::transaction(function () use ($details, $countryId) {
                             foreach ($details as $id => $data) {
-//                                dd($data['address_tags']['region_name'] ?? null);
-                                // Сохранение пользователя
+
+                                $userId =  DB::table('account.users')->insertGetId(
+                                    [
+                                        'name' => $data['user']['name'],
+                                        'email' => $data['user']['email'],
+                                        'password' => bcrypt(fake()->password),
+                                    ]
+                                );
 
 
-
-                                if (isset($data['user'])) {
-                                    DB::table('account.users')->updateOrInsert(
-                                        ['id' => $data['user']['id']],
+                               $objectId = DB::table('catalog.objects')->insertGetId(
+                                    [
+                                        'id_topnlab' => $data['id'],
+                                        'title' => $data['ad_title'] ?? "Объект",
+                                        'description' => $data['mydescription'],
+                                        'h1' => '<h1>' . $data['ad_title'] . '</h1>',
+                                        'seo_url' => $data['id'],
+                                        'name' => $data['ad_title'],
+                                        'min_area' => $data['area_common'],
+                                        'type_object' => $data['realty_type'],
+                                        'price' => $data['price'],
+                                        'price_per_metre' => $data['price_per_meter'],
+                                        'user_id' => $userId,
+                                        'main_img_path' => $data['photos'][0]['medium_hash'],
+                                        'deal_type' => $data['action'],
+                                        'publication_time' => $data['ad_date'],
+                                        'address' => $data['short_address'],
+                                        'house_number' => $data['house'],
+                                    ]
+                                );
+                                if ($data['is_new_house'] === true) {
+                                    $newBuildingId = DB::table('catalog.new_buildings')->insertGetId(
                                         [
-                                            'name' => $data['user']['name'],
-                                            'email' => $data['user']['email'],
-                                            'password' => bcrypt("11222222222222"),
-                                        ]
-                                    );
-                                    DB::table('catalog.objects')->updateOrInsert(
-                                        [
-                                            'price' => $data['price'] % 100, // сделать больше
-                                            'price_discount' => $data['price_per_meter']% 100, // сделать больше
-                                            'name' => $data['user_department']['departmentsHierarchyTitles'][0],//
-                                            'h1' => $data['user']['adv_name'],
-                                            'main_img_path' => $data['user']['img_avatar'],
-                                            'user_id'=>$data['user']['id'],
-                                            'seo_url' => $data['open_source_url'] ?? $data['id'],
-                                            'deal_type' => $data['deal_state'] ?? null,
-                                            'address' =>  $data['user_department']['address']['street_name'] ?? null,
-                                            'type_object' => $data['object_type'],
+                                            'name' => $data['ad_title'] ?? "Объект",
+                                            'code' => $data['department_id'],
+                                            'cod_category' => $data['category_code'],
                                             'description' => $data['mydescription'],
+                                            'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id,
+                                            'main_img' => $data['photos'][0]['medium_hash'],
+                                            'developer_logo' => $data['photos']['0']['small_hash'],
+                                            'presentation_link' => $data['photos']['0']['large_hash'],
                                         ]
                                     );
-                                    $cityId = DB::table('location.cities')->insertGetId(
+                                    DB::table('categories.new_building_list')->insert(
                                         [
-                                            'name' => $data['address_tags']['city_name'] ?? $data['user_department']['address']['city_name'],
-                                            'latitude' => $data['user_department']['address']['latitude'],
-                                            'longitude' => $data['user_department']['address']['longitude'],
-                                            'slug' => fake()->text(100),
-                                            'country_id' => $countryId,
+                                            'new_building_id' => $newBuildingId,
+                                            'object_id' => $objectId
                                         ]
                                     );
-
-                                         // city_id нужно переделать, чтобы заблоговременно были созданы списки городов
-                                        DB::table('location.areas')->insert(
-                                            [
-                                                'name' => $data['address_tags']['region_name'] ?? $data['user_department']['address']['region_name'],
-                                                'city_id' => $cityId,
-                                            ]
-                                        );
-                                        DB::table('location.object_locations')->insertOrIgnore(
-                                            [
-                                                'name' => $data['address_tags']['city_name'] ?? $data['user_department']['address']['city_name'],
-                                                'latitude' => $data['user_department']['address']['latitude'],
-                                                'longitude' => $data['user_department']['address']['longitude'],
-                                                'city_id' => $cityId,
-                                            ]
-                                        );
-
-
-
                                 }
 
-                                // Сохранение нового здания
-//                                if (isset($data['new_buildings'])) {
-//                                    foreach ($data['new_buildings'] as $newBuilding) {
-//                                        dd($newBuilding);
-////                                        DB::table('catalog.new_buildings')->updateOrInsert(
-////                                            ['id' => $newBuilding['id']],
-////                                            $newBuilding
-////                                        );
-//                                    }
-//                                }
+                                DB::table('catalog.object_category')->insert(
+                                    [
+                                        'object_id' => $objectId,
+                                        'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id
+                                    ]
+                                );
+                                $cityId = DB::table('location.cities') -> insertGetId(
+                                    [
+                                        'name' => $data['city_name'] ?? "Город",
+                                        'slug' => $data['city_id'] . rand(1, 100) ?? rand(1, 100),
+                                        'latitude' => $data['latitude'],
+                                        'longitude' => $data['longitude'],
+                                        'country_id' => $countryId
+                                    ]
+                                );
 
-
-
-
-
-
-                                // Сохранение страны
-//                                if (isset($data['country'])) {
-
-//                                }
-
-                                // Сохранение местоположения объекта
+                                DB::table('location.areas')->insert(
+                                    [
+                                        'name' => $data['city_name'],
+                                        'city_id' => $cityId ,
+                                    ]
+                                );
                             }
                         });
 
@@ -175,7 +178,6 @@ class ParsTopnlab extends Command
         } catch (\Exception $e) {
             $this->error('Exception: ' . $e->getMessage());
         }
-
         $this->info('Finished processing.');
     }
 }
