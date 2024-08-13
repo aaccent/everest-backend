@@ -14,6 +14,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ParsTopnlab extends Command
 {
@@ -59,7 +60,8 @@ class ParsTopnlab extends Command
                 'land' => 'Участок',
                 'garage' => 'Машиноместо/гараж'
             ];
-
+            //title uuid объекта из topnlab
+            // Задать вопрос Полине по поводу объектов, в плане пушить все или только компании
             foreach ($realtyTypeMap as $key => $value) {
                 DB::table('catalog.categories')->insert([
                     'name' => $value,
@@ -108,8 +110,8 @@ class ParsTopnlab extends Command
                                     'id_topnlab' => $data['id'],
                                     'title' => $data['ad_title'] ?? "Объект",
                                     'description' => $data['mydescription'],
-                                    'h1' => '<h1>' . $data['ad_title'] . '</h1>',
-                                    'seo_url' => Str::slug($data['ad_title']),
+                                    'h1' => '<h1>' . $data['ad_title'] . '</h1>' ?? '<h1> Новое здание </h1>',
+                                    'seo_url' => Str::slug($data['ad_title'], '-'),
                                     'name' => $data['ad_title'],
                                     'min_area' => $data['area_common'],
                                     'type_object' => $data['realty_type'],
@@ -146,15 +148,20 @@ class ParsTopnlab extends Command
                                     'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id
                                 ]);
 
-                                $cityId = DB::table('location.cities')->insertGetId([
+                                DB::table('location.cities')->updateOrInsert(
+                                    [
+                                      'name' => $data['city_name']
+                                    ],
+                                    [
                                     'name' => $data['city_name'] ?? "Город",
-                                    'slug' => $data['city_id'] . rand(1, 1000) ?? rand(1, 1000),
+                                    'slug' => Str::slug($data['city_name'], '-'),
                                     'latitude' => $data['latitude'],
                                     'longitude' => $data['longitude'],
                                     'country_id' => $countryId
                                 ]);
+                                $cityId = DB::table('location.cities')->where('slug', Str::slug($data['city_name'], '-'))->first()->id;
 
-                                DB::table('location.areas')->insert([
+                                DB::table('location.areas')->updateOrInsert([
                                     'name' => $data['city_name'] ?? "Неизвестный город",
                                     'city_id' => $cityId,
                                 ]);
