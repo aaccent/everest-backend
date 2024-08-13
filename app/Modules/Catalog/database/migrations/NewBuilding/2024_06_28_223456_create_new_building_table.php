@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('code')->comment('Текстовый код (обязательно)');
             $table->string('cod_category')->comment('Текстовый код категории (обязательно)');
             $table->string('main_img')->comment('главная картинка');
-            $table->string('description', 1000);
+            $table->string('description', 2000);
             $table->string('developer_logo')->nullable()->comment('Лого застройщика');
             $table->string('presentation_link')->nullable()->comment('Ссылка на презентацию ЖК (файл pdf)');
             $table->boolean('on_home_page')

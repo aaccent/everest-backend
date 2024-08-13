@@ -29,7 +29,7 @@ return new class extends Migration
 
             $table->string('type_object');
 
-            $table->string('description', 1000);
+            $table->string('description', 2000);
 
             $table->decimal('price_discount', 10)
                 ->nullable();
