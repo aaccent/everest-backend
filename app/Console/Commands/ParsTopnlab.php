@@ -74,11 +74,13 @@ class ParsTopnlab extends Command
             ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
                 'key' => 'b1da8104e15922ef460b19732e1f',
                 'type' => 'realty',
+                'append' => [
+                    'in_ad' => true
+                ]
             ]);
 
             if ($response->successful()) {
                 $ids = $response->json();
-
                 foreach ($ids as $id) {
                     $this->info("Fetching details for ID: $id");
 
@@ -88,14 +90,14 @@ class ParsTopnlab extends Command
                         'id' => $id,
                         'key' => 'b1da8104e15922ef460b19732e1f',
                         'type' => 'realty',
-                        'append' => 'В рекламе'
+
                     ]);
 
                     if ($detailsResponse->successful()) {
                         $details = $detailsResponse->json();
 
                         foreach ($details as $id => $data) {
-                            // Проверка, что объект находится в рекламе
+
                             if (isset($data['in_ad']) && $data['in_ad'] === true) {
                                 $this->info("Processing object ID: $id");
 
@@ -129,7 +131,16 @@ class ParsTopnlab extends Command
                                         'address' => $data['short_address'],
                                         'house_number' => $data['house'],
                                     ]);
+                                    foreach($data['photos'] as $photo) {
+                                        DB::table('catalog.objects_gallery')->insert([
+                                           'image_path' => $photo['medium_hash'],
+                                           'object_id' => $objectId,
 
+                                        ]);
+                                    }
+                                    DB::table('catalog.objects_gallery')->insert([
+
+                                    ]);
                                     if ($data['is_new_house'] === true) {
                                         $newBuildingId = DB::table('catalog.new_buildings')->insertGetId([
                                             'name' => $data['ad_title'] ?? "Объект",
@@ -152,7 +163,7 @@ class ParsTopnlab extends Command
                                         'object_id' => $objectId,
                                         'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id
                                     ]);
-//TODO: Exception: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '' for key 'cities.location_cities_slug_unique' (Connection: mysql, SQL: insert into `location`.`cities` (`name`, `slug`, `latitude`, `longitude`, `country_id`) values (ГородTSKWn7MvRMBROzgPYYxChQ82pjSO3OoJ, , 53.595131, 91.387357, 1))
+
                                     DB::table('location.cities')->updateOrInsert(
                                         [
                                             'name' => $data['city_name']
