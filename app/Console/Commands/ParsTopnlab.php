@@ -48,8 +48,13 @@ class ParsTopnlab extends Command
         $processedIds = []; // Массив для хранения ID обработанных объектов
 
         try {
-            $countryId = DB::table('location.countries')->insertGetId(config('topnlab.country'));
 
+            DB::table('location.countries')->updateOrInsert( [
+                'name' => "Россия",
+                'slug'=> 'russia',
+            ]);
+
+            $countryId = DB::table('location.countries')->where('slug', 'russia')->first()->id;
             Type::insert(config('topnlab.type'));
 
             $realtyTypeMap = [
