@@ -168,6 +168,7 @@ class ParsTopnlab extends Command
                                         'address' => $data['short_address'],
                                         'house_number' => $data['house'],
                                     ]);
+
                                     foreach ($data['photos'] as $photo) {
                                         DB::table('catalog.objects_gallery')->insert([
                                             'image_path' => $photo['medium_hash'],
@@ -178,36 +179,37 @@ class ParsTopnlab extends Command
                                     DB::table('catalog.objects_gallery')->insert([
 
                                     ]);
-                                    if ($data['is_new_house'] === true) {
-                                        $newBuildingId = DB::table('catalog.new_buildings')->insertGetId([
-                                            'name' => $data['ad_title'] ?? "Объект",
-                                            'code' => $data['department_id'],
-                                            'cod_category' => $data['user']['direction_ids'],
-                                            'description' => $data['mydescription'],
-                                            'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id,
-                                            'main_img' => $data['photos'][0]['medium_hash'],
-                                            'developer_logo' => $data['photos']['0']['small_hash'],
-                                            'presentation_link' => $data['photos'][0]['large_hash'],
-                                        ]);
-
-                                        DB::table('catalog.new_building_list')->insert([
-                                            'new_building_id' => $newBuildingId,
-                                            'object_id' => $objectId
-                                        ]);
-                                    }
+//                                    if ($data['is_new_house'] === true) {
+//                                        $newBuildingId = DB::table('catalog.new_buildings')->insertGetId([
+//                                            'name' => $data['ad_title'] ?? "Объект",
+//                                            'code' => $data['department_id'],
+//                                            'cod_category' => $data['user']['direction_ids'],
+//                                            'description' => $data['mydescription'],
+//                                            'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id,
+//                                            'main_img' => $data['photos'][0]['medium_hash'],
+//                                            'developer_logo' => $data['photos']['0']['small_hash'],
+//                                            'presentation_link' => $data['photos'][0]['large_hash'],
+//                                        ]);
+//
+//                                        DB::table('catalog.new_building_list')->insert([
+//                                            'new_building_id' => $newBuildingId,
+//                                            'object_id' => $objectId
+//                                        ]);
+//                                    }
 
                                     DB::table('catalog.object_category')->insert([
                                         'object_id' => $objectId,
-                                        'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id
+                                        'category_id' => Category::where('seo_url', $data['realty_type'])->first()->id
                                     ]);
-
+                                    $cityName = $data['city_name'] ?? "Неизвестный город";
+                                    $slug = Str::slug($cityName, '-') ?: 'unknown-city-' . Str::random(32);
                                     DB::table('location.cities')->updateOrInsert(
                                         [
-                                            'name' => $data['city_name']
+                                            'slug' =>$slug
                                         ],
                                         [
-                                            'name' => $data['city_name'] ?? "Город" . Str::random(32),
-                                            'slug' => Str::slug($data['city_name'], '-') ?? 'unknown-city-' . Str::random(32),
+                                            'name' => $cityName,
+                                            'slug' => $slug,
                                             'latitude' => $data['latitude'],
                                             'longitude' => $data['longitude'],
                                             'country_id' => $countryId
@@ -235,7 +237,8 @@ class ParsTopnlab extends Command
                 $this->error('Failed to fetch IDs.');
             }
         } catch (\Exception $e) {
-            $this->error('Exception: ' . $e->getMessage());
+            $this->error('Transaction failed for object ID: ' . $data['id'] . '. Error: ' . $e->getMessage());
+            throw $e;
         }
         $this->info('Finished processing.');
     }
