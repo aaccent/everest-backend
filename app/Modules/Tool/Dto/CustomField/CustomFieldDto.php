@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Modules\Tool\Dto\CustomField;
+
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Tool\Enum\CategoryFieldTypeEnum;
+use App\Modules\Tool\Enum\CustomFieldTypeEnum;
+
+class CustomFieldDto
+{
+    public function __construct(
+        public int                   $id,
+        public string                $name,
+        public CategoryFieldTypeEnum $categoryFieldId,
+        public array                 $value,
+        public CustomFieldTypeEnum   $fieldType,
+        public ObjectTypeEnum        $objectType,
+    )
+    {
+    }
+}

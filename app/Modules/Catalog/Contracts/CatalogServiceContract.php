@@ -26,7 +26,7 @@ interface CatalogServiceContract
      * @param GetSecondaryHousingDto $getSecondaryHousingDto
      * @return array<ObjectDto>
      */
-    public function getSecondaryHousing(GetSecondaryHousingDto $getSecondaryHousingDto): array;
+    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto): array;
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto

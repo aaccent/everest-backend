@@ -8,6 +8,9 @@ use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Models\CategoryFields\CategoryField;
+use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 
 class ObjectRepository implements ObjectRepositoryContract
 {
@@ -101,105 +104,26 @@ class ObjectRepository implements ObjectRepositoryContract
 
     }
 
-    public function getCharacteristics(): array
+    public function getCharacteristics(int $objectId): array
     {
-        return [
-            [
-                'name' => 'Основные',
-                'characteristics' => [
-                    [
-                        'name' => 'ID объекта',
-                        'value' => 1272130,
-                    ],
-                    [
-                        'name' => 'Тип недвижимости',
-                        'value' => 'Квартира',
-                    ],
-                    [
-                        'name' => 'Комнатность',
-                        'value' => 1,
-                    ],
-                    [
-                        'name' => 'Этаж',
-                        'value' => '2/19',
-                    ],
-                    [
-                        'name' => 'Общая площадь',
-                        'value' => '35 м²',
-                    ],
-                    [
-                        'name' => 'Чистовая отделка',
-                        'value' => 'Нет',
-                    ],
-                    [
-                        'name' => 'Площадь кухни',
-                        'value' => '8 м²',
-                    ],
-                    [
-                        'name' => 'Площадь комнаты',
-                        'value' => '15 м²',
-                    ],
-                    [
-                        'name' => 'Площадь санузла',
-                        'value' => '4 м²',
-                    ],
-                    [
-                        'name' => 'Площадь лоджии',
-                        'value' => '3 м²',
-                    ],
-                    [
-                        'name' => 'Вид из окон',
-                        'value' => 'Во двор',
-                    ]
-                ]
-            ],
-            [
-                'name' => 'Дом',
-                'characteristics' => [
-                    [
-                        'name' => 'Год постройки',
-                        'value' => 2016,
-                    ],
-                    [
-                        'name' => 'Тип постройки',
-                        'value' => 'Кирпич',
-                    ],
-                    [
-                        'name' => 'Количество этажей',
-                        'value' => 19,
-                    ],
-                    [
-                        'name' => 'Лифт',
-                        'value' => 'Да',
-                    ],
-                    [
-                        'name' => 'Тип отопления',
-                        'value' => 'Централизованное',
-                    ],
-                    [
-                        'name' => 'Тип водоснабжения',
-                        'value' => 'Централизованное',
-                    ]
-                ]
-            ],
-            [
-                'name' => 'Двор',
-                'characteristics' => [
-                    [
-                        'name' => 'Тип двора',
-                        'value' => 'Закрытый',
-                    ],
-                    [
-                        'name' => 'Парковка',
-                        'value' => 'Подземная',
-                    ],
-                    [
-                        'name' => 'Благоустройство',
-                        'value' => 'Зоны отдыха'
-                    ],
-                ]
-            ]
-        ];
+        return CategoryField::with(['fields.customFieldValues'])
+            ->get()
+            ->map(function (CategoryField $categoryField) use ($objectId) {
+                return [
+                    'name' => $categoryField->name,
+                    'characteristics' => $categoryField->fields->flatMap(function (CustomField $customField) use ($objectId) {
+                        return $customField->customFieldValues
+                            ->where('object_id', $objectId)
+                            ->map(function (CustomFieldValue $customFieldValue) {
+                                return [
+                                    'id' => $customFieldValue->id,
+                                    'name' => $customFieldValue->customField->name,
+                                    'value' => $customFieldValue->value['value'],
+                                ];
+                            });
+                    })->toArray(),
+                ];
+            })->toArray();
     }
 }
 

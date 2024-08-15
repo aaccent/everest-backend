@@ -3,6 +3,7 @@
 use App\Modules\Account\Http\Controllers\AuthenticationController;
 use App\Modules\Tool\Http\Controllers\ContentController;
 use App\Modules\Tool\Http\Controllers\FeedBackController;
+use App\Modules\Tool\Http\Controllers\FilterController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -28,6 +29,15 @@ Route::group([
 
     Route::get('/new-objects', [ContentController::class, 'getNewObjects'])
         ->name('get-new-objects');
+});
+
+Route::group([
+    'prefix' => 'api/v1/filter',
+    'as' => 'filter.',
+    'middleware' => ['api'],
+], function () {
+    Route::get('/{objectType}', [FilterController::class, 'getFilters'])
+        ->name('get');
 });
 
 

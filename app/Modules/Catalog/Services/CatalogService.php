@@ -17,12 +17,16 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
+use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
+use App\Modules\Tool\Services\Filter\FilterService;
+
 class CatalogService implements CatalogServiceContract
 {
     public function __construct(
-        public CategoryRepositoryContract $catalogRepository,
-        public ObjectRepositoryContract   $objectRepository,
-        public NewBuildingRepositoryContract   $newBuildingRepository,
+        public CategoryRepositoryContract    $catalogRepository,
+        public ObjectRepositoryContract      $objectRepository,
+        public NewBuildingRepositoryContract $newBuildingRepository,
+        public FilterService                 $filterService,
     )
     {
     }
@@ -39,7 +43,7 @@ class CatalogService implements CatalogServiceContract
      * @param GetSecondaryHousingDto $getSecondaryHousingDto
      * @return array<ObjectDto>
      */
-    public function getSecondaryHousing(GetSecondaryHousingDto $getSecondaryHousingDto): array
+    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto): array
     {
         $ids = $this->catalogRepository->getSecondaryHousingCatalog(
             objectType: $getSecondaryHousingDto->objectType,
@@ -50,7 +54,14 @@ class CatalogService implements CatalogServiceContract
             ids: $ids
         );
 
-        return $this->objectRepository->getByIds($objectCategory);
+
+        $objectIds = $this->filterService->getObjectWithFilter($getSecondaryHousingDto->filters)
+            ->pluck('id')
+            ->toArray();
+
+        $newObjects = array_intersect($objectIds, $objectCategory);
+
+        return $this->objectRepository->getByIds($newObjects);
     }
 
 
@@ -141,7 +152,7 @@ class CatalogService implements CatalogServiceContract
 
         $gallery = $this->objectRepository->getObjectGalleryByObjectId($object->id);
 
-        $characteristics = $this->objectRepository->getCharacteristics();
+        $characteristics = $this->objectRepository->getCharacteristics($object->id);
 
         return new ObjectDetailPageDto(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsWithObject($objectType, $pathParts, $objectCode),

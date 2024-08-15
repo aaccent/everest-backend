@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use App\Modules\Catalog\database\seeders\TypeSeeder;
 use App\Modules\Catalog\database\seeders\NewBuildingSeeder;
 use App\Modules\Catalog\database\seeders\SecondarySeeder;
+use App\Modules\Catalog\database\seeders\TypeSeeder;
+use App\Modules\Tool\database\seeders\FilterSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -18,7 +19,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TypeSeeder::class,
             NewBuildingSeeder::class,
-            SecondarySeeder::class
+            SecondarySeeder::class,
+            FilterSeeder::class,
         ]);
 
 

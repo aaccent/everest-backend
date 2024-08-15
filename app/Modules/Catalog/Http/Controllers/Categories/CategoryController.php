@@ -21,6 +21,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDeta
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
@@ -365,9 +366,19 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
-        $objects = $this->catalogService->getSecondaryHousing(new GetSecondaryHousingDto(
+        $objects = $this->catalogService->getObjectCatalog(new GetSecondaryHousingDto(
             objectType: $objectType,
             pathParts: $pathParts,
+            filters: [
+                new FilterCustomFieldDto(
+                    customFieldId: 10,
+                    value: 'Квартира'
+                ),
+                new FilterCustomFieldDto(
+                    customFieldId: 11,
+                    value: 10,
+                )
+            ],
         ));
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);
@@ -379,7 +390,6 @@ class CategoryController extends Controller
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
             objectList: $objects,
             categories: $categories,
-
         );
 
         return $this->successResponse(new CatalogResource($data));
