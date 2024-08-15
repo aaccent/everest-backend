@@ -162,7 +162,7 @@ class ParsTopnlab extends Command
                                         'price' => $data['price'],
                                         'price_per_metre' => $data['price_per_meter'],
                                         'user_id' => $userId,
-                                        'main_img_path' => $data['photos'][0]['medium_hash'],
+                                        'main_img_path' => $data['photos'][0]['medium_hash'] ?? null,
                                         'deal_type' => $data['action'],
                                         'publication_time' => $data['ad_date'],
                                         'address' => $data['short_address'],
@@ -214,7 +214,7 @@ class ParsTopnlab extends Command
                                             'longitude' => $data['longitude'],
                                             'country_id' => $countryId
                                         ]);
-                                    $cityId = DB::table('location.cities')->where('slug', Str::slug($data['city_name'], '-'))->first()->id;
+                                    $cityId = DB::table('location.cities')->orderBy('id', 'desc')->value('id');
 
                                     DB::table('location.areas')->updateOrInsert([
                                         'name' => $data['city_name'] ?? "Неизвестный город",
