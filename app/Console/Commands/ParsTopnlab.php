@@ -41,6 +41,7 @@ class ParsTopnlab extends Command
     {
         parent::__construct();
     }
+
     public function handle()
     {
         $this->info('Starting to fetch order IDs...');
@@ -49,52 +50,70 @@ class ParsTopnlab extends Command
 
         try {
 
-            DB::table('location.countries')->updateOrInsert( [
+            DB::table('location.countries')->updateOrInsert([
                 'name' => "Россия",
-                'slug'=> 'russia',
+                'slug' => 'russia',
             ]);
 
-            $countryId = DB::table('location.countries')->where('slug', 'russia')->first()->id;
-            Type::insert(
+            $countryId = Country::where('slug', 'russia')->first()->id;
+            $types = [
                 [
-                    [
-                        'name' => 'Новостройки',
-                        'seo_title' => 'Новостройки',
-                        'seo_url' => 'new-building'
-                    ],
-                    [
-                        'name' => 'Вторичная недвижимость',
-                        'seo_title' => 'Вторичная недвижимость',
-                        'seo_url' => 'secondary-housing'
-                    ]
+                    'name' => 'Новостройки',
+                    'seo_title' => 'Новостройки',
+                    'seo_url' => 'new-building'
+                ],
+                [
+                    'name' => 'Вторичная недвижимость',
+                    'seo_title' => 'Вторичная недвижимость',
+                    'seo_url' => 'secondary-housing'
                 ]
-        );
+            ];
+            foreach ($types as $type) {
+                Type::updateOrInsert(['seo_url' => $type['seo_url']],$type);
+            }
 
             $realtyTypeMap = [
-                'flat' => 'Квартира',
-                'room' => 'Комната',
-                'commerce' => 'Коммерция',
-                'house' => 'Загородный дом',
-                'land' => 'Участок',
-                'garage' => 'Машиноместо/гараж'
-            ];
+                'flat' => ['Квартира', 1],
+                'penthouses' => [
+                    'Пентхаус',
+                    1,
+                ],
+                'complexes' => [
+                    'Жилые комплексы',
+                    1
+                ],
+                'kvartiua' => [
+                    'Квартира',
+                    2,
+                ],
 
+                'room' => ['Комната', 2],
+                'commerce' => ['Коммерция', 2],
+                'house' => ['Загородный дом', 2],
+                'land' => ['Участок', 2],
+                'garage' => ['Машиноместо/гараж', 2],
+                'apartment' => ['Аппартаменты', 2],
+                'small-house' => ['Малосемейка', 2],
+                'dormitory' => ['Общежитие', 2],
+                'penthouses' => ['Пентхаус', 2],
+            ];
+            if (DB::table('catalog.categories')->count() > 0) {
+                DB::table('catalog.categories')->delete();
+            }
             foreach ($realtyTypeMap as $key => $value) {
                 DB::table('catalog.categories')->insert([
-                    'name' => $value,
+                    'name' => $value[0],
                     'seo_url' => $key,
-                    'seo_title' => $value,
+                    'seo_title' => $value[0],
+                    'type_id' => $value[1]
                 ]);
             }
 
-            $response = Http::withOptions([
+            $response = Http::timeout(60)->withOptions([
                 'verify' => storage_path('cacert.pem'),
             ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
                 'key' => 'b1da8104e15922ef460b19732e1f',
                 'type' => 'realty',
-                'append' => [
-                    'in_ad' => true
-                ]
             ]);
 
             if ($response->successful()) {
@@ -102,7 +121,7 @@ class ParsTopnlab extends Command
                 foreach ($ids as $id) {
                     $this->info("Fetching details for ID: $id");
 
-                    $detailsResponse = Http::withOptions([
+                    $detailsResponse = Http::timeout(60)->withOptions([
                         'verify' => storage_path('cacert.pem'),
                     ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
                         'id' => $id,
@@ -149,10 +168,10 @@ class ParsTopnlab extends Command
                                         'address' => $data['short_address'],
                                         'house_number' => $data['house'],
                                     ]);
-                                    foreach($data['photos'] as $photo) {
+                                    foreach ($data['photos'] as $photo) {
                                         DB::table('catalog.objects_gallery')->insert([
-                                           'image_path' => $photo['medium_hash'],
-                                           'object_id' => $objectId,
+                                            'image_path' => $photo['medium_hash'],
+                                            'object_id' => $objectId,
 
                                         ]);
                                     }
@@ -163,7 +182,7 @@ class ParsTopnlab extends Command
                                         $newBuildingId = DB::table('catalog.new_buildings')->insertGetId([
                                             'name' => $data['ad_title'] ?? "Объект",
                                             'code' => $data['department_id'],
-                                            'cod_category' => $data['user']['direction_ids'] ,
+                                            'cod_category' => $data['user']['direction_ids'],
                                             'description' => $data['mydescription'],
                                             'category_id' => Category::where('seo_title', $data['realty_type'])->first()->id,
                                             'main_img' => $data['photos'][0]['medium_hash'],
@@ -220,6 +239,4 @@ class ParsTopnlab extends Command
         }
         $this->info('Finished processing.');
     }
-
-
 }
