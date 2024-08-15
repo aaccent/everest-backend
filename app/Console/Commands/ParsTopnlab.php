@@ -55,7 +55,20 @@ class ParsTopnlab extends Command
             ]);
 
             $countryId = DB::table('location.countries')->where('slug', 'russia')->first()->id;
-            Type::insert(config('topnlab.type'));
+            Type::insert(
+                [
+                    [
+                        'name' => 'Новостройки',
+                        'seo_title' => 'Новостройки',
+                        'seo_url' => 'new-building'
+                    ],
+                    [
+                        'name' => 'Вторичная недвижимость',
+                        'seo_title' => 'Вторичная недвижимость',
+                        'seo_url' => 'secondary-housing'
+                    ]
+                ]
+        );
 
             $realtyTypeMap = [
                 'flat' => 'Квартира',
@@ -70,7 +83,7 @@ class ParsTopnlab extends Command
                 DB::table('catalog.categories')->insert([
                     'name' => $value,
                     'seo_url' => $key,
-                    'seo_title' => $key,
+                    'seo_title' => $value,
                 ]);
             }
 
