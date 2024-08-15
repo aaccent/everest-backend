@@ -97,11 +97,11 @@ class ParsTopnlab extends Command
                 'dormitory' => ['Общежитие', 2],
                 'penthouses' => ['Пентхаус', 2],
             ];
-            if (DB::table('catalog.categories')->count() > 0) {
-                DB::table('catalog.categories')->delete();
-            }
+
             foreach ($realtyTypeMap as $key => $value) {
-                DB::table('catalog.categories')->insert([
+                DB::table('catalog.categories')->updateOrInsert([
+                    'seo_url' => $key
+                ],[
                     'name' => $value[0],
                     'seo_url' => $key,
                     'seo_title' => $value[0],
