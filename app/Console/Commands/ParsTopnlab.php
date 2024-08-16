@@ -96,7 +96,7 @@ class ParsTopnlab extends Command
             'flat' => ['Квартира', 1],
             'penthouses' => ['Пентхаус', 1],
             'complexes' => ['Жилые комплексы', 1],
-            'kvartiua' => ['Квартира', 2],
+            'kvartira' => ['Квартира', 2],
             'room' => ['Комната', 2],
             'commerce' => ['Коммерция', 2],
             'house' => ['Загородный дом', 2],
@@ -198,8 +198,8 @@ class ParsTopnlab extends Command
             'title' => $data['ad_title'] ?? "Объект",
             'description' => $data['mydescription'],
             'h1' => '<h1>' . ($data['ad_title'] ?? 'Новое здание') . '</h1>',
-            'seo_url' => Str::slug($data['ad_title'], '-'),
-            'name' => $data['ad_title'],
+            'seo_url' => Str::slug(($data['ad_title']??'Новое здание'), '-'),
+            'name' => $data['ad_title'] ?? "Новое здание",
             'min_area' => $data['area_common'],
             'type_object' => $data['realty_type'],
             'price' => $data['price'],
@@ -291,7 +291,12 @@ class ParsTopnlab extends Command
 
     private function insertObjectCategory($data, $objectId)
     {
-        $categoryId = Category::where('seo_url', $data['realty_type'])->first()->id;
+        if(!isset($data['is_new_house'])) {
+            $categoryId = Category::where('seo_url', 'kvartira')->first()->id;
+        } else {
+            $categoryId = Category::where('seo_url', $data['realty_type'])->first()->id;
+        }
+
 
         DB::table('catalog.object_category')->insert([
             'object_id' => $objectId,
