@@ -157,7 +157,7 @@ class ParsTopnlab extends Command
         return Http::timeout(60)->withOptions([
             'verify' => storage_path('cacert.pem'),
         ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
-            'id' => 61804380,
+            'id' => $id,
             'key' => 'b1da8104e15922ef460b19732e1f',
             'type' => 'realty',
         ]);
@@ -235,7 +235,7 @@ class ParsTopnlab extends Command
 
             try {
                 $response = Http::withOptions([
-                    'verify' => false
+                    'verify' => false //TODO: refactoring this
                 ])->get($photoUrl);
 
                 if ($response->failed()) {
