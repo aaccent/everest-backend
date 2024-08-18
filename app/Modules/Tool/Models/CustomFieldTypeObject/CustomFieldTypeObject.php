@@ -3,7 +3,9 @@
 namespace App\Modules\Tool\Models\CustomFieldTypeObject;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Tool\Models\CustomField\CustomField;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldTypeObject extends Model
 {
@@ -18,4 +20,9 @@ class CustomFieldTypeObject extends Model
     protected $casts = [
         'type_id' => ObjectTypeEnum::class
     ];
+
+    public function customField(): HasOne
+    {
+        return $this->hasOne(CustomField::class, 'id', 'custom_field_id');
+    }
 }

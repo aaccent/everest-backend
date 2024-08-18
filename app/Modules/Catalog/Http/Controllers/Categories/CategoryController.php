@@ -196,6 +196,7 @@ class CategoryController extends Controller
 
         $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
+            filters: $request->toFilterDto()
         ));
 
         $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
@@ -369,16 +370,7 @@ class CategoryController extends Controller
         $objects = $this->catalogService->getObjectCatalog(new GetSecondaryHousingDto(
             objectType: $objectType,
             pathParts: $pathParts,
-            filters: [
-                new FilterCustomFieldDto(
-                    customFieldId: 10,
-                    value: 'Квартира'
-                ),
-                new FilterCustomFieldDto(
-                    customFieldId: 11,
-                    value: 10,
-                )
-            ],
+            filters: $request->toFilterDto(),
         ));
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);

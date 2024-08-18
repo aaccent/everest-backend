@@ -50,14 +50,15 @@ class CatalogService implements CatalogServiceContract
             pathParts: $getSecondaryHousingDto->pathParts
         );
 
+
         $objectCategory = $this->catalogRepository->getObjectCategories(
             ids: $ids
         );
 
-
         $objectIds = $this->filterService->getObjectWithFilter($getSecondaryHousingDto->filters)
             ->pluck('id')
             ->toArray();
+
 
         $newObjects = array_intersect($objectIds, $objectCategory);
 
@@ -77,6 +78,10 @@ class CatalogService implements CatalogServiceContract
 
         $objectCategory = $this->catalogRepository->getObjectCategories($ids);
 
+        $newBuildings = $this->filterService->getObjectWithFilter($getSubCategoriesDto->filters)
+            ->pluck('id')
+            ->toArray();
+
         $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
 
         $newBuildingObjectIds = [];
@@ -89,7 +94,9 @@ class CatalogService implements CatalogServiceContract
 
         $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
 
-        return $this->objectRepository->getByIds($allObjectsNewBuildings);
+        $newObjects = array_intersect($newBuildings, $allObjectsNewBuildings);
+
+        return $this->objectRepository->getByIds($newObjects);
     }
 
     /**

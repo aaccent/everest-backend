@@ -22,6 +22,8 @@ return new class extends Migration {
 
             $table->string('field_type');
 
+            $table->string('instance_type');
+
             $table->timestamps();
         });
     }

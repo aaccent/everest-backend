@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Models\NewBuilding;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -71,6 +72,11 @@ class NewBuilding extends Model
         return $this->belongsToMany(ObjectModel::class, 'catalog.new_building_list', 'new_building_id', 'object_id');
     }
 
+    public function customFieldsValues(): HasMany
+    {
+        return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id');
+    }
+
     public function toDto(): NewBuildingDto
     {
         return new NewBuildingDto(
@@ -98,6 +104,6 @@ class NewBuilding extends Model
             description: $this->description,
             developer_logo: $this->developer_logo,
             presentation_link: $this->presentation_link,
-           );
+        );
     }
 }

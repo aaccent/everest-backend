@@ -3,8 +3,13 @@
 namespace App\Modules\Tool\Contracts\Filter;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 
 interface CategoryFieldRepositoryContact
 {
-    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum);
+    /**
+     * @param ObjectTypeEnum $objectTypeEnum
+     * @return CategoryFieldDto[]
+     */
+    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array;
 }

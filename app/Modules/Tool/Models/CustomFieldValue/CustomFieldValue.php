@@ -12,7 +12,7 @@ class CustomFieldValue extends Model
         'id',
         'custom_field_id',
         'value',
-        'object_id'
+        'instance_id'
     ];
 
     protected $casts = [

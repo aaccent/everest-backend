@@ -10,18 +10,39 @@ class TypeSeeder extends Seeder
 {
     public function run(): void
     {
-        $newBuildingType = Type::create([
+        Type::create([
             'id' => ObjectTypeEnum::NEW_BUILDING->value,
             'name' => 'Новостройки',
             'seo_title' => 'Новостройки',
             'seo_url' => ObjectTypeEnum::NEW_BUILDING->getStringValue()
         ]);
 
-        $secondaryType = Type::create([
+        Type::create([
             'id' => ObjectTypeEnum::SECONDARY->value,
             'name' => 'Вторичная недвижимость',
             'seo_title' => 'Вторичная недвижимость',
             'seo_url' => ObjectTypeEnum::SECONDARY->getStringValue(),
+        ]);
+
+        Type::create([
+            'id' => ObjectTypeEnum::HOUSE->value,
+            'name' => 'Дома',
+            'seo_title' => 'Дома',
+            'seo_url' => ObjectTypeEnum::HOUSE->getStringValue(),
+        ]);
+
+        Type::create([
+            'id' => ObjectTypeEnum::PLOT->value,
+            'name' => 'Участок',
+            'seo_title' => 'Участок',
+            'seo_url' => ObjectTypeEnum::PLOT->getStringValue(),
+        ]);
+
+        Type::create([
+            'id' => ObjectTypeEnum::COMMERCIAL->value,
+            'name' => 'Коммерция',
+            'seo_title' => 'Коммерция',
+            'seo_url' => ObjectTypeEnum::COMMERCIAL->getStringValue(),
         ]);
     }
 }

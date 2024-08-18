@@ -20,6 +20,24 @@ class CatalogRequest extends FormRequest
                 description: 'Ссылка',
                 type: 'string',
             ),
+            new OA\Property(
+                property: 'filter',
+                description: 'Фильтры',
+                type: 'array',
+                items: new OA\Items(
+                    properties: [
+                        new OA\Property(
+                            property: 'cf_id',
+                            description: 'id кастомного поля',
+                            type: 'integer'
+                        ),
+                        new OA\Property(
+                            property: 'value',
+                            description: 'Значение',
+                            type: 'string'
+                        ),
+                    ],
+                ))
         ]
     )]
     public function rules(): array
@@ -40,12 +58,16 @@ class CatalogRequest extends FormRequest
     {
         $filters = $this->get('filter');
 
+        if (is_null($filters)) {
+            return [];
+        }
+
         $data = [];
 
         foreach ($filters as $filter) {
             $data[] = new FilterCustomFieldDto(
-                customFieldId: $filter->cf_id,
-                value: $filter->value
+                customFieldId: $filter['cf_id'],
+                value: $filter['value']
             );
         }
 

@@ -14,9 +14,8 @@ return new class extends Migration {
                 ->constrained("tool.custom_fields")
                 ->cascadeOnDelete();
 
-            $table->foreignId('object_id')
+            $table->foreignId('instance_id')
                 ->nullable()
-                ->constrained("catalog.objects")
                 ->nullOnDelete();
 
             $table->jsonb('value')

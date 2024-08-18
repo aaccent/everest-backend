@@ -3,10 +3,13 @@
 namespace App\Modules\Tool\Services\Filter;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
+use App\Modules\Tool\Enum\CustomFieldInstanceEnum;
 
 class FilterService implements FilterServiceContract
 {
@@ -17,9 +20,13 @@ class FilterService implements FilterServiceContract
     {
     }
 
-    public function getFilters()
+    /**
+     * @param ObjectTypeEnum $objectTypeEnum
+     * @return CategoryFieldDto[]
+     */
+    public function getFilters(ObjectTypeEnum $objectTypeEnum): array
     {
-        return $this->categoryFieldRepository->getCustomFieldByObjectType(ObjectTypeEnum::SECONDARY);
+        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum);
     }
 
 
@@ -27,8 +34,8 @@ class FilterService implements FilterServiceContract
      * @param FilterCustomFieldDto[] $filters
      * @return void
      */
-    public function getObjectWithFilter(array $filters)
+    public function getObjectWithFilter(array $filters, CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT)
     {
-        return $this->filterRepositoryContract->getObjectsByFilter($filters);
+        return $this->filterRepositoryContract->getObjectsByFilter($filters, $customFieldInstanceEnum);
     }
 }

@@ -4,7 +4,7 @@ namespace App\Modules\Tool\Enum;
 
 enum CategoryFieldTypeEnum: string
 {
-    case ALL = 'all';
+    case MAIN = 'main';
     case FLAT= 'flat';
     case PLOT = 'plot';
     case HOUSE = 'house';
@@ -14,7 +14,7 @@ enum CategoryFieldTypeEnum: string
     public function getLabel(): string
     {
         return match ($this) {
-            self::ALL => 'Основные',
+            self::MAIN => 'Основные',
             self::FLAT => 'Квартиры',
             self::PLOT => 'Участок',
             self::HOUSE => 'Дом',

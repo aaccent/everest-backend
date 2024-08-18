@@ -21,5 +21,5 @@ interface NewBuildingRepositoryContract
 
     public function getNewBuildingObjectIds(int $newBuildingId): array;
 
-    public function getComplexCharacteristics(): array;
+    public function getComplexCharacteristics(int $complexId): array;
 }

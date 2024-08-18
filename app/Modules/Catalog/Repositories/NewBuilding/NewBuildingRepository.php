@@ -6,6 +6,9 @@ use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Tool\Models\CategoryFields\CategoryField;
+use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Exception;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -87,46 +90,46 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->toArray();
     }
 
-    public function getComplexCharacteristics(): array
+    public function getComplexCharacteristics(int $complexId): array
     {
         return [
             [
-                    [
-                        'name' => 'Застройщик',
-                        'value' => 'Донстрой',
-                    ],
-                    [
-                        'name' => 'Класс объекта',
-                        'value' => 'Бизнес',
-                    ],
-                    [
-                        'name' => 'Срок сдачи',
-                        'value' => 'II кв. 2025 год',
-                    ],
-                    [
-                        'name' => 'Корпусов',
-                        'value' => 2,
-                    ],
-                    [
-                        'name' => 'Этажность',
-                        'value' => 24,
-                    ],
-                    [
-                        'name' => 'Кол-во квартир',
-                        'value' => 223,
-                    ],
-                    [
-                        'name' => 'Площадь квартир',
-                        'value' => '23.41 - 75.67 м²',
-                    ],
-                    [
-                        'name' => 'Материал стен',
-                        'value' => 'Кирпич',
-                    ],
-                    [
-                        'name' => 'Кол-во машино-мест',
-                        'value' => 321,
-                    ],
+                [
+                    'name' => 'Застройщик',
+                    'value' => 'Донстрой',
+                ],
+                [
+                    'name' => 'Класс объекта',
+                    'value' => 'Бизнес',
+                ],
+                [
+                    'name' => 'Срок сдачи',
+                    'value' => 'II кв. 2025 год',
+                ],
+                [
+                    'name' => 'Корпусов',
+                    'value' => 2,
+                ],
+                [
+                    'name' => 'Этажность',
+                    'value' => 24,
+                ],
+                [
+                    'name' => 'Кол-во квартир',
+                    'value' => 223,
+                ],
+                [
+                    'name' => 'Площадь квартир',
+                    'value' => '23.41 - 75.67 м²',
+                ],
+                [
+                    'name' => 'Материал стен',
+                    'value' => 'Кирпич',
+                ],
+                [
+                    'name' => 'Кол-во машино-мест',
+                    'value' => 321,
+                ],
             ],
         ];
     }
