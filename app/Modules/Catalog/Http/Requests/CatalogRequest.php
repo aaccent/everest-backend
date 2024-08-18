@@ -37,18 +37,42 @@ class CatalogRequest extends FormRequest
                             type: 'string'
                         ),
                     ],
-                ))
+                )
+            ),
+            new OA\Property(
+                property: 'sort',
+                description: 'Сортировка',
+                type: 'string',
+                enum: [
+                    'default',
+                    'popularity',
+                    'date',
+                    'expensive_first',
+                    'cheap_first',
+                    'price_per_m2_expensive_first',
+                    'price_per_m2_cheap_first'
+                ]
+            ),
         ]
     )]
     public function rules(): array
     {
         return [
             'chainUrl' => ['string'],
-            'filter' => ['sometimes', 'array'],
 
+            'filter' => ['sometimes', 'array'],
             'filter.*.cf_id' => ['required'],
             'filter.*.value' => ['required'],
+
+            'sort' => ['sometimes', 'string', '']
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'sort' => $this->input('sort', 'default'),
+        ]);
     }
 
     /**

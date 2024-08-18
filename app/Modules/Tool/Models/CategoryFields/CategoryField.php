@@ -2,10 +2,7 @@
 
 namespace App\Modules\Tool\Models\CategoryFields;
 
-use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Catalog\Models\Type\Type;
-use App\Modules\Tool\Enum\CategoryFieldTypeEnum;
-use App\Modules\Tool\Enum\CustomFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

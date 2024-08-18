@@ -3,9 +3,9 @@
 namespace App\Modules\Tool\Dto\CustomField;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Tool\Enum\CategoryFieldTypeEnum;
-use App\Modules\Tool\Enum\CustomFieldInstanceEnum;
-use App\Modules\Tool\Enum\CustomFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 
 class CustomFieldDto
 {

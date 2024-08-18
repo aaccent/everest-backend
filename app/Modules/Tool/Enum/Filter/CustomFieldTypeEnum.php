@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Tool\Enum;
+namespace App\Modules\Tool\Enum\Filter;
 
 enum CustomFieldTypeEnum: string
 {

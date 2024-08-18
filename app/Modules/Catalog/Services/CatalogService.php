@@ -18,6 +18,8 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
+use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
 
 class CatalogService implements CatalogServiceContract
@@ -26,7 +28,7 @@ class CatalogService implements CatalogServiceContract
         public CategoryRepositoryContract    $catalogRepository,
         public ObjectRepositoryContract      $objectRepository,
         public NewBuildingRepositoryContract $newBuildingRepository,
-        public FilterService                 $filterService,
+        public FilterServiceContract         $filterService,
     )
     {
     }
@@ -50,15 +52,16 @@ class CatalogService implements CatalogServiceContract
             pathParts: $getSecondaryHousingDto->pathParts
         );
 
-
         $objectCategory = $this->catalogRepository->getObjectCategories(
             ids: $ids
         );
 
-        $objectIds = $this->filterService->getObjectWithFilter($getSecondaryHousingDto->filters)
+        $objectIds = $this->filterService->getObjectWithFilter(
+            filters: $getSecondaryHousingDto->filters,
+            sortType: $getSecondaryHousingDto->sortType,
+        )
             ->pluck('id')
             ->toArray();
-
 
         $newObjects = array_intersect($objectIds, $objectCategory);
 

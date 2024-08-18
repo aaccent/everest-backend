@@ -22,6 +22,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexReso
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
@@ -213,7 +214,6 @@ class CategoryController extends Controller
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
         }
 
-
         $data = new CatalogDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
@@ -356,7 +356,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getSecondaryHousing(string $typeObject, CatalogRequest $request): JsonResponse
+    public function getCatalog(string $typeObject, CatalogRequest $request): JsonResponse
     {
         $objectType = ObjectTypeEnum::getEnumByStringValue($typeObject);
 
@@ -371,6 +371,7 @@ class CategoryController extends Controller
             objectType: $objectType,
             pathParts: $pathParts,
             filters: $request->toFilterDto(),
+            sortType: $request->enum('sort', SortFilterEnum::class)
         ));
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);

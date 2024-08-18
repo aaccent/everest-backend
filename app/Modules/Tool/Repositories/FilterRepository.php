@@ -2,12 +2,12 @@
 
 namespace App\Modules\Tool\Repositories;
 
-use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
-use App\Modules\Tool\Enum\CustomFieldInstanceEnum;
-use App\Modules\Tool\Enum\CustomFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,9 +21,9 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getObjectsByFilter(array $data, CustomFieldInstanceEnum $customFieldInstanceEnum)
+    public function getObjectsByFilter(array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum)
     {
-        $compileQuery = $this->compileQuery($data, $customFieldInstanceEnum);
+        $compileQuery = $this->compileQuery($data, $sortType, $customFieldInstanceEnum);
 
         return $compileQuery->get();
     }
@@ -32,9 +32,9 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return Builder
      */
-    private function compileQuery(array $data, CustomFieldInstanceEnum $customFieldInstanceEnum): Builder
+    private function compileQuery(array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum): Builder
     {
-        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum);
+        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType);
 
         foreach ($data as $customField) {
             $customFieldDto = CustomField::find($customField->customFieldId)->toDto();
@@ -49,11 +49,11 @@ class FilterRepository implements FilterRepositoryContract
         return $baseQuery;
     }
 
-    private function getBaseQuery(CustomFieldInstanceEnum $customFieldInstanceEnum): Builder
+    private function getBaseQuery(CustomFieldInstanceEnum $customFieldInstanceEnum, SortFilterEnum $sortType): Builder
     {
         $baseQuery = $customFieldInstanceEnum->getModel()->with(['customFieldsValues']);
 
-        return $baseQuery->orderBy('id');
+        return $this->applySort($baseQuery, $sortType);
     }
 
     private function applyCustomField(Builder $query, CustomFieldDto $customFieldDto, mixed $value)
@@ -65,6 +65,20 @@ class FilterRepository implements FilterRepositoryContract
             CustomFieldTypeEnum::RANGE => $this->filterRange($query, $customFieldDto->value, $value),
             CustomFieldTypeEnum::LIST => $this->filterMultiList($query, $value),
 
+        };
+    }
+
+//    Придумать что можно будет сделать
+    public function applySort(Builder $query, SortFilterEnum $sortType): Builder
+    {
+        return match ($sortType) {
+            SortFilterEnum::DEFAULT => $query->orderBy('id'),
+            SortFilterEnum::CHEAP_FIRST => $query->orderBy('price', 'asc'),
+            SortFilterEnum::EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
+            SortFilterEnum::PRICE_PER_M2_CHEAP_FIRST => $query->orderBy('price', 'asc'),
+            SortFilterEnum::PRICE_PER_M2_EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
+            SortFilterEnum::DATE => $query->orderBy('created_at', 'desc'),
+            SortFilterEnum::POPULARITY => $query->orderBy('price', 'desc'),
         };
     }
 

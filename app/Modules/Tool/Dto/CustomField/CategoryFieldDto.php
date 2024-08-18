@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tool\Dto\CustomField;
 
-use App\Modules\Tool\Enum\CategoryFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 
 class CategoryFieldDto
 {

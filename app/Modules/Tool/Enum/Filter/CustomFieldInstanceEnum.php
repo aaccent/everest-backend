@@ -1,11 +1,10 @@
 <?php
 
-namespace App\Modules\Tool\Enum;
+namespace App\Modules\Tool\Enum\Filter;
 
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 
 enum CustomFieldInstanceEnum: string
 {

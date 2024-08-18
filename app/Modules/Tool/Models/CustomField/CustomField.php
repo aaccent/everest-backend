@@ -4,14 +4,13 @@ namespace App\Modules\Tool\Models\CustomField;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
-use App\Modules\Tool\Enum\CategoryFieldTypeEnum;
-use App\Modules\Tool\Enum\CustomFieldTypeEnum;
-use App\Modules\Tool\Enum\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomField extends Model
 {

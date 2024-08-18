@@ -4,9 +4,9 @@ namespace App\Modules\Tool\database\seeders;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Object\ObjectModel;
-use App\Modules\Tool\Enum\CategoryFieldTypeEnum;
-use App\Modules\Tool\Enum\CustomFieldInstanceEnum;
-use App\Modules\Tool\Enum\CustomFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
