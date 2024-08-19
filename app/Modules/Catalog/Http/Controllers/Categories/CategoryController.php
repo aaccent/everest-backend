@@ -397,10 +397,19 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/catalog/new-building-complex-detail',
+        path: '/api/v1/catalog/new-buildings/{complexSeo}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
         tags: ['Catalog'],
         parameters: [
+            new OA\Parameter(
+                name: 'complexSeo',
+                description: 'код комплекса',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            ),
             new OA\Parameter(
                 name: 'chainUrl',
                 description: 'Код жилого комплекса',
