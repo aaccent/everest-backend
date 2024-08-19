@@ -21,8 +21,8 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDeta
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Object\ObjectModel;
-use http\Env\Request;
+use App\Modules\Tool\Dto\FilterCustomFieldDto;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
@@ -197,6 +197,8 @@ class CategoryController extends Controller
 
         $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
+            sortType: $request->enum('sort', SortFilterEnum::class),
+            filters: $request->toFilterDto()
         ));
 
         $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
@@ -212,7 +214,6 @@ class CategoryController extends Controller
 
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
         }
-
 
         $data = new CatalogDto(
             type: $typeDto,
@@ -356,7 +357,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getSecondaryHousing(string $typeObject, CatalogRequest $request): JsonResponse
+    public function getCatalog(string $typeObject, CatalogRequest $request): JsonResponse
     {
         $objectType = ObjectTypeEnum::getEnumByStringValue($typeObject);
 
@@ -367,9 +368,11 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
-        $objects = $this->catalogService->getSecondaryHousing(new GetSecondaryHousingDto(
+        $objects = $this->catalogService->getObjectCatalog(new GetSecondaryHousingDto(
             objectType: $objectType,
             pathParts: $pathParts,
+            filters: $request->toFilterDto(),
+            sortType: $request->enum('sort', SortFilterEnum::class)
         ));
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);
@@ -381,7 +384,6 @@ class CategoryController extends Controller
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
             objectList: $objects,
             categories: $categories,
-
         );
 
         return $this->successResponse(new CatalogResource($data));
@@ -438,12 +440,11 @@ class CategoryController extends Controller
         try {
             $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
 
-
             $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
             $gallery = [];
 
-            $characteristics = $this->catalogService->getComplexCharacteristics();
+            $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
             $data = new NewBuildingComplexDetailDTO(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
@@ -533,16 +534,5 @@ class CategoryController extends Controller
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
-    public function getSimilarObjects(ObjectModel $object)
-    {
-        $price = (int) $object->price;
-        $area = (int) $object->min_area;
 
-        $similarObjects = ObjectModel::where('id', '!=', $object->id)
-            ->where('price', [$price*0,9, $price*1.1])
-            ->where('min_area', [$area*0,9, $area*1.1])
-            ->take(5)
-            ->get();
-        return $similarObjects;
-    }
 }
