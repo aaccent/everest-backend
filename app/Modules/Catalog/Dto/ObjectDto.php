@@ -11,13 +11,13 @@ class ObjectDto
         public int            $id,
         public string         $name,
         public string         $seoUrl,
-        public int|null       $minArea,
+        public ?float         $minArea,
         public ObjectTypeEnum $typeObject,
         public string         $description,
-        public int            $price,
-        public int            $priceDiscount,
-        public int|null       $userId,
-        public string|null    $mainImagePath,
+        public float          $price,
+        public float          $priceDiscount,
+        public ?int           $userId,
+        public ?string        $mainImagePath,
         public ?string        $publicationTime
     )
     {

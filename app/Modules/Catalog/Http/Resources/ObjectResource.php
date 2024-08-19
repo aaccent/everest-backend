@@ -40,7 +40,7 @@ class ObjectResource extends JsonResource
             new OA\Property(
                 property: 'minArea',
                 description: 'Минимальная площадь (если есть)',
-                type: 'integer',
+                type: 'float',
                 nullable: true,
             ),
             new OA\Property(
