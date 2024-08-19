@@ -16,6 +16,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
+use App\Modules\Catalog\Http\Requests\GetObjectRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
@@ -410,7 +411,6 @@ class CategoryController extends Controller
                 )
             )
         ],
-
         responses: [
             new OA\Response(
                 response: 200,
@@ -431,38 +431,34 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetail(CatalogRequest $request): JsonResponse
+    public function getNewBuildingComplexDetail(string $complexSeo, GetObjectRequest $request): JsonResponse
     {
         $path = $request->get('chainUrl');
 
         $pathParts = explode('/', ltrim($path, '/'));
 
-        try {
-            $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+        $newBuilding = $this->catalogService->getNewBuildingComplex($complexSeo);
 
-            $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+        $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
-            $gallery = [];
+        $gallery = [];
 
-            $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
+        $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
-            $data = new NewBuildingComplexDetailDTO(
-                breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
-                    ObjectTypeEnum::NEW_BUILDING,
-                    $pathParts,
-                    $newBuilding->name,
-                    $newBuilding->code
-                ),
-                complex: $newBuilding,
-                characteristics: $characteristics,
-                gallery: $gallery,
-                objects: $objects
-            );
+        $data = new NewBuildingComplexDetailDTO(
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
+                ObjectTypeEnum::NEW_BUILDING,
+                $pathParts,
+                $newBuilding->name,
+                $newBuilding->code
+            ),
+            complex: $newBuilding,
+            characteristics: $characteristics,
+            gallery: $gallery,
+            objects: $objects
+        );
 
-            return $this->successResponse(new NewBuildingComplexDetailResource($data));
-        } catch (NotFoundHttpException $e) {
-            return $this->successResponse(['error' => $e->getMessage()], 404);
-        }
+        return $this->successResponse(new NewBuildingComplexDetailResource($data));
     }
 
     #[OA\Get(

@@ -140,9 +140,9 @@ class CatalogService implements CatalogServiceContract
      * @param array $pathParts
      * @return NewBuildingDetailDto
      */
-    public function getNewBuildingComplex(array $pathParts): NewBuildingDetailDto
+    public function getNewBuildingComplex(string $code): NewBuildingDetailDto
     {
-        return $this->catalogRepository->getNewBuildingDetailByCode($pathParts);
+        return $this->catalogRepository->getNewBuildingDetailByCode($code);
     }
 
     /**

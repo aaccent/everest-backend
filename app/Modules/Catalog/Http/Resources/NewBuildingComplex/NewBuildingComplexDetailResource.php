@@ -2,6 +2,8 @@
 
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
+use App\Modules\Catalog\Dto\NewBuilding\ObjectComplexDetailFirstResource;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -94,6 +96,8 @@ class NewBuildingComplexDetailResource extends JsonResource
     )]
     public function toArray(Request $request): array
     {
+        /** @var NewBuildingComplexDetailDTO $this */
+
         return [
             'breadcrumbs' => $this->breadcrumbs,
             'complex' => [
@@ -107,7 +111,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'characteristics' => $this->characteristics,
             ],
             'gallery' => [],
-            'objects' => ObjectComplexDetailResource::collection($this->objects),
+            'objects' => ObjectComplexDetailFirstResource::collection($this->objects),
         ];
     }
 }
