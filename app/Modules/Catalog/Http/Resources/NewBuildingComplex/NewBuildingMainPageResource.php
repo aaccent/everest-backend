@@ -27,7 +27,7 @@ class NewBuildingMainPageResource extends JsonResource
             new OA\Property(
                 property: 'minPrice',
                 description: 'минимальная цена квартиры в ЖК',
-                type: 'integer',
+                type: 'float',
             ),
             new OA\Property(
                 property: 'tags',
