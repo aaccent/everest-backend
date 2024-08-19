@@ -397,28 +397,19 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/catalog/new-buildings/{complexSeo}',
+        path: '/api/v1/catalog/new-buildings/{complexCode}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'complexSeo',
-                description: 'код комплекса',
+                name: 'complexCode',
+                description: 'код ЖК',
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(
                     type: 'string'
                 )
             ),
-            new OA\Parameter(
-                name: 'chainUrl',
-                description: 'Код жилого комплекса',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(
-                    type: 'string'
-                )
-            )
         ],
         responses: [
             new OA\Response(
@@ -440,13 +431,13 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetail(string $complexSeo, GetObjectRequest $request): JsonResponse
+    public function getNewBuildingComplexDetail(string $complexCode): JsonResponse
     {
-        $path = $request->get('chainUrl');
+//        $path = $request->get('chainUrl');
+//
+//        $pathParts = explode('/', ltrim($path, '/'));
 
-        $pathParts = explode('/', ltrim($path, '/'));
-
-        $newBuilding = $this->catalogService->getNewBuildingComplex($complexSeo);
+        $newBuilding = $this->catalogService->getNewBuildingComplex($complexCode);
 
         $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
@@ -457,7 +448,7 @@ class CategoryController extends Controller
         $data = new NewBuildingComplexDetailDTO(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
                 ObjectTypeEnum::NEW_BUILDING,
-                $pathParts,
+                [$complexCode],
                 $newBuilding->name,
                 $newBuilding->code
             ),

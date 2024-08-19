@@ -11,7 +11,7 @@ Route::group([
     Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
-    Route::get('/new-buildings/{complexSeo}', [CategoryController::class, 'getNewBuildingComplexDetail'])
+    Route::get('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 //
 //    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
