@@ -13,12 +13,12 @@ Route::group([
 
     Route::get('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
-//
-//    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
-//        ->name('get-catalog');
-//
-//    Route::get('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
-//        ->name('get-object');
+
+    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
+        ->name('get-catalog');
+
+    Route::get('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
+        ->name('get-object');
 });
 
 Route::group([
