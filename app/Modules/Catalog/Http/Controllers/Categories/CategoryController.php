@@ -440,12 +440,11 @@ class CategoryController extends Controller
         try {
             $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
 
-
             $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
             $gallery = [];
 
-            $characteristics = $this->catalogService->getComplexCharacteristics();
+            $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
             $data = new NewBuildingComplexDetailDTO(
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(

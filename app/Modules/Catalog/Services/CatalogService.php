@@ -154,9 +154,9 @@ class CatalogService implements CatalogServiceContract
         return $this->newBuildingRepository->getObjectsByNewBuildingId($newBuildingId);
     }
 
-    public function getComplexCharacteristics(): array
+    public function getComplexCharacteristics(int $complexId): array
     {
-        return $this->newBuildingRepository->getComplexCharacteristics();
+        return $this->newBuildingRepository->getComplexCharacteristics($complexId);
     }
 
     public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto
