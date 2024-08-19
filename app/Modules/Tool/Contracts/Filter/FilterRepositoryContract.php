@@ -12,5 +12,5 @@ interface FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return void
      */
-    public function getObjectsByFilter(array $data,SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum);
+    public function getObjectsByFilter(?array $data,SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum);
 }

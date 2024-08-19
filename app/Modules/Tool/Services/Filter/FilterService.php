@@ -35,7 +35,7 @@ class FilterService implements FilterServiceContract
      * @return void
      */
     public function getObjectWithFilter(
-        array $filters,
+        ?array $filters,
         SortFilterEnum  $sortType,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
     )

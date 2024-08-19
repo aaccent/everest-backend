@@ -21,7 +21,7 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getObjectsByFilter(array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum)
+    public function getObjectsByFilter(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum)
     {
         $compileQuery = $this->compileQuery($data, $sortType, $customFieldInstanceEnum);
 
@@ -32,18 +32,20 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return Builder
      */
-    private function compileQuery(array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum): Builder
+    private function compileQuery(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum): Builder
     {
         $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType);
 
-        foreach ($data as $customField) {
-            $customFieldDto = CustomField::find($customField->customFieldId)->toDto();
+        if (!is_null($data)) {
+            foreach ($data as $customField) {
+                $customFieldDto = CustomField::find($customField->customFieldId)->toDto();
 
-            $baseQuery
-                ->whereHas('customFieldsValues', function (Builder $subQuery) use ($customFieldDto, $customField) {
-                    $subQuery = $subQuery->where('custom_field_id', $customFieldDto->id);
-                    $this->applyCustomField(query: $subQuery, customFieldDto: $customFieldDto, value: $customField->value);
-                });
+                $baseQuery
+                    ->whereHas('customFieldsValues', function (Builder $subQuery) use ($customFieldDto, $customField) {
+                        $subQuery = $subQuery->where('custom_field_id', $customFieldDto->id);
+                        $this->applyCustomField(query: $subQuery, customFieldDto: $customFieldDto, value: $customField->value);
+                    });
+            }
         }
 
         return $baseQuery;
