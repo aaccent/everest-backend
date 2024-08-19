@@ -8,12 +8,18 @@ enum ObjectTypeEnum: int
 {
     case NEW_BUILDING = 1;
     case SECONDARY = 2;
+    case HOUSE = 3;
+    case PLOT = 4;
+    case COMMERCIAL = 5;
 
     public function getStringValue(): string
     {
         return match ($this) {
             self::NEW_BUILDING => 'new-building',
             self::SECONDARY => 'secondary-housing',
+            self::HOUSE => 'house',
+            self::PLOT => 'plot',
+            self::COMMERCIAL => 'commercial',
         };
     }
 
@@ -22,6 +28,9 @@ enum ObjectTypeEnum: int
         return match ($value) {
             self::NEW_BUILDING->getStringValue() => self::NEW_BUILDING,
             self::SECONDARY->getStringValue() => self::SECONDARY,
+            self::HOUSE->getStringValue() => self::HOUSE,
+            self::PLOT->getStringValue() => self::PLOT,
+            self::COMMERCIAL->getStringValue() => self::COMMERCIAL,
             default => throw new Exception('Unexpected match value'),
         };
     }

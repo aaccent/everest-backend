@@ -9,6 +9,8 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Models\Attribute\AttributeValue;
+use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\Tag;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -120,9 +122,9 @@ class ObjectModel extends Model
         return $this->hasMany(ObjectCategory::class, 'object_id');
     }
 
-    public function attributeValues(): HasMany
+    public function customFieldsValues(): HasMany
     {
-        return $this->hasMany(AttributeValue::class);
+        return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id');
     }
 
     public function tags(): BelongsToMany

@@ -33,5 +33,5 @@ interface ObjectRepositoryContract
      */
     public function getObjectGalleryByObjectId(int $objectId): array;
 
-    public function getCharacteristics(): array;
+    public function getCharacteristics(int $objectId): array;
 }

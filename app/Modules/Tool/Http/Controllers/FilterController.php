@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Modules\Tool\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Tool\Dto\FilterDto;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use App\Modules\Tool\Http\Resources\FilterResource;
+use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
+
+class FilterController extends Controller
+{
+    public function __construct(
+        private FilterServiceContract $filterService,
+    )
+    {
+    }
+
+    #[OA\Get(
+        path: '/api/v1/filter/{objectType}',
+        description: 'Получение фильтров',
+        tags: ['Filter'],
+        parameters: [
+            new OA\Parameter(
+                name: 'objectType',
+                description: 'Тип объекта',
+                in: 'query',
+                schema: new OA\Schema(
+                    type: 'string',
+                    enum: [
+                        'new-building',
+                        'secondary-housing',
+                        'house',
+                        'plot',
+                        'commercial'
+                    ],
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/FilterResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getFilters(string $objectTypeEnum): JsonResponse
+    {
+        $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
+
+        $response = new FilterDto(
+            filters: $this->filterService->getFilters($type),
+            sorts: SortFilterEnum::cases(),
+        );
+
+        return $this->successResponse(new FilterResource($response));
+    }
+}

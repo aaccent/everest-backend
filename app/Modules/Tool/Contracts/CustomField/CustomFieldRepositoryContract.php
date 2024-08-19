@@ -1,0 +1,10 @@
+<?php
+
+namespace App\Modules\Tool\Contracts\CustomField;
+
+use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
+
+interface CustomFieldRepositoryContract
+{
+    public function getById(int $customFieldId): CustomFieldDto;
+}

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Observers\CustomFieldObserver;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        CustomField::observe(CustomFieldObserver::class);
     }
 
     /**

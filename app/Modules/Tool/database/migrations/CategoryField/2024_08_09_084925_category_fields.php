@@ -5,32 +5,23 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('tool.attributes', function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('entity_id')
-                ->constrained('tool.entities');
+        Schema::create('tool.category_fields', function (Blueprint $table) {
+            $table->string('id')
+                ->unique()
+                ->primary();
 
             $table->string('name');
-
-            $table->string('input_type');
 
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         if (!app()->isProduction()) {
-            Schema::dropIfExists('tool.attributes');
+            Schema::dropIfExists('tool.category_fields');
         }
     }
 };
