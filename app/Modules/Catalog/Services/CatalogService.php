@@ -81,7 +81,10 @@ class CatalogService implements CatalogServiceContract
 
         $objectCategory = $this->catalogRepository->getObjectCategories($ids);
 
-        $newBuildings = $this->filterService->getObjectWithFilter($getSubCategoriesDto->filters)
+        $newBuildings = $this->filterService->getObjectWithFilter(
+            filters: $getSubCategoriesDto->filters,
+            sortType: $getSubCategoriesDto->sortType,
+        )
             ->pluck('id')
             ->toArray();
 

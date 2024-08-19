@@ -197,6 +197,7 @@ class CategoryController extends Controller
 
         $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
+            sortType: $request->enum('sort', SortFilterEnum::class),
             filters: $request->toFilterDto()
         ));
 
