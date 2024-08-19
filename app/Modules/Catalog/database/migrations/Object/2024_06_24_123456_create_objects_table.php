@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('catalog.objects', function (Blueprint $table) {
             $table->id();
 
+            $table->integer('id_topnlab')->nullable();
+
             $table->string('title');
 
             $table->string('h1')
@@ -27,7 +29,7 @@ return new class extends Migration
 
             $table->string('type_object');
 
-            $table->string('description');
+            $table->string('description', 2500);
 
             $table->decimal('price_discount', 10)
                 ->nullable();
