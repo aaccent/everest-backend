@@ -27,7 +27,7 @@ class NewBuildingObjectTypeResource extends JsonResource
             ),
             new OA\Property(
                 property: 'minPrice',
-                type: 'string',
+                type: 'float',
             ),
         ]
     )]

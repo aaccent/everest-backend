@@ -119,19 +119,19 @@ class ObjectComplexDetailFirstResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'title' => $this->title,
-            'h1' => $this->h1,
-            'seoUrl' => $this->seoUrl,
-            'name' => $this->name,
-            'description' => $this->description,
-            'priceDiscount' => $this->price_discount,
-            'dealType' => $this->deal_type,
-            'houseNumber' => (int)$this->house_number,
+            'id' => $this['id'],
+            'title' => $this['title'],
+            'h1' => $this['h1'],
+            'seoUrl' => $this['seo_url'],
+            'name' => $this['name'],
+            'description' => $this['description'],
+            'priceDiscount' => $this['price_discount'],
+            'dealType' => $this['deal_type'],
+            'houseNumber' => (int)$this['house_number'],
             'characteristics' => [
                 [
                     'name' => 'секция',
-                    'value' => (int)$this->section,
+                    'value' => (int)$this['section'],
                 ],
                 [
                     'name' => 'Номер квартиры',
@@ -143,7 +143,7 @@ class ObjectComplexDetailFirstResource extends JsonResource
                 ],
                 [
                     'name' => 'Площадь',
-                    'value' => $this->min_area,
+                    'value' => $this['min_area'],
                 ],
                 [
                     'name' => 'Этаж',
@@ -155,10 +155,9 @@ class ObjectComplexDetailFirstResource extends JsonResource
                 ],
                 [
                     'name' => 'Стоимость',
-                    'value' => (int)$this->price,
+                    'value' => (int)$this['price'],
                 ],
             ],
-            'gallery' => $this->gallery,
         ];
     }
 }

@@ -47,7 +47,7 @@ interface CategoryRepositoryContract
 
     public function getObjectCountByType(int $typeId): int;
 
-    public function getNewBuildingDetailByCode(array $pathParts): NewBuildingDetailDto;
+    public function getNewBuildingDetailByCode(string $code): NewBuildingDetailDto;
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto;
 
     public function getObjectsByNewBuildingId(int $newBuildingId): array;

@@ -153,15 +153,17 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ['min' => 4000000, 'max' => 17400000]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true
         ]);
 
         CustomField::create([
             'name' => 'Комнатность',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ["Студия", "1", "2", "3", "4+"]],
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'field_type' => CustomFieldTypeEnum::INLINE_MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true
         ]);
 
         CustomField::create([
@@ -169,7 +171,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true,
         ]);
 
         CustomField::create([
@@ -177,7 +180,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true
         ]);
 
         CustomField::create([

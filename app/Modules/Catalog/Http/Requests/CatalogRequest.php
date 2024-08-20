@@ -64,7 +64,7 @@ class CatalogRequest extends FormRequest
             'filter.*.cf_id' => ['required'],
             'filter.*.value' => ['required'],
 
-            'sort' => ['sometimes', 'string', '']
+            'sort' => ['sometimes', 'string']
         ];
     }
 

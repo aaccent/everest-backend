@@ -11,16 +11,14 @@ Route::group([
     Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
-    Route::get('/new-building-complex-detail', [CategoryController::class, 'getNewBuildingComplexDetail'])
+    Route::get('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 
-//    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
-//        ->name('get-catalog');
+    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
+        ->name('get-catalog');
 
     Route::get('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
         ->name('get-object');
-    Route::get('/{object}', [CategoryController::class, 'getSimilarObjects'])
-        ->name('similar-object');
 });
 
 Route::group([

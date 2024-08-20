@@ -7,6 +7,7 @@ use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\CustomField\CustomFieldFiltersDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
+use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
 
 class CategoryFieldRepository implements CategoryFieldRepositoryContact
@@ -40,6 +41,23 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 );
             })->toArray();
     }
-
+    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array
+    {
+        return CustomField::query()
+            ->where('is_main', true)
+            ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
+                $query->where('type_id', $objectTypeEnum->value);
+            }])
+            ->get()
+            ->map(function (CustomField $customField) {
+                return new CustomFieldFiltersDto(
+                    id: $customField->id,
+                    name: $customField->name,
+                    value: $customField->value,
+                    fieldType: $customField->field_type
+                );
+            })
+            ->toArray();
+    }
 
 }

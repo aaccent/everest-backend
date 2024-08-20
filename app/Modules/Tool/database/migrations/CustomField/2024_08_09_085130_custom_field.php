@@ -24,6 +24,9 @@ return new class extends Migration {
 
             $table->string('instance_type');
 
+            $table->boolean('is_main')
+                ->default(false);
+
             $table->timestamps();
         });
     }

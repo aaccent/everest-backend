@@ -53,7 +53,7 @@ interface CatalogServiceContract
      * @param array $pathParts
      * @return NewBuildingDto
      */
-    public function getNewBuildingComplex(array $pathParts): NewBuildingDetailDto;
+    public function getNewBuildingComplex(string $code): NewBuildingDetailDto;
 
     /**
      * @param $newBuildingId
