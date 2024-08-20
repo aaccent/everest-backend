@@ -30,7 +30,7 @@ class FilterController extends Controller
             new OA\Parameter(
                 name: 'objectType',
                 description: 'Тип объекта',
-                in: 'query',
+                in: 'path',
                 schema: new OA\Schema(
                     type: 'string',
                     enum: [
@@ -83,7 +83,7 @@ class FilterController extends Controller
             new OA\Parameter(
                 name: 'objectType',
                 description: 'Тип объекта',
-                in: 'query',
+                in: 'path',
                 schema: new OA\Schema(
                     type: 'string',
                     enum: [
