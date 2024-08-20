@@ -16,12 +16,12 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
+use App\Modules\Catalog\Http\Requests\GetObjectRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
@@ -397,21 +397,20 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Get(
-        path: '/api/v1/catalog/new-building-complex-detail',
+        path: '/api/v1/catalog/new-buildings/{complexCode}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'chainUrl',
-                description: 'Код жилого комплекса',
-                in: 'query',
+                name: 'complexCode',
+                description: 'код ЖК',
+                in: 'path',
                 required: true,
                 schema: new OA\Schema(
                     type: 'string'
                 )
-            )
+            ),
         ],
-
         responses: [
             new OA\Response(
                 response: 200,
@@ -432,38 +431,34 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetail(CatalogRequest $request): JsonResponse
+    public function getNewBuildingComplexDetail(string $complexCode): JsonResponse
     {
-        $path = $request->get('chainUrl');
+//        $path = $request->get('chainUrl');
+//
+//        $pathParts = explode('/', ltrim($path, '/'));
 
-        $pathParts = explode('/', ltrim($path, '/'));
+        $newBuilding = $this->catalogService->getNewBuildingComplex($complexCode);
 
-        try {
-            $newBuilding = $this->catalogService->getNewBuildingComplex($pathParts);
+        $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
 
-            $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+        $gallery = [];
 
-            $gallery = [];
+        $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
-            $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
+        $data = new NewBuildingComplexDetailDTO(
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
+                ObjectTypeEnum::NEW_BUILDING,
+                [$complexCode],
+                $newBuilding->name,
+                $newBuilding->code
+            ),
+            complex: $newBuilding,
+            characteristics: $characteristics,
+            gallery: $gallery,
+            objects: $objects
+        );
 
-            $data = new NewBuildingComplexDetailDTO(
-                breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
-                    ObjectTypeEnum::NEW_BUILDING,
-                    $pathParts,
-                    $newBuilding->name,
-                    $newBuilding->code
-                ),
-                complex: $newBuilding,
-                characteristics: $characteristics,
-                gallery: $gallery,
-                objects: $objects
-            );
-
-            return $this->successResponse(new NewBuildingComplexDetailResource($data));
-        } catch (NotFoundHttpException $e) {
-            return $this->successResponse(['error' => $e->getMessage()], 404);
-        }
+        return $this->successResponse(new NewBuildingComplexDetailResource($data));
     }
 
     #[OA\Get(
@@ -534,38 +529,6 @@ class CategoryController extends Controller
         $response = $this->catalogService->getObjectDetailPage($objectType, $codeObject, $pathParts);
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
-    }
-    public function getSimilarObjects(int $objectId): \Illuminate\Support\Collection
-    {
-        // Получаем объект по ID
-        $object = DB::table('catalog.objects')->where('id', $objectId)->first();
-
-        // Проверяем, что объект найден
-        if (!$object) {
-            return []; // Если объект не найден, возвращаем пустой массив
-        }
-
-        $priceRangePercentage = 0.1; // 10% от цены
-        $areaRangePercentage = 0.1; // 10% от площади
-
-        // Рассчитываем диапазон цен
-        $minPrice = $object->price - ($object->price * $priceRangePercentage);
-        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
-
-        // Рассчитываем диапазон площадей
-        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
-        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
-
-        // Выполняем запрос для поиска похожих объектов
-        $similarObjects = DB::table('catalog.objects')
-            ->where('id', '!=', $object->id) // Исключаем текущий объект
-            ->whereBetween('price', [$minPrice, $maxPrice]) // Фильтрация по диапазону цен
-            ->whereBetween('min_area', [$minArea, $maxArea]) // Фильтрация по диапазону площадей
-            ->take(5) // Ограничиваем количество результатов
-            ->get();
-
-        // Преобразуем результат в коллекцию моделей
-        return $similarObjects;
     }
 
 }
