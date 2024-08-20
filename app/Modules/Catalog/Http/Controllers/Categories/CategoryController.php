@@ -530,5 +530,37 @@ class CategoryController extends Controller
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
+    public function getSimilarObjects(int $objectId): \Illuminate\Support\Collection
+    {
+        // Получаем объект по ID
+        $object = DB::table('catalog.objects')->where('id', $objectId)->first();
+
+        // Проверяем, что объект найден
+        if (!$object) {
+            return []; // Если объект не найден, возвращаем пустой массив
+        }
+
+        $priceRangePercentage = 0.1; // 10% от цены
+        $areaRangePercentage = 0.1; // 10% от площади
+
+        // Рассчитываем диапазон цен
+        $minPrice = $object->price - ($object->price * $priceRangePercentage);
+        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
+
+        // Рассчитываем диапазон площадей
+        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
+        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
+
+        // Выполняем запрос для поиска похожих объектов
+        $similarObjects = DB::table('catalog.objects')
+            ->where('id', '!=', $object->id) // Исключаем текущий объект
+            ->whereBetween('price', [$minPrice, $maxPrice]) // Фильтрация по диапазону цен
+            ->whereBetween('min_area', [$minArea, $maxArea]) // Фильтрация по диапазону площадей
+            ->take(5) // Ограничиваем количество результатов
+            ->get();
+
+        // Преобразуем результат в коллекцию моделей
+        return $similarObjects;
+    }
 
 }
