@@ -12,15 +12,19 @@ use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
+use App\Modules\Catalog\Dto\Object\SimilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
+use Kalnoy\Nestedset\Collection;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -173,5 +177,63 @@ class CatalogService implements CatalogServiceContract
             gallery: $gallery,
             characteristics: $characteristics
         );
+    }
+
+//    public function getSimilarObjects(ObjectModel $object): array
+//    {
+//
+//        $priceRangePercentage = 0.1;
+//        $areaRangePercentage = 0.1;
+//
+//        $minPrice = $object->price - ($object->price * $priceRangePercentage);
+//        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
+//
+//        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
+//        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
+//
+
+//
+//        return $similarObjects->map(function (ObjectModel $similarObject) {
+//            return new SimilarObjectDto(
+//                id: $similarObject->id,
+//                name: $similarObject->name,
+//                price: $similarObject->price,
+//                minArea: $similarObject->min_area,
+//                mainImagePath: $similarObject->main_img_path,
+//            );
+//        });
+//    }
+    public function getSimilarObjects(ObjectModel $object): array
+    {
+        $priceRangePercentage = 0.1;
+        $areaRangePercentage = 0.1;
+
+        $minPrice = $object->price - ($object->price * $priceRangePercentage);
+        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
+
+        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
+        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
+
+        $similarObjects = ObjectModel::query()
+            ->where('id', '!=', $object->id)
+            ->whereBetween('price', [$minPrice, $maxPrice])
+            ->whereBetween('min_area', [$minArea, $maxArea])
+            ->take(5)
+            ->get();
+
+        return $similarObjects->map(function (ObjectModel $similarObject) {
+            return new ObjectDetailDto(
+                $similarObject->id,
+                $similarObject->h1,
+                $similarObject->name,
+                $similarObject->description,
+                $similarObject->main_img_path,
+                $similarObject->address,
+                $similarObject->text,
+                $similarObject->publication_time,
+                $similarObject->price_per_metre,
+                $similarObject->price,
+            );
+        })->toArray();
     }
 }

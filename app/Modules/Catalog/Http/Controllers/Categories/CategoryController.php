@@ -22,6 +22,8 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDeta
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Services\CatalogService;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
@@ -530,37 +532,14 @@ class CategoryController extends Controller
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
-    public function getSimilarObjects(int $objectId): \Illuminate\Support\Collection
+    public function getSimilar(int $objectId): JsonResponse
     {
-        // Получаем объект по ID
-        $object = DB::table('catalog.objects')->where('id', $objectId)->first();
+        $object = ObjectModel::find($objectId);
 
-        // Проверяем, что объект найден
-        if (!$object) {
-            return []; // Если объект не найден, возвращаем пустой массив
-        }
+        $similarObjects = $this->catalogService->getSimilarObjects($object);
 
-        $priceRangePercentage = 0.1; // 10% от цены
-        $areaRangePercentage = 0.1; // 10% от площади
+        return response()->json($similarObjects);
 
-        // Рассчитываем диапазон цен
-        $minPrice = $object->price - ($object->price * $priceRangePercentage);
-        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
-
-        // Рассчитываем диапазон площадей
-        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
-        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
-
-        // Выполняем запрос для поиска похожих объектов
-        $similarObjects = DB::table('catalog.objects')
-            ->where('id', '!=', $object->id) // Исключаем текущий объект
-            ->whereBetween('price', [$minPrice, $maxPrice]) // Фильтрация по диапазону цен
-            ->whereBetween('min_area', [$minArea, $maxArea]) // Фильтрация по диапазону площадей
-            ->take(5) // Ограничиваем количество результатов
-            ->get();
-
-        // Преобразуем результат в коллекцию моделей
-        return $similarObjects;
     }
 
 }
