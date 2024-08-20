@@ -21,7 +21,8 @@ class CustomField extends Model
         'value',
         'field_type',
         'object_type',
-        'instance_type'
+        'instance_type',
+        'is_main',
     ];
 
     protected $table = 'tool.custom_fields';

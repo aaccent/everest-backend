@@ -38,6 +38,9 @@ Route::group([
 ], function () {
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])
         ->name('get');
+
+    Route::get('/{objectType}/main', [FilterController::class, 'getMainFilters'])
+        ->name('get-main');
 });
 
 
