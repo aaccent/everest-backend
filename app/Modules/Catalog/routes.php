@@ -8,6 +8,8 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
+    Route::get('/{object}', [CategoryController::class, 'getSimilarObjects'])
+        ->name('similar-object');
     Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
