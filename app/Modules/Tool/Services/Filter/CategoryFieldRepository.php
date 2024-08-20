@@ -35,7 +35,8 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                             id: $customFieldTypeObject->customField->id,
                             name: $customFieldTypeObject->customField->name,
                             value: $customFieldTypeObject->customField->value,
-                            fieldType: $customFieldTypeObject->customField->field_type
+                            fieldType: $customFieldTypeObject->customField->field_type,
+                            prefix: $customFieldTypeObject->customField->prefix,
                         );
                     })->toArray()
                 );
@@ -54,7 +55,8 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     id: $customField->id,
                     name: $customField->name,
                     value: $customField->value,
-                    fieldType: $customField->field_type
+                    fieldType: $customField->field_type,
+                    prefix: $customField->prefix,
                 );
             })
             ->toArray();

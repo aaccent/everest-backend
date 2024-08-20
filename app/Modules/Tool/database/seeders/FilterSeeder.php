@@ -154,7 +154,8 @@ class FilterSeeder extends Seeder
             'value' => ['value' => ['min' => 4000000, 'max' => 17400000]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => true
+            'is_main' => true,
+            'prefix' => '₽'
         ]);
 
         CustomField::create([
@@ -173,6 +174,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
+            'prefix' => 'м²'
         ]);
 
         CustomField::create([
