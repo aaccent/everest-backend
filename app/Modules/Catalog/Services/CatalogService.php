@@ -179,30 +179,7 @@ class CatalogService implements CatalogServiceContract
         );
     }
 
-//    public function getSimilarObjects(ObjectModel $object): array
-//    {
-//
-//        $priceRangePercentage = 0.1;
-//        $areaRangePercentage = 0.1;
-//
-//        $minPrice = $object->price - ($object->price * $priceRangePercentage);
-//        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
-//
-//        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
-//        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
-//
 
-//
-//        return $similarObjects->map(function (ObjectModel $similarObject) {
-//            return new SimilarObjectDto(
-//                id: $similarObject->id,
-//                name: $similarObject->name,
-//                price: $similarObject->price,
-//                minArea: $similarObject->min_area,
-//                mainImagePath: $similarObject->main_img_path,
-//            );
-//        });
-//    }
     public function getSimilarObjects(ObjectModel $object): array
     {
         $priceRangePercentage = 0.1;
@@ -232,7 +209,7 @@ class CatalogService implements CatalogServiceContract
                 $similarObject->text,
                 $similarObject->publication_time,
                 $similarObject->price_per_metre,
-                $similarObject->price,
+                $similarObject->price
             );
         })->toArray();
     }

@@ -21,6 +21,7 @@ use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
+use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Services\CatalogService;
@@ -532,13 +533,54 @@ class CategoryController extends Controller
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
+    #[OA\Get(
+        path: '/api/v1/catalog/{objectId}',
+        description: 'Получение списка похожих объектов по заданному ID объекта.',
+        summary: 'Получение похожих объектов',
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'objectId',
+                description: 'ID объекта',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'integer'
+                ),
+                example: [
+                    1,
+                ],
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/ObjectPageResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function getSimilar(int $objectId): JsonResponse
     {
         $object = ObjectModel::find($objectId);
 
-        $similarObjects = $this->catalogService->getSimilarObjects($object);
 
-        return response()->json($similarObjects);
+        $similarObjectsDto = $this->catalogService->getSimilarObjects($object);
+
+
+        return $this->successResponse(ObjectPageResource::collection($similarObjectsDto));
 
     }
 
