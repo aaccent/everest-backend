@@ -17,7 +17,7 @@ class CustomFieldDto
         public CustomFieldTypeEnum     $fieldType,
         public ?ObjectTypeEnum         $objectType,
         public CustomFieldInstanceEnum $instanceType,
-        public string                  $prefix,
+        public ?string                 $prefix,
     )
     {
     }
