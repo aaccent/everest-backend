@@ -7,7 +7,6 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
-use App\Modules\Tool\Http\Resources\CategoryFieldResource;
 use App\Modules\Tool\Http\Resources\CustomFieldResource;
 use App\Modules\Tool\Http\Resources\FilterResource;
 use App\Modules\Tool\Http\Resources\SortResource;
