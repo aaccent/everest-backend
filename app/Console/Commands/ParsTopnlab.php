@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
@@ -34,16 +35,6 @@ class ParsTopnlab extends Command
      * @var string
      */
     protected $description = 'Command to pars topnlanb';
-
-    /**
-     * Execute the console command.
-     */
-
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
 
     public function handle()
     {
@@ -84,14 +75,16 @@ class ParsTopnlab extends Command
         // Обновление или вставка типов недвижимости
         $types = [
             ['name' => 'Новостройки', 'seo_title' => 'Новостройки', 'seo_url' => 'new-building'],
-            ['name' => 'Вторичная недвижимость', 'seo_title' => 'Вторичная недвижимость', 'seo_url' => 'secondary-housing']
+            ['name' => 'Вторичная недвижимость', 'seo_title' => 'Вторичная недвижимость', 'seo_url' => 'secondary-housing'],
+            ['name' => 'Дома', 'seo_title' => 'Дома', 'seo_url' => 'house'],
+            ['name' => 'Участок', 'seo_title' => 'Участок', 'seo_url' => 'plot'],
+            ['name' => 'Коммерция', 'seo_title' => 'Коммерция', 'seo_url' => 'commercial'],
         ];
 
         foreach ($types as $type) {
             Type::updateOrInsert(['seo_url' => $type['seo_url']], $type);
         }
 
-        // Обновление или вставка категорий недвижимости
         $realtyTypeMap = [
             'flat' => ['Квартира', 1],
             'penthouses' => ['Пентхаус', 1],
@@ -122,7 +115,9 @@ class ParsTopnlab extends Command
 
     private function fetchIds()
     {
-        return Http::timeout(60)->withOptions([
+        return Http::retry(3, 500)
+            ->timeout(60)
+            ->withOptions([
             'verify' => storage_path('cacert.pem'),
         ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
             'key' => 'b1da8104e15922ef460b19732e1f',
@@ -154,7 +149,9 @@ class ParsTopnlab extends Command
 
     private function fetchDetails($id)
     {
-        return Http::timeout(60)->withOptions([
+        return Http::retry(3, 500)
+            ->timeout(60)
+            ->withOptions([
             'verify' => storage_path('cacert.pem'),
         ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
             'id' => $id,
@@ -166,13 +163,19 @@ class ParsTopnlab extends Command
     private function processObject($data, &$processedIds)
     {
         DB::transaction(function () use ($data, &$processedIds) {
+            $existingObject = DB::table('catalog.objects')->where('id_topnlab', $data['id'])->first();
+
+            if ($existingObject) {
+                $this->info("Object with id_topnlab {$data['id']} already exists. Skipping...");
+                return;
+            }
+
             $userId = $this->updateOrInsertUser($data['user']);
             $objectId = $this->insertObject($data, $userId);
             $this->insertPhotos($data['photos'], $objectId);
             $this->updateOrInsertCity($data);
             $this->insertObjectCategory($data, $objectId);
 
-            // Добавляем ID объекта в массив обработанных ID
             $processedIds[] = $objectId;
         });
     }
@@ -195,13 +198,14 @@ class ParsTopnlab extends Command
     {
         return DB::table('catalog.objects')->insertGetId([
             'id_topnlab' => $data['id'],
-            'title' => $data['ad_title'] ?? "Объект",
+            'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
             'description' => $data['mydescription'],
-            'h1' => '<h1>' . ($data['ad_title'] ?? 'Новое здание') . '</h1>',
-            'seo_url' => Str::slug(($data['ad_title']??'Новое здание'), '-'),
-            'name' => $data['ad_title'] ?? "Новое здание",
+            'price_discount' => $data['price'],
+            'h1' => '<h1>' . ($data['ad_title'] ?? 'Новое здание') . ' ' . $data['id'] . '</h1>',
+            'seo_url' => Str::slug(($data['ad_title'] ?? 'Новое здание') . ' ' . $data['id']),
+            'name' => ($data['ad_title'] ?? "Новое здание") . ' ' . $data['id'],
             'min_area' => $data['area_common'],
-            'type_object' => $data['realty_type'],
+            'type_object' => $data['is_new_house'] === true ? ObjectTypeEnum::NEW_BUILDING->value : ObjectTypeEnum::SECONDARY->value,
             'price' => $data['price'],
             'price_per_metre' => $data['price_per_meter'],
             'user_id' => $userId,
