@@ -295,26 +295,34 @@
                 }
             }
         },
-        "/api/v1/catalog/{objectId}": {
+        "/api/v1/filter/{objectSeo}/{type}": {
             "get": {
                 "tags": [
-                    "Catalog"
+                    "Filter"
                 ],
                 "summary": "Получение похожих объектов",
                 "description": "Получение списка похожих объектов по заданному ID объекта.",
-                "operationId": "dec008fe27df44f86db302a9d40bba63",
+                "operationId": "2c8d5a7c7f30495b5834db132474bcf9",
                 "parameters": [
                     {
-                        "name": "objectId",
+                        "name": "objectSeo",
                         "in": "path",
-                        "description": "ID объекта",
+                        "description": "Seo объекта",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         },
-                        "example": [
-                            1
-                        ]
+                        "example": "prodam-dom-abakan"
+                    },
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "description": "Тип сортировки",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "min_area"
                     }
                 ],
                 "responses": {

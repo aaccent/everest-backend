@@ -539,7 +539,7 @@ class CategoryController extends Controller
         path: '/api/v1/filter/{objectSeo}/{type}',
         description: 'Получение списка похожих объектов по заданному ID объекта.',
         summary: 'Получение похожих объектов',
-        tags: ['Catalog'],
+        tags: ['Filter'],
         parameters: [
             new OA\Parameter(
                 name: 'objectSeo',
@@ -549,9 +549,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example: [
-                    'prodam-dom-abakan',
-                ],
+                example:'prodam-dom-abakan',
             ),
             new OA\Parameter(
                 name: 'type',
@@ -559,11 +557,9 @@ class CategoryController extends Controller
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(
-                    type: 'min_area'
+                    type: 'string'
                 ),
-                example: [
-                    'prodam-dom-abakan',
-                ],
+                example:'min_area',
             ),
         ],
         responses: [
