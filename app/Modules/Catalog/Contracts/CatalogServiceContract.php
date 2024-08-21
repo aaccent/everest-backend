@@ -16,6 +16,7 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use Illuminate\Http\Request;
 use Kalnoy\Nestedset\Collection;
 
 interface CatalogServiceContract
@@ -66,5 +67,5 @@ interface CatalogServiceContract
 
     public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto;
 
-    public function getSimilarObjects(string $objectSeo, string $typeSimilar): array;
+    public function getSimilarObjects(Request $request): array;
 }

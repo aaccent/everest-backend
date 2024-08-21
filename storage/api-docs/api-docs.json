@@ -295,19 +295,19 @@
                 }
             }
         },
-        "/api/v1/filter/{objectSeo}/{type}": {
+        "/api/v1/filter": {
             "get": {
                 "tags": [
                     "Filter"
                 ],
                 "summary": "Получение похожих объектов",
-                "description": "Получение списка похожих объектов по заданному ID объекта.",
-                "operationId": "2c8d5a7c7f30495b5834db132474bcf9",
+                "description": "Получение списка похожих объектов по заданному SEO и типу объекта.",
+                "operationId": "a6a26321203c003340c53a99d305c5a6",
                 "parameters": [
                     {
-                        "name": "objectSeo",
-                        "in": "path",
-                        "description": "Seo объекта",
+                        "name": "objectUrl",
+                        "in": "query",
+                        "description": "SEO объекта",
                         "required": true,
                         "schema": {
                             "type": "string"
@@ -316,7 +316,7 @@
                     },
                     {
                         "name": "type",
-                        "in": "path",
+                        "in": "query",
                         "description": "Тип сортировки",
                         "required": true,
                         "schema": {

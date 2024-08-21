@@ -37,10 +37,10 @@ Route::group([
     'as' => 'filter.',
     'middleware' => ['api'],
 ], function () {
+    Route::get('/', [CategoryController::class, 'getSimilar'])
+        ->name('get-object');
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])
         ->name('get');
-    Route::get('{object}/{type}', [CategoryController::class, 'getSimilar'])
-        ->name('get-object');
 });
 
 

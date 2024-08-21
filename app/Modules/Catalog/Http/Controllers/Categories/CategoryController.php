@@ -536,30 +536,30 @@ class CategoryController extends Controller
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
     #[OA\Get(
-        path: '/api/v1/filter/{objectSeo}/{type}',
-        description: 'Получение списка похожих объектов по заданному ID объекта.',
+        path: '/api/v1/filter',
+        description: 'Получение списка похожих объектов по заданному SEO и типу объекта.',
         summary: 'Получение похожих объектов',
         tags: ['Filter'],
         parameters: [
             new OA\Parameter(
-                name: 'objectSeo',
-                description: 'Seo объекта',
-                in: 'path',
+                name: 'objectUrl',
+                description: 'SEO объекта',
+                in: 'query',
                 required: true,
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example:'prodam-dom-abakan',
+                example: 'prodam-dom-abakan',
             ),
             new OA\Parameter(
                 name: 'type',
                 description: 'Тип сортировки',
-                in: 'path',
+                in: 'query',
                 required: true,
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example:'min_area',
+                example: 'min_area',
             ),
         ],
         responses: [
@@ -582,9 +582,9 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getSimilar(string $objectSeo, string $type): JsonResponse
+    public function getSimilar(Request $request): JsonResponse
     {
-        $similarObjects = $this->catalogService->getSimilarObjects($objectSeo, $type);
+        $similarObjects = $this->catalogService->getSimilarObjects($request);
         return $this->successResponse(ObjectPageResource::collection($similarObjects));
 
     }

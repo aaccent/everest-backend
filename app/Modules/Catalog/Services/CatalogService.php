@@ -24,6 +24,7 @@ use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
+use Illuminate\Http\Request;
 use Kalnoy\Nestedset\Collection;
 
 class CatalogService implements CatalogServiceContract
@@ -179,10 +180,9 @@ class CatalogService implements CatalogServiceContract
         );
     }
 
-       public function getSimilarObjects(string $objectSeo, string $typeSimilar): array
+    public function getSimilarObjects(Request $request): array
     {
-        $similarObjects = $this->objectRepository->getObjectsBySimilar($objectSeo, $typeSimilar);
-
+        $similarObjects = $this->objectRepository->getObjectsBySimilar($request->get('objectUrl'), $request->get('type'));
         return $similarObjects;
     }
 }
