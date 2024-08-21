@@ -11,7 +11,7 @@ class CustomFieldFiltersDto
         public string              $name,
         public mixed               $value,
         public CustomFieldTypeEnum $fieldType,
-        public string              $prefix,
+        public ?string             $prefix = null,
     )
     {
     }
