@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Account\Http\Controllers\AuthenticationController;
+use App\Modules\Catalog\Http\Controllers\Categories\CategoryController;
 use App\Modules\Tool\Http\Controllers\ContentController;
 use App\Modules\Tool\Http\Controllers\FeedBackController;
 use App\Modules\Tool\Http\Controllers\FilterController;
@@ -38,6 +39,9 @@ Route::group([
 ], function () {
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])
         ->name('get');
+    Route::get('{object}/{type}', [CategoryController::class, 'getSimilar'])
+        ->name('get-object');
 });
+
 
 

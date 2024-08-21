@@ -126,5 +126,40 @@ class ObjectRepository implements ObjectRepositoryContract
                 ];
             })->toArray();
     }
+
+
+
+    public function getObjectsBySimilar(string $objectSeo,  string $typeSimilar): array
+    {
+        $rangePercentage = 0.1;
+        $object = ObjectModel::query()
+            ->where('seo_url', $objectSeo)
+            ->first();
+        $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
+        $maxValue = $object->$typeSimilar + ($object->$typeSimilar * $rangePercentage);
+        $similarObjects = ObjectModel::query()
+            ->where('id', '!=', $object->id)
+            ->whereBetween($typeSimilar, [$minValue, $maxValue])
+            ->take(5)
+            ->get();
+
+        return $similarObjects->map(function (ObjectModel $similarObject) {
+
+            return new ObjectDetailDto(
+                id: $similarObject->id,
+                h1: $similarObject->h1,
+                name: $similarObject->name,
+                description: $similarObject->description,
+                mainImagePath: $similarObject->main_img_path,
+                address: $similarObject->address,
+                text: $similarObject->text,
+                publicationTime: $similarObject->publication_time,
+                priceForMeter: $similarObject->price_per_metre,
+                price: $similarObject->price
+            );
+        })->toArray();
+    }
+
+
 }
 

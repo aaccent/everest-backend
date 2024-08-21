@@ -179,38 +179,10 @@ class CatalogService implements CatalogServiceContract
         );
     }
 
-
-    public function getSimilarObjects(ObjectModel $object): array
+       public function getSimilarObjects(string $objectSeo, string $typeSimilar): array
     {
-        $priceRangePercentage = 0.1;
-        $areaRangePercentage = 0.1;
+        $similarObjects = $this->objectRepository->getObjectsBySimilar($objectSeo, $typeSimilar);
 
-        $minPrice = $object->price - ($object->price * $priceRangePercentage);
-        $maxPrice = $object->price + ($object->price * $priceRangePercentage);
-
-        $minArea = $object->min_area - ($object->min_area * $areaRangePercentage);
-        $maxArea = $object->min_area + ($object->min_area * $areaRangePercentage);
-
-        $similarObjects = ObjectModel::query()
-            ->where('id', '!=', $object->id)
-            ->whereBetween('price', [$minPrice, $maxPrice])
-            ->whereBetween('min_area', [$minArea, $maxArea])
-            ->take(5)
-            ->get();
-
-        return $similarObjects->map(function (ObjectModel $similarObject) {
-            return new ObjectDetailDto(
-                $similarObject->id,
-                $similarObject->h1,
-                $similarObject->name,
-                $similarObject->description,
-                $similarObject->main_img_path,
-                $similarObject->address,
-                $similarObject->text,
-                $similarObject->publication_time,
-                $similarObject->price_per_metre,
-                $similarObject->price
-            );
-        })->toArray();
+        return $similarObjects;
     }
 }

@@ -24,10 +24,12 @@ use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Repositories\ObjectRepository;
 use App\Modules\Catalog\Services\CatalogService;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -534,21 +536,33 @@ class CategoryController extends Controller
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
     #[OA\Get(
-        path: '/api/v1/catalog/{objectId}',
+        path: '/api/v1/filter/{objectSeo}/{type}',
         description: 'Получение списка похожих объектов по заданному ID объекта.',
         summary: 'Получение похожих объектов',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'objectId',
-                description: 'ID объекта',
+                name: 'objectSeo',
+                description: 'Seo объекта',
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(
-                    type: 'integer'
+                    type: 'string'
                 ),
                 example: [
-                    1,
+                    'prodam-dom-abakan',
+                ],
+            ),
+            new OA\Parameter(
+                name: 'type',
+                description: 'Тип сортировки',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'min_area'
+                ),
+                example: [
+                    'prodam-dom-abakan',
                 ],
             ),
         ],
@@ -572,15 +586,10 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getSimilar(int $objectId): JsonResponse
+    public function getSimilar(string $objectSeo, string $type): JsonResponse
     {
-        $object = ObjectModel::find($objectId);
-
-
-        $similarObjectsDto = $this->catalogService->getSimilarObjects($object);
-
-
-        return $this->successResponse(ObjectPageResource::collection($similarObjectsDto));
+        $similarObjects = $this->catalogService->getSimilarObjects($objectSeo, $type);
+        return $this->successResponse(ObjectPageResource::collection($similarObjects));
 
     }
 
