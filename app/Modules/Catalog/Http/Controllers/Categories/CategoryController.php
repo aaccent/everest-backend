@@ -323,18 +323,28 @@ class CategoryController extends Controller
 //    )]
 
     #[OA\Get(
-        path: '/api/v1/catalog/secondary-housing',
+        path: '/api/v1/catalog/{typeObject}',
         description: 'Получение вторички',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/CatalogRequest",
+            )
+        ),
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'chainUrl',
-                description: 'ссылка',
-                in: 'query',
-                required: false,
+                name: 'typeObject',
+                description: 'Тип',
+                in: 'path',
+                required: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    default: null
+                    enum: [
+                        'secondary-housing',
+                        'house',
+                        'plot',
+                        'commercial'
+                    ]
                 ),
             ),
         ],
