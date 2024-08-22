@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Contracts;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 
 interface ObjectRepositoryContract
 {
@@ -34,4 +35,5 @@ interface ObjectRepositoryContract
     public function getObjectGalleryByObjectId(int $objectId): array;
 
     public function getCharacteristics(int $objectId): array;
+    public function getObjectsBySimilar(string $objectSeo,  string $typeSimilar): array;
 }

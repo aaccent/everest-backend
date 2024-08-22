@@ -72,7 +72,6 @@ class CategoryRepository implements CategoryRepositoryContract
             })
             ->with('children')
             ->get();
-
         return $this->getAllIds($categories);
     }
 

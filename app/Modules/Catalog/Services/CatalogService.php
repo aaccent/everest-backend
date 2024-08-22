@@ -12,15 +12,22 @@ use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
+use App\Modules\Catalog\Dto\Object\SimilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
+use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
+use App\Modules\Catalog\Http\Requests\GetSimmilarRequest;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
+use Illuminate\Http\Request;
+use Kalnoy\Nestedset\Collection;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -173,5 +180,11 @@ class CatalogService implements CatalogServiceContract
             gallery: $gallery,
             characteristics: $characteristics
         );
+    }
+
+    public function getSimilarObjects(string $objectId, string $type): array
+    {
+        $similarObjects = $this->objectRepository->getObjectsBySimilar($objectId, $type);
+        return $similarObjects;
     }
 }

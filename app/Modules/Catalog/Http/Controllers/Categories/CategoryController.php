@@ -17,14 +17,20 @@ use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetObjectRequest;
+use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
+use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Repositories\ObjectRepository;
+use App\Modules\Catalog\Services\CatalogService;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -539,6 +545,59 @@ class CategoryController extends Controller
         $response = $this->catalogService->getObjectDetailPage($objectType, $codeObject, $pathParts);
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
+    }
+    #[OA\Get(
+        path: '/api/v1/filter',
+        description: 'Получение списка похожих объектов по заданному SEO и типу объекта.',
+        summary: 'Получение похожих объектов',
+        tags: ['Filter'],
+        parameters: [
+            new OA\Parameter(
+                name: 'objectUrl',
+                description: 'SEO объекта',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                ),
+                example: 'prodam-dom-abakan',
+            ),
+            new OA\Parameter(
+                name: 'type',
+                description: 'Тип сортировки',
+                in: 'query',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                ),
+                example: 'min_area',
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/ObjectPageResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getSimilar(GetSimilarRequest $request): JsonResponse
+    {
+        $similarObjects = $this->catalogService->getSimilarObjects($request->get('objectUrl'), $request->get('type'));
+        return $this->successResponse(ObjectPageResource::collection($similarObjects));
+
     }
 
 }
