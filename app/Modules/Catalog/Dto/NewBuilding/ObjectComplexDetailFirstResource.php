@@ -126,6 +126,7 @@ class ObjectComplexDetailFirstResource extends JsonResource
             'name' => $this['name'],
             'description' => $this['description'],
             'priceDiscount' => $this['price_discount'],
+            'price' => $this['price'],
             'dealType' => $this['deal_type'],
             'houseNumber' => (int)$this['house_number'],
             'characteristics' => [
@@ -143,7 +144,7 @@ class ObjectComplexDetailFirstResource extends JsonResource
                 ],
                 [
                     'name' => 'Площадь',
-                    'value' => $this['min_area'],
+                    'value' => (float)$this['min_area'],
                 ],
                 [
                     'name' => 'Этаж',
