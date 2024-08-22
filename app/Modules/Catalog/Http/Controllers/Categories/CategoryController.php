@@ -550,7 +550,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example: 'prodam-dom-abakan',
+                example: 'kvartira-studiia-zk-v-zk-testovyi-dva',
             ),
             new OA\Parameter(
                 name: 'type',

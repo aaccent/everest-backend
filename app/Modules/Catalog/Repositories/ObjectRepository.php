@@ -134,7 +134,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $rangePercentage = 0.1;
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
-            ->first();
+            ->firstOrFail();
         $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
         $maxValue = $object->$typeSimilar + ($object->$typeSimilar * $rangePercentage);
         $similarObjects = ObjectModel::query()

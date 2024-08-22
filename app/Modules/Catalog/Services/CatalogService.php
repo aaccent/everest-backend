@@ -26,6 +26,7 @@ use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Kalnoy\Nestedset\Collection;
 
@@ -184,6 +185,13 @@ class CatalogService implements CatalogServiceContract
 
     public function getSimilarObjects(string $objectId, string $type): array
     {
+        if(is_null($objectId)) {
+            throw new ModelNotFoundException;
+        }
+
+        if(is_null($type)) {
+            throw  new ModelNotFoundException;
+        }
         $similarObjects = $this->objectRepository->getObjectsBySimilar($objectId, $type);
         return $similarObjects;
     }
