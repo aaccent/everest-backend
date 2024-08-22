@@ -293,8 +293,21 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getCountCategories(int $categoryId): int
     {
+
         return Category::query()
             ->where('id', $categoryId)
+            ->count();
+    }
+
+    /**
+     * @param int $categoryId
+     * @return int
+     */
+    public function getCountObjectByCategory(int $categoryId): int
+    {
+
+        return ObjectCategory::query()
+            ->where('category_id', $categoryId)
             ->count();
     }
 

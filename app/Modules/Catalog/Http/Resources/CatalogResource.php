@@ -61,7 +61,6 @@ class CatalogResource extends JsonResource
     public function toArray($request): array
     {
         /** @var CatalogDto $this */
-
         return [
             'id' => $this->type->id,
             'name' => $this->type->name,
