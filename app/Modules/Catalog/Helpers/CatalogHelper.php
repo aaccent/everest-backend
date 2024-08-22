@@ -10,14 +10,13 @@ class CatalogHelper
     public static function getCountCategories(int $categoryId): int
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
-
-        return $categoryRepository->getCountCategories($categoryId);
+        $count = $categoryRepository->getCountObjectByCategory($categoryId);
+        return $count;
     }
 
     public static function getObjectCountByType(int $typeId): int
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
-
         return $categoryRepository->getObjectCountByType($typeId);
     }
 
@@ -28,11 +27,9 @@ class CatalogHelper
     public static function getCountByArray(array $data): int
     {
         $count = 0;
-
         foreach ($data as $item) {
             $count = $count + $item->count;
         }
-
         return $count;
     }
 }

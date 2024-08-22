@@ -221,7 +221,6 @@ class CategoryController extends Controller
 
             return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
         }
-
         $data = new CatalogDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
@@ -229,7 +228,6 @@ class CategoryController extends Controller
             objectList: $isComplexes ? [] : $objects,
             categories: $categories,
         );
-
         return $this->successResponse(new CatalogResource($data));
     }
 
@@ -396,13 +394,13 @@ class CategoryController extends Controller
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 
+
         $data = new CatalogDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
             objectList: $objects,
             categories: $categories,
         );
-
         return $this->successResponse(new CatalogResource($data));
     }
 
