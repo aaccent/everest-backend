@@ -19,6 +19,8 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
+use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
+use App\Modules\Catalog\Http\Requests\GetSimmilarRequest;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
@@ -180,9 +182,9 @@ class CatalogService implements CatalogServiceContract
         );
     }
 
-    public function getSimilarObjects(Request $request): array
+    public function getSimilarObjects(string $objectId, string $type): array
     {
-        $similarObjects = $this->objectRepository->getObjectsBySimilar($request->get('objectUrl'), $request->get('type'));
+        $similarObjects = $this->objectRepository->getObjectsBySimilar($objectId, $type);
         return $similarObjects;
     }
 }

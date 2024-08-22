@@ -17,6 +17,7 @@ use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetObjectRequest;
+use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
@@ -582,9 +583,9 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getSimilar(Request $request): JsonResponse
+    public function getSimilar(GetSimilarRequest $request): JsonResponse
     {
-        $similarObjects = $this->catalogService->getSimilarObjects($request);
+        $similarObjects = $this->catalogService->getSimilarObjects($request->get('objectUrl'), $request->get('type'));
         return $this->successResponse(ObjectPageResource::collection($similarObjects));
 
     }
