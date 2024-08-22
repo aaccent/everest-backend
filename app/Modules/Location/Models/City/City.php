@@ -37,6 +37,6 @@ class City extends Model
         'slug',
         'latitude',
         'longitude',
-        'city_id'
+        'country_id'
     ];
 }
