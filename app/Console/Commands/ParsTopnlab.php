@@ -5,19 +5,19 @@ namespace App\Console\Commands;
 use App\Modules\Account\Models\User;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
-use App\Modules\Location\Models\objectLocation\ObjectLocation;
 use Aws\S3\S3Client;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ParsTopnlab extends Command
@@ -66,13 +66,11 @@ class ParsTopnlab extends Command
     {
         $this->info('Initializing database...');
 
-        // Обновление или вставка страны
-        DB::table('location.countries')->updateOrInsert([
-            'name' => "Россия",
-            'slug' => 'russia',
-        ]);
+        Country::updateOrCreate(
+            ['slug' => 'russia'],
+            ['name' => 'Россия']
+        );
 
-        // Обновление или вставка типов недвижимости
         $types = [
             ['name' => 'Новостройки', 'seo_title' => 'Новостройки', 'seo_url' => 'new-building'],
             ['name' => 'Вторичная недвижимость', 'seo_title' => 'Вторичная недвижимость', 'seo_url' => 'secondary-housing'],
@@ -102,7 +100,7 @@ class ParsTopnlab extends Command
         ];
 
         foreach ($realtyTypeMap as $key => $value) {
-            DB::table('catalog.categories')->updateOrInsert([
+            Category::updateOrCreate([
                 'seo_url' => $key
             ], [
                 'name' => $value[0],
@@ -163,10 +161,10 @@ class ParsTopnlab extends Command
     private function processObject($data, &$processedIds)
     {
         DB::transaction(function () use ($data, &$processedIds) {
-            $existingObject = DB::table('catalog.objects')->where('id_topnlab', $data['id'])->first();
+            $existingObject = ObjectModel::where('external_id', $data['id'])->first();
 
             if ($existingObject) {
-                $this->info("Object with id_topnlab {$data['id']} already exists. Skipping...");
+                $this->info("Object with external_id {$data['id']} already exists. Skipping...");
                 return;
             }
 
@@ -182,22 +180,22 @@ class ParsTopnlab extends Command
 
     private function updateOrInsertUser($userData)
     {
-        DB::table('account.users')->updateOrInsert(
+        $user = User::updateOrCreate(
             ['email' => $userData['email']],
             [
                 'name' => $userData['name'],
                 'email' => $userData['email'],
-                'password' => bcrypt(fake()->password),
+                'password' => Hash::make(fake()->password),
             ]
         );
 
-        return DB::table('account.users')->where('email', $userData['email'])->first()->id;
+        return $user->id;
     }
 
     private function insertObject($data, $userId)
     {
-        return DB::table('catalog.objects')->insertGetId([
-            'id_topnlab' => $data['id'],
+        return ObjectModel::create([
+            'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
             'description' => $data['mydescription'],
             'price_discount' => $data['price'],
@@ -214,7 +212,7 @@ class ParsTopnlab extends Command
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
             'house_number' => $data['house'],
-        ]);
+        ])->id;
     }
 
     private function insertPhotos($photos, $objectId)
@@ -256,9 +254,9 @@ class ParsTopnlab extends Command
                 if ($result) {
                     $s3Url = $result['ObjectURL'];
 
-                    DB::table('catalog.objects_gallery')->insert([
+                    ObjectGallery::create([
                         'image_path' => $s3Url,
-                        'object_id' => $objectId,
+                        'object_id'  => $objectId,
                     ]);
                 } else {
                    Log::error("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
@@ -275,7 +273,7 @@ class ParsTopnlab extends Command
         $cityName = $data['city_name'] ?? "Неизвестный город";
         $slug = Str::slug($cityName, '-') ?: 'unknown-city-' . Str::random(32);
 
-        DB::table('location.cities')->updateOrInsert(
+        $city = City::updateOrCreate(
             ['slug' => $slug],
             [
                 'name' => $cityName,
@@ -286,23 +284,19 @@ class ParsTopnlab extends Command
             ]
         );
 
-        $cityId = DB::table('location.cities')->where('slug', $slug)->value('id');
-        DB::table('location.areas')->updateOrInsert([
+        Area::updateOrCreate([
             'name' => $cityName,
-            'city_id' => $cityId,
+            'city_id' => $city->id,
         ]);
     }
 
     private function insertObjectCategory($data, $objectId)
     {
-        if(!isset($data['is_new_house'])) {
-            $categoryId = Category::where('seo_url', 'kvartira')->first()->id;
-        } else {
-            $categoryId = Category::where('seo_url', $data['realty_type'])->first()->id;
-        }
+        $categoryId = isset($data['is_new_house'])
+            ? Category::where('seo_url', $data['realty_type'])->first()->id
+            : Category::where('seo_url', 'kvartira')->first()->id;
 
-
-        DB::table('catalog.object_category')->insert([
+        ObjectCategory::create([
             'object_id' => $objectId,
             'category_id' => $categoryId,
         ]);

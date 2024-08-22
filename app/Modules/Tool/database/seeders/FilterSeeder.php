@@ -132,7 +132,8 @@ class FilterSeeder extends Seeder
                     ->create([
                         'custom_field_id' => $customField->id,
                         'value' => ['value' => $value[$number]],
-                        'instance_id' => $object->id
+                        'instance_id' => $object->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
                 ]);
             }
         }

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('catalog.objects', function (Blueprint $table) {
             $table->id();
 
-            $table->integer('id_topnlab')->unique()->nullable();
+            $table->integer('external_id')->unique()->nullable();
 
             $table->string('title');
 
