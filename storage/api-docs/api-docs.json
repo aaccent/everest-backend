@@ -6,13 +6,155 @@
     },
     "paths": {
         "/api/v1/": {},
+        "/api/v1/category/{category_type}": {
+            "get": {
+                "tags": [
+                    "Catalog"
+                ],
+                "summary": "Получение всех категорий с их подкатегориями",
+                "description": "Получение всех категорий с их подкатегориями",
+                "operationId": "69c93b3379435b009640b163ed980df5",
+                "parameters": [
+                    {
+                        "name": "category_type",
+                        "in": "path",
+                        "description": "ссылка",
+                        "required": false,
+                        "allowEmptyValue": true,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "example": "sale"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TypeResource"
+                                            }
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Success"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/new-buildings": {
+            "get": {
+                "tags": [
+                    "Catalog"
+                ],
+                "summary": "Получить все объекты подкатегории \"new-building\"",
+                "description": "Получить все объекты подкатегории \"new-building\" включая страницу всех ЖК",
+                "operationId": "79d446ab276763b3701bb3c2f336b855",
+                "parameters": [
+                    {
+                        "name": "chainUrl",
+                        "in": "query",
+                        "description": "ссылка",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "complexes",
+                                "apartments",
+                                "penthouses"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "examples": {
+                                    "NewBuildingComplexResource": {
+                                        "summary": "Пример ответа для complexes",
+                                        "value": {
+                                            "breadcrumbs": "string",
+                                            "categories": [
+                                                {
+                                                    "id": 1,
+                                                    "name": "string",
+                                                    "code": "string",
+                                                    "mainImg": "string",
+                                                    "description": "string",
+                                                    "developerLogo": "string",
+                                                    "presentationLink": "string",
+                                                    "objectsType": {
+                                                        "id": 0,
+                                                        "name": "string",
+                                                        "minArea": 0,
+                                                        "minPrice": 0
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "CatalogResource": {
+                                        "summary": "Пример ответа для apartments, penthouses и показать все",
+                                        "value": {
+                                            "breadcrumbs": "string",
+                                            "categories": [
+                                                {
+                                                    "id": 0,
+                                                    "name": "string",
+                                                    "seoTitle": "string",
+                                                    "seoDescription": "string",
+                                                    "seoUrl": "string",
+                                                    "typeId": 0,
+                                                    "subCategories": []
+                                                }
+                                            ],
+                                            "objects": [
+                                                {
+                                                    "id": 0,
+                                                    "title": "string",
+                                                    "name": "string",
+                                                    "minArea": 40,
+                                                    "typeObject": "string",
+                                                    "description": "string",
+                                                    "price": 0,
+                                                    "priceDiscount": 0,
+                                                    "userId": 0,
+                                                    "mainImagePath": "string"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/catalog/secondary-housing": {
             "get": {
                 "tags": [
                     "Catalog"
                 ],
+                "summary": "Получение всех категорий Каталога Аренда посуточно",
                 "description": "Получение вторички",
-                "operationId": "ed8fb178a84204de76fb159a3500a2a8",
+                "operationId": "11c876c7102df92de43bca028f01d77d",
                 "parameters": [
                     {
                         "name": "chainUrl",
@@ -37,7 +179,361 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "default": "Упех"
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/new-buildings/{complexCode}": {
+            "get": {
+                "tags": [
+                    "Catalog"
+                ],
+                "summary": "Получить детальную информацию о жилом комплексе и его объекты",
+                "description": "Получить детальную информацию о жилом комплексе и его объекты",
+                "operationId": "d0d1410f0b8fc73413362895196f4918",
+                "parameters": [
+                    {
+                        "name": "complexCode",
+                        "in": "path",
+                        "description": "код ЖК",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NewBuildingComplexDetailResource"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/{objectType}/{object}": {
+            "get": {
+                "tags": [
+                    "Catalog"
+                ],
+                "description": "Получение объекта",
+                "operationId": "25a4ed32cedab816d31ebda1ef77339a",
+                "parameters": [
+                    {
+                        "name": "objectType",
+                        "in": "path",
+                        "description": "Тип объекта",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "secondary-housing"
+                        ]
+                    },
+                    {
+                        "name": "object",
+                        "in": "path",
+                        "description": "код объекта",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "chainUrl",
+                        "in": "query",
+                        "description": "ссылка",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ObjectPageDetailResource"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/filter": {
+            "get": {
+                "tags": [
+                    "Filter"
+                ],
+                "summary": "Получение похожих объектов",
+                "description": "Получение списка похожих объектов по заданному SEO и типу объекта.",
+                "operationId": "a6a26321203c003340c53a99d305c5a6",
+                "parameters": [
+                    {
+                        "name": "objectUrl",
+                        "in": "query",
+                        "description": "SEO объекта",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "prodam-dom-abakan"
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Тип сортировки",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "min_area"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ObjectPageResource"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/info/get-new-buildings": {
+            "get": {
+                "tags": [
+                    "HomePage"
+                ],
+                "description": "Получение новостроек на главной ",
+                "operationId": "9268e8b79d93b642b6ac01224fa4eb40",
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/NewBuildingMainPageResource"
+                                            }
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/info/new-objects": {
+            "get": {
+                "tags": [
+                    "HomePage"
+                ],
+                "description": "Получение новинок на главной странице",
+                "operationId": "fae0fa39121caf078de49fc04ab3d38f",
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ObjectResource"
+                                            }
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/feedback/": {
+            "get": {
+                "tags": [
+                    "FeedBack"
+                ],
+                "description": "Получение вторички",
+                "operationId": "142604edeb66435892abb5ef4f868fb7",
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "latitude": {
+                                                        "type": "number",
+                                                        "format": "float"
+                                                    },
+                                                    "longitude": {
+                                                        "type": "number",
+                                                        "format": "float"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "FeedBack"
+                ],
+                "description": "Отправка ",
+                "operationId": "60bb43c29fd62cab50884adc9a105f14",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SendFeedBackRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "example": []
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Заявка отправлена"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/filter/{objectType}": {
+            "get": {
+                "tags": [
+                    "Filter"
+                ],
+                "description": "Получение фильтров",
+                "operationId": "0e1217425e3d84ac7ced9a2d705692d4",
+                "parameters": [
+                    {
+                        "name": "objectType",
+                        "in": "query",
+                        "description": "Тип объекта",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "new-building",
+                                "secondary-housing",
+                                "house",
+                                "plot",
+                                "commercial"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/FilterResource"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
                                         }
                                     },
                                     "type": "object"
@@ -94,7 +590,130 @@
                 },
                 "type": "object"
             },
+            "ObjectComplexDetailFirstResource": {
+                "properties": {
+                    "id": {
+                        "description": "ID объекта",
+                        "type": "integer"
+                    },
+                    "title": {
+                        "description": "Заголовок объекта",
+                        "type": "string"
+                    },
+                    "h1": {
+                        "description": "H1 заголовок объекта",
+                        "type": "string"
+                    },
+                    "seoUrl": {
+                        "description": "SEO URL объекта",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Название объекта",
+                        "type": "string"
+                    },
+                    "area": {
+                        "description": "Площадь объекта",
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "description": {
+                        "description": "Описание объекта",
+                        "type": "string"
+                    },
+                    "priceDiscount": {
+                        "description": "Скидка на цену объекта",
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "mainImgPath": {
+                        "description": "Путь к основному изображению объекта",
+                        "type": "string"
+                    },
+                    "dealType": {
+                        "description": "Тип сделки с объектом",
+                        "type": "string"
+                    },
+                    "price": {
+                        "description": "Цена объекта",
+                        "type": "integer"
+                    },
+                    "houseNumber": {
+                        "description": "Номер дома объекта",
+                        "type": "integer"
+                    },
+                    "section": {
+                        "description": "Секция объекта",
+                        "type": "string"
+                    },
+                    "characteristics": {
+                        "description": "Характеристики объекта",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "name": {
+                                    "description": "Название характеристики",
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "description": "Значение характеристики",
+                                    "type": "integer"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "gallery": {
+                        "description": "Галерея изображений объекта",
+                        "type": "array",
+                        "items": {
+                            "description": "Список путей к изображениям в галерее",
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "CatalogRequest": {
+                "properties": {
+                    "chainUrl": {
+                        "description": "Ссылка",
+                        "type": "string"
+                    },
+                    "filter": {
+                        "description": "Фильтры",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "cf_id": {
+                                    "description": "id кастомного поля",
+                                    "type": "integer"
+                                },
+                                "value": {
+                                    "description": "Значение",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "sort": {
+                        "description": "Сортировка",
+                        "type": "string",
+                        "enum": [
+                            "default",
+                            "popularity",
+                            "date",
+                            "expensive_first",
+                            "cheap_first",
+                            "price_per_m2_expensive_first",
+                            "price_per_m2_cheap_first"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "GetObjectRequest": {
                 "properties": {
                     "chainUrl": {
                         "description": "Ссылка",
@@ -103,17 +722,309 @@
                 },
                 "type": "object"
             },
+            "BreadcrumbResource": {
+                "properties": {
+                    "name": {
+                        "description": "Название типа",
+                        "type": "string"
+                    },
+                    "seo": {
+                        "description": "код",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "CatalogResource": {
                 "properties": {
+                    "id": {
+                        "description": "ID типа",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Название типа",
+                        "type": "string"
+                    },
+                    "seoUrl": {
+                        "description": "код",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "описание",
+                        "type": "string"
+                    },
                     "breadcrumbs": {
                         "description": "Хлебные крошки",
                         "type": "string"
+                    },
+                    "categories": {
+                        "description": "Категории",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectResource"
+                        }
                     },
                     "objects": {
                         "description": "Объекты",
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ObjectResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "CategoryResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "imageUrl": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "seoUrl": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "NewBuildingComplexDetailResource": {
+                "properties": {
+                    "breadcrumbs": {
+                        "description": "Хлебные крошки",
+                        "type": "string"
+                    },
+                    "complex": {
+                        "properties": {
+                            "id": {
+                                "description": "ID жилого комплекса",
+                                "type": "integer"
+                            },
+                            "name": {
+                                "description": "Название жилого комплекса",
+                                "type": "string"
+                            },
+                            "seoUrl": {
+                                "description": "SEO URL жилого комплекса",
+                                "type": "string"
+                            },
+                            "mainImg": {
+                                "description": "Главное изображение жилого комплекса",
+                                "type": "string"
+                            },
+                            "description": {
+                                "description": "Описание жилого комплекса",
+                                "type": "string"
+                            },
+                            "developerLogo": {
+                                "description": "Логотип застройщика",
+                                "type": "string"
+                            },
+                            "presentationLink": {
+                                "description": "Ссылка на презентацию",
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "characteristics": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "name": {
+                                    "description": "Название вложенной характеристики",
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "description": "Значение вложенной характеристики",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "gallery": {
+                        "description": "Галерея изображений ЖК",
+                        "type": "array",
+                        "items": {
+                            "description": "Список путей к изображениям в галерее",
+                            "type": "string"
+                        }
+                    },
+                    "objects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectComplexDetailResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "NewBuildingComplexResource": {
+                "properties": {
+                    "breadcrumbs": {
+                        "description": "Хлебные крошки",
+                        "type": "string"
+                    },
+                    "categories": {
+                        "description": "Категории",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewBuildingResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "NewBuildingMainPageResource": {
+                "properties": {
+                    "id": {
+                        "description": "id объекта",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "description": "Название",
+                        "type": "string"
+                    },
+                    "minPrice": {
+                        "description": "минимальная цена квартиры в ЖК",
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "tags": {
+                        "description": "Теги",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "ID тега",
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "description": "Название тега",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "status": {
+                        "description": "Статус",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "seoUrl": {
+                        "description": "Код новостройки",
+                        "type": "string"
+                    },
+                    "mainImg": {
+                        "description": "Главное изображение",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "Описание",
+                        "type": "string"
+                    },
+                    "developerLogo": {
+                        "description": "Логотип застройщика",
+                        "type": "string"
+                    },
+                    "presentationLink": {
+                        "description": "Ссылка на презентацию",
+                        "type": "string"
+                    },
+                    "objectsType": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewBuildingObjectTypeResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "NewBuildingObjectTypeResource": {
+                "properties": {
+                    "id": {
+                        "description": "id объекта",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "description": "Название",
+                        "type": "string"
+                    },
+                    "minArea": {
+                        "type": "string"
+                    },
+                    "minPrice": {
+                        "type": "number",
+                        "format": "float"
+                    }
+                },
+                "type": "object"
+            },
+            "NewBuildingResource": {
+                "properties": {
+                    "id": {
+                        "description": "id объекта",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "description": "Название",
+                        "type": "string"
+                    },
+                    "minPrice": {
+                        "description": "минимальная цена квартиры в ЖК",
+                        "type": "integer"
+                    },
+                    "tags": {
+                        "description": "Теги",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "ID тега",
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "description": "Название тега",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "status": {
+                        "description": "Статус",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "seoUrl": {
+                        "description": "Код новостройки",
+                        "type": "string"
+                    },
+                    "objectsType": {
+                        "description": "Типы объектов",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewBuildingResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ObjectComplexDetailResource": {
+                "properties": {
+                    "objects": {
+                        "description": "Список объектов в ресурсах ObjectComplexDetailFirstResource",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectComplexDetailFirstResource"
                         }
                     }
                 },
@@ -128,6 +1039,22 @@
                     "title": {
                         "description": "Название",
                         "type": "string"
+                    },
+                    "address": {
+                        "description": "Адрес",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "seoUrl": {
+                        "description": "SEO URL",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "minArea": {
+                        "description": "Минимальная площадь (если есть)",
+                        "type": "number",
+                        "format": "float",
+                        "nullable": true
                     },
                     "typeObject": {
                         "description": "Тип объекта",
@@ -151,8 +1078,302 @@
                         "description": "ID пользователя",
                         "type": "integer"
                     },
-                    "mainImagePath": {
-                        "description": "Путь к главному изображению",
+                    "mainImageUrl": {
+                        "description": "URL главного изображения",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "publicationTime": {
+                        "description": "Время публикации",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "tags": {
+                        "description": "теги",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "id тега",
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "description": "Название тега",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ObjectDetailResource": {
+                "properties": {
+                    "id": {
+                        "description": "ID типа",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Название типа",
+                        "type": "string"
+                    },
+                    "seoUrl": {
+                        "description": "код",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "описание",
+                        "type": "string"
+                    },
+                    "breadcrumbs": {
+                        "description": "Хлебные крошки",
+                        "type": "string"
+                    },
+                    "categories": {
+                        "description": "Категории",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectResource"
+                        }
+                    },
+                    "objects": {
+                        "description": "Объекты",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ObjectPageDetailResource": {
+                "properties": {
+                    "breadcrumbs": {
+                        "description": "Хлебные крошки",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BreadcrumbResource"
+                        }
+                    },
+                    "object": {
+                        "description": "Объекты",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectPageResource"
+                        }
+                    },
+                    "gallery": {
+                        "description": "Галерея"
+                    },
+                    "characteristics": {
+                        "description": "Харектеристкиа"
+                    }
+                },
+                "type": "object"
+            },
+            "ObjectPageResource": {
+                "properties": {
+                    "id": {
+                        "description": "ID объекта",
+                        "type": "integer"
+                    },
+                    "h1": {
+                        "description": "Заголовок страницы",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Название объекта",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "Описание объекта",
+                        "type": "string"
+                    },
+                    "mainImageUrl": {
+                        "description": "URL главного изображения",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "description": "Адрес объекта",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "text": {
+                        "description": "Текстовое описание",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "publicationTime": {
+                        "description": "Время публикации",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "priceForMeter": {
+                        "description": "Цена за метр",
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "price": {
+                        "description": "Цена",
+                        "type": "number",
+                        "format": "float"
+                    }
+                },
+                "type": "object"
+            },
+            "CategoryWithSubCategoriesResource": {
+                "properties": {
+                    "id": {
+                        "description": "ID категории",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "description": "Название",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "Описание",
+                        "type": "string"
+                    },
+                    "seoUrl": {
+                        "description": "SEO URL",
+                        "type": "string"
+                    },
+                    "type": {
+                        "description": "Тип",
+                        "type": "string"
+                    },
+                    "imageUrl": {
+                        "description": "Ссылка на иконку",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "subCategories": {
+                        "description": "Подкатегории",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TypeResource": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "iconUrl": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "seoUrl": {
+                        "type": "string"
+                    },
+                    "subCategories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "SendFeedBackRequest": {
+                "required": [
+                    "name",
+                    "phone",
+                    "text"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Имя",
+                        "type": "string"
+                    },
+                    "phone": {
+                        "description": "Телефон",
+                        "type": "string"
+                    },
+                    "time": {
+                        "description": "текст",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CategoryFieldResource": {
+                "properties": {
+                    "name": {
+                        "description": "Название группы фильтров",
+                        "type": "string"
+                    },
+                    "filters": {
+                        "description": "Фильтры",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CustomFieldResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "CustomFieldResource": {
+                "properties": {
+                    "id": {
+                        "description": "ID кастомного поля",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Название фильтра",
+                        "type": "string"
+                    },
+                    "value": {
+                        "description": "Значения"
+                    },
+                    "fieldType": {
+                        "description": "типы полей",
+                        "enum": [
+                            "text",
+                            "list",
+                            "multilist",
+                            "toggle",
+                            "range"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "FilterResource": {
+                "properties": {
+                    "filters": {
+                        "description": "Фильтры",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CustomFieldResource"
+                        }
+                    },
+                    "sorts": {
+                        "description": "Сортировка",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SortResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "SortResource": {
+                "properties": {
+                    "name": {
+                        "description": "Название сортировки",
+                        "type": "string"
+                    },
+                    "value": {
+                        "description": "значения",
                         "type": "string"
                     }
                 },
