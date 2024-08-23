@@ -28,7 +28,6 @@ class ObjectRepository implements ObjectRepositoryContract
                 return $objectModel->toDto();
             })
             ->toArray();
-
     }
 
     public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array

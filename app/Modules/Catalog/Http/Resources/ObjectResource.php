@@ -110,7 +110,6 @@ class ObjectResource extends JsonResource
     public function toArray($request): array
     {
         /** @var ObjectDto $this */
-//        dd(ObjectCategory::where('object_id', $this->id))->get()->toArray();
         return [
             'id' => $this->id,
             'name' => $this->name,
