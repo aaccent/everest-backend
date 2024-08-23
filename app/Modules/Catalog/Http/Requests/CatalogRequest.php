@@ -27,7 +27,7 @@ class CatalogRequest extends FormRequest
                 items: new OA\Items(
                     properties: [
                         new OA\Property(
-                            property: 'cf_id',
+                            property: 'id',
                             description: 'id кастомного поля',
                             type: 'integer'
                         ),
@@ -60,9 +60,9 @@ class CatalogRequest extends FormRequest
         return [
             'chainUrl' => ['string'],
 
-            'filter' => ['sometimes', 'array'],
-            'filter.*.cf_id' => ['required'],
-            'filter.*.value' => ['required'],
+            'filter' => ['sometimes', 'string'],
+//            'filter.*.cf_id' => ['required'],
+//            'filter.*.value' => ['required'],
 
             'sort' => ['sometimes', 'string']
         ];
@@ -80,18 +80,24 @@ class CatalogRequest extends FormRequest
      */
     public function toFilterDto(): array
     {
-        $filters = $this->get('filter');
+        $filtersRequest = $this->input('filter');
 
-        if (is_null($filters)) {
+        if (is_null($filtersRequest)) {
+            return [];
+        }
+
+        $filtersArray = json_decode(base64_decode($filtersRequest));
+
+        if (!is_array($filtersArray)) {
             return [];
         }
 
         $data = [];
 
-        foreach ($filters as $filter) {
+        foreach ($filtersArray as $filter) {
             $data[] = new FilterCustomFieldDto(
-                customFieldId: $filter['cf_id'],
-                value: $filter['value']
+                customFieldId: $filter->id,
+                value: $filter->value
             );
         }
 

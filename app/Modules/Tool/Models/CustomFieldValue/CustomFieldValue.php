@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Models\CustomFieldValue;
 
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -12,11 +13,13 @@ class CustomFieldValue extends Model
         'id',
         'custom_field_id',
         'value',
-        'instance_id'
+        'instance_id',
+        'instance_type',
     ];
 
     protected $casts = [
-        'value' => 'array'
+        'value' => 'array',
+        'instance_type' => CustomFieldInstanceEnum::class,
     ];
 
     public function customField(): HasOne

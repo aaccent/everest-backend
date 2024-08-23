@@ -16,6 +16,8 @@ interface FilterServiceContract
      */
     public function getFilters(ObjectTypeEnum $objectTypeEnum): array;
 
+    public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array;
+
     /**
      * @param FilterCustomFieldDto[] $filters
      * @return void

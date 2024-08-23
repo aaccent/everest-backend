@@ -128,6 +128,7 @@ class CatalogService implements CatalogServiceContract
      */
     public function getCategoriesByPath(array $pathParts): array
     {
+
         return $this->catalogRepository->getCategories($pathParts);
     }
 

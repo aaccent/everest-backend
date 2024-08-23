@@ -76,6 +76,8 @@ class ObjectModel extends Model
     protected $table = 'catalog.objects';
 
     protected $fillable = [
+        'external_id',
+        'h1',
         'title',
         'name',
         'min_area',
@@ -89,7 +91,7 @@ class ObjectModel extends Model
         'deal_type',
         'short_term_rent',
         'publication_time',
-        'seoUrl'
+        'seo_url'
     ];
 
     protected $casts = [

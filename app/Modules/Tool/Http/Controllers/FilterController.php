@@ -7,7 +7,9 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use App\Modules\Tool\Http\Resources\CustomFieldResource;
 use App\Modules\Tool\Http\Resources\FilterResource;
+use App\Modules\Tool\Http\Resources\SortResource;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -27,7 +29,7 @@ class FilterController extends Controller
             new OA\Parameter(
                 name: 'objectType',
                 description: 'Тип объекта',
-                in: 'query',
+                in: 'path',
                 schema: new OA\Schema(
                     type: 'string',
                     enum: [
@@ -70,5 +72,61 @@ class FilterController extends Controller
         );
 
         return $this->successResponse(new FilterResource($response));
+    }
+
+    #[OA\Get(
+        path: '/api/v1/filter/{objectType}/main',
+        description: 'Получение основыных фильтров ',
+        tags: ['Filter'],
+        parameters: [
+            new OA\Parameter(
+                name: 'objectType',
+                description: 'Тип объекта',
+                in: 'path',
+                schema: new OA\Schema(
+                    type: 'string',
+                    enum: [
+                        'new-building',
+                        'secondary-housing',
+                        'house',
+                        'plot',
+                        'commercial'
+                    ],
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/FilterResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getMainFilters(string $objectTypeEnum)
+    {
+        $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
+
+        $response = new FilterDto(
+            filters: $this->filterService->getMainFilters($type),
+            sorts: SortFilterEnum::cases(),
+        );
+
+        return $this->successResponse([
+            'filters' => CustomFieldResource::collection($response->filters),
+            'sorts' => SortResource::collection($response->sorts),
+        ]);
     }
 }

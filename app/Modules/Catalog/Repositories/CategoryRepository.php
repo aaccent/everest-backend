@@ -297,6 +297,17 @@ class CategoryRepository implements CategoryRepositoryContract
             ->count();
     }
 
+    /**
+     * @param int $categoryId
+     * @return int
+     */
+    public function getCountObjectByCategory(int $categoryId): int
+    {
+        return ObjectCategory::query()
+            ->where('category_id', $categoryId)
+            ->count();
+    }
+
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
     {
         return $this->getCategorieByDealType($dealTypeEnum);

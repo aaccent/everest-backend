@@ -1,4 +1,3 @@
-name: deployment
 on:
   workflow_dispatch:
 
@@ -14,7 +13,6 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EVEREST_HOST }}
-          port: 49444
           username: ${{ secrets.EVEREST_USER }}
           key: ${{ secrets.EVEREST_KEY }}
           script: |
