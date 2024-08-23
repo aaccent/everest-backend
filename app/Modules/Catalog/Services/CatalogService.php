@@ -185,13 +185,6 @@ class CatalogService implements CatalogServiceContract
 
     public function getSimilarObjects(string $objectId, string $type): array
     {
-        if(is_null($objectId)) {
-            throw new ModelNotFoundException;
-        }
-
-        if(is_null($type)) {
-            throw  new ModelNotFoundException;
-        }
         $similarObjects = $this->objectRepository->getObjectsBySimilar($objectId, $type);
         return $similarObjects;
     }
