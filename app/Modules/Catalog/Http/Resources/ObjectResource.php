@@ -3,6 +3,10 @@
 namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Helpers\CategoryHelper;
+use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
+use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\Object\ObjectCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
@@ -106,7 +110,7 @@ class ObjectResource extends JsonResource
     public function toArray($request): array
     {
         /** @var ObjectDto $this */
-
+//        dd(ObjectCategory::where('object_id', $this->id))->get()->toArray();
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -118,6 +122,7 @@ class ObjectResource extends JsonResource
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
+            'subCategory' => CategoryHelper::getCategoryByObjectId($this->id),
             'mainImageUrl' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath): null,
             'publicationTime' => $this->publicationTime,
             'tags' => [
