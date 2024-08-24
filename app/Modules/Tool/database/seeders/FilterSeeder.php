@@ -114,7 +114,7 @@ class FilterSeeder extends Seeder
     {
         $objects = ObjectModel::query()->get();
 
-        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::MULTILIST)->get();
+        $customFields = CustomField::query()->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
 
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
