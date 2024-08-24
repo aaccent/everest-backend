@@ -131,7 +131,7 @@ class FilterSeeder extends Seeder
                 CustomFieldValue::query()
                     ->create([
                         'custom_field_id' => $customField->id,
-                        'value' => ['value' => $value[$number]],
+                        'value' => ['value' => [$value[$number]]],
                         'instance_id' => $object->id,
                         'instance_type' => CustomFieldInstanceEnum::OBJECT
                 ]);
