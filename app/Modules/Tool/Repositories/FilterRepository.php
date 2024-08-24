@@ -91,12 +91,7 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterMultiList(Builder $query, mixed $value)
     {
-        if (is_array($value)) {
-            $query->whereJsonContains('value->value', $value);
-        } else {
-            $query->where('value->value', $value);
-        }
-
+        $query->whereJsonContains('value->value', $value);
     }
 
     private function filterList(Builder $query, mixed $value)
