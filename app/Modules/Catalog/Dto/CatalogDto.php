@@ -11,12 +11,15 @@ class CatalogDto
      * @param array<string>|array[]|BreadcrumbDto[] $breadcrumbs
      * @param ObjectDto[]|array[] $objectList
      * @param CategoryWithSubCategoryDto[] $categories
-     * @param TypeDto $type,
+     * @param TypeDto $type ,
      */
     public function __construct(
         public TypeDto $type,
         public array   $breadcrumbs,
         public array   $objectList,
+        public int     $total,
+        public int     $page,
+        public int     $perPage,
         public array   $categories = [],
     )
     {
