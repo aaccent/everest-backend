@@ -137,6 +137,25 @@ class FilterSeeder extends Seeder
                 ]);
             }
         }
+
+        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::RANGE)->get();
+
+        foreach ($customFields as $customField) {
+            foreach ($objects as $object) {
+                $values = $customField->value['value'];
+
+                $rand = rand($values['min'] + 1,$values['max'] - 1);
+
+
+                CustomFieldValue::query()
+                    ->create([
+                        'custom_field_id' => $customField->id,
+                        'value' => ['value' => $rand],
+                        'instance_id' => $object->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                    ]);
+            }
+        }
     }
 
     public function setUp()
