@@ -10,7 +10,7 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 
 class CategoryHelper
 {
-   public static function getCategoryByObjectId(int $objectId)
+   public static function getCategoryByObjectId(int $objectId): ?string
    {
         $object = ObjectCategory::where('object_id', $objectId)->first();
 
@@ -18,16 +18,16 @@ class CategoryHelper
             return null;
         }
         $categoryId = $object->category_id;
-        return Category::first('id', $categoryId)->first()->seo_url;
+        return Category::where('id', $categoryId)->first()->seo_url;
    }
 
-   public static function getCategoryByNewBuilding(int $newBuildingId)
+   public static function getCategoryByNewBuilding(int $newBuildingId): ?string
    {
         $object = NewBuildingList::where('object_id', $newBuildingId)->first();
         if(is_null($object)) {
-            return null;
+            return self::getCategoryByObjectId($newBuildingId);
         }
         $newBuilding = NewBuilding::where('id', $object->new_building_id)->first();
-        return Category::first('id', $newBuilding->category_id)->first()->seo_url;
+        return Category::where('id', $newBuilding->category_id)->first()->seo_url;
    }
 }

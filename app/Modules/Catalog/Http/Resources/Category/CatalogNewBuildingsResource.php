@@ -62,6 +62,7 @@ class CatalogNewBuildingsResource extends JsonResource
     )]
     public function toArray($request): array
     {
+
         /** @var CatalogDto $this */
         return [
             'id' => $this->type->id,
