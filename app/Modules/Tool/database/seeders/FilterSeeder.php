@@ -114,7 +114,7 @@ class FilterSeeder extends Seeder
     {
         $objects = ObjectModel::query()->get();
 
-        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::MULTILIST)->get();
+        $customFields = CustomField::query()->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
 
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
@@ -131,10 +131,29 @@ class FilterSeeder extends Seeder
                 CustomFieldValue::query()
                     ->create([
                         'custom_field_id' => $customField->id,
-                        'value' => ['value' => $value[$number]],
+                        'value' => ['value' => [$value[$number]]],
                         'instance_id' => $object->id,
                         'instance_type' => CustomFieldInstanceEnum::OBJECT
                 ]);
+            }
+        }
+
+        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::RANGE)->get();
+
+        foreach ($customFields as $customField) {
+            foreach ($objects as $object) {
+                $values = $customField->value['value'];
+
+                $rand = rand($values['min'] + 1,$values['max'] - 1);
+
+
+                CustomFieldValue::query()
+                    ->create([
+                        'custom_field_id' => $customField->id,
+                        'value' => ['value' => $rand],
+                        'instance_id' => $object->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                    ]);
             }
         }
     }

@@ -28,6 +28,7 @@ use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Kalnoy\Nestedset\Collection;
 
 class CatalogService implements CatalogServiceContract
@@ -51,9 +52,11 @@ class CatalogService implements CatalogServiceContract
 
     /**
      * @param GetSecondaryHousingDto $getSecondaryHousingDto
-     * @return array<ObjectDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
-    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto): array
+    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, int $page, int $perPage): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getSecondaryHousingCatalog(
             objectType: $getSecondaryHousingDto->objectType,
@@ -73,7 +76,7 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $objectCategory);
 
-        return $this->objectRepository->getByIds($newObjects);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage);
     }
 
 
@@ -81,7 +84,7 @@ class CatalogService implements CatalogServiceContract
      * @param GetNewBuildingsDto $getSubCategoriesDto
      * @return array
      */
-    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto): array
+    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, int $page, int $perPage): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getNewBuildingCatalog(
             pathParts: $getSubCategoriesDto->pathParts
@@ -110,7 +113,7 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($newBuildings, $allObjectsNewBuildings);
 
-        return $this->objectRepository->getByIds($newObjects);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage);
     }
 
     /**

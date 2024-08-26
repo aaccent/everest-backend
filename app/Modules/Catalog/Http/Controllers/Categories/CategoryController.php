@@ -19,7 +19,6 @@ use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetObjectRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
-use App\Modules\Catalog\Http\Resources\Category\CatalogNewBuildingsResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
@@ -229,7 +228,7 @@ class CategoryController extends Controller
             objectList: $isComplexes ? [] : $objects,
             categories: $categories,
         );
-        return $this->successResponse(new CatalogNewBuildingsResource($data));
+        return $this->successResponse(new CatalogResource($data));
     }
 
 //    /**
@@ -559,7 +558,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example: 'kvartira-studiia-zk-v-zk-testovyi-dva',
+                example: 'prodam-dom-abakan',
             ),
             new OA\Parameter(
                 name: 'type',
