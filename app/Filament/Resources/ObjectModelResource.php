@@ -3,15 +3,11 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ObjectModelResource\Pages;
-use App\Filament\Resources\ObjectModelResource\RelationManagers;
-use App\Models\ObjectModel;
-use Filament\Forms;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ObjectModelResource extends Resource
 {
@@ -31,7 +27,9 @@ class ObjectModelResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('title'),
+                Tables\Columns\TextColumn::make('h1'),
+                Tables\Columns\TextColumn::make('seo_url'),
             ])
             ->filters([
                 //
