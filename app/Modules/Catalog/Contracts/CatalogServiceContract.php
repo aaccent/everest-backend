@@ -18,6 +18,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Kalnoy\Nestedset\Collection;
 
 interface CatalogServiceContract
@@ -29,15 +30,19 @@ interface CatalogServiceContract
 
     /**
      * @param GetSecondaryHousingDto $getSecondaryHousingDto
-     * @return array<ObjectDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
-    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto): array;
+    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, int $page, int $perPage): LengthAwarePaginator;
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto
-     * @return array<ObjectDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
-    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto): array;
+    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, int $page, int $perPage): LengthAwarePaginator;
 
     /**
      * @param array $pathParts
@@ -54,6 +59,7 @@ interface CatalogServiceContract
     public function getCategoryCatalogRentOneDay(): array;
 
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array;
+
     /**
      * @param array $pathParts
      * @return NewBuildingDto
