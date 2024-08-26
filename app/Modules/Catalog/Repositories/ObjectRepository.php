@@ -136,7 +136,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
             ->get();
-        if ($object->isEmpty()) {
+        if (is_null($object)) {
             throw  new ModelNotFoundException;
         }
         $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
