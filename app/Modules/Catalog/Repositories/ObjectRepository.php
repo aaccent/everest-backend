@@ -135,7 +135,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $rangePercentage = 0.1;
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
-            ->get();
+            ->first();
         if (is_null($object)) {
             throw  new ModelNotFoundException;
         }
