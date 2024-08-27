@@ -21,7 +21,9 @@ class CustomField extends Model
         'value',
         'field_type',
         'object_type',
-        'instance_type'
+        'instance_type',
+        'is_main',
+        'prefix',
     ];
 
     protected $table = 'tool.custom_fields';
@@ -43,7 +45,8 @@ class CustomField extends Model
             value: $this->value,
             fieldType: $this->field_type,
             objectType: $this->object_type,
-            instanceType: $this->instance_type
+            instanceType: $this->instance_type,
+            prefix: $this->prefix,
         );
     }
 

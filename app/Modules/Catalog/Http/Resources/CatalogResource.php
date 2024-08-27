@@ -61,7 +61,6 @@ class CatalogResource extends JsonResource
     public function toArray($request): array
     {
         /** @var CatalogDto $this */
-
         return [
             'id' => $this->type->id,
             'name' => $this->type->name,
@@ -71,6 +70,9 @@ class CatalogResource extends JsonResource
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => CategoryWithSubCategoriesResource::collection($this->categories),
             'objects' => ObjectResource::collection($this->objectList),
+            'total' => $this->total,
+            'perPage' => $this->perPage,
+            'page' => $this->page
         ];
     }
 }

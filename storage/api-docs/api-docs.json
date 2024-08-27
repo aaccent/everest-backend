@@ -147,26 +147,40 @@
                 }
             }
         },
-        "/api/v1/catalog/secondary-housing": {
+        "/api/v1/catalog/{typeObject}": {
             "get": {
                 "tags": [
                     "Catalog"
                 ],
                 "summary": "Получение всех категорий Каталога Аренда посуточно",
                 "description": "Получение вторички",
-                "operationId": "11c876c7102df92de43bca028f01d77d",
+                "operationId": "c6ee43c2cb171e1203fd1f5d762a5550",
                 "parameters": [
                     {
-                        "name": "chainUrl",
-                        "in": "query",
-                        "description": "ссылка",
-                        "required": false,
+                        "name": "typeObject",
+                        "in": "path",
+                        "description": "Тип",
+                        "required": true,
                         "schema": {
                             "type": "string",
-                            "default": null
+                            "enum": [
+                                "secondary-housing",
+                                "house",
+                                "plot",
+                                "commercial"
+                            ]
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CatalogRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Ok",
@@ -507,7 +521,54 @@
                 "parameters": [
                     {
                         "name": "objectType",
-                        "in": "query",
+                        "in": "path",
+                        "description": "Тип объекта",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "new-building",
+                                "secondary-housing",
+                                "house",
+                                "plot",
+                                "commercial"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ok",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/FilterResource"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "default": "Успех"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/filter/{objectType}/main": {
+            "get": {
+                "tags": [
+                    "Filter"
+                ],
+                "description": "Получение основыных фильтров ",
+                "operationId": "cb707fd62f084967f86e23a70f967ba7",
+                "parameters": [
+                    {
+                        "name": "objectType",
+                        "in": "path",
                         "description": "Тип объекта",
                         "schema": {
                             "type": "string",
@@ -685,7 +746,7 @@
                         "type": "array",
                         "items": {
                             "properties": {
-                                "cf_id": {
+                                "id": {
                                     "description": "id кастомного поля",
                                     "type": "integer"
                                 },

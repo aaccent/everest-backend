@@ -114,7 +114,7 @@ class FilterSeeder extends Seeder
     {
         $objects = ObjectModel::query()->get();
 
-        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::MULTILIST)->get();
+        $customFields = CustomField::query()->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
 
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
@@ -131,9 +131,29 @@ class FilterSeeder extends Seeder
                 CustomFieldValue::query()
                     ->create([
                         'custom_field_id' => $customField->id,
-                        'value' => ['value' => $value[$number]],
-                        'instance_id' => $object->id
+                        'value' => ['value' => [$value[$number]]],
+                        'instance_id' => $object->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
                 ]);
+            }
+        }
+
+        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::RANGE)->get();
+
+        foreach ($customFields as $customField) {
+            foreach ($objects as $object) {
+                $values = $customField->value['value'];
+
+                $rand = rand($values['min'] + 1,$values['max'] - 1);
+
+
+                CustomFieldValue::query()
+                    ->create([
+                        'custom_field_id' => $customField->id,
+                        'value' => ['value' => $rand],
+                        'instance_id' => $object->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                    ]);
             }
         }
     }
@@ -153,15 +173,18 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ['min' => 4000000, 'max' => 17400000]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true,
+            'prefix' => '₽'
         ]);
 
         CustomField::create([
             'name' => 'Комнатность',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ["Студия", "1", "2", "3", "4+"]],
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'field_type' => CustomFieldTypeEnum::INLINE_MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true
         ]);
 
         CustomField::create([
@@ -169,7 +192,9 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true,
+            'prefix' => 'м²'
         ]);
 
         CustomField::create([
@@ -177,7 +202,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true
         ]);
 
         CustomField::create([

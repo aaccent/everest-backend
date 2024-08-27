@@ -18,6 +18,8 @@ return new class extends Migration {
                 ->nullable()
                 ->nullOnDelete();
 
+            $table->string('instance_type');
+
             $table->jsonb('value')
                 ->nullable();
 

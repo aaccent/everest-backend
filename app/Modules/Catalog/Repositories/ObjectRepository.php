@@ -11,8 +11,6 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class ObjectRepository implements ObjectRepositoryContract
 {
@@ -20,26 +18,15 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param array<int> $ids
      * @return array<ObjectDto>
      */
-    public function getByIds(array $ids, int $page, int $perPage): LengthAwarePaginator
+    public function getByIds(array $ids): array
     {
-        $query = ObjectModel::query()
-            ->whereIn('id', $ids);
-
-        $objectsCount = $query->count();
-
-
-        $objects = $query->forPage($page, $perPage)->get();
-
-        $objectCollection =  $objects->map(function (ObjectModel $objectModel) {
-            return $objectModel->toDto();
-        });
-
-        return new LengthAwarePaginator(
-            items: $objectCollection,
-            total: $objectsCount,
-            perPage: $perPage,
-            currentPage: $page
-        );
+        return ObjectModel::query()
+            ->whereIn('id', $ids)
+            ->get()
+            ->map(function (ObjectModel $objectModel) {
+                return $objectModel->toDto();
+            })
+            ->toArray();
     }
 
     public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array
@@ -141,15 +128,13 @@ class ObjectRepository implements ObjectRepositoryContract
     }
 
 
-    public function getObjectsBySimilar(string $objectSeo, string $typeSimilar): array
+
+    public function getObjectsBySimilar(string $objectSeo,  string $typeSimilar): array
     {
         $rangePercentage = 0.1;
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
             ->first();
-        if (is_null($object)) {
-            throw  new ModelNotFoundException;
-        }
         $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
         $maxValue = $object->$typeSimilar + ($object->$typeSimilar * $rangePercentage);
         $similarObjects = ObjectModel::query()

@@ -64,7 +64,7 @@ class FilterRepository implements FilterRepositoryContract
             CustomFieldTypeEnum::TEXT => $this->filterText($query, $value),
             CustomFieldTypeEnum::MULTILIST => $this->filterMultiList($query, $value),
             CustomFieldTypeEnum::TOGGLE => $this->filterToogle($query, $value),
-            CustomFieldTypeEnum::RANGE => $this->filterRange($query, $customFieldDto->value, $value),
+            CustomFieldTypeEnum::RANGE => $this->filterRange($query, $value),
             CustomFieldTypeEnum::LIST => $this->filterMultiList($query, $value),
 
         };
@@ -91,12 +91,7 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterMultiList(Builder $query, mixed $value)
     {
-        if (is_array($value)) {
-            $query->whereJsonContains('value->value', $value);
-        } else {
-            $query->where('value->value', $value);
-        }
-
+        $query->whereJsonContains('value->value', $value);
     }
 
     private function filterList(Builder $query, mixed $value)
@@ -106,15 +101,15 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterToogle(Builder $query, mixed $value)
     {
-        $value = $value === 'true';
-        $query->where('value->value', $value);
+        if (is_bool($value)) {
+            $query->where('value->value', $value);
+        }
+
     }
 
-    private function filterRange(Builder $query, array $answers, int $value)
+    private function filterRange(Builder $query, array $value)
     {
-        $answer = $answers['value'];
-
-        $query->whereBetween('value->value', [$answer['min'], $answer['max']]);
+        $query->whereBetween('value->value', [$value[0], $value[1]]);
     }
 
 

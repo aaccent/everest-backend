@@ -205,8 +205,11 @@ class CategoryController extends Controller
         $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
             sortType: $request->enum('sort', SortFilterEnum::class),
-            filters: $request->toFilterDto()
-        ));
+            filters: $request->toFilterDto(),
+        ),
+            page: $request->integer('page', 1),
+            perPage: $request->integer('perPage', 32)
+        );
 
         $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
 
@@ -226,7 +229,10 @@ class CategoryController extends Controller
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
             /** @phpstan-ignore-next-line */
-            objectList: $isComplexes ? [] : $objects,
+            objectList: $isComplexes ? [] : $objects->items(),
+            total: $objects->total(),
+            page: $objects->currentPage(),
+            perPage: $objects->perPage(),
             categories: $categories,
         );
 
@@ -329,18 +335,28 @@ class CategoryController extends Controller
 //    )]
 
     #[OA\Get(
-        path: '/api/v1/catalog/secondary-housing',
+        path: '/api/v1/catalog/{typeObject}',
         description: 'Получение вторички',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/CatalogRequest",
+            )
+        ),
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
-                name: 'chainUrl',
-                description: 'ссылка',
-                in: 'query',
-                required: false,
+                name: 'typeObject',
+                description: 'Тип',
+                in: 'path',
+                required: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    default: null
+                    enum: [
+                        'secondary-housing',
+                        'house',
+                        'plot',
+                        'commercial'
+                    ]
                 ),
             ),
         ],
@@ -375,21 +391,28 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
-        $objects = $this->catalogService->getObjectCatalog(new GetSecondaryHousingDto(
-            objectType: $objectType,
-            pathParts: $pathParts,
-            filters: $request->toFilterDto(),
-            sortType: $request->enum('sort', SortFilterEnum::class)
-        ));
+        $objects = $this->catalogService->getObjectCatalog(
+            getSecondaryHousingDto: new GetSecondaryHousingDto(
+                objectType: $objectType,
+                pathParts: $pathParts,
+                filters: $request->toFilterDto(),
+                sortType: $request->enum('sort', SortFilterEnum::class)
+            ),
+            page: $request->integer('page', 1),
+            perPage: $request->integer('perPage', 32));
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 
+
         $data = new CatalogDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
-            objectList: $objects,
+            objectList: $objects->items(),
+            total: $objects->total(),
+            page: $objects->currentPage(),
+            perPage: $objects->perPage(),
             categories: $categories,
         );
 
@@ -536,6 +559,7 @@ class CategoryController extends Controller
 
         return $this->successResponse(ObjectPageDetailResource::make($response));
     }
+
     #[OA\Get(
         path: '/api/v1/filter',
         description: 'Получение списка похожих объектов по заданному SEO и типу объекта.',

@@ -12,7 +12,9 @@ interface ObjectRepositoryContract
 {
     /**
      * @param array<int> $ids
-     * @return array<ObjectDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getByIds(array $ids, int $page, int $perPage): LengthAwarePaginator;
 

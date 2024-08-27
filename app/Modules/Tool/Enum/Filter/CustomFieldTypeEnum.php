@@ -9,6 +9,7 @@ enum CustomFieldTypeEnum: string
     case MULTILIST = 'multilist';
     case TOGGLE = 'toggle';
     case RANGE = 'range';
+    case INLINE_MULTILIST = 'inline-multilist';
 
     public function getLabel(): string
     {
@@ -18,6 +19,7 @@ enum CustomFieldTypeEnum: string
             self::MULTILIST => 'Мультисписок',
             self::TOGGLE => 'Переключатель',
             self::RANGE => 'range',
+            self::RANGE => 'inline-multilist',
         };
     }
 }
