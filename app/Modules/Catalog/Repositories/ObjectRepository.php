@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ObjectRepository implements ObjectRepositoryContract
 {
@@ -134,7 +135,10 @@ class ObjectRepository implements ObjectRepositoryContract
         $rangePercentage = 0.1;
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
-            ->first();
+            ->get();
+        if ($object->isEmpty()) {
+            throw  new ModelNotFoundException;
+        }
         $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
         $maxValue = $object->$typeSimilar + ($object->$typeSimilar * $rangePercentage);
         $similarObjects = ObjectModel::query()

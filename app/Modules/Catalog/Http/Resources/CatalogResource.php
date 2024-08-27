@@ -70,9 +70,6 @@ class CatalogResource extends JsonResource
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => CategoryWithSubCategoriesResource::collection($this->categories),
             'objects' => ObjectResource::collection($this->objectList),
-            'total' => $this->total,
-            'perPage' => $this->perPage,
-            'page' => $this->page
         ];
     }
 }

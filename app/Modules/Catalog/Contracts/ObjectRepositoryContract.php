@@ -6,17 +6,14 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\Object\ObjectModel;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ObjectRepositoryContract
 {
     /**
      * @param array<int> $ids
-     * @param int $page
-     * @param int $perPage
-     * @return LengthAwarePaginator
+     * @return array<ObjectDto>
      */
-    public function getByIds(array $ids, int $page, int $perPage): LengthAwarePaginator;
+    public function getByIds(array $ids): array;
 
     /**
      * @return array<ObjectDto>
