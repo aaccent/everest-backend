@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ObjectRepository implements ObjectRepositoryContract
 {
@@ -18,7 +19,7 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param array<int> $ids
      * @return array<ObjectDto>
      */
-    public function getByIds(array $ids): array
+    public function getByIds(array $ids, int $page, int $perPage): LengthAwarePaginator
     {
         return ObjectModel::query()
             ->whereIn('id', $ids)
