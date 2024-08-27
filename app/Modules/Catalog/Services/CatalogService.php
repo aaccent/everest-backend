@@ -26,7 +26,6 @@ use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Kalnoy\Nestedset\Collection;
