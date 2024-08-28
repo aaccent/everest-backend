@@ -144,13 +144,10 @@ class FilterSeeder extends Seeder
             foreach ($objects as $object) {
                 $values = $customField->value['value'];
 
-                $rand = rand($values['min'] + 1, $values['max'] - 1);
-
-
                 CustomFieldValue::query()
                     ->create([
                         'custom_field_id' => $customField->id,
-                        'value' => ['value' => $rand],
+                        'value' => ['value' => $object->price],
                         'instance_id' => $object->id,
                         'instance_type' => CustomFieldInstanceEnum::OBJECT
                     ]);
