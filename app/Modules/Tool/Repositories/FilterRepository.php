@@ -66,6 +66,7 @@ class FilterRepository implements FilterRepositoryContract
             CustomFieldTypeEnum::TOGGLE => $this->filterToogle($query, $value),
             CustomFieldTypeEnum::RANGE => $this->filterRange($query, $value),
             CustomFieldTypeEnum::LIST => $this->filterMultiList($query, $value),
+            CustomFieldTypeEnum::INLINE_MULTILIST => $this->filterMultiList($query, $value),
 
         };
     }
