@@ -53,7 +53,7 @@ class CustomFieldResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'fieldType' => $this->fieldType,
-            'value' => $this->value['value'] ?? null,
+            'value' => $this->value,
         ];
     }
 }
