@@ -8,6 +8,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
@@ -17,6 +18,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Support\Facades\DB;
@@ -308,6 +310,8 @@ class CategoryRepository implements CategoryRepositoryContract
             ->count();
     }
 
+
+
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
     {
         return $this->getCategorieByDealType($dealTypeEnum);
@@ -369,8 +373,6 @@ class CategoryRepository implements CategoryRepositoryContract
                 );
             })->toArray();
     }
-
-
     /**
      * @return array
      */
@@ -502,6 +504,27 @@ class CategoryRepository implements CategoryRepositoryContract
         })->toArray();
 
     }
-
+    public function getGalleryByObjectId(int $objectId): array
+    {
+        $firstFourGalleryItems = ObjectGallery::query()
+            ->where('object_id', $objectId)
+            ->take(4)
+            ->pluck('image_path')
+            ->toArray();
+//        dd($firstFourGalleryItems);
+        if (empty($firstFourGalleryItems)) {
+            return [
+                [],
+                "count" => 0,
+            ];
+        }
+        return [
+            $firstFourGalleryItems,
+            ObjectGallery::query()
+            ->where('object_id', $objectId)
+            ->skip(4)
+            ->count(),
+        ];
+    }
 
 }
