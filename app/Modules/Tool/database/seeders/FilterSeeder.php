@@ -168,7 +168,7 @@ class FilterSeeder extends Seeder
         CustomField::create([
             'name' => 'Стоимость',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
-            'value' => ['value' => ['min' => 4000000, 'max' => 17400000]],
+            'value' => ['value' => ['min' => 0, 'max' => 17400000]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
