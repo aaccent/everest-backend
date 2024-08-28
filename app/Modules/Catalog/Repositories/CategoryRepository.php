@@ -426,12 +426,14 @@ class CategoryRepository implements CategoryRepositoryContract
     {
         $objectCategoryTable = (new ObjectCategory())->getTable();
         $categoryTable = (new Category())->getTable();
-
-        return Category::query()
+        $sql = Category::query()
             ->where('type_id', $typeId)
-            ->join($objectCategoryTable, "$objectCategoryTable.category_id", "=", "$categoryTable.id")
+            ->rightJoin($objectCategoryTable, "$objectCategoryTable.category_id", '=', "$categoryTable.id")
+            ->groupBy("$objectCategoryTable.category_id")
             ->count();
+        return $sql;
     }
+
 
     /**
      * @param array $pathParts
