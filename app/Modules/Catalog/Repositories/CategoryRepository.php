@@ -522,13 +522,13 @@ class CategoryRepository implements CategoryRepositoryContract
 //        dd($firstFourGalleryItems);
         if (empty($firstFourGalleryItems)) {
             return [
-                [],
-                "count" => 0,
+                'images' => [], // Пустой массив без индекса
+                'count' => 0,
             ];
         }
         return [
-            $firstFourGalleryItems,
-            ObjectGallery::query()
+            'images' => $firstFourGalleryItems,
+            "count" => ObjectGallery::query()
             ->where('object_id', $objectId)
             ->skip(4)
             ->count(),
