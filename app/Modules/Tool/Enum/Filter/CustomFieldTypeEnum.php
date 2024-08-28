@@ -19,7 +19,7 @@ enum CustomFieldTypeEnum: string
             self::MULTILIST => 'Мультисписок',
             self::TOGGLE => 'Переключатель',
             self::RANGE => 'range',
-            self::RANGE => 'inline-multilist',
+            self::INLINE_MULTILIST => 'inline-multilist',
         };
     }
 }
