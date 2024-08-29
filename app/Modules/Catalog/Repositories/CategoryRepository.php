@@ -305,10 +305,6 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getCountObjectByCategory(int $categoryId): int
     {
-        if ($categoryId === 3) {
-            $newBuilding = NewBuilding::query()->where('category_id', $categoryId)->count();
-            return $newBuilding;
-        }
         return ObjectCategory::query()
             ->where('category_id', $categoryId)
             ->count();
