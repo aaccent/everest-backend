@@ -23,6 +23,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDeta
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
+use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Repositories\ObjectRepository;
@@ -612,9 +613,8 @@ class CategoryController extends Controller
     )]
     public function getSimilar(GetSimilarRequest $request): JsonResponse
     {
-        // fix
         $similarObjects = $this->catalogService->getSimilarObjects($request->get('objectUrl'), $request->get('type'));
-        return $this->successResponse(ObjectPageResource::collection($similarObjects));
+        return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
 
     }
 
