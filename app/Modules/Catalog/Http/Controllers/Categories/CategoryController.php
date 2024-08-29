@@ -574,7 +574,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example: 'prodam-dom-abakan',
+                example: 'kvartira-studiia-zk-v-zk-testovyi-odin',
             ),
             new OA\Parameter(
                 name: 'type',
@@ -582,7 +582,10 @@ class CategoryController extends Controller
                 in: 'query',
                 required: true,
                 schema: new OA\Schema(
-                    type: 'string'
+                    type: 'string',
+                    enum: [
+                        'min_area', 'price'
+                    ]
                 ),
                 example: 'min_area',
             ),
