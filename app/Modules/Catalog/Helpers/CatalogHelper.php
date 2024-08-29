@@ -20,6 +20,12 @@ class CatalogHelper
         return $categoryRepository->getObjectCountByType($typeId);
     }
 
+    public static function getGalleryByObjectId(int $objectId): array
+    {
+        $categoryRepository = app(CategoryRepositoryContract::class);
+        return $categoryRepository->getGalleryByObjectId($objectId);
+    }
+
     /**
      * @param array<CategoryDto> $data
      * @return int
