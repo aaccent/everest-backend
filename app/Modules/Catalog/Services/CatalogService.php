@@ -13,7 +13,7 @@ use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
-use App\Modules\Catalog\Dto\Object\SimilarObjectDto;
+use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;

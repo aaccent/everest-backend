@@ -326,7 +326,7 @@
                         "schema": {
                             "type": "string"
                         },
-                        "example": "prodam-dom-abakan"
+                        "example": "kvartira-studiia-zk-v-zk-testovyi-odin"
                     },
                     {
                         "name": "type",
@@ -334,7 +334,11 @@
                         "description": "Тип сортировки",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "min_area",
+                                "price"
+                            ]
                         },
                         "example": "min_area"
                     }

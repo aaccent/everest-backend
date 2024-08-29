@@ -5,9 +5,12 @@ namespace App\Modules\Catalog\Repositories;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
+use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
@@ -160,11 +163,15 @@ class ObjectRepository implements ObjectRepositoryContract
             ->get();
 
         return $similarObjects->map(function (ObjectModel $similarObject) {
-
-            return new ObjectDetailDto(
+            $type = Type::where('id', $similarObject->type_object)->first();
+            $category = CategoryHelper::getCategoryByObjectId($similarObject->id);
+            return new SimmilarObjectDto(
                 id: $similarObject->id,
                 h1: $similarObject->h1,
                 name: $similarObject->name,
+                seoUrl: $similarObject->seo_url,
+                type: $type->seo_url,
+                category: $category,
                 description: $similarObject->description,
                 mainImagePath: $similarObject->main_img_path,
                 address: $similarObject->address,
