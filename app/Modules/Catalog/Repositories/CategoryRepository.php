@@ -303,6 +303,12 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getCountObjectByCategory(int $categoryId): int
     {
+        $category = Category::query()->find($categoryId);
+
+        if ($category->seo_url === 'complexes') {
+            return NewBuilding::query()->where('category_id', $categoryId)->count();
+        }
+
         return ObjectCategory::query()
             ->where('category_id', $categoryId)
             ->count();
@@ -426,12 +432,14 @@ class CategoryRepository implements CategoryRepositoryContract
     {
         $objectCategoryTable = (new ObjectCategory())->getTable();
         $categoryTable = (new Category())->getTable();
-
-        return Category::query()
+        $typeCategoryCount = Category::query()
             ->where('type_id', $typeId)
-            ->join($objectCategoryTable, "$objectCategoryTable.category_id", "=", "$categoryTable.id")
+            ->rightJoin($objectCategoryTable, "$objectCategoryTable.category_id", '=', "$categoryTable.id")
+            ->groupBy("$objectCategoryTable.category_id")
             ->count();
+        return $typeCategoryCount;
     }
+
 
     /**
      * @param array $pathParts
