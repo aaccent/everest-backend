@@ -8,6 +8,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
@@ -17,6 +18,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Support\Facades\DB;
@@ -303,16 +305,12 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getCountObjectByCategory(int $categoryId): int
     {
-        $category = Category::query()->find($categoryId);
-
-        if ($category->seo_url === 'complexes') {
-            return NewBuilding::query()->where('category_id', $categoryId)->count();
-        }
-
         return ObjectCategory::query()
             ->where('category_id', $categoryId)
             ->count();
     }
+
+
 
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
     {
@@ -375,8 +373,6 @@ class CategoryRepository implements CategoryRepositoryContract
                 );
             })->toArray();
     }
-
-
     /**
      * @return array
      */
@@ -432,14 +428,12 @@ class CategoryRepository implements CategoryRepositoryContract
     {
         $objectCategoryTable = (new ObjectCategory())->getTable();
         $categoryTable = (new Category())->getTable();
-        $typeCategoryCount = Category::query()
-            ->where('type_id', $typeId)
-            ->rightJoin($objectCategoryTable, "$objectCategoryTable.category_id", '=', "$categoryTable.id")
-            ->groupBy("$objectCategoryTable.category_id")
-            ->count();
-        return $typeCategoryCount;
-    }
 
+        return Category::query()
+            ->where('type_id', $typeId)
+            ->join($objectCategoryTable, "$objectCategoryTable.category_id", "=", "$categoryTable.id")
+            ->count();
+    }
 
     /**
      * @param array $pathParts
@@ -510,6 +504,27 @@ class CategoryRepository implements CategoryRepositoryContract
         })->toArray();
 
     }
-
+    public function getGalleryByObjectId(int $objectId): array
+    {
+        $firstFourGalleryItems = ObjectGallery::query()
+            ->where('object_id', $objectId)
+            ->take(4)
+            ->pluck('image_path')
+            ->toArray();
+//        dd($firstFourGalleryItems);
+        if (empty($firstFourGalleryItems)) {
+            return [
+                'images' => [], // Пустой массив без индекса
+                'count' => 0,
+            ];
+        }
+        return [
+            'images' => $firstFourGalleryItems,
+            "count" => ObjectGallery::query()
+            ->where('object_id', $objectId)
+            ->skip(4)
+            ->count(),
+        ];
+    }
 
 }
