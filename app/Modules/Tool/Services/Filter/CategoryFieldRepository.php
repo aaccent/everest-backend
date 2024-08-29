@@ -6,9 +6,11 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\CustomField\CustomFieldFiltersDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 
 class CategoryFieldRepository implements CategoryFieldRepositoryContact
 {
@@ -31,10 +33,35 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     id: $categoryField->id,
                     name: $categoryField->name,
                     filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) {
+
+                        $answers = $customFieldTypeObject->customField->value;
+                        $data = [];
+
+                        if ($customFieldTypeObject->customField->field_type == CustomFieldTypeEnum::MULTILIST || CustomFieldTypeEnum::INLINE_MULTILIST) {
+                            if (is_array($answers) && isset($answers['value']) && is_array($answers['value'])) {
+                                foreach ($answers['value'] as $answer) {
+
+                                    $encodedAnswer = json_encode(['value' => [$answer]], JSON_UNESCAPED_UNICODE);
+                                    $count = CustomFieldValue::query()
+                                        ->whereRaw('value::jsonb @> ?', [$encodedAnswer])
+                                        ->count();
+
+                                    $data[] = [
+                                        'value' => $answer,
+                                        'count' => $count
+                                    ];
+                                }
+                            }
+                        }
+
+                        if ($customFieldTypeObject->customField->field_type == CustomFieldTypeEnum::RANGE) {
+                            $data = $customFieldTypeObject->customField->value['value'];
+                        }
+
                         return new CustomFieldFiltersDto(
                             id: $customFieldTypeObject->customField->id,
                             name: $customFieldTypeObject->customField->name,
-                            value: $customFieldTypeObject->customField->value,
+                            value: $data,
                             fieldType: $customFieldTypeObject->customField->field_type,
                             prefix: $customFieldTypeObject->customField->prefix,
                         );
