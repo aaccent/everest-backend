@@ -42,21 +42,19 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                             ->where('seo_url', $categoryPath)->value('id');
 
 
-                        $value = CustomFieldValueTemp::query()
+                        $customFieldTemp = CustomFieldValueTemp::query()
                             ->where('object_type', $objectTypeEnum->value)
                             ->where('category_id', $categoryId)
                             ->where('custom_field_id', $customFieldTypeObject->customField->id)
                             ->first();
 
+                        $value = $customFieldTemp->value ?? null;
 
-                        $decodedValue = $value ? json_decode($value->value, true) : null;
-
-                        $valueValue = $decodedValue['value'][0] ?? null;
 
                         return new CustomFieldFiltersDto(
                             id: $customFieldTypeObject->customField->id,
                             name: $customFieldTypeObject->customField->name,
-                            value: $valueValue,
+                            value: $value['value'] ?? null,
                             fieldType: $customFieldTypeObject->customField->field_type,
                             prefix: $customFieldTypeObject->customField->prefix,
                         );
