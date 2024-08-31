@@ -4,6 +4,8 @@ namespace App\Modules\Tool\Services\Filter;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
@@ -17,7 +19,6 @@ class FilterService implements FilterServiceContract
     public function __construct(
         private CategoryFieldRepositoryContact $categoryFieldRepository,
         private FilterRepositoryContract       $filterRepository,
-        private CategoryRepositoryContract     $categoryRepository,
     )
     {
     }
@@ -26,18 +27,9 @@ class FilterService implements FilterServiceContract
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath): array
+    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath, bool $rent): array
     {
-        $ids = null;
-
-        if (!is_null($categoryPath)) {
-            $ids = $this->categoryRepository->getSecondaryHousingCatalog(
-                objectType: $objectTypeEnum,
-                pathParts: $categoryPath
-            );
-        }
-
-        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum, $categoryPath[0], $ids);
+        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum, $rent, $categoryPath[0]);
     }
 
     public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array
@@ -54,7 +46,8 @@ class FilterService implements FilterServiceContract
         ?array                  $filters,
         SortFilterEnum          $sortType,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
-    )
+        bool                    $rent = false,
+    ): ObjectModel|NewBuilding
     {
         return $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum);
     }

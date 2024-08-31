@@ -17,6 +17,7 @@ use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Kalnoy\Nestedset\Collection;
@@ -34,7 +35,7 @@ interface CatalogServiceContract
      * @param int $perPage
      * @return LengthAwarePaginator
      */
-    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, int $page, int $perPage): LengthAwarePaginator;
+    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, bool $rent, int $page, int $perPage): LengthAwarePaginator;
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto
@@ -42,13 +43,13 @@ interface CatalogServiceContract
      * @param int $perPage
      * @return LengthAwarePaginator
      */
-    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, int $page, int $perPage): LengthAwarePaginator;
+    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, bool $rent,int $page, int $perPage): LengthAwarePaginator;
 
     /**
      * @param array $pathParts
      * @return array
      */
-    public function getCategoriesByPathNewBuildings(array $pathParts): array;
+    public function getCategoriesByPathNewBuildings(array $pathParts, SortFilterEnum $sortType, ?array $filter): array;
 
     /**
      * @param array<string> $pathParts

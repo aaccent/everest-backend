@@ -75,7 +75,7 @@ class FilterController extends Controller
         ));
 
         $response = new FilterDto(
-            filters: $this->filterService->getFilters($type, $pathParts),
+            filters: $this->filterService->getFilters($type, $pathParts, $request->boolean('rent')),
             sorts: SortFilterEnum::cases(),
         );
 

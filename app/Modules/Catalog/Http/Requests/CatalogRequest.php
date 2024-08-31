@@ -21,6 +21,11 @@ class CatalogRequest extends FormRequest
                 type: 'string',
             ),
             new OA\Property(
+                property: 'rent',
+                description: 'аренда',
+                type: 'boolean',
+            ),
+            new OA\Property(
                 property: 'filter',
                 description: 'Фильтры',
                 type: 'array',
@@ -63,6 +68,8 @@ class CatalogRequest extends FormRequest
             'filter' => ['sometimes', 'string'],
 //            'filter.*.cf_id' => ['required'],
 //            'filter.*.value' => ['required'],
+
+            'rent' => ['sometimes', 'bool'],
 
             'sort' => ['sometimes', 'string'],
             'perPage' => ['sometimes', 'integer'],
