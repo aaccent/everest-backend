@@ -3,6 +3,7 @@
 namespace App\Modules\Tool;
 
 use App\Helpers\FileHelper;
+use App\Modules\Tool\Commands\UpdateCustomFieldAnswersCommand;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
 use App\Modules\Tool\Contracts\Feedback\FeedbackRepositoryContract;
@@ -37,5 +38,9 @@ class ToolServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(path:__DIR__. '/routes.php');
         $this->loadMigrationsFrom(FileHelper::getMigrationPaths(dir: __DIR__ . '/database/migrations'));
+
+        $this->commands([
+            UpdateCustomFieldAnswersCommand::class
+        ]);
     }
 }

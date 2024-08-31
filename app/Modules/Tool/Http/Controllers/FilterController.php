@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use App\Modules\Tool\Http\Requests\FilterRequest;
 use App\Modules\Tool\Http\Resources\CustomFieldResource;
 use App\Modules\Tool\Http\Resources\FilterResource;
 use App\Modules\Tool\Http\Resources\SortResource;
@@ -62,12 +63,19 @@ class FilterController extends Controller
             ),
         ]
     )]
-    public function getFilters(string $objectTypeEnum): JsonResponse
+    public function getFilters(string $objectTypeEnum, FilterRequest $request): JsonResponse
     {
         $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
 
+        $path = $request->get('chainUrl');
+
+        $pathParts = explode('/', ltrim(
+            string: $path,
+            characters: '/'
+        ));
+
         $response = new FilterDto(
-            filters: $this->filterService->getFilters($type),
+            filters: $this->filterService->getFilters($type, $pathParts),
             sorts: SortFilterEnum::cases(),
         );
 
