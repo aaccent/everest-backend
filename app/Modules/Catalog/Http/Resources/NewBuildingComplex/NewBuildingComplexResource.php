@@ -33,6 +33,11 @@ class NewBuildingComplexResource extends JsonResource
         /** @var CatalogComplexesDto $this */
 
         return [
+            'id' => $this->type->id,
+            'name' => $this->type->name,
+            'seoUrl' => $this->type->seoUrl,
+            'count' => count($this->categories),
+            'description' => $this->type->description,
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => NewBuildingResource::collection($this->categories),
             'objects' => []

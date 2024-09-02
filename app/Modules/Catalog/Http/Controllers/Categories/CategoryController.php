@@ -211,6 +211,7 @@ class CategoryController extends Controller
 
         if ($isComplexes) {
             $dataComplexes = new CatalogComplexesDto(
+                type: $typeDto,
                 breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
                 categories: $categories,
                 objects: []
