@@ -38,6 +38,12 @@ class FilterService implements FilterServiceContract
     }
 
 
+    public function getComplexFilters(): array
+    {
+        return $this->categoryFieldRepository->getComplexFilters();
+    }
+
+
     /**
      * @param FilterCustomFieldDto[] $filters
      * @return void
@@ -65,4 +71,5 @@ class FilterService implements FilterServiceContract
 
         throw new \Exception('Объекты не найдены с использованием предоставленного фильтра.');
     }
+
 }

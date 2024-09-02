@@ -44,5 +44,12 @@ class TypeSeeder extends Seeder
             'seo_title' => 'Коммерция',
             'seo_url' => ObjectTypeEnum::COMMERCIAL->getStringValue(),
         ]);
+
+        Type::create([
+            'id' => ObjectTypeEnum::RENT->value,
+            'name' => 'Аренда',
+            'seo_title' => 'Аренда',
+            'seo_url' => ObjectTypeEnum::RENT->getStringValue(),
+        ]);
     }
 }

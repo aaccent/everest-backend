@@ -3,6 +3,7 @@
 namespace App\Modules\Tool\database\seeders;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
@@ -51,31 +52,54 @@ class FilterSeeder extends Seeder
                 CustomFieldTypeObject::query()
                     ->create([
                         'custom_field_id' => $customField->id,
-                        'type_id' => $objectType
+                        'type_id' => $objectType->value
                     ]);
             }
         }
 
         foreach (ObjectTypeEnum::cases() as $objectType) {
-            $name = $this->getFieldsToRemoveByType($objectType->value);
+            $items = $this->getFieldsToRemoveByType($objectType);
 
-            $customFields = CustomField::query()
-                ->where('name', $name)
-                ->first();
 
-            if (is_null($customFields)) {
-                continue;
+            foreach ($items as $key => $item) {
+                foreach ($item as $name){
+                    $customFields = CustomField::query()
+                        ->where('name', $name)
+                        ->first();
+
+                    if (!is_null($customFields)) {
+                        CustomFieldTypeObject::query()
+                            ->where('id', $customFields->id)
+                            ->where('type_id', $objectType)
+                            ->delete();
+                    }
+
+                    if ($name == 'all') {
+                        $categories = CategoryField::query()->where('id', $key);
+
+                        foreach ($categories as $category) {
+                            $customFields = CustomField::query()
+                                ->where('category_field_id', $category->id)
+                                ->first();
+
+                            if (!is_null($customFields)) {
+                                CustomFieldTypeObject::query()
+                                    ->where('id', $customFields->id)
+                                    ->where('type_id', $objectType)
+                                    ->delete();
+                            }
+                        }
+                    }
+
+                }
             }
 
-            CustomFieldTypeObject::query()
-                ->where('id', $customFields->id)
-                ->where('type_id', $objectType)
-                ->delete();
+
         }
 
     }
 
-    private function getFieldsToRemoveByType(int $type): array
+    private function getFieldsToRemoveByType(ObjectTypeEnum $type): array
     {
         return match ($type) {
             ObjectTypeEnum::NEW_BUILDING => [
@@ -106,6 +130,10 @@ class FilterSeeder extends Seeder
             ObjectTypeEnum::COMMERCIAL => [
                 CategoryFieldTypeEnum::MAIN->value => ['Trade-In', 'До города', 'Площадь участка']
             ],
+
+            ObjectTypeEnum::RENT => [
+                CategoryFieldTypeEnum::MAIN->value => ['Trade-In'],
+            ],
             default => [],
         };
     }
@@ -114,7 +142,7 @@ class FilterSeeder extends Seeder
     {
         $objects = ObjectModel::query()->get();
 
-        $customFields = CustomField::query()->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
+        $customFields = CustomField::query()->where('instance_type', CustomFieldInstanceEnum::OBJECT)->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
 
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
@@ -153,6 +181,33 @@ class FilterSeeder extends Seeder
                     ]);
             }
         }
+
+        $complexs = NewBuilding::query()->get();
+
+        $customFields = CustomField::query()->where('instance_type', CustomFieldInstanceEnum::COMPLEX)->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
+
+
+        foreach ($customFields as $customField) {
+            foreach ($complexs as $complex) {
+                $values = $customField->value;
+
+                $value = $values['value'];
+
+                $count = count($value);
+
+                $rand = rand(0, $count);
+
+                $number = $rand == 0 ? 0 : $rand - 1;
+
+                CustomFieldValue::query()
+                    ->create([
+                        'custom_field_id' => $customField->id,
+                        'value' => ['value' => [$value[$number]]],
+                        'instance_id' => $complex->id,
+                        'instance_type' => CustomFieldInstanceEnum::COMPLEX
+                    ]);
+            }
+        }
     }
 
     public function setUp()
@@ -171,6 +226,16 @@ class FilterSeeder extends Seeder
             'value' => ['value' => ['min' => 0, 'max' => 17400000]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true,
+            'prefix' => '₽'
+        ]);
+
+        CustomField::create([
+            'name' => 'Стоимость',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'value' => ['value' => ['min' => 0, 'max' => 17400000]],
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::COMPLEX,
             'is_main' => true,
             'prefix' => '₽'
         ]);
@@ -204,6 +269,15 @@ class FilterSeeder extends Seeder
         ]);
 
         CustomField::create([
+            'name' => 'Этаж',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'value' => ['value' => ['min' => 6, 'max' => 24]],
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::COMPLEX,
+            'is_main' => true
+        ]);
+
+        CustomField::create([
             'name' => 'Срок сдачи',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ["ЖК сдан", "1 кв 2024 г", "2 кв 2024 г", "3 кв 2024 г", "4 кв 2024 г"]],
@@ -212,11 +286,28 @@ class FilterSeeder extends Seeder
         ]);
 
         CustomField::create([
+            'name' => 'Дата сдачи',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'value' => ['value' => ["ЖК сдан", "1 кв 2024 г", "2 кв 2024 г", "3 кв 2024 г", "4 кв 2024 г"]],
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::COMPLEX
+        ]);
+
+        CustomField::create([
             'name' => 'Класс объекта',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'value' => ['value' => ["Экономкласс", "Комфорткласс", "Комфорт-плюс", "Бизнес-класс", "Премиум-класс"]],
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT
+        ]);
+
+
+        CustomField::create([
+            'name' => 'Класс объекта',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'value' => ['value' => ["Экономкласс", "Комфорткласс", "Комфорт-плюс", "Бизнес-класс", "Премиум-класс"]],
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::COMPLEX
         ]);
 
         CustomField::create([

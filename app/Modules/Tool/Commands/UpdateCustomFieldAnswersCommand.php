@@ -5,6 +5,7 @@ namespace App\Modules\Tool\Commands;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
@@ -20,8 +21,14 @@ class UpdateCustomFieldAnswersCommand extends Command
 
     public function handle(): void
     {
+        $this->generateForObject();
+        $this->generateForComplex();
 
-        $customFields = CustomField::query()->cursor()->all();
+    }
+
+    private function generateForObject()
+    {
+        $customFields = CustomField::query()->where('instance_type', CustomFieldInstanceEnum::OBJECT)->cursor()->all();
 
         foreach ($customFields as $customField) {
 
@@ -30,23 +37,44 @@ class UpdateCustomFieldAnswersCommand extends Command
                     continue;
                 }
 
-
                 if ($customField->field_type == CustomFieldTypeEnum::MULTILIST || $customField->field_type == CustomFieldTypeEnum::INLINE_MULTILIST) {
-                    $this->generateForMultilist($customField, $customFieldsTypeObject);
+                    $this->generateForMultilist($customField, $customFieldsTypeObject, CustomFieldInstanceEnum::OBJECT);
                 }
 
                 if ($customField->field_type == CustomFieldTypeEnum::RANGE) {
-                    $this->generateRange($customField, $customFieldsTypeObject);
+                    $this->generateRange($customField, $customFieldsTypeObject, CustomFieldInstanceEnum::OBJECT);
                 }
 
 
             }
         }
-
-
     }
 
-    private function generateForMultilist($customField, $customFieldsTypeObject)
+    private function generateForComplex()
+    {
+        $customFields = CustomField::query()->where('instance_type', CustomFieldInstanceEnum::COMPLEX)->cursor()->all();
+
+        foreach ($customFields as $customField) {
+
+            foreach ($customField->customFieldsTypeObjects as $customFieldsTypeObject) {
+                if (is_null($customField->value)) {
+                    continue;
+                }
+
+                if ($customField->field_type == CustomFieldTypeEnum::MULTILIST || $customField->field_type == CustomFieldTypeEnum::INLINE_MULTILIST) {
+                    $this->generateForMultilist($customField, $customFieldsTypeObject, CustomFieldInstanceEnum::COMPLEX);
+                }
+
+                if ($customField->field_type == CustomFieldTypeEnum::RANGE) {
+                    $this->generateRange($customField, $customFieldsTypeObject, CustomFieldInstanceEnum::COMPLEX);
+                }
+
+
+            }
+        }
+    }
+
+    private function generateForMultilist($customField, $customFieldsTypeObject, CustomFieldInstanceEnum $instanceEnum)
     {
         $main = [];
 
@@ -115,6 +143,7 @@ class UpdateCustomFieldAnswersCommand extends Command
                             'custom_field_id' => $customField->id,
                             'object_type' => $customFieldsTypeObject->type_id,
                             'category_id' => $category->id,
+                            'instance_type' => $instanceEnum
                         ],
                         [
                             'value' => ['value' => array_unique($answers)],
@@ -123,7 +152,7 @@ class UpdateCustomFieldAnswersCommand extends Command
         }
     }
 
-    private function generateRange($customField, $customFieldsTypeObject)
+    private function generateRange($customField, $customFieldsTypeObject, CustomFieldInstanceEnum $instanceEnum)
     {
 
         $min = CustomFieldValue::query()
@@ -145,6 +174,7 @@ class UpdateCustomFieldAnswersCommand extends Command
                     'custom_field_id' => $customField->id,
                     'object_type' => $customFieldsTypeObject->type_id,
                     'category_id' => null,
+                    'instance_type' => $instanceEnum
                 ],
                 [
                     'value' => ['value' => $data],
@@ -180,6 +210,7 @@ class UpdateCustomFieldAnswersCommand extends Command
                         'custom_field_id' => $customField->id,
                         'object_type' => $customFieldsTypeObject->type_id,
                         'category_id' => $category->id,
+                        'instance_type' => $instanceEnum
                     ],
                     [
                         'value' => ['value' => $answers],

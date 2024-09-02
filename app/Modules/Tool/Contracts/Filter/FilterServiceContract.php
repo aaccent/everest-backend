@@ -32,4 +32,6 @@ interface FilterServiceContract
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
         bool                    $rent = false,
     );
+
+    public function getComplexFilters(): array;
 }

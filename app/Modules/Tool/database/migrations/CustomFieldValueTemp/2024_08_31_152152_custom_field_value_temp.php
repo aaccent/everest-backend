@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -20,6 +21,8 @@ return new class extends Migration {
             $table->integer('category_id')->nullable();
 
             $table->jsonb('value')->nullable();
+
+            $table->string('instance_type')->default(CustomFieldInstanceEnum::OBJECT);
 
             $table->unique(['custom_field_id','object_type', 'category_id']);
 

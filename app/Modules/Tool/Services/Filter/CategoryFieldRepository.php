@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\CustomField\CustomFieldFiltersDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Helpers\FilterHelper;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
@@ -102,6 +103,30 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 );
             })
             ->toArray();
+    }
+
+    public function getComplexFilters(): array
+    {
+        return CustomField::query()
+            ->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
+            ->get()
+            ->map(function (CustomField $customField) {
+                $customFieldTemp = CustomFieldValueTemp::query()
+                    ->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
+                    ->where('custom_field_id', $customField->id)
+                    ->first();
+
+                $value = $customFieldTemp->value ?? null;
+
+                return new CustomFieldFiltersDto(
+                    id: $customField->id,
+                    name: $customField->name,
+                    value: $value['value'] ?? null,
+                    fieldType: $customField->field_type,
+                    prefix: $customField->prefix,
+                );
+            })->toArray();
+
     }
 
 }

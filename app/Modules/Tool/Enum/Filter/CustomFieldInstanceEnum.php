@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Builder;
 enum CustomFieldInstanceEnum: string
 {
     case OBJECT = 'object';
-    case NEW_BUILDING = 'newBuilding';
+    case COMPLEX = 'complex';
 
     public function getLabel(): string
     {
         return match ($this) {
           self::OBJECT => 'Объекты',
-          self::NEW_BUILDING => 'Новостройки',
+          self::COMPLEX => 'Новостройки',
         };
     }
 
@@ -23,7 +23,7 @@ enum CustomFieldInstanceEnum: string
     {
         return match ($this) {
             self::OBJECT => ObjectModel::query(),
-            self::NEW_BUILDING => NewBuilding::query(),
+            self::COMPLEX => NewBuilding::query(),
         };
     }
 }

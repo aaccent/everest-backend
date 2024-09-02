@@ -39,6 +39,10 @@ Route::group([
 ], function () {
     Route::get('/', [CategoryController::class, 'getSimilar'])
         ->name('get-object');
+
+    Route::get('/complex', [FilterController::class, 'getComplexFilters'])
+        ->name('get-complex-filters');
+
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])
         ->name('get');
 

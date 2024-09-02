@@ -137,4 +137,17 @@ class FilterController extends Controller
             'sorts' => SortResource::collection($response->sorts),
         ]);
     }
+
+    public function getComplexFilters()
+    {
+        $response = new FilterDto(
+            filters: $this->filterService->getComplexFilters(),
+            sorts: SortFilterEnum::cases(),
+        );
+
+        return $this->successResponse([
+            'filters' => CustomFieldResource::collection($response->filters),
+            'sorts' => SortResource::collection($response->sorts),
+        ]);
+    }
 }

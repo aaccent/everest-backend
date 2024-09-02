@@ -196,7 +196,7 @@ class CategoryRepository implements CategoryRepositoryContract
             $ids = $this->filterRepository->getObjectsByFilter(
                 data: $filter,
                 sortType: $sortType,
-                customFieldInstanceEnum: CustomFieldInstanceEnum::NEW_BUILDING
+                customFieldInstanceEnum: CustomFieldInstanceEnum::COMPLEX
             )->pluck('id')
             ->toArray();
         }
