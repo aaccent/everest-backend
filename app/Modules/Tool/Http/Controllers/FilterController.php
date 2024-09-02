@@ -138,6 +138,30 @@ class FilterController extends Controller
         ]);
     }
 
+    #[OA\Get(
+        path: '/api/v1/filter/complex',
+        description: 'Получение фильтров ЖК',
+        tags: ['Filter'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/FilterResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function getComplexFilters()
     {
         $response = new FilterDto(
