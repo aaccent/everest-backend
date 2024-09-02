@@ -65,7 +65,7 @@ class CategoryWithSubCategoriesResource extends JsonResource
             'seoUrl' => $this->seoUrl,
             'type' => $this->type->getStringValue(),
             'imageUrl' => !is_null($this->imagePath) ? Storage::disk('s3')->url($this->imagePath): null,
-            'count' => CatalogHelper::getCountCategories($this->id),
+            'count' => CatalogHelper::getObjectCountByType($this->id),
             'subCategories' => CategoryResource::collection($this->subCategories),
         ];
     }

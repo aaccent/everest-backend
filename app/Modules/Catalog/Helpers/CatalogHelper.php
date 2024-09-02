@@ -4,6 +4,9 @@ namespace App\Modules\Catalog\Helpers;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
+use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Object\ObjectCategory;
 
 class CatalogHelper
 {
@@ -19,7 +22,18 @@ class CatalogHelper
         $categoryRepository = app(CategoryRepositoryContract::class);
         return $categoryRepository->getObjectCountByType($typeId);
     }
+    public static function getCountObjectByCategory(int $categoryId): int
+    {
+        $category = Category::query()->find($categoryId);
 
+        if ($category->seo_url === 'complexes') {
+            return NewBuilding::query()->where('category_id', $categoryId)->count();
+        }
+
+        return ObjectCategory::query()
+            ->where('category_id', $categoryId)
+            ->count();
+    }
     public static function getGalleryByObjectId(int $objectId): array
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
