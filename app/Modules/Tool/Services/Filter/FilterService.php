@@ -48,7 +48,7 @@ class FilterService implements FilterServiceContract
         SortFilterEnum          $sortType,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
         bool                    $rent = false,
-    ): ObjectModel|NewBuilding
+    )
     {
         $objects = $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum, $rent);
 
