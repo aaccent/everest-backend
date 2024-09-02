@@ -31,5 +31,5 @@ interface FilterServiceContract
         SortFilterEnum          $sortType,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
         bool                    $rent = false,
-    ): ObjectModel|NewBuilding;
+    );
 }
