@@ -55,7 +55,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string',
                     default: null,
-                    example: 'sale'
+                    enum: ['sale', 'rent', 'rent_one_day']
                 )
 
             ),
