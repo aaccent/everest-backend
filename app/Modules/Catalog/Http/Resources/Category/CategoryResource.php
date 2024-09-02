@@ -29,7 +29,7 @@ class CategoryResource extends JsonResource
             'imageUrl' => !is_null($this->iconPath) ? Storage::disk('s3')->url($this->iconPath): null,
             'name' => $this->name,
             'seoUrl' => $this->code,
-            'count' => CatalogHelper::getCountCategories($this->id)
+            'count' => CatalogHelper::getCountObjectByCategory($this->id)
         ];
     }
 }
