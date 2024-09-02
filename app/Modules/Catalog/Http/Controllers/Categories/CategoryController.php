@@ -9,14 +9,12 @@ use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
-use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
-use App\Modules\Catalog\Http\Requests\GetObjectRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
@@ -25,16 +23,9 @@ use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
-use App\Modules\Catalog\Models\Object\ObjectModel;
-use App\Modules\Catalog\Repositories\ObjectRepository;
-use App\Modules\Catalog\Services\CatalogService;
-use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryController extends Controller
 {
@@ -202,17 +193,19 @@ class CategoryController extends Controller
         ));
 
         $isComplexes = in_array('complexes', $pathParts);
+        $sort = $request->enum('sort', SortFilterEnum::class);
 
         $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
             pathParts: $pathParts,
-            sortType: $request->enum('sort', SortFilterEnum::class),
+            sortType: $sort,
             filters: $request->toFilterDto(),
         ),
+            rent: $request->boolean('rent'),
             page: $request->integer('page', 1),
             perPage: $request->integer('perPage', 32)
         );
 
-        $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts);
+        $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts, $sort, $request->toFilterDto());
 
         $typeDto = $this->typeService->getTypeByEnum(ObjectTypeEnum::NEW_BUILDING);
 
@@ -304,6 +297,7 @@ class CategoryController extends Controller
                 filters: $request->toFilterDto(),
                 sortType: $request->enum('sort', SortFilterEnum::class)
             ),
+            rent: $request->boolean('rent'),
             page: $request->integer('page', 1),
             perPage: $request->integer('perPage', 32));
 

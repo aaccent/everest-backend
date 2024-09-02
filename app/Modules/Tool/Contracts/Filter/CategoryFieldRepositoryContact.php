@@ -11,7 +11,7 @@ interface CategoryFieldRepositoryContact
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array;
+    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, bool $rent = false, ?string $categoryPath = null): array;
 
     public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array;
 }

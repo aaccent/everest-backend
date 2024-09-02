@@ -2,7 +2,10 @@
 
 namespace App\Modules\Tool\Services\Filter;
 
+use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
@@ -15,7 +18,7 @@ class FilterService implements FilterServiceContract
 {
     public function __construct(
         private CategoryFieldRepositoryContact $categoryFieldRepository,
-        private FilterRepositoryContract       $filterRepositoryContract,
+        private FilterRepositoryContract       $filterRepository,
     )
     {
     }
@@ -24,9 +27,9 @@ class FilterService implements FilterServiceContract
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getFilters(ObjectTypeEnum $objectTypeEnum): array
+    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath, bool $rent): array
     {
-        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum);
+        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum, $rent, $categoryPath[0]);
     }
 
     public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array
@@ -40,11 +43,12 @@ class FilterService implements FilterServiceContract
      * @return void
      */
     public function getObjectWithFilter(
-        ?array $filters,
-        SortFilterEnum  $sortType,
+        ?array                  $filters,
+        SortFilterEnum          $sortType,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
-    )
+        bool                    $rent = false,
+    ): ObjectModel|NewBuilding
     {
-        return $this->filterRepositoryContract->getObjectsByFilter($filters,$sortType, $customFieldInstanceEnum);
+        return $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum);
     }
 }

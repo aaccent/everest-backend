@@ -21,12 +21,23 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CategoryRepository implements CategoryRepositoryContract
 {
+    public function __construct(
+//        Костыль(нельзя вызыввать в репозитории другие репозитории)
+        private FilterRepositoryContract $filterRepository
+    )
+    {
+    }
+
     /**
      * @return array
      */
@@ -120,10 +131,10 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesNewBuildings(array $pathParts): array
+    public function getCategoriesNewBuildings(array $pathParts, SortFilterEnum $sortType, ?array $filter): array
     {
         if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
-            return $this->getComplexes();
+            return $this->getComplexes($sortType,$filter);
         }
 
         return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts);
@@ -168,7 +179,7 @@ class CategoryRepository implements CategoryRepositoryContract
     /**
      * @return array
      */
-    private function getComplexes(): array
+    private function getComplexes(SortFilterEnum $sortType, ?array $filter): array
     {
         $category = Category::query()
             ->where('seo_url', 'complexes')
@@ -179,7 +190,21 @@ class CategoryRepository implements CategoryRepositoryContract
             return [];
         }
 
+
+        //Костыль
+        if (!is_null($filter)) {
+            $ids = $this->filterRepository->getObjectsByFilter(
+                data: $filter,
+                sortType: $sortType,
+                customFieldInstanceEnum: CustomFieldInstanceEnum::NEW_BUILDING
+            )->pluck('id')
+            ->toArray();
+        }
+
         $newBuildings = NewBuilding::query()
+            ->when($ids, function (Builder $query) use ($ids){
+                $query->whereIn('id', $ids);
+            })
             /** @phpstan-ignore-next-line */
             ->where('category_id', $category->id)
             ->with(['objects'])

@@ -25,6 +25,7 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -55,7 +56,7 @@ class CatalogService implements CatalogServiceContract
      * @param int $perPage
      * @return LengthAwarePaginator
      */
-    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, int $page, int $perPage): LengthAwarePaginator
+    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, bool $rent, int $page, int $perPage): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getSecondaryHousingCatalog(
             objectType: $getSecondaryHousingDto->objectType,
@@ -69,6 +70,7 @@ class CatalogService implements CatalogServiceContract
         $objectIds = $this->filterService->getObjectWithFilter(
             filters: $getSecondaryHousingDto->filters,
             sortType: $getSecondaryHousingDto->sortType,
+            rent: $rent
         )
             ->pluck('id')
             ->toArray();
@@ -83,7 +85,7 @@ class CatalogService implements CatalogServiceContract
      * @param GetNewBuildingsDto $getSubCategoriesDto
      * @return array
      */
-    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, int $page, int $perPage): LengthAwarePaginator
+    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, bool $rent, int $page, int $perPage): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getNewBuildingCatalog(
             pathParts: $getSubCategoriesDto->pathParts
@@ -94,6 +96,7 @@ class CatalogService implements CatalogServiceContract
         $newBuildings = $this->filterService->getObjectWithFilter(
             filters: $getSubCategoriesDto->filters,
             sortType: $getSubCategoriesDto->sortType,
+            rent: $rent
         )
             ->pluck('id')
             ->toArray();
@@ -119,9 +122,9 @@ class CatalogService implements CatalogServiceContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesByPathNewBuildings(array $pathParts): array
+    public function getCategoriesByPathNewBuildings(array $pathParts, SortFilterEnum $sortType, ?array $filter): array
     {
-        return $this->catalogRepository->getCategoriesNewBuildings($pathParts);
+        return $this->catalogRepository->getCategoriesNewBuildings($pathParts, $sortType, $filter);
     }
 
     /**

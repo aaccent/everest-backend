@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Modules\Tool\Commands;
+
+use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
+use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\CustomFieldValueTemp;
+use Exception;
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+
+class UpdateCustomFieldAnswersCommand extends Command
+{
+    protected $signature = 'update:custom-field-answers';
+    protected $description = 'Command description';
+
+    public function handle(): void
+    {
+
+        $customFields = CustomField::query()->cursor()->all();
+
+        foreach ($customFields as $customField) {
+
+            foreach ($customField->customFieldsTypeObjects as $customFieldsTypeObject) {
+                if (is_null($customField->value)) {
+                    continue;
+                }
+
+
+                if ($customField->field_type == CustomFieldTypeEnum::MULTILIST || $customField->field_type == CustomFieldTypeEnum::INLINE_MULTILIST) {
+                    $this->generateForMultilist($customField, $customFieldsTypeObject);
+                }
+
+                if ($customField->field_type == CustomFieldTypeEnum::RANGE) {
+                    $this->generateRange($customField, $customFieldsTypeObject);
+                }
+
+
+            }
+        }
+
+
+    }
+
+    private function generateForMultilist($customField, $customFieldsTypeObject)
+    {
+        $main = [];
+
+        foreach ($customField->value['value'] as $value) {
+
+            $encodedAnswer = json_encode(['value' => [$value]], JSON_UNESCAPED_UNICODE);
+
+            $count = CustomFieldValue::query()
+                ->where('custom_field_id', $customField->id)
+                ->whereRaw('value::jsonb @> ?', [$encodedAnswer])
+                ->count();
+
+
+            if ($count > 0) {
+                $main[] = $value;
+            }
+
+        }
+
+        if ($main) {
+            $encodedAnswer = json_encode(['value' => [array_unique($main)]], JSON_UNESCAPED_UNICODE);
+
+            CustomFieldValueTemp::query()
+                ->updateOrCreate(
+                    [
+                        'custom_field_id' => $customField->id,
+                        'object_type' => $customFieldsTypeObject->type_id,
+                        'category_id' => null,
+                    ],
+                    [
+                        'value' => ['value' => array_unique($main)]
+                    ]);
+        }
+
+        foreach ($customField->value['value'] as $value) {
+            $answers = [];
+            foreach (Category::query()->where('type_id', $customFieldsTypeObject->type_id)->get() as $category) {
+
+                if (is_null($value)) {
+                    continue;
+                }
+
+                $ids = ObjectCategory::query()
+                    ->where('category_id', $category->id)
+                    ->get()
+                    ->pluck('id')
+                    ->toArray();
+
+                $encodedAnswer = json_encode(['value' => [$value]], JSON_UNESCAPED_UNICODE);
+
+                $count = CustomFieldValue::query()
+                    ->whereIn('instance_id', $ids)
+                    ->whereRaw('value::jsonb @> ?', [$encodedAnswer])
+                    ->count();
+
+                if ($count > 0) {
+                    $answers[] = $value;
+                }
+
+            }
+            if ($answers) {
+
+                CustomFieldValueTemp::query()
+                    ->updateOrCreate(
+                        [
+                            'custom_field_id' => $customField->id,
+                            'object_type' => $customFieldsTypeObject->type_id,
+                            'category_id' => $category->id,
+                        ],
+                        [
+                            'value' => ['value' => array_unique($answers)],
+                        ]);
+            }
+        }
+    }
+
+    private function generateRange($customField, $customFieldsTypeObject)
+    {
+
+        $min = CustomFieldValue::query()
+            ->where('custom_field_id', $customField->id)
+            ->min('value->value');
+
+        $max = CustomFieldValue::query()
+            ->where('custom_field_id', $customField->id)
+            ->max('value->value');
+
+        $data = [
+            'max' => floatval($min),
+            'min' => floatval($max),
+        ];
+
+        CustomFieldValueTemp::query()
+            ->updateOrCreate(
+                [
+                    'custom_field_id' => $customField->id,
+                    'object_type' => $customFieldsTypeObject->type_id,
+                    'category_id' => null,
+                ],
+                [
+                    'value' => ['value' => $data],
+                ]);
+
+        $answers = [];
+
+        foreach (Category::query()->where('type_id', $customFieldsTypeObject->type_id)->get() as $category) {
+
+            $ids = ObjectCategory::query()
+                ->where('category_id', $category->id)
+                ->get()
+                ->pluck('id')
+                ->toArray();
+
+            $min = CustomFieldValue::query()
+                ->whereIn('instance_id', $ids)
+                ->where('custom_field_id', $customField->id)
+                ->min('value->value');
+
+            $max = CustomFieldValue::query()
+                ->whereIn('instance_id', $ids)
+                ->where('custom_field_id', $customField->id)
+                ->max('value->value');
+
+            $answers = [
+                'max' => floatval($min),
+                'min' => floatval($max),
+            ];
+            CustomFieldValueTemp::query()
+                ->updateOrCreate(
+                    [
+                        'custom_field_id' => $customField->id,
+                        'object_type' => $customFieldsTypeObject->type_id,
+                        'category_id' => $category->id,
+                    ],
+                    [
+                        'value' => ['value' => $answers],
+                    ]);
+
+        }
+
+
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Repositories;
 
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
@@ -21,9 +22,9 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getObjectsByFilter(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum)
+    public function getObjectsByFilter(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, bool $rent = false)
     {
-        $compileQuery = $this->compileQuery($data, $sortType, $customFieldInstanceEnum);
+        $compileQuery = $this->compileQuery($data, $sortType, $customFieldInstanceEnum, $rent);
 
         return $compileQuery->get();
     }
@@ -32,9 +33,9 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return Builder
      */
-    private function compileQuery(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum): Builder
+    private function compileQuery(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, $rent): Builder
     {
-        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType);
+        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType,$rent);
 
         if (!is_null($data)) {
             foreach ($data as $customField) {
@@ -51,9 +52,13 @@ class FilterRepository implements FilterRepositoryContract
         return $baseQuery;
     }
 
-    private function getBaseQuery(CustomFieldInstanceEnum $customFieldInstanceEnum, SortFilterEnum $sortType): Builder
+    private function getBaseQuery(CustomFieldInstanceEnum $customFieldInstanceEnum, SortFilterEnum $sortType, bool $rent): Builder
     {
-        $baseQuery = $customFieldInstanceEnum->getModel()->with(['customFieldsValues']);
+        $baseQuery = $customFieldInstanceEnum->getModel()
+            ->when($customFieldInstanceEnum === CustomFieldInstanceEnum::OBJECT && $rent, function (Builder $subQuery) use ($customFieldInstanceEnum) {
+                $subQuery->where('rent', ObjectDealTypeEnum::RENT);
+            })
+            ->with(['customFieldsValues']);
 
         return $this->applySort($baseQuery, $sortType);
     }
