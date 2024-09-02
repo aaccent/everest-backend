@@ -74,10 +74,12 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
             }])
             ->get()
             ->map(function (CustomField $customField) {
+                $value = $customFieldTemp->value ?? null;
+
                 return new CustomFieldFiltersDto(
                     id: $customField->id,
                     name: $customField->name,
-                    value: $customField->value,
+                    value: $value['value'] ?? null,
                     fieldType: $customField->field_type,
                     prefix: $customField->prefix,
                 );
