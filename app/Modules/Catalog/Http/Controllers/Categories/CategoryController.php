@@ -55,7 +55,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string',
                     default: null,
-                    example: 'sale'
+                    enum: ['sale', 'rent', 'rent_one_day']
                 )
 
             ),
@@ -400,9 +400,7 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string'
                 ),
-                example: [
-                    "secondary-housing",
-                ],
+                example: 'new-building',
             ),
             new OA\Parameter(
                 name: 'object',
@@ -412,16 +410,18 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string'
                 ),
+                example: 'kvartira-1-odnokomnatnaia-v-zk-testovyi-odin',
             ),
             new OA\Parameter(
                 name: 'chainUrl',
-                description: 'ссылка',
+                description: 'только для объекта ЖК',
                 in: 'query',
                 required: false,
                 schema: new OA\Schema(
                     type: 'string',
                     default: null
                 ),
+                example: 'complexes',
             ),
         ],
         responses: [
