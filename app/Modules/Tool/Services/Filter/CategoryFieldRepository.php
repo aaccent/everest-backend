@@ -40,13 +40,18 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     id: $categoryField->id,
                     name: $categoryField->name,
                     filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) use ($categoryPath, $objectTypeEnum) {
-                        $categoryId = Category::query()
-                            ->where('type_id', $objectTypeEnum->value)
-                            ->where('seo_url', $categoryPath)->value('id');
+
+                        if (!is_null($categoryPath)) {
+                            $categoryId = Category::query()
+                                ->where('type_id', $objectTypeEnum->value)
+                                ->where('seo_url', $categoryPath)->value('id');
+                        }
 
                         $customFieldTemp = CustomFieldValueTemp::query()
                             ->where('object_type', $objectTypeEnum->value)
-                            ->where('category_id', $categoryId)
+                            ->when($categoryPath, function (Builder $query) use ($categoryId, $objectTypeEnum) {
+                                $query->where('category_id', $categoryId);
+                            })
                             ->where('custom_field_id', $customFieldTypeObject->customField->id)
                             ->first();
 
@@ -65,7 +70,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
             })->toArray();
     }
 
-    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array
+    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
     {
         return CustomField::query()
             ->where('is_main', true)
@@ -73,7 +78,19 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 $query->where('type_id', $objectTypeEnum->value);
             }])
             ->get()
-            ->map(function (CustomField $customField) {
+            ->map(function (CustomField $customField) use ($objectTypeEnum, $categoryPath) {
+                $value = $customFieldTemp->value ?? null;
+
+                $categoryId = Category::query()
+                    ->where('type_id', $objectTypeEnum->value)
+                    ->where('seo_url', $categoryPath)->value('id');
+
+                $customFieldTemp = CustomFieldValueTemp::query()
+                    ->where('object_type', $objectTypeEnum->value)
+                    ->where('category_id', $categoryId)
+                    ->where('custom_field_id', $customField->id)
+                    ->first();
+
                 $value = $customFieldTemp->value ?? null;
 
                 return new CustomFieldFiltersDto(
