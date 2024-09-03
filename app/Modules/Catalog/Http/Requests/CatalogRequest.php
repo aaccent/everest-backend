@@ -30,7 +30,7 @@ class CatalogRequest extends FormRequest
                 description: 'Фильтры в формате base64',
                 type: 'string',
                 example: [
-                    'filters' => new OA\Examples(
+                    'filter' => new OA\Examples(
                         summary: "Пример запроса в base64| id - кастомного поля | value - значения",
                         value: [
                             'filters' => [
