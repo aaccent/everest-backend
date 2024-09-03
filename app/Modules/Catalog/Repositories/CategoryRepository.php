@@ -529,29 +529,21 @@ class CategoryRepository implements CategoryRepositoryContract
         })->toArray();
 
     }
-    public function getGalleryByObjectId(int $objectId): array
+    public function getGalleryByObjectId(int $objectId, int $count): array
     {
-        $firstFourGalleryItems = ObjectGallery::query()
+        return ObjectGallery::query()
             ->where('object_id', $objectId)
-            ->take(4)
+            ->take($count)
             ->pluck('image_path')
             ->toArray();
 
-        if (empty($firstFourGalleryItems)) {
-            return [
-                'images' => [],
-                'count' => 0,
-            ];
-        }
-
-        return [
-            'images' => $firstFourGalleryItems,
-            "count" => ObjectGallery::query()
-                ->where('object_id', $objectId)
-                ->skip(4)
-                ->get()
-                ->count(),
-        ];
     }
-
+    public function getCountImagesWithoutFirsts(int $objectId, int $count): int
+    {
+        return ObjectGallery::query()
+            ->where('object_id', $objectId)
+            ->skip($count)
+            ->get()
+            ->count();
+    }
 }
