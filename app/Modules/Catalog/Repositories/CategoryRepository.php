@@ -536,19 +536,21 @@ class CategoryRepository implements CategoryRepositoryContract
             ->take(4)
             ->pluck('image_path')
             ->toArray();
-//        dd($firstFourGalleryItems);
+
         if (empty($firstFourGalleryItems)) {
             return [
-                'images' => [], // Пустой массив без индекса
+                'images' => [],
                 'count' => 0,
             ];
         }
+
         return [
             'images' => $firstFourGalleryItems,
             "count" => ObjectGallery::query()
-            ->where('object_id', $objectId)
-            ->skip(4)
-            ->count(),
+                ->where('object_id', $objectId)
+                ->skip(4)
+                ->get()
+                ->count(),
         ];
     }
 
