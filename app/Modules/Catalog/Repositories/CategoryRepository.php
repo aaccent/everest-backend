@@ -264,7 +264,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     description: $category->seo_description,
                     seoUrl: $category->seo_url,
                     type: $category->type_id,
-                    imagePath: null,
+                    imagePath: $category->icon_url,
                     /** @phpstan-ignore-next-line */
                     subCategories: $category->children->map(function (Category $category) {
                         return $category->toDto();
