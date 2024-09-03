@@ -21,7 +21,6 @@ class FilterRequest extends FormRequest
     {
         return [
             'chainUrl' => ['string'],
-            'rent' => ['boolean']
         ];
     }
 }

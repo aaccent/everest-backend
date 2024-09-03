@@ -27,9 +27,9 @@ class FilterService implements FilterServiceContract
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath, bool $rent): array
+    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath): array
     {
-        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum, $rent, $categoryPath[0]);
+        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum, $categoryPath[0]);
     }
 
     public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array

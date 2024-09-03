@@ -18,7 +18,7 @@ interface FilterServiceContract
      * @param array $categoryPath
      * @return CategoryFieldDto[]
      */
-    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath, bool $rent): array;
+    public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath): array;
 
     public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array;
 

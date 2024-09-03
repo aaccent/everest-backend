@@ -38,7 +38,8 @@ class FilterController extends Controller
                         'secondary-housing',
                         'house',
                         'plot',
-                        'commercial'
+                        'commercial',
+                        'rent',
                     ],
                 )
             ),
@@ -75,7 +76,7 @@ class FilterController extends Controller
         ));
 
         $response = new FilterDto(
-            filters: $this->filterService->getFilters($type, $pathParts, $request->boolean('rent')),
+            filters: $this->filterService->getFilters($type, $pathParts),
             sorts: SortFilterEnum::cases(),
         );
 

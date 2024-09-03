@@ -21,20 +21,15 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, bool $rent = false, ?string $categoryPath = null): array
+    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
     {
         return CategoryField::query()
-            ->whereHas('customFieldsTypeObjects', function ($query) use ($objectTypeEnum) {
-                $query->where('type_id', $objectTypeEnum->value);
-            })
-            ->when($rent, function (Builder $query) use ($rent) {
-                $query->whereHas('fields', function ($query) use ($rent) {
-                    $query->where('object_type', ObjectTypeEnum::RENT);
-                });
-            })
             ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
                 $query->where('type_id', $objectTypeEnum->value);
             }])
+            ->whereHas('customFieldsTypeObjects', function ($query) use ($objectTypeEnum) {
+                $query->where('type_id', $objectTypeEnum->value);
+            })
             ->get()
             ->map(function (CategoryField $categoryField) use ($categoryPath, $objectTypeEnum) {
                 return new CategoryFieldDto(

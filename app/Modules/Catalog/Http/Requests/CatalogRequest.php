@@ -22,27 +22,26 @@ class CatalogRequest extends FormRequest
             ),
             new OA\Property(
                 property: 'rent',
-                description: 'аренда',
+                description: 'аренда (для вторички)',
                 type: 'boolean',
             ),
             new OA\Property(
                 property: 'filter',
-                description: 'Фильтры',
-                type: 'array',
-                items: new OA\Items(
-                    properties: [
-                        new OA\Property(
-                            property: 'id',
-                            description: 'id кастомного поля',
-                            type: 'integer'
-                        ),
-                        new OA\Property(
-                            property: 'value',
-                            description: 'Значение',
-                            type: 'string'
-                        ),
-                    ],
-                )
+                description: 'Фильтры в формате base64',
+                type: 'string',
+                example: [
+                    'filters' => new OA\Examples(
+                        summary: "Пример запроса в base64| id - кастомного поля | value - значения",
+                        value: [
+                            'filters' => [
+                                [
+                                    'id',
+                                    'value'
+                                ]
+                            ],
+                        ]
+                    )
+                ],
             ),
             new OA\Property(
                 property: 'sort',
