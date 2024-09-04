@@ -10,6 +10,7 @@ class ObjectDto
     public function __construct(
         public int            $id,
         public string         $name,
+        public ?string $complexName = null,
         public string         $seoUrl,
         public ?float         $minArea,
         public ObjectTypeEnum $typeObject,
