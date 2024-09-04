@@ -28,36 +28,42 @@ class SecondarySeeder extends Seeder
                 'name' => 'Квартиры',
                 'seo_title' => 'Квартиры',
                 'seo_url' => 'kvartiua',
+                'icon_url' => $this->getRandomImageFromS3(),
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Комнаты',
                 'seo_title' => 'Комнаты',
                 'seo_url' => 'room',
+                'icon_url' => $this->getRandomImageFromS3(),
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Аппартаменты',
                 'seo_title' => 'Аппартаменты',
                 'seo_url' => 'apartment',
+                'icon_url' => $this->getRandomImageFromS3(),
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Малосемейки',
                 'seo_title' => 'Малосемейки',
                 'seo_url' => 'small-house',
+                'icon_url' => $this->getRandomImageFromS3(),
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Общежитие',
                 'seo_title' => 'Общежитие',
                 'seo_url' => 'dormitory',
+                'icon_url' => $this->getRandomImageFromS3(),
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ],
             [
                 'name' => 'Пентхаусы',
                 'seo_title' => 'Пентхаусы',
                 'seo_url' => 'penthouses',
+                'icon_url' => $this->getRandomImageFromS3(),
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
             ]
 
@@ -440,7 +446,7 @@ class SecondarySeeder extends Seeder
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'http' => [
-                'verify' => false, // Отключаем проверку SSL-сертификата
+                'verify' => false,
             ],
         ]);
 
@@ -452,23 +458,18 @@ class SecondarySeeder extends Seeder
     {
         $disk = $this->getS3DiskWithNoSslVerification();
 
-        // Получаем список всех файлов из бакета
         $files = $disk->listContents('', true)
             ->filter(function ($item) {
                 return $item['type'] === 'file';
             });
 
-        // Преобразуем результат в массив
         $filesArray = iterator_to_array($files, false);
 
         if (empty($filesArray)) {
             return null;
         }
 
-        // Получаем случайный файл
         $randomFile = $filesArray[array_rand($filesArray)];
-
-        // Возвращаем путь к файлу
         return $randomFile['path'];
     }
 }

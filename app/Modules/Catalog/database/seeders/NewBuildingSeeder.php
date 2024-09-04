@@ -190,7 +190,7 @@ class NewBuildingSeeder extends Seeder
                     'price' => 120000,
                     'price_discount' => 115000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '1.png',
+                    'main_img_path' => $this->getRandomImageFromS3(),
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
                 ],
                 [
@@ -199,7 +199,7 @@ class NewBuildingSeeder extends Seeder
                     'price' => 130000,
                     'price_discount' => 125000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '2.png',
+                    'main_img_path' => $this->getRandomImageFromS3(),
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
                 ]
             ];
@@ -252,7 +252,7 @@ class NewBuildingSeeder extends Seeder
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'http' => [
-                'verify' => false, // Отключаем проверку SSL-сертификата
+                'verify' => false,
             ],
         ]);
 
@@ -260,27 +260,32 @@ class NewBuildingSeeder extends Seeder
         return new Filesystem($adapter);
     }
 
-    private function getRandomImageFromS3()
+    private function getRandomImageFromS3($name = null)
     {
         $disk = $this->getS3DiskWithNoSslVerification();
 
-        // Получаем список всех файлов из бакета
         $files = $disk->listContents('', true)
             ->filter(function ($item) {
                 return $item['type'] === 'file';
             });
 
-        // Преобразуем результат в массив
         $filesArray = iterator_to_array($files, false);
 
+        if ($name !== null) {
+            foreach ($filesArray as $file) {
+                if (basename($file['path']) === $name) {
+                    return $file['path'];
+                }
+            }
+
+            return null;
+        }
         if (empty($filesArray)) {
             return null;
         }
 
-        // Получаем случайный файл
         $randomFile = $filesArray[array_rand($filesArray)];
 
-        // Возвращаем путь к файлу
         return $randomFile['path'];
     }
 
