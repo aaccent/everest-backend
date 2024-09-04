@@ -537,12 +537,16 @@ class CategoryRepository implements CategoryRepositoryContract
     }
     public function getGalleryByObjectId(int $objectId, int $count): array
     {
+        $bucketUrl = env('AWS_ENDPOINT') . '/' . env('AWS_BUCKET') . '/';
+
         return ObjectGallery::query()
             ->where('object_id', $objectId)
             ->take($count)
             ->pluck('image_path')
+            ->map(function ($path) use ($bucketUrl) {
+                return $bucketUrl . ltrim($path, '/');
+            })
             ->toArray();
-
     }
     public function getCountImagesWithoutFirsts(int $objectId, int $count): int
     {

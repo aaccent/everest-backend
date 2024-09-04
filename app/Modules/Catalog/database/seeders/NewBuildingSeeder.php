@@ -10,7 +10,12 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use Aws\S3\S3Client;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\AwsS3V3\AwsS3V3Adapter;
+use League\Flysystem\Filesystem;
+use League\Flysystem\AwsS3v3\AwsS3Adapter;
 
 
 class NewBuildingSeeder extends Seeder
@@ -35,7 +40,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ОДИН',
                 'code' => 'gk-testovyi-odin',
                 'cod_category' => 'complex',
-                'main_img' => '/images/jk1.png',
+                'main_img' => $this->getRandomImageFromS3(),
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ОДИН',
                 'developer_logo' => 'path_to_logo_1.jpg',
                 'presentation_link' => 'path_to_presentation_1.pdf',
@@ -46,7 +51,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ДВА',
                 'code' => 'gk-testovyi-dva',
                 'cod_category' => 'complex',
-                'main_img' => '/images/jk2.png',
+                'main_img' => $this->getRandomImageFromS3(),
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ДВА',
                 'developer_logo' => 'path_to_logo_2.jpg',
                 'presentation_link' => 'path_to_presentation_2.pdf',
@@ -57,7 +62,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
                 'code' => 'gk-testovyi-tri',
                 'cod_category' => 'complex',
-                'main_img' => '/images/jk3.png',
+                'main_img' => $this->getRandomImageFromS3(),
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ТРИ',
                 'developer_logo' => 'path_to_logo_3.jpg',
                 'presentation_link' => 'path_to_presentation_3.pdf',
@@ -84,14 +89,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'main_img_path' => $this->getRandomImageFromS3(1),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
-                'images' => [
-                    '/images/kvartiry-dvyxcomnatnya.png',
-                    '/images/kvartiry-dvyxcomnatnya.png'
-                ],
+                'images' => $this->getRandomImagesFromS3(4),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -105,14 +107,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
-                'images' => [
-                    '/images/kvartiry-dvyxcomnatnya.png',
-                    '/images/kvartiry-dvyxcomnatnya.png'
-                ],
+                'images' => $this->getRandomImagesFromS3(4),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -126,14 +125,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/room.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '1',
-                'images' => [
-                    '/images/room.png',
-                    '/images/room.png'
-                ],
+                'images' => $this->getRandomImagesFromS3(4),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -147,14 +143,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '2',
-                'images' => [
-                    '/images/kvartiry-odnakomnatnye.png',
-                    '/images/kvartiry-odnakomnatnye.png'
-                ],
+                'images' => $this->getRandomImagesFromS3(4),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -246,5 +239,59 @@ class NewBuildingSeeder extends Seeder
                 'type_id' => ObjectTypeEnum::NEW_BUILDING->value
             ],
         ];
+    }
+    private function getS3DiskWithNoSslVerification()
+    {
+        $client = new S3Client([
+            'credentials' => [
+                'key'    => env('AWS_ACCESS_KEY_ID'),
+                'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            ],
+            'region' => env('AWS_DEFAULT_REGION'),
+            'version' => 'latest',
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'http' => [
+                'verify' => false, // Отключаем проверку SSL-сертификата
+            ],
+        ]);
+
+        $adapter = new AwsS3V3Adapter($client, env('AWS_BUCKET'));
+        return new Filesystem($adapter);
+    }
+
+    private function getRandomImageFromS3()
+    {
+        $disk = $this->getS3DiskWithNoSslVerification();
+
+        // Получаем список всех файлов из бакета
+        $files = $disk->listContents('', true)
+            ->filter(function ($item) {
+                return $item['type'] === 'file';
+            });
+
+        // Преобразуем результат в массив
+        $filesArray = iterator_to_array($files, false);
+
+        if (empty($filesArray)) {
+            return null;
+        }
+
+        // Получаем случайный файл
+        $randomFile = $filesArray[array_rand($filesArray)];
+
+        // Возвращаем путь к файлу
+        return $randomFile['path'];
+    }
+
+    private function getRandomImagesFromS3(int $count = 4)
+    {
+        $images = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            $images[] = $this->getRandomImageFromS3();
+        }
+
+        return $images;
     }
 }

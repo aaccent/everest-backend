@@ -9,8 +9,14 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use Aws\S3\S3Client;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Filesystem\AwsS3V3Adapter;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\Filesystem;
+
+
 
 class SecondarySeeder extends Seeder
 {
@@ -64,7 +70,7 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'seo_url' => 'secondary-1-odnokomnatnaya',
@@ -85,7 +91,7 @@ class SecondarySeeder extends Seeder
                 'price' => 1200000,
                 'price_discount' => 1150000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'seo_url' => 'secondary-2-dvyxkomnatnaya',
@@ -106,7 +112,7 @@ class SecondarySeeder extends Seeder
                 'price' => 850000,
                 'price_discount' => 850000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::RENT->value,
                 'seo_url' => 'secondary-2-dvyxkomnatnaya-rent',
@@ -127,7 +133,7 @@ class SecondarySeeder extends Seeder
                 'price' => 500000,
                 'price_discount' => 450000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/room.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::RENT->value,
                 'seo_url' => 'room-1',
@@ -148,7 +154,7 @@ class SecondarySeeder extends Seeder
                 'price' => 500000,
                 'price_discount' => 450000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/room.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::RENT->value,
                 'seo_url' => 'room-1-rent',
@@ -169,7 +175,7 @@ class SecondarySeeder extends Seeder
                 'price' => 1500000,
                 'price_discount' => 1450000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/apartment.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'seo_url' => 'apartment-1',
@@ -190,7 +196,7 @@ class SecondarySeeder extends Seeder
                 'price' => 600000,
                 'price_discount' => 580000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/small-house.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'seo_url' => 'small-house-1',
@@ -211,7 +217,7 @@ class SecondarySeeder extends Seeder
                 'price' => 600000,
                 'price_discount' => 580000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/small-house.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::RENT->value,
                 'seo_url' => 'small-house-1',
@@ -232,7 +238,7 @@ class SecondarySeeder extends Seeder
                 'price' => 450000,
                 'price_discount' => 400000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/dormitory.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::RENT->value,
                 'seo_url' => 'dormitory-1',
@@ -253,7 +259,7 @@ class SecondarySeeder extends Seeder
                 'price' => 3000000,
                 'price_discount' => 2800000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/penthouses.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'seo_url' => 'penthouses-1',
@@ -274,7 +280,7 @@ class SecondarySeeder extends Seeder
                 'price' => 3000000,
                 'price_discount' => 2800000,
                 'type_object' => ObjectTypeEnum::SECONDARY->value,
-                'main_img_path' => '/images/penthouses.png',
+                'main_img_path' => $this->getRandomImageFromS3(),
                 'publication_time' => Carbon::now()->getTimestamp(),
                 'deal_type' => ObjectDealTypeEnum::RENT->value,
                 'seo_url' => 'penthouses-1',
@@ -399,27 +405,70 @@ class SecondarySeeder extends Seeder
                 ->insert([
                     [
                         'object_id' => $id,
-                        'image_path' => '/images/penthouses.png'
+                        'image_path' => $this->getRandomImageFromS3()
                     ],
                     [
                         'object_id' => $id,
-                        'image_path' => '/images/small-house.png'
+                        'image_path' => $this->getRandomImageFromS3()
                     ],
                     [
                         'object_id' => $id,
-                        'image_path' => '/images/dormitory.png'
+                        'image_path' => $this->getRandomImageFromS3()
                     ],
                     [
                         'object_id' => $id,
-                        'image_path' => '/images/penthouses.png'
+                        'image_path' => $this->getRandomImageFromS3()
                     ],
                     [
                         'object_id' => $id,
-                        'image_path' => '/images/room.png'
+                        'image_path' => $this->getRandomImageFromS3()
                     ]
                 ]);
         }
 
 
+    }
+    private function getS3DiskWithNoSslVerification()
+    {
+        $client = new S3Client([
+            'credentials' => [
+                'key'    => env('AWS_ACCESS_KEY_ID'),
+                'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            ],
+            'region' => env('AWS_DEFAULT_REGION'),
+            'version' => 'latest',
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'http' => [
+                'verify' => false, // Отключаем проверку SSL-сертификата
+            ],
+        ]);
+
+        $adapter = new \League\Flysystem\AwsS3V3\AwsS3V3Adapter($client, env('AWS_BUCKET'));
+        return new Filesystem($adapter);
+    }
+
+    private function getRandomImageFromS3()
+    {
+        $disk = $this->getS3DiskWithNoSslVerification();
+
+        // Получаем список всех файлов из бакета
+        $files = $disk->listContents('', true)
+            ->filter(function ($item) {
+                return $item['type'] === 'file';
+            });
+
+        // Преобразуем результат в массив
+        $filesArray = iterator_to_array($files, false);
+
+        if (empty($filesArray)) {
+            return null;
+        }
+
+        // Получаем случайный файл
+        $randomFile = $filesArray[array_rand($filesArray)];
+
+        // Возвращаем путь к файлу
+        return $randomFile['path'];
     }
 }
