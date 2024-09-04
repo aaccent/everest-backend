@@ -8,7 +8,7 @@ use League\Flysystem\Filesystem;
 
 class S3Helper
 {
-    private function getS3DiskWithNoSslVerification()
+    private static function getS3DiskWithNoSslVerification()
     {
         $client = new S3Client([
             'credentials' => [
