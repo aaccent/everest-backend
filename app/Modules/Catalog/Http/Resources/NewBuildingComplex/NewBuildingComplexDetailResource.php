@@ -108,7 +108,9 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'description' => $this->complex->description,
                 'developerLogo' => !is_null($this->complex->developer_logo) ? Storage::disk('s3')->url($this->complex->developer_logo) : null,
                 'presentationLink' => !is_null($this->complex->presentation_link) ? Storage::disk('s3')->url($this->complex->presentation_link) : null,
-                'characteristics' => $this->characteristics,
+                'characteristics' => is_array($this->characteristics) && isset($this->characteristics[0]) && is_array($this->characteristics[0])
+                    ? $this->characteristics[0]
+                    : $this->characteristics,
             ],
             'gallery' => [],
             'objects' => ObjectComplexDetailFirstResource::collection($this->objects),
