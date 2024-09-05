@@ -19,9 +19,6 @@ class S3Helper
             'version' => 'latest',
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'http' => [
-                'verify' => false,
-            ],
         ]);
 
         $adapter = new AwsS3V3Adapter($client, env('AWS_BUCKET'));

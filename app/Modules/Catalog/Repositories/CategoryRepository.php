@@ -552,7 +552,7 @@ class CategoryRepository implements CategoryRepositoryContract
     {
         return ObjectGallery::query()
             ->where('object_id', $objectId)
-            ->skip($count)
+            ->skip($count +1 )
             ->get()
             ->count();
     }
