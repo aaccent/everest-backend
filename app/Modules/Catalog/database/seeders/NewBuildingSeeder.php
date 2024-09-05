@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\database\seeders;
 
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Catalog\Helpers\S3Helper;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -11,6 +12,7 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Seeder;
+use League\Flysystem\AwsS3v3\AwsS3Adapter;
 
 
 class NewBuildingSeeder extends Seeder
@@ -35,7 +37,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ОДИН',
                 'code' => 'gk-testovyi-odin',
                 'cod_category' => 'complex',
-                'main_img' => '/images/jk1.png',
+                'main_img' => S3Helper::getRandomImageFromS3(),
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ОДИН',
                 'developer_logo' => 'path_to_logo_1.jpg',
                 'presentation_link' => 'path_to_presentation_1.pdf',
@@ -46,7 +48,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ДВА',
                 'code' => 'gk-testovyi-dva',
                 'cod_category' => 'complex',
-                'main_img' => '/images/jk2.png',
+                'main_img' => S3Helper::getRandomImageFromS3(),
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ДВА',
                 'developer_logo' => 'path_to_logo_2.jpg',
                 'presentation_link' => 'path_to_presentation_2.pdf',
@@ -57,7 +59,7 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
                 'code' => 'gk-testovyi-tri',
                 'cod_category' => 'complex',
-                'main_img' => '/images/jk3.png',
+                'main_img' => S3Helper::getRandomImageFromS3(),
                 'description' => 'Description for ЖК ТЕСТОВЫЙ ТРИ',
                 'developer_logo' => 'path_to_logo_3.jpg',
                 'presentation_link' => 'path_to_presentation_3.pdf',
@@ -84,14 +86,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'main_img_path' => S3Helper::getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
-                'images' => [
-                    '/images/kvartiry-dvyxcomnatnya.png',
-                    '/images/kvartiry-dvyxcomnatnya.png'
-                ],
+                'images' => S3Helper::getRandomImagesFromS3(),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -105,14 +104,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
+                'main_img_path' => S3Helper::getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
-                'images' => [
-                    '/images/kvartiry-dvyxcomnatnya.png',
-                    '/images/kvartiry-dvyxcomnatnya.png'
-                ],
+                'images' => S3Helper::getRandomImagesFromS3(),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -126,14 +122,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/room.png',
+                'main_img_path' => S3Helper::getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '1',
-                'images' => [
-                    '/images/room.png',
-                    '/images/room.png'
-                ],
+                'images' => S3Helper::getRandomImagesFromS3(),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -147,14 +140,11 @@ class NewBuildingSeeder extends Seeder
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
+                'main_img_path' => S3Helper::getRandomImageFromS3(),
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '2',
-                'images' => [
-                    '/images/kvartiry-odnakomnatnye.png',
-                    '/images/kvartiry-odnakomnatnye.png'
-                ],
+                'images' => S3Helper::getRandomImagesFromS3(),
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -197,7 +187,7 @@ class NewBuildingSeeder extends Seeder
                     'price' => 120000,
                     'price_discount' => 115000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '1.png',
+                    'main_img_path' => S3Helper::getRandomImageFromS3(),
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
                 ],
                 [
@@ -206,7 +196,7 @@ class NewBuildingSeeder extends Seeder
                     'price' => 130000,
                     'price_discount' => 125000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '2.png',
+                    'main_img_path' => S3Helper::getRandomImageFromS3(),
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
                 ]
             ];
@@ -247,4 +237,5 @@ class NewBuildingSeeder extends Seeder
             ],
         ];
     }
+
 }
