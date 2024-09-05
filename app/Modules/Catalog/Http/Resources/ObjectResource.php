@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
+use App\Modules\Catalog\Helpers\CategoryHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -125,6 +126,7 @@ class ObjectResource extends JsonResource
             'gallery' => CatalogHelper::getGalleryByObjectId($this->id, (int)$request->count ?? 4),
             'completionDate' => Carbon::now()->format('Y-m-d H:i:s'),
             'publicationTime' => $this->publicationTime,
+            'subCategory' => CategoryHelper::getCategoryByNewBuilding($this->id),
             'tags' => [
                 [
                     'id' => 1,
