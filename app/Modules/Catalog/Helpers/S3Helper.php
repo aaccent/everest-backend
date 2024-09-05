@@ -28,32 +28,18 @@ class S3Helper
         return new Filesystem($adapter);
     }
 
-    public static function getRandomImageFromS3($name = null)
+    public static function getRandomImageFromS3()
     {
         $disk = self::getS3DiskWithNoSslVerification();
-
         $files = $disk->listContents('', true)
             ->filter(function ($item) {
                 return $item['type'] === 'file';
             });
-
         $filesArray = iterator_to_array($files, false);
-
-        if ($name !== null) {
-            foreach ($filesArray as $file) {
-                if (basename($file['path']) === $name) {
-                    return $file['path'];
-                }
-            }
-
-            return null;
-        }
         if (empty($filesArray)) {
             return null;
         }
-
         $randomFile = $filesArray[array_rand($filesArray)];
-
         return $randomFile['path'];
     }
 
