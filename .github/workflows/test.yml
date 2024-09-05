@@ -28,19 +28,23 @@ jobs:
           php-version: ${{ matrix.php }}
           tools: composer:v2
           coverage: none
+
       - uses: actions/checkout@v4
 
       - name: Copy .env.example to .env
         run: cp .env.example .env
 
-      - name: Set up MySQL
+      - name: Set up PostgreSQL
         env:
-          DB_USERNAME: root
-          DB_PASSWORD: root
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
           DB_DATABASE: everest
         run: |
-          sudo /etc/init.d/mysql start
-          mysql -e 'CREATE DATABASE ${{ env.DB_DATABASE }};' -u${{ env.DB_USERNAME }} -p${{ env.DB_PASSWORD }}
+          sudo service postgresql start
+          psql -c 'CREATE DATABASE ${{ env.DB_DATABASE }};' -U ${{ env.DB_USERNAME }}
+          psql -c 'CREATE USER ${{ env.DB_USERNAME }} WITH PASSWORD ''${{ env.DB_PASSWORD }}'';' -U postgres
+          psql -c 'ALTER DATABASE ${{ env.DB_DATABASE }} OWNER TO ${{ env.DB_USERNAME }};' -U postgres
+
       - name: Copy phpunit.xml.dist
         run: php -r "file_exists('phpunit.xml.dist') || copy('phpunit-example.xml.dist', 'phpunit.xml.dist');"
 
@@ -55,5 +59,5 @@ jobs:
 
       - name: Execute tests via PEST(PHPUnit)
         env:
-          DB_PASSWORD: root
+          DB_PASSWORD: postgres
         run: ./vendor/bin/phpunit

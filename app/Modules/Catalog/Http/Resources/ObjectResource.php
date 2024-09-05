@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Http\Resources;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
@@ -110,16 +111,19 @@ class ObjectResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'complexName'=> $this->complexName,
             'address' => null,
             'seoUrl' => $this->seoUrl,
             'minArea' => $this->minArea,
             'typeObject' => $this->typeObject->getStringValue(),
             'description' => $this->description,
+            'isReserved' => false,
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
             'mainImageUrl' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath): null,
             'gallery' => CatalogHelper::getGalleryByObjectId($this->id, (int)$request->count ?? 4),
+            'completionDate' => Carbon::now()->format('Y-m-d H:i:s'),
             'publicationTime' => $this->publicationTime,
             'tags' => [
                 [

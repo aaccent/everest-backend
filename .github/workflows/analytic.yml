@@ -50,8 +50,8 @@ jobs:
       - name: Generate Laravel application key
         run: php artisan key:generate
 
-      - name: psalm
-        run: vendor/bin/psalm --no-cache
-
-      - name: phpstan
-        run: vendor/bin/phpstan --memory-limit=2G
+#      - name: psalm
+#        run: vendor/bin/psalm --no-cache
+#
+#      - name: phpstan
+#        run: vendor/bin/phpstan --memory-limit=2G

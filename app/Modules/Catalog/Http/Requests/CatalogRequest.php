@@ -14,38 +14,28 @@ class CatalogRequest extends FormRequest
      */
     #[OA\Schema(
         schema: 'CatalogRequest',
+        description: 'Запрос для каталога с возможностью фильтрации, сортировки и пагинации',
         properties: [
             new OA\Property(
                 property: 'chainUrl',
-                description: 'Ссылка',
+                description: 'Ссылка на цепочку',
                 type: 'string',
             ),
             new OA\Property(
                 property: 'rent',
-                description: 'аренда (для вторички)',
+                description: 'Флаг аренды (для вторичного жилья)',
                 type: 'boolean',
+                example: false
             ),
             new OA\Property(
                 property: 'filter',
                 description: 'Фильтры в формате base64',
                 type: 'string',
-                example: [
-                    'filter' => new OA\Examples(
-                        summary: "Пример запроса в base64| id - кастомного поля | value - значения",
-                        value: [
-                            'filters' => [
-                                [
-                                    'id',
-                                    'value'
-                                ]
-                            ],
-                        ]
-                    )
-                ],
+                example: 'W3siaWQiOjEwLCJ2YWx1ZSI6WyLQn9C+0YHRg9GC0L7Rh9C90L4iXX1d'
             ),
             new OA\Property(
                 property: 'sort',
-                description: 'Сортировка',
+                description: 'Метод сортировки',
                 type: 'string',
                 enum: [
                     'default',
@@ -55,7 +45,20 @@ class CatalogRequest extends FormRequest
                     'cheap_first',
                     'price_per_m2_expensive_first',
                     'price_per_m2_cheap_first'
-                ]
+                ],
+                example: 'popularity'
+            ),
+            new OA\Property(
+                property: 'perPage',
+                description: 'Количество элементов на странице',
+                type: 'integer',
+                example: 20
+            ),
+            new OA\Property(
+                property: 'page',
+                description: 'Номер текущей страницы',
+                type: 'integer',
+                example: 1
             ),
         ]
     )]

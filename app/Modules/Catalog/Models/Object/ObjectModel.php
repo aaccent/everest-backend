@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Models\Attribute\AttributeValue;
 use App\Modules\Tool\Models\CustomField\CustomField;
@@ -119,6 +120,16 @@ class ObjectModel extends Model
         return $this->hasMany(NewBuildingList::class, 'object_id');
     }
 
+    public function newBuildings(): BelongsToMany
+    {
+        return $this->belongsToMany(NewBuilding::class, 'catalog.new_building_list', 'object_id', 'new_building_id');
+    }
+
+    public function getComplexName(): ?string
+    {
+        return $this->newBuildings->first()?->name;
+    }
+
     public function objectCategories(): HasMany
     {
         return $this->hasMany(ObjectCategory::class, 'object_id');
@@ -150,6 +161,7 @@ class ObjectModel extends Model
         return new ObjectDto(
             id: $this->id,
             name: $this->title,
+            complexName: $this->getComplexName(),
             seoUrl: $this->seo_url,
             minArea: $this->min_area,
             typeObject: $this->type_object,
