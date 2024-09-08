@@ -56,20 +56,9 @@ class FilterService implements FilterServiceContract
         bool                    $rent = false,
     )
     {
-        $objects = $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum, $rent);
+        return $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum, $rent);
 
-        if ($objects->isNotEmpty()) {
 
-            $object = $objects->first();
-
-            if ($object instanceof ObjectModel || $object instanceof NewBuilding) {
-                return $object;
-            }
-
-            throw new \Exception('Возвращённый объект имеет недопустимый тип. Ожидаемые типы: ObjectModel или NewBuilding.');
-        }
-
-        throw new \Exception('Объекты не найдены с использованием предоставленного фильтра.');
     }
 
 }

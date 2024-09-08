@@ -154,7 +154,6 @@ class UpdateCustomFieldAnswersCommand extends Command
 
     private function generateRange($customField, $customFieldsTypeObject, CustomFieldInstanceEnum $instanceEnum)
     {
-
         $min = CustomFieldValue::query()
             ->where('custom_field_id', $customField->id)
             ->min('value->value');
