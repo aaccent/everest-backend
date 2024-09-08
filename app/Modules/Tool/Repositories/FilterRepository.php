@@ -35,7 +35,7 @@ class FilterRepository implements FilterRepositoryContract
      */
     private function compileQuery(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, $rent): Builder
     {
-        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType,$rent);
+        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType, $rent);
 
         if (!is_null($data)) {
             foreach ($data as $customField) {
@@ -67,11 +67,10 @@ class FilterRepository implements FilterRepositoryContract
     {
         match ($customFieldDto->fieldType) {
             CustomFieldTypeEnum::TEXT => $this->filterText($query, $value),
-            CustomFieldTypeEnum::MULTILIST => $this->filterMultiList($query, $value),
+            CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST => $this->filterMultiList($query, $value),
             CustomFieldTypeEnum::TOGGLE => $this->filterToogle($query, $value),
             CustomFieldTypeEnum::RANGE => $this->filterRange($query, $value),
-            CustomFieldTypeEnum::LIST => $this->filterMultiList($query, $value),
-            CustomFieldTypeEnum::INLINE_MULTILIST => $this->filterMultiList($query, $value),
+            CustomFieldTypeEnum::LIST => $this->filterList($query, $value),
 
         };
     }
@@ -95,14 +94,11 @@ class FilterRepository implements FilterRepositoryContract
         $query->where('value->value', 'ilike', '%' . $value . '%');
     }
 
-    private function filterMultiList(Builder $query, mixed $value)
+    private function filterMultiList(Builder $query, array $values)
     {
-        if (is_array($value)) {
-            $query->whereJsonContains('value->value', $value);
-        } else {
+        foreach ($values as $value) {
             $query->where('value->value', $value);
         }
-
     }
 
     private function filterList(Builder $query, mixed $value)
