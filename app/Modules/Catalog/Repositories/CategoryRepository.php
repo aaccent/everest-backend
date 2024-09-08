@@ -215,6 +215,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 return new ObjectDto(
                     id: $object->id,
                     name: $object->name,
+                    complexName: null,
                     seoUrl: $object->seo_url,
                     minArea: $object->min_area,
                     typeObject: $object->type_object,
