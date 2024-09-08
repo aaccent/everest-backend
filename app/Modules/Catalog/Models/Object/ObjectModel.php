@@ -9,11 +9,10 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
-use App\Modules\Tool\Models\Attribute\AttributeValue;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\Tag;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -110,6 +109,7 @@ class ObjectModel extends Model
     {
         return $this->belongsToMany(Category::class, 'object_category');
     }
+
     public function gallery(): HasMany
     {
         return $this->hasMany(ObjectGallery::class, 'object_id');
@@ -152,7 +152,35 @@ class ObjectModel extends Model
         parent::boot();
 
         parent::creating(function (ObjectModel $model) {
-           $model->seo_url =  Str::slug($model->title);
+            $model->seo_url = Str::slug($model->title);
+
+            $customField = CustomField::query()->where('slug', 'price')->first();
+
+            if (!is_null($customField)) {
+                CustomFieldValue::query()
+                    ->updateOrCreate([
+                        'custom_field_id' => $customField->id,
+                        'value' => $model->price,
+                        'instance_id' => $model->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                    ]);
+            }
+        });
+
+        parent::updating(function (ObjectModel $model) {
+            $model->seo_url = Str::slug($model->title);
+
+            $customField = CustomField::query()->where('slug', 'price')->first();
+
+            if (!is_null($customField)) {
+                CustomFieldValue::query()
+                    ->updateOrCreate([
+                        'custom_field_id' => $customField->id,
+                        'value' => $model->price,
+                        'instance_id' => $model->id,
+                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                    ]);
+            }
         });
     }
 

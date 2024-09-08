@@ -227,7 +227,8 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
-            'prefix' => '₽'
+            'prefix' => '₽',
+            'slug' => 'price',
         ]);
 
         CustomField::create([
@@ -256,7 +257,8 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
-            'prefix' => 'м²'
+            'prefix' => 'м²',
+            'slug' => 'square',
         ]);
 
         CustomField::create([

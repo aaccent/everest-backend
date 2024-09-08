@@ -30,6 +30,10 @@ return new class extends Migration {
             $table->string('prefix')
                 ->nullable();
 
+            $table->string('slug')
+                ->comment('Нужен для того, чтобы получать характеристику по ключ значению')
+                ->nullable();
+
             $table->timestamps();
         });
     }
