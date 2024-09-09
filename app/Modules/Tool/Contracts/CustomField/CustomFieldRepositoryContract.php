@@ -7,4 +7,6 @@ use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
 interface CustomFieldRepositoryContract
 {
     public function getById(int $customFieldId): CustomFieldDto;
+
+    public function getShortCharacterisation(int $objectId): array;
 }

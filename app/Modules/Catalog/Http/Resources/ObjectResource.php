@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
+use App\Modules\Catalog\Services\ExampleService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -107,6 +108,7 @@ class ObjectResource extends JsonResource
     )]
     public function toArray($request): array
     {
+        $customField = app(ExampleService::class);
         /** @var ObjectDto $this */
         return [
             'id' => $this->id,
@@ -134,7 +136,8 @@ class ObjectResource extends JsonResource
                     'id' => 2,
                     'name' => 'tag 2 test'
                 ]
-            ]
+            ],
+            'characteristics' => $customField->getShortCharacterisation($this->id)
         ];
     }
 }
