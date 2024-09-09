@@ -9,16 +9,16 @@ Route::group([
     'middleware' => ['api'],
 ], function () {
 
-    Route::get('/new-buildings', [CategoryController::class, 'getNewBuildings'])
+    Route::post('/new-buildings', [CategoryController::class, 'getNewBuildings'])
         ->name('get-new-building-sub-category');
 
-    Route::get('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
+    Route::post('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 
-    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
+    Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
         ->name('get-catalog');
 
-    Route::get('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
+    Route::post('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
         ->name('get-object');
 });
 
