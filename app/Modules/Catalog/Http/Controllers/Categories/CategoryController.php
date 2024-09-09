@@ -99,7 +99,7 @@ class CategoryController extends Controller
      * @param CatalogRequest $request
      * @return JsonResponse
      */
-    #[OA\Get(
+    #[OA\Post(
         path: '/api/v1/catalog/new-buildings',
         description: 'Получить все объекты подкатегории "new-building" включая страницу всех ЖК',
         tags: ['Catalog'],
@@ -234,7 +234,7 @@ class CategoryController extends Controller
         return $this->successResponse(new CatalogResource($data));
     }
 
-    #[OA\Get(
+    #[OA\Post(
         path: '/api/v1/catalog/{typeObject}',
         description: 'Получение вторички',
         requestBody: new OA\RequestBody(
@@ -326,7 +326,7 @@ class CategoryController extends Controller
      * @param CatalogRequest $request
      * @return JsonResponse
      */
-    #[OA\Get(
+    #[OA\Post(
         path: '/api/v1/catalog/new-buildings/{complexCode}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
         tags: ['Catalog'],
@@ -388,7 +388,7 @@ class CategoryController extends Controller
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
     }
 
-    #[OA\Get(
+    #[OA\Post(
         path: '/api/v1/catalog/{objectType}/{object}',
         description: 'Получение объекта',
         tags: ['Catalog'],
