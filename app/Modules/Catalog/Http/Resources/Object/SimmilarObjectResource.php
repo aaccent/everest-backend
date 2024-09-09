@@ -35,12 +35,6 @@ class SimmilarObjectResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
-                property: 'mainImageUrl',
-                description: 'URL главного изображения',
-                type: 'string',
-                nullable: true,
-            ),
-            new OA\Property(
                 property: 'address',
                 description: 'Адрес объекта',
                 type: 'string',
@@ -83,7 +77,6 @@ class SimmilarObjectResource extends JsonResource
             'type' => $this->type,
             'category' => $this->category,
             'description' => $this->description,
-            'mainImageUrl' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath): null,
             'address' => $this->address,
             'text' => $this->text,
             'publicationTime' => $this->publicationTime,

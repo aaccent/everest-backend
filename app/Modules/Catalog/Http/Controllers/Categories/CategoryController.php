@@ -201,7 +201,6 @@ class CategoryController extends Controller
                                             "price" => 0,
                                             "priceDiscount" => 0,
                                             "userId" => 0,
-                                            "mainImageUrl" => "string",
                                             "gallery" => [
                                                 "images" => [
                                                     "string"
