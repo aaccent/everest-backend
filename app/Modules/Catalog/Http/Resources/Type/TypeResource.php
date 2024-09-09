@@ -6,6 +6,7 @@ use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 
@@ -31,6 +32,10 @@ class TypeResource extends JsonResource
                 type: 'string'
             ),
             new OA\Property(
+                property: 'total',
+                type: 'integer'
+            ),
+            new OA\Property(
                 property: 'subCategories',
                 type: 'array',
                 items: new OA\Items(ref: '#/components/schemas/CategoryResource')
@@ -43,7 +48,7 @@ class TypeResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'iconUrl' => $this->iconPath,
+            'iconUrl' => !is_null($this->iconPath) ? Storage::disk('s3')->url($this->iconPath): null,
             'name' => $this->name,
             'seoUrl' => $this->title,
             'total' => CatalogHelper::getCountByArray($this->categories),

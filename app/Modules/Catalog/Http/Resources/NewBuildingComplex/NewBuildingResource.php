@@ -78,6 +78,7 @@ class NewBuildingResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'address' => 'ул. Тестовая, д. 1',
             'minPrice' => 8500000,
             'tags' => [
                 [

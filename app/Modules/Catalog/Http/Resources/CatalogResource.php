@@ -31,6 +31,11 @@ class CatalogResource extends JsonResource
                 type: 'string',
             ),
             new OA\Property(
+                property: 'count',
+                description: 'счетчик',
+                type: 'integer',
+            ),
+            new OA\Property(
                 property: 'description',
                 description: 'описание',
                 type: 'string',
@@ -55,6 +60,21 @@ class CatalogResource extends JsonResource
                 items: new OA\Items(
                     ref: "#/components/schemas/ObjectResource"
                 ),
+            ),
+            new OA\Property(
+                property: 'total',
+                description: 'Общее количество элементов',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'perPage',
+                description: 'Количество элементов на странице',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'page',
+                description: 'Текущая страница',
+                type: 'integer',
             ),
         ]
     )]
