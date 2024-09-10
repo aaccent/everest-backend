@@ -24,7 +24,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
     public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
     {
         return CategoryField::query()
-            ->with(['fields', function ($query) {
+            ->with(['fields' => function ($query) {
                 $query->where('instance_type', CustomFieldInstanceEnum::OBJECT->value);
             }])
             ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
@@ -36,16 +36,18 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     id: $categoryField->id,
                     name: $categoryField->name,
                     filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) use ($categoryPath, $objectTypeEnum) {
+                        $categoryId = null;
 
                         if (!is_null($categoryPath)) {
                             $categoryId = Category::query()
                                 ->where('type_id', $objectTypeEnum->value)
-                                ->where('seo_url', $categoryPath)->value('id');
+                                ->where('seo_url', $categoryPath)
+                                ->value('id');
                         }
 
                         $customFieldTemp = CustomFieldValueTemp::query()
                             ->where('object_type', $objectTypeEnum->value)
-                            ->when($categoryPath, function (Builder $query) use ($categoryId, $objectTypeEnum) {
+                            ->when($categoryPath, function (Builder $query) use ($categoryId) {
                                 $query->where('category_id', $categoryId);
                             })
                             ->where('custom_field_id', $customFieldTypeObject->customField->id)
