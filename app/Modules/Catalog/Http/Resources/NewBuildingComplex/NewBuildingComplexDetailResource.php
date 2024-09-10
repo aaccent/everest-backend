@@ -103,7 +103,7 @@ class NewBuildingComplexDetailResource extends JsonResource
             'complex' => [
                 'id' => $this->complex->id,
                 'name' => $this->complex->name,
-                'code' => $this->complex->code,
+                'seoUrl' => $this->complex->code,
                 'mainImg' => !is_null($this->complex->main_img) ? Storage::disk('s3')->url($this->complex->main_img) : null,
                 'description' => $this->complex->description,
                 'developerLogo' => !is_null($this->complex->developer_logo) ? Storage::disk('s3')->url($this->complex->developer_logo) : null,
@@ -112,7 +112,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                     ? $this->characteristics[0]
                     : $this->characteristics,
             ],
-            'gallery' => [],
+            'gallery' => $this->gallery,
             'objects' => ObjectComplexDetailFirstResource::collection($this->objects),
         ];
     }

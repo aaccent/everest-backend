@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Dto\NewBuilding;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 class ObjectComplexDetailFirstResource extends JsonResource
@@ -60,11 +61,6 @@ class ObjectComplexDetailFirstResource extends JsonResource
                 format: 'float'
             ),
             new OA\Property(
-                property: 'mainImgPath',
-                description: 'Путь к основному изображению объекта',
-                type: 'string'
-            ),
-            new OA\Property(
                 property: 'dealType',
                 description: 'Тип сделки с объектом',
                 type: 'string'
@@ -83,6 +79,15 @@ class ObjectComplexDetailFirstResource extends JsonResource
                 property: 'section',
                 description: 'Секция объекта',
                 type: 'string'
+            ),
+            new OA\Property(
+                property: 'gallery',
+                description: 'Галерея изображений объекта',
+                type: 'array',
+                items: new OA\Items(
+                    description: 'Список путей к изображениям в галерее',
+                    type: 'string'
+                )
             ),
             new OA\Property(
                 property: 'characteristics',
@@ -104,15 +109,6 @@ class ObjectComplexDetailFirstResource extends JsonResource
                     type: 'object'
                 )
             ),
-            new OA\Property(
-                property: 'gallery',
-                description: 'Галерея изображений объекта',
-                type: 'array',
-                items: new OA\Items(
-                    description: 'Список путей к изображениям в галерее',
-                    type: 'string'
-                )
-            ),
         ],
         type: 'object'
     )]
@@ -129,6 +125,12 @@ class ObjectComplexDetailFirstResource extends JsonResource
             'price' => $this['price'],
             'dealType' => $this['deal_type'],
             'houseNumber' => (int)$this['house_number'],
+            'gallery' => [
+                Storage::disk('s3')->url('/images/complexes_object1.png'),
+                Storage::disk('s3')->url('/images/complexes_object12.png'),
+                Storage::disk('s3')->url('/images/complexes_object123.png'),
+                Storage::disk('s3')->url('/images/complexes_object1234.png')
+            ],
             'characteristics' => [
                 [
                     'name' => 'секция',

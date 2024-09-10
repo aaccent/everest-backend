@@ -69,12 +69,6 @@ class NewBuildingResource extends JsonResource
                 type: 'integer',
             ),
             new OA\Property(
-                property: 'mainImageUrl',
-                description: 'URL главного изображения',
-                type: 'string',
-                nullable: true,
-            ),
-            new OA\Property(
                 property: 'publicationTime',
                 description: 'Время публикации',
                 type: 'string',
@@ -116,7 +110,6 @@ class NewBuildingResource extends JsonResource
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
             'subCategory' => CategoryHelper::getCategoryByNewBuilding($this->id),
-            'mainImageUrl' => !is_null($this->mainImagePath) ? Storage::disk('s3')->url($this->mainImagePath): null,
             'publicationTime' => $this->publicationTime,
             'tags' => [
                 [

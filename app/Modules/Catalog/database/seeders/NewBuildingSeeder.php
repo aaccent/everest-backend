@@ -231,19 +231,22 @@ class NewBuildingSeeder extends Seeder
                 'name' => 'Квартиры',
                 'seo_title' => 'Квартиры',
                 'seo_url' => 'apartments',
-                'type_id' => ObjectTypeEnum::NEW_BUILDING->value
+                'type_id' => ObjectTypeEnum::NEW_BUILDING->value,
+                'icon_url' => '/images/Rectangle 1909.png',
             ],
             [
                 'name' => 'Пентхаусы',
                 'seo_title' => 'Пентхаусы',
                 'seo_url' => 'penthouses',
-                'type_id' => ObjectTypeEnum::NEW_BUILDING->value
+                'type_id' => ObjectTypeEnum::NEW_BUILDING->value,
+                'icon_url' => '/images/Rectangle 1909 (8).png',
             ],
             [
                 'name' => 'Жилые комплексы',
                 'seo_title' => 'Жилые комплексы',
                 'seo_url' => 'complexes',
-                'type_id' => ObjectTypeEnum::NEW_BUILDING->value
+                'type_id' => ObjectTypeEnum::NEW_BUILDING->value,
+                'icon_url' => '/images/Rectangle 1909 (7).png',
             ],
         ];
     }
