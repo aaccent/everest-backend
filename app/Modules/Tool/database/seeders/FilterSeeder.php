@@ -69,7 +69,7 @@ class FilterSeeder extends Seeder
 
                     if (!is_null($customFields)) {
                         CustomFieldTypeObject::query()
-                            ->where('id', $customFields->id)
+                            ->where('custom_field_id', $customFields->id)
                             ->where('type_id', $objectType)
                             ->delete();
                     }
@@ -84,7 +84,7 @@ class FilterSeeder extends Seeder
 
                             if (!is_null($customFields)) {
                                 CustomFieldTypeObject::query()
-                                    ->where('id', $customFields->id)
+                                    ->where('custom_field_id', $customFields->id)
                                     ->where('type_id', $objectType)
                                     ->delete();
                             }
