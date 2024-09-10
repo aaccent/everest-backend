@@ -20,6 +20,7 @@ class CatalogRequest extends FormRequest
                 property: 'chainUrl',
                 description: 'Ссылка на цепочку',
                 type: 'string',
+                example: "kvartiua"
             ),
             new OA\Property(
                 property: 'rent',

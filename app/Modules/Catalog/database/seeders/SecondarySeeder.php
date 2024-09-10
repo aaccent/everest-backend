@@ -23,36 +23,42 @@ class SecondarySeeder extends Seeder
                 'seo_title' => 'Квартиры',
                 'seo_url' => 'kvartiua',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
+                'icon_url' => '/images/Rectangle 1909.png',
             ],
             [
                 'name' => 'Комнаты',
                 'seo_title' => 'Комнаты',
                 'seo_url' => 'room',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
+                'icon_url' => '/images/Rectangle 1909 (1).png',
             ],
             [
                 'name' => 'Аппартаменты',
                 'seo_title' => 'Аппартаменты',
                 'seo_url' => 'apartment',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
+                'icon_url' => '/images/Rectangle 1909 (6).png',
             ],
             [
                 'name' => 'Малосемейки',
                 'seo_title' => 'Малосемейки',
                 'seo_url' => 'small-house',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
+                'icon_url' => '/images/Rectangle 1909.png',
             ],
             [
                 'name' => 'Общежитие',
                 'seo_title' => 'Общежитие',
                 'seo_url' => 'dormitory',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
+                'icon_url' => '/images/Rectangle 1909 (10).png',
             ],
             [
                 'name' => 'Пентхаусы',
                 'seo_title' => 'Пентхаусы',
                 'seo_url' => 'penthouses',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
+                'icon_url' => '/images/Rectangle 1909 (8).png',
             ]
 
         ];

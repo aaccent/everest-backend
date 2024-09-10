@@ -126,12 +126,27 @@ class CategoryController extends Controller
                             example: 'NewBuildingComplexResource',
                             summary: 'Пример ответа для complexes',
                             value: [
-                                "breadcrumbs" => "string",
+                                "id" => 0,
+                                "name" => "string",
+                                "seoUrl" => "string",
+                                "count" => 0,
+                                "description" => "string",
+                                "breadcrumbs" => [
+                                    "name" => "string",
+                                    "seo" => "string"
+                                ],
                                 "categories" => [
                                     [
                                         "id" => 1,
                                         "name" => "string",
-                                        "code" => "string",
+                                        "address" => "string",
+                                        "minPrice" => 0,
+                                        "tags" => [
+                                            "id" => 0,
+                                            "name" => "string",
+                                        ],
+                                        "status" => "2024-09-09 13:13:56",
+                                        "seoUrl" => "string",
                                         "mainImg" => "string",
                                         "description" => "string",
                                         "developerLogo" => "string",
@@ -150,32 +165,57 @@ class CategoryController extends Controller
                             example: 'CatalogResource',
                             summary: 'Пример ответа для apartments, penthouses и показать все',
                             value: [
-                                "breadcrumbs" => "string",
-                                "categories" => [
-                                    [
-                                        "id" => 0,
+                                "data" => [
+                                    "id" => 0,
+                                    "name" => "string",
+                                    "seoUrl" => "string",
+                                    "count" => 0,
+                                    "description" => "string",
+                                    "breadcrumbs" => [
                                         "name" => "string",
-                                        "seoTitle" => "string",
-                                        "seoDescription" => "string",
-                                        "seoUrl" => "string",
-                                        "typeId" => 0,
-                                        "subCategories" => []
+                                        "seo" => "string"
+                                    ],
+                                    "categories" => [
+                                        [
+                                            "id" => 0,
+                                            "name" => "string",
+                                            "description" => "string",
+                                            "seoUrl" => "string",
+                                            "type" => "string",
+                                            "imageUrl" => "string",
+                                            "count" => 0,
+                                            "subCategories" => []
+                                        ]
+                                    ],
+                                    "objects" => [
+                                        [
+                                            "id" => 0,
+                                            "name" => "string",
+                                            "complexName" => "string",
+                                            "address" => "string",
+                                            "seoUrl" => "string",
+                                            "minArea" => 0,
+                                            "typeObject" => 0,
+                                            "description" => 0,
+                                            "isReserved" => false,
+                                            "price" => 0,
+                                            "priceDiscount" => 0,
+                                            "userId" => 0,
+                                            "gallery" => [
+                                                "images" => [
+                                                    "string"
+                                                ],
+                                                "count" => 0
+                                            ],
+                                            "completionDate" => "2024-09-09 13:13:56",
+                                            "publicationTime" => "2024-09-09 13:13:56",
+                                            "tags" => [
+                                                "id" => 0,
+                                                "name" => "string",
+                                            ],
+                                        ]
                                     ]
                                 ],
-                                "objects" => [
-                                    [
-                                        "id" => 0,
-                                        "title" => "string",
-                                        "name" => "string",
-                                        "minArea" => 40,
-                                        "typeObject" => "string",
-                                        "description" => "string",
-                                        "price" => 0,
-                                        "priceDiscount" => 0,
-                                        "userId" => 0,
-                                        "mainImagePath" => "string"
-                                    ]
-                                ]
                             ]
                         ),
                     ],
@@ -323,7 +363,7 @@ class CategoryController extends Controller
     /**
      * Получить детальную информацию о жилом комплексе и его объекты
      *
-     * @param CatalogRequest $request
+     * @param string $complexCode
      * @return JsonResponse
      */
     #[OA\Post(
