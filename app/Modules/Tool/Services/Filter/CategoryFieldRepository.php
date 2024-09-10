@@ -70,6 +70,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
     {
         return CustomField::query()
             ->where('is_main', true)
+            ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
             ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
                 $query->where('type_id', $objectTypeEnum->value);
             }])
