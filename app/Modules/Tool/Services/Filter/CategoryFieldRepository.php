@@ -24,11 +24,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
     public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
     {
         return CategoryField::query()
-            ->with(['fields' => function ($query) {
-                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT->value);
-            }])
             ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
-                $query->where('type_id', $objectTypeEnum->value);
+                $query->where('type_id', $objectTypeEnum->value)
+                ->where('instance_type', CustomFieldInstanceEnum::OBJECT);
             }])
             ->get()
             ->map(function (CategoryField $categoryField) use ($categoryPath, $objectTypeEnum) {
