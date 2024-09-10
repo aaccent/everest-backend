@@ -14,7 +14,8 @@ class TypeSeeder extends Seeder
             'id' => ObjectTypeEnum::NEW_BUILDING->value,
             'name' => 'Новостройки',
             'seo_title' => 'Новостройки',
-            'seo_url' => ObjectTypeEnum::NEW_BUILDING->getStringValue()
+            'seo_url' => ObjectTypeEnum::NEW_BUILDING->getStringValue(),
+            'icon_url' => '/images/Vector.png'
         ]);
 
         Type::create([
@@ -22,6 +23,7 @@ class TypeSeeder extends Seeder
             'name' => 'Вторичная недвижимость',
             'seo_title' => 'Вторичная недвижимость',
             'seo_url' => ObjectTypeEnum::SECONDARY->getStringValue(),
+            'icon_url' => '/images/Vector.png'
         ]);
 
         Type::create([
@@ -29,6 +31,7 @@ class TypeSeeder extends Seeder
             'name' => 'Дома',
             'seo_title' => 'Дома',
             'seo_url' => ObjectTypeEnum::HOUSE->getStringValue(),
+            'icon_url' => '/images/house.png'
         ]);
 
         Type::create([
@@ -36,6 +39,7 @@ class TypeSeeder extends Seeder
             'name' => 'Участок',
             'seo_title' => 'Участок',
             'seo_url' => ObjectTypeEnum::PLOT->getStringValue(),
+            'icon_url' => '/images/three.png'
         ]);
 
         Type::create([
@@ -43,6 +47,7 @@ class TypeSeeder extends Seeder
             'name' => 'Коммерция',
             'seo_title' => 'Коммерция',
             'seo_url' => ObjectTypeEnum::COMMERCIAL->getStringValue(),
+            'icon_url' => '/images/commerce.png'
         ]);
 
         Type::create([
@@ -50,6 +55,7 @@ class TypeSeeder extends Seeder
             'name' => 'Аренда',
             'seo_title' => 'Аренда',
             'seo_url' => ObjectTypeEnum::RENT->getStringValue(),
+            'icon_url' => '/images/rent.png'
         ]);
     }
 }
