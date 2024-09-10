@@ -56,7 +56,7 @@ class FilterRepository implements FilterRepositoryContract
     {
         $baseQuery = $customFieldInstanceEnum->getModel()
             ->when($customFieldInstanceEnum === CustomFieldInstanceEnum::OBJECT && $rent, function (Builder $subQuery) use ($customFieldInstanceEnum) {
-                $subQuery->where('rent', ObjectDealTypeEnum::RENT);
+                $subQuery->where('deal_type', ObjectDealTypeEnum::RENT);
             })
             ->with(['customFieldsValues']);
 

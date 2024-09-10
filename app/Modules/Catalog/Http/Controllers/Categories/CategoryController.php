@@ -499,7 +499,7 @@ class CategoryController extends Controller
     }
 
     #[OA\Get(
-        path: '/api/v1/filter',
+        path: '/api/v1/similar',
         description: 'Получение списка похожих объектов по заданному SEO и типу объекта.',
         summary: 'Получение похожих объектов',
         tags: ['Filter'],

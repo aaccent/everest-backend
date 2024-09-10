@@ -30,6 +30,9 @@ Route::group([
 
     Route::get('/new-objects', [ContentController::class, 'getNewObjects'])
         ->name('get-new-objects');
+
+    Route::get('/similar', [CategoryController::class, 'getSimilar'])
+        ->name('get-object');
 });
 
 Route::group([
@@ -37,9 +40,6 @@ Route::group([
     'as' => 'filter.',
     'middleware' => ['api'],
 ], function () {
-    Route::get('/', [CategoryController::class, 'getSimilar'])
-        ->name('get-object');
-
     Route::get('/complex', [FilterController::class, 'getComplexFilters'])
         ->name('get-complex-filters');
 

@@ -91,7 +91,7 @@ class ObjectModel extends Model
         'deal_type',
         'short_term_rent',
         'publication_time',
-        'seo_url'
+        'seo_url',
     ];
 
     protected $casts = [
