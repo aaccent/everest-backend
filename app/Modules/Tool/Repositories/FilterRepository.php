@@ -114,7 +114,8 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterRange(Builder $query, array $value)
     {
-        $query->whereBetween('value->value', [$value[0], $value[1]]);
+        $query->where('value->value', '>=', $value[0])
+            ->where('value->value', '=<', $value[1]);
     }
 
 
