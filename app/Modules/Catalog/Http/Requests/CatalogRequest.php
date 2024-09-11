@@ -68,9 +68,9 @@ class CatalogRequest extends FormRequest
         return [
             'chainUrl' => ['string'],
 
-            'filter' => ['sometimes', 'string'],
-//            'filter.*.cf_id' => ['required'],
-//            'filter.*.value' => ['required'],
+            'filter' => ['sometimes', 'array'],
+            'filter.*.id' => ['required'],
+            'filter.*.value' => ['required'],
 
             'rent' => ['sometimes', 'bool'],
 
@@ -98,7 +98,7 @@ class CatalogRequest extends FormRequest
             return [];
         }
 
-        $filtersArray = json_decode(base64_decode($filtersRequest));
+        $filtersArray = $filtersRequest;
 
         if (!is_array($filtersArray)) {
             return [];
@@ -108,8 +108,8 @@ class CatalogRequest extends FormRequest
 
         foreach ($filtersArray as $filter) {
             $data[] = new FilterCustomFieldDto(
-                customFieldId: $filter->id,
-                value: $filter->value
+                customFieldId: $filter['id'],
+                value: $filter['value']
             );
         }
 
