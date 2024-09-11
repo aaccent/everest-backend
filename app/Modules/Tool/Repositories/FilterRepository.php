@@ -11,6 +11,7 @@ use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 
 class FilterRepository implements FilterRepositoryContract
 {
@@ -40,7 +41,6 @@ class FilterRepository implements FilterRepositoryContract
         if (!is_null($data)) {
             foreach ($data as $customField) {
                 $customFieldDto = CustomField::find($customField->customFieldId)->toDto();
-
                 $baseQuery
                     ->whereHas('customFieldsValues', function (Builder $subQuery) use ($customFieldDto, $customField) {
                         $subQuery = $subQuery->where('custom_field_id', $customFieldDto->id);
@@ -94,11 +94,13 @@ class FilterRepository implements FilterRepositoryContract
         $query->where('value->value', 'ilike', '%' . $value . '%');
     }
 
-    private function filterMultiList(Builder $query, array $values)
+    private function filterMultiList(Builder $query, array $value): void
     {
-        foreach ($values as $value) {
-            $query->where('value->value', $value);
-        }
+        $query->where(function ($subQuery) use ($value) {
+            foreach ($value as $item) {
+                $subQuery->orWhereJsonContains('value->value', $item);
+            }
+        });
     }
 
     private function filterList(Builder $query, mixed $value)
@@ -116,8 +118,9 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterRange(Builder $query, array $value)
     {
-        $query->whereBetween('value->value', [$value[0], $value[1]]);
+        $query->whereRaw("CAST(value->>'value' AS NUMERIC) BETWEEN ? AND ?", [$value[0], $value[1]]);
     }
+
 
 
 }

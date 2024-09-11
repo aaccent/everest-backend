@@ -160,7 +160,7 @@ class ObjectModel extends Model
                 CustomFieldValue::query()
                     ->updateOrCreate([
                         'custom_field_id' => $customField->id,
-                        'value' => $model->price,
+                        'value' => (int)$model->price,
                         'instance_id' => $model->id,
                         'instance_type' => CustomFieldInstanceEnum::OBJECT
                     ]);
@@ -176,7 +176,7 @@ class ObjectModel extends Model
                 CustomFieldValue::query()
                     ->updateOrCreate([
                         'custom_field_id' => $customField->id,
-                        'value' => $model->price,
+                        'value' => (int)$model->price,
                         'instance_id' => $model->id,
                         'instance_type' => CustomFieldInstanceEnum::OBJECT
                     ]);

@@ -175,7 +175,7 @@ class FilterSeeder extends Seeder
                 $value = rand($values['min'], $values['max']);
 
                 if ($customField->slug === 'price') {
-                    $value = $object->price;
+                    $value = (int)$object->price;
                 }
 
                 CustomFieldValue::query()
