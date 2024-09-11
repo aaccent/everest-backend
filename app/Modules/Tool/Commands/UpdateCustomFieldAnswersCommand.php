@@ -172,7 +172,6 @@ class UpdateCustomFieldAnswersCommand extends Command
                 [
                     'custom_field_id' => $customField->id,
                     'object_type' => $customFieldsTypeObject->type_id,
-                    'category_id' => null,
                     'instance_type' => $instanceEnum
                 ],
                 [
