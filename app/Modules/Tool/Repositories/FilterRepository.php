@@ -96,9 +96,7 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterMultiList(Builder $query, array $values)
     {
-        foreach ($values as $value) {
-            $query->where('value->value', $value);
-        }
+        $query->whereIn('value->value', $values);
     }
 
     private function filterList(Builder $query, mixed $value)
