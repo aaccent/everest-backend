@@ -17,8 +17,7 @@ class CategoryHelper
         if (is_null($object)) {
             return self::getCategoryByNewBuilding($objectId);
         }
-        $categoryId = $object->category_id;
-        return Category::where('id', $categoryId)->first()->seo_url;
+       return Category::where('id', $object->category_id)->first()->seo_url;
    }
 
    public static function getCategoryByNewBuilding(int $newBuildingId): ?string
