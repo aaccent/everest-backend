@@ -353,6 +353,11 @@ class SecondarySeeder extends Seeder
                     'category_id' => $kvartiuaCatery->id,
                 ],
                 [
+                    'object_id' => $kvartiuaRecent->id,
+                    /** @phpstan-ignore-next-line */
+                    'category_id' => $kvartiuaCatery->id,
+                ],
+                [
                     'object_id' => $room->id,
                     /** @phpstan-ignore-next-line */
                     'category_id' => $roomCategory->id,
