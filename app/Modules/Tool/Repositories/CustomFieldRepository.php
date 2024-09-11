@@ -4,8 +4,12 @@ namespace App\Modules\Tool\Repositories;
 
 use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use function Symfony\Component\String\s;
 
 class CustomFieldRepository implements CustomFieldRepositoryContract
 {
@@ -21,4 +25,33 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
 
         return $customField->toDto();
     }
+
+    public function getShortCharacterisation(int $objectId): array
+    {
+        return CustomFieldValue::query()
+            ->where('instance_id', $objectId)
+            ->whereHas('customField', function (Builder $query) {
+                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+                    ->where('slug', '!=', 'price')
+                    ->where('is_main', true);
+            })
+            ->get()
+            ->map(function (CustomFieldValue $customFieldValue) {
+                $item = $customFieldValue->value;
+
+                if (is_array($item['value'])) {
+                    $clone = implode(', ', $item['value']);
+                } else {
+                    $clone = $item['value'];
+                }
+
+                return [
+                    'id' => $customFieldValue->id,
+                    'value' => $clone . " " . $customFieldValue->customField->prefix
+                ];
+            })
+            ->filter()
+            ->toArray();
+    }
+
 }
