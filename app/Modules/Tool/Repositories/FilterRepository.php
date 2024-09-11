@@ -118,6 +118,7 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterRange(Builder $query, array $value)
     {
+        // костыль
         $query->whereRaw("CAST(value->>'value' AS NUMERIC) BETWEEN ? AND ?", [$value[0], $value[1]]);
     }
 
