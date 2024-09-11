@@ -7,7 +7,6 @@ use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Services\ExampleService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
 class ObjectResource extends JsonResource
@@ -24,8 +23,8 @@ class ObjectResource extends JsonResource
                 type: 'integer',
             ),
             new OA\Property(
-                property: 'title',
-                description: 'Название',
+                property: 'name',
+                description: 'Название объекта',
                 type: 'string',
             ),
             new OA\Property(
@@ -117,7 +116,7 @@ class ObjectResource extends JsonResource
             'price' => $this->price,
             'priceDiscount' => $this->priceDiscount,
             'userId' => $this->userId,
-            'gallery' => CatalogHelper::getGalleryByObjectId($this->id, (int)$request->count ?? 4),
+            'gallery' => CatalogHelper::getGalleryByObjectId($this->id, 4),
             'completionDate' => Carbon::now()->format('Y-m-d H:i:s'),
             'publicationTime' => $this->publicationTime,
             'tags' => [

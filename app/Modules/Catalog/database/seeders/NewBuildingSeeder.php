@@ -84,14 +84,9 @@ class NewBuildingSeeder extends Seeder
                 'price' => 85000,
                 'price_discount' => 85000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
-                'images' => [
-                    '/images/kvartiry-dvyxcomnatnya.png',
-                    '/images/kvartiry-dvyxcomnatnya.png'
-                ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -105,14 +100,9 @@ class NewBuildingSeeder extends Seeder
                 'price' => 95000,
                 'price_discount' => 90000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-dvyxcomnatnya.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '1',
                 'section' => '1',
-                'images' => [
-                    '/images/kvartiry-dvyxcomnatnya.png',
-                    '/images/kvartiry-dvyxcomnatnya.png'
-                ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -126,14 +116,10 @@ class NewBuildingSeeder extends Seeder
                 'price' => 105000,
                 'price_discount' => 100000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/room.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '1',
-                'images' => [
-                    '/images/room.png',
-                    '/images/room.png'
-                ],
+
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -147,14 +133,9 @@ class NewBuildingSeeder extends Seeder
                 'price' => 115000,
                 'price_discount' => 110000,
                 'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                'main_img_path' => '/images/kvartiry-odnakomnatnye.png',
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '2',
-                'images' => [
-                    '/images/kvartiry-odnakomnatnye.png',
-                    '/images/kvartiry-odnakomnatnye.png'
-                ],
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
@@ -163,10 +144,12 @@ class NewBuildingSeeder extends Seeder
         ];
 
         foreach ($objects as $objectData) {
-            $images = $objectData['images'];
-            unset($objectData['images']);
-
             $object = ObjectModel::create($objectData);
+
+            $images = [
+                "/images/object-" . $object->id . '-1.png',
+                '/images/object-' . $object->id . '-2.png',
+            ];
 
             foreach ($images as $imagePath) {
                 ObjectGallery::create([
@@ -197,8 +180,8 @@ class NewBuildingSeeder extends Seeder
                     'price' => 120000,
                     'price_discount' => 115000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '1.png',
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
+                    'price_per_metre' => 17000.0,
                 ],
                 [
                     'title' => $category->name . ' 2',
@@ -206,13 +189,25 @@ class NewBuildingSeeder extends Seeder
                     'price' => 130000,
                     'price_discount' => 125000,
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
-                    'main_img_path' => '/images/' . strtolower($category->seo_url) . '2.png',
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
+                    'price_per_metre' => 17000.0,
                 ]
             ];
 
             foreach ($objects as $objectData) {
                 $object = ObjectModel::create($objectData);
+
+                $images = [
+                    '/images/' . strtolower($category->name) . '-' . $object->id . '-1.png',
+                    '/images/' . strtolower($category->name) . '-' . $object->id . '-2.png',
+                ];
+
+                foreach ($images as $imagePath) {
+                    ObjectGallery::create([
+                        'object_id' => $object->id,
+                        'image_path' => $imagePath,
+                    ]);
+                }
 
                 $objectCategoryData[] = [
                     'object_id' => $object->id,
