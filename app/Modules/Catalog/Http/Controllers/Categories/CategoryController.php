@@ -536,7 +536,7 @@ class CategoryController extends Controller
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: "#/components/schemas/ObjectPageResource"
+                            ref: "#/components/schemas/SimmilarObjectResource"
                         ),
                         new OA\Property(
                             property: 'message',
@@ -551,8 +551,8 @@ class CategoryController extends Controller
     public function getSimilar(GetSimilarRequest $request): JsonResponse
     {
         $similarObjects = $this->catalogService->getSimilarObjects($request->get('objectUrl'), $request->get('type'));
-        return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
 
+        return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
     }
 
 }

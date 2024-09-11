@@ -191,7 +191,6 @@ class CatalogService implements CatalogServiceContract
 
     public function getSimilarObjects(string $objectId, string $type): array
     {
-        $similarObjects = $this->objectRepository->getObjectsBySimilar($objectId, $type);
-        return $similarObjects;
+        return $this->objectRepository->getObjectsBySimilar($objectId, $type);
     }
 }
