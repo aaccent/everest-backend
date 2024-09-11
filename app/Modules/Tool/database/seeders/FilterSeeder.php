@@ -45,94 +45,67 @@ class FilterSeeder extends Seeder
 
     public function setUpTypeOBject()
     {
-        $customFields = CustomField::query()->get();
-
-        foreach ($customFields as $customField) {
-            foreach (ObjectTypeEnum::cases() as $objectType) {
-                CustomFieldTypeObject::query()
-                    ->create([
-                        'custom_field_id' => $customField->id,
-                        'type_id' => $objectType->value
-                    ]);
-            }
-        }
-
         foreach (ObjectTypeEnum::cases() as $objectType) {
             $items = $this->getFieldsToRemoveByType($objectType);
 
-
             foreach ($items as $key => $item) {
-                foreach ($item as $name) {
-                    $customFields = CustomField::query()
-                        ->where('name', $name)
-                        ->first();
 
-                    if (!is_null($customFields)) {
-                        CustomFieldTypeObject::query()
-                            ->where('custom_field_id', $customFields->id)
-                            ->where('type_id', $objectType)
-                            ->delete();
-                    }
-
-                    if ($name == 'all') {
-                        $categories = CategoryField::query()->where('id', $key);
-
-                        foreach ($categories as $category) {
-                            $customFields = CustomField::query()
-                                ->where('category_field_id', $category->id)
-                                ->first();
-
-                            if (!is_null($customFields)) {
-                                CustomFieldTypeObject::query()
-                                    ->where('custom_field_id', $customFields->id)
-                                    ->where('type_id', $objectType)
-                                    ->delete();
-                            }
-                        }
-                    }
-
+                if ($item[0] == 'all') {
+                    break;
                 }
+
+                $customFields = CustomField::query()
+                    ->whereNotIn('id', $item)
+                    ->get();
+
+
+                foreach ($customFields as $customField) {
+                    CustomFieldTypeObject::query()
+                        ->firstOrCreate([
+                            'custom_field_id' => $customField->id,
+                            'type_id' => $objectType->value
+                        ]);
+                }
+
             }
-
-
         }
-
     }
+
 
     private function getFieldsToRemoveByType(ObjectTypeEnum $type): array
     {
         return match ($type) {
             ObjectTypeEnum::NEW_BUILDING => [
-                CategoryFieldTypeEnum::MAIN->value => ['Trade-In', 'До города', 'Площадь участка', 'Период аренды'],
+                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12, 14],
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all']
             ],
             ObjectTypeEnum::SECONDARY => [
-                CategoryFieldTypeEnum::MAIN->value => ['Срок сдачи', 'Этаж', 'Trade-In', 'Период аренды', 'Класс объекта', 'Общая площадь'],
+                CategoryFieldTypeEnum::MAIN->value => [8, 13, 18, 14, 12, 10],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
-                CategoryFieldTypeEnum::HOUSE->value => ['Застройщик', 'Лифт'],
-                CategoryFieldTypeEnum::YARD->value => ['Парковка']
+                CategoryFieldTypeEnum::HOUSE->value => [35, 38],
+                CategoryFieldTypeEnum::YARD->value => [45]
 
             ],
             ObjectTypeEnum::HOUSE => [
-                CategoryFieldTypeEnum::MAIN->value => ['Комнатность', 'Этаж', 'Trade-In', 'Период аренды', 'Класс объекта', 'Общая площадь'],
+                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
-                CategoryFieldTypeEnum::HOUSE->value => ['Застройщик', 'лифт'],
-                CategoryFieldTypeEnum::YARD->value => ['Парковка']
+                CategoryFieldTypeEnum::HOUSE->value => [35, 38],
+                CategoryFieldTypeEnum::YARD->value => [45]
             ],
 
             ObjectTypeEnum::PLOT => [
-                CategoryFieldTypeEnum::MAIN->value => ['Комнатность', 'Этаж', "Trade-in", "Период аренды", 'Класс объекта', 'Общая площадь'],
+                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => ['all'],
                 CategoryFieldTypeEnum::YARD->value => ['all']
             ],
 
             ObjectTypeEnum::COMMERCIAL => [
-                CategoryFieldTypeEnum::MAIN->value => ['Trade-In', 'До города', 'Площадь участка']
+                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12]
             ],
 
             ObjectTypeEnum::RENT => [
-                CategoryFieldTypeEnum::MAIN->value => ['Trade-In'],
+                CategoryFieldTypeEnum::MAIN->value => [18],
             ],
             default => [],
         };
