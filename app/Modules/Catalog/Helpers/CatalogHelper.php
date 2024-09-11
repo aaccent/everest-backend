@@ -38,6 +38,7 @@ class CatalogHelper
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
         $images = $categoryRepository->getGalleryByObjectId($objectId, $count);
+
         if(is_null($images)) {
             return ["images" =>null, "count" => 0];
         }

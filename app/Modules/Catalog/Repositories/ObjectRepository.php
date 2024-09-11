@@ -154,6 +154,7 @@ class ObjectRepository implements ObjectRepositoryContract
         if (is_null($object)) {
             throw  new ModelNotFoundException;
         }
+
         $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
         $maxValue = $object->$typeSimilar + ($object->$typeSimilar * $rangePercentage);
         $similarObjects = ObjectModel::query()
@@ -173,7 +174,6 @@ class ObjectRepository implements ObjectRepositoryContract
                 type: $type->seo_url,
                 category: $category,
                 description: $similarObject->description,
-                mainImagePath: $similarObject->main_img_path,
                 address: $similarObject->address,
                 text: $similarObject->text,
                 publicationTime: $similarObject->publication_time,
