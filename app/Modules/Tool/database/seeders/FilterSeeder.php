@@ -50,14 +50,17 @@ class FilterSeeder extends Seeder
 
             foreach ($items as $key => $item) {
 
-                if ($item[0] == 'all') {
-                    break;
+                if (!empty($item) && ($item[0]) == 'all') {
+                    continue;
                 }
+
 
                 $categoryFields = CategoryField::query()
                     ->where('id', $key)
                     ->with(['fields' => function ($query) use ($item) {
-                        $query->whereNotIn('id', $item);
+                        $query->when(!empty($item), function ($query) use ($item) {
+                            $query->whereNotIn('id', $item);
+                        });
                     }])
                     ->first();
 
@@ -79,35 +82,54 @@ class FilterSeeder extends Seeder
         return match ($type) {
             ObjectTypeEnum::NEW_BUILDING => [
                 CategoryFieldTypeEnum::MAIN->value => [18, 13, 12, 14],
-                CategoryFieldTypeEnum::COMMUNICATION->value => ['all']
+                CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
+                CategoryFieldTypeEnum::FLAT->value => [],
+                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [],
+                CategoryFieldTypeEnum::YARD->value => [],
             ],
             ObjectTypeEnum::SECONDARY => [
                 CategoryFieldTypeEnum::MAIN->value => [8, 13, 18, 14, 12, 10],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 38],
-                CategoryFieldTypeEnum::YARD->value => [45]
-
+                CategoryFieldTypeEnum::YARD->value => [45],
+                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
             ObjectTypeEnum::HOUSE => [
                 CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 38],
-                CategoryFieldTypeEnum::YARD->value => [45]
+                CategoryFieldTypeEnum::YARD->value => [45],
+                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
 
             ObjectTypeEnum::PLOT => [
                 CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => ['all'],
-                CategoryFieldTypeEnum::YARD->value => ['all']
+                CategoryFieldTypeEnum::YARD->value => ['all'],
+                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
 
             ObjectTypeEnum::COMMERCIAL => [
-                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12]
+                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12],
+                CategoryFieldTypeEnum::FLAT->value => [],
+                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => [],
+                CategoryFieldTypeEnum::YARD->value => [],
             ],
 
             ObjectTypeEnum::RENT => [
                 CategoryFieldTypeEnum::MAIN->value => [18],
+                CategoryFieldTypeEnum::FLAT->value => [],
+                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => [],
+                CategoryFieldTypeEnum::YARD->value => [],
             ],
             default => [],
         };
