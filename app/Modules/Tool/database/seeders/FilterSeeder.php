@@ -54,12 +54,14 @@ class FilterSeeder extends Seeder
                     break;
                 }
 
-                $customFields = CustomField::query()
-                    ->whereNotIn('id', $item)
-                    ->get();
+                $categoryFields = CategoryField::query()
+                    ->where('id', $key)
+                    ->with(['fields' => function ($query) use ($item) {
+                        $query->whereNotIn('id', $item);
+                    }])
+                    ->first();
 
-
-                foreach ($customFields as $customField) {
+                foreach ($categoryFields->fields as $customField) {
                     CustomFieldTypeObject::query()
                         ->firstOrCreate([
                             'custom_field_id' => $customField->id,
