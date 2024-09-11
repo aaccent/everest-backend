@@ -54,6 +54,7 @@ class CustomFieldResource extends JsonResource
             'name' => $this->name,
             'fieldType' => $this->fieldType,
             'value' => $this->value,
+            'prefix' => $this->prefix
         ];
     }
 }
