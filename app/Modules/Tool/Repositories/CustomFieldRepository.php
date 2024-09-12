@@ -32,7 +32,6 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             ->where('instance_id', $objectId)
             ->whereHas('customField', function (Builder $query) {
                 $query->where('instance_type', CustomFieldInstanceEnum::OBJECT)
-                    ->where('slug', '!=', 'price')
                     ->where('is_main', true);
             })
             ->get()
@@ -45,9 +44,28 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                     $clone = $item['value'];
                 }
 
+                if ($customFieldValue->customField->slug === 'price') {
+                    return null;
+                }
+
+                $value = $clone . " " . $customFieldValue->customField->prefix;
+
+                if ($customFieldValue->customField->slug === 'floor') {
+                    $value = $clone . " " . "этаж";
+                }
+
+                if ($customFieldValue->customField->slug === 'room') {
+
+                    if ($item['value'][0] == 'Студия') {
+                        $value = $clone;
+                    } else {
+                        $value = $clone . " " . "комн";
+                    }
+                }
+
                 return [
                     'id' => $customFieldValue->id,
-                    'value' => $clone . " " . $customFieldValue->customField->prefix
+                    'value' => $value
                 ];
             })
             ->filter()

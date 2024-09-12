@@ -103,6 +103,10 @@ class SimmilarObjectResource extends JsonResource
                 type: 'number',
                 format: 'float',
             ),
+            new OA\Property(
+                property: 'characteristics',
+                description: 'short characteristics',
+            ),
         ]
     )]
     public function toArray(Request $request): array

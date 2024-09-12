@@ -79,6 +79,10 @@ class ObjectResource extends JsonResource
                 format: 'date-time',
             ),
             new OA\Property(
+                property: 'characteristics',
+                description: 'short characteristics',
+            ),
+            new OA\Property(
                 property: 'tags',
                 description: 'теги',
                 type: 'array',
@@ -106,7 +110,7 @@ class ObjectResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'complexName'=> $this->complexName,
+            'complexName' => $this->complexName,
             'address' => null,
             'seoUrl' => $this->seoUrl,
             'minArea' => $this->minArea,

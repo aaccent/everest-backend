@@ -275,7 +275,8 @@ class FilterSeeder extends Seeder
             'value' => ['value' => ["Студия", "1", "2", "3", "4+"]],
             'field_type' => CustomFieldTypeEnum::INLINE_MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => true
+            'is_main' => true,
+            'slug' => 'room'
         ]);
 
         CustomField::create([
@@ -295,7 +296,8 @@ class FilterSeeder extends Seeder
             'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => true
+            'is_main' => true,
+            'slug' => 'floor'
         ]);
 
         CustomField::create([
