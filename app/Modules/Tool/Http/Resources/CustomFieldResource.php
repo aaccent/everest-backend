@@ -33,6 +33,10 @@ class CustomFieldResource extends JsonResource
                 description: 'Значения',
             ),
             new OA\Property(
+                property: 'prefix',
+                description: 'префикс',
+            ),
+            new OA\Property(
                 property: 'fieldType',
                 description: 'типы полей',
                 enum: [
