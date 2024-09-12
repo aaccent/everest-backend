@@ -194,17 +194,20 @@ class UpdateCustomFieldAnswersCommand extends Command
             $min = CustomFieldValue::query()
                 ->whereIn('instance_id', $ids)
                 ->where('custom_field_id', $customField->id)
-                ->min('value->value');
+                ->selectRaw('MIN((value->>\'value\')::INTEGER) as min_value')
+                ->value('min_value');
 
             $max = CustomFieldValue::query()
                 ->whereIn('instance_id', $ids)
                 ->where('custom_field_id', $customField->id)
-                ->max('value->value');
+                ->selectRaw('MAX((value->>\'value\')::INTEGER) as max_value')
+                ->value('max_value');
 
             $answers = [
-                'max' => floatval($min),
-                'min' => floatval($max),
+                'max' => (int)$max,
+                'min' => (int)$min,
             ];
+
             CustomFieldValueTemp::query()
                 ->updateOrCreate(
                     [
