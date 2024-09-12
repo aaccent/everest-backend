@@ -89,10 +89,10 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::YARD->value => [],
             ],
             ObjectTypeEnum::SECONDARY => [
-                CategoryFieldTypeEnum::MAIN->value => [8, 13, 18, 14, 12, 10],
-                CategoryFieldTypeEnum::FLAT->value => ['all'],
-                CategoryFieldTypeEnum::HOUSE->value => [35, 38],
-                CategoryFieldTypeEnum::YARD->value => [45],
+                CategoryFieldTypeEnum::MAIN->value => [8, 13, 14, 12, 10],
+                CategoryFieldTypeEnum::FLAT->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [35],
+                CategoryFieldTypeEnum::YARD->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
@@ -139,7 +139,10 @@ class FilterSeeder extends Seeder
     {
         $objects = ObjectModel::query()->get();
 
-        $customFields = CustomField::query()->where('instance_type', CustomFieldInstanceEnum::OBJECT)->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
+        $customFields = CustomField::query()
+            ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+            ->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])
+            ->get();
 
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
@@ -153,6 +156,16 @@ class FilterSeeder extends Seeder
 
                 $number = $rand == 0 ? 0 : $rand - 1;
 
+
+                $isExists = CustomFieldTypeObject::query()
+                    ->where('type_id', $object->type_object)
+                    ->where('custom_field_id', $customField->id)
+                    ->exists();
+
+                if (!$isExists) {
+                    continue;
+                }
+
                 CustomFieldValue::query()
                     ->create([
                         'custom_field_id' => $customField->id,
@@ -163,7 +176,10 @@ class FilterSeeder extends Seeder
             }
         }
 
-        $customFields = CustomField::query()->where('field_type', CustomFieldTypeEnum::RANGE)->get();
+        $customFields = CustomField::query()
+            ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+            ->where('field_type', CustomFieldTypeEnum::RANGE)
+            ->get();
 
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
@@ -173,6 +189,15 @@ class FilterSeeder extends Seeder
 
                 if ($customField->slug === 'price') {
                     $value = (int)$object->price;
+                }
+
+                $isExists = CustomFieldTypeObject::query()
+                    ->where('type_id', $object->type_object)
+                    ->where('custom_field_id', $customField->id)
+                    ->exists();
+
+                if (!$isExists) {
+                    continue;
                 }
 
                 CustomFieldValue::query()
