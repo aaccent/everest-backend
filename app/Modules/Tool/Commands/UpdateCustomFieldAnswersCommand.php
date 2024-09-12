@@ -163,8 +163,8 @@ class UpdateCustomFieldAnswersCommand extends Command
             ->max('value->value');
 
         $data = [
-            'max' => floatval($min),
-            'min' => floatval($max),
+            'max' => floatval($max),
+            'min' => floatval($min),
         ];
 
         CustomFieldValueTemp::query()
