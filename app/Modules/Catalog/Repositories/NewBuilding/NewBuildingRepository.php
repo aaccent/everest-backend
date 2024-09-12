@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Repositories\NewBuilding;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -10,6 +11,7 @@ use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Exception;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class NewBuildingRepository implements NewBuildingRepositoryContract
@@ -65,12 +67,39 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
      */
     public function getObjectsByNewBuildingId(int $newBuildingId): array
     {
-        return NewBuildingList::query()
-            ->join('catalog.objects', 'catalog.new_building_list.object_id', '=', 'catalog.objects.id')
-            ->where('catalog.new_building_list.new_building_id', $newBuildingId)
-            ->select('catalog.objects.*')
+        $objects = NewBuildingList::query()
+            ->where('new_building_id', $newBuildingId)
+            ->with('object.gallery')
             ->get()
-            ->toArray();
+            ->pluck('object');
+
+        $groupedByHouseNumber = $objects->groupBy('house_number');
+
+        return $groupedByHouseNumber->map(function ($group) {
+            return new GroupedObjectDTO(
+                objects: $group->map(function ($object) {
+                    return [
+                        'id' => $object->id,
+                        'title' => $object->title,
+                        'h1' => $object->h1,
+                        'seoUrl' => $object->seo_url,
+                        'name' => $object->name,
+                        'min_area' => $object->min_area,
+                        'description' => $object->description,
+                        'price' => $object->price,
+                        'price_discount' => $object->price_discount,
+                        'type_object' => $object->type_object,
+                        'main_img_path' => $object->main_img_path,
+                        'deal_type' => $object->deal_type,
+                        'house_number' => $object->house_number,
+                        'section' => $object->section,
+                        'gallery' => $object->gallery->map(function ($image) {
+                            return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+                        })->toArray(),
+                    ];
+                })->toArray()
+            );
+        })->toArray();
     }
 
     public function newBuildingsObjects(array $ids): array

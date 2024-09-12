@@ -30,7 +30,7 @@ class ObjectComplexDetailResource extends JsonResource
     public function toArray(Request $request): array
     {
         $objects = collect($this->objects)->map(function ($objectData) {
-            return (object) $objectData;
+            return is_array($objectData) ? (object) $objectData : $objectData;
         });
 
         return [
