@@ -113,7 +113,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                     : $this->characteristics,
             ],
             'gallery' => $this->gallery,
-            'objects' => ObjectComplexDetailFirstResource::collection($this->objects),
+            'objects' => ObjectComplexDetailResource::collection($this->objects),
         ];
     }
 }
