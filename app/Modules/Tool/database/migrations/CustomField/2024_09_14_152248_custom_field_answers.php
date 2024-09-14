@@ -7,21 +7,17 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('tool.custom_field_values', function (Blueprint $table) {
+        Schema::create('tool.custom_field_answers', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('custom_field_id')
-                ->constrained("tool.custom_fields")
+                ->constrained('tool.custom_fields')
                 ->cascadeOnDelete();
 
-            $table->foreignId('instance_id')
-                ->nullable()
-                ->nullOnDelete();
-
-            $table->string('instance_type');
-
-            $table->jsonb('value')
+            $table->string('answer')
                 ->nullable();
+
+            $table->unique(['custom_field_id', 'answer']);
 
             $table->timestamps();
         });
@@ -30,7 +26,7 @@ return new class extends Migration {
     public function down(): void
     {
         if (!app()->isProduction()) {
-            Schema::dropIfExists('tool.custom_field_value');
+            Schema::dropIfExists('tool.custom_field_answers');
         }
     }
 };

@@ -92,6 +92,9 @@ class ObjectModel extends Model
         'short_term_rent',
         'publication_time',
         'seo_url',
+
+        'latitude',
+        'longitude'
     ];
 
     protected $casts = [
@@ -132,7 +135,7 @@ class ObjectModel extends Model
 
     public function objectCategories(): HasMany
     {
-        return $this->hasMany(ObjectCategory::class, 'object_id');
+        return $this->hasMany(ObjectCategory::class, 'object_id', 'id');
     }
 
     public function customFieldsValues(): HasMany

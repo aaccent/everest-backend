@@ -18,7 +18,6 @@ class CustomField extends Model
         'id',
         'name',
         'category_field_id',
-        'value',
         'field_type',
         'object_type',
         'instance_type',
@@ -30,7 +29,6 @@ class CustomField extends Model
     protected $table = 'tool.custom_fields';
 
     protected $casts = [
-        'value' => 'array',
         'category_field_id' => CategoryFieldTypeEnum::class,
         'field_type' => CustomFieldTypeEnum::class,
         'object_type' => ObjectTypeEnum::class,
@@ -59,5 +57,10 @@ class CustomField extends Model
     public function customFieldsTypeObjects(): HasMany
     {
         return $this->hasMany(CustomFieldTypeObject::class);
+    }
+
+    public function answers(): HasMany
+    {
+        return $this->hasMany(CustomFieldAnswer::class, 'custom_field_id', 'id');
     }
 }

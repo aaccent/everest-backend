@@ -2,28 +2,41 @@
 
 namespace App\Modules\Tool\Models\CustomFieldValue;
 
-use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldValue extends Model
 {
+    protected $table = 'tool.custom_field_values';
+
     protected $fillable = [
         'id',
+        'custom_field_answer_id',
         'custom_field_id',
         'value',
         'instance_id',
-        'instance_type',
     ];
 
     protected $casts = [
-        'value' => 'array',
-        'instance_type' => CustomFieldInstanceEnum::class,
+//        'instance_type' => CustomFieldInstanceEnum::class,
     ];
 
     public function customField(): HasOne
     {
-        return $this->hasOne(CustomField::class, 'id', 'custom_field_id');
+        return $this->hasOne(CustomField::class, 'id', 'custom_field_answer_id');
     }
+
+    public function object(): HasOne
+    {
+        return $this->hasOne(ObjectModel::class, 'id', 'instance_id');
+    }
+
+    public function answer(): HasOne
+    {
+        return $this->hasOne(CustomFieldAnswer::class, 'id', 'custom_field_answer_id');
+    }
+
 }

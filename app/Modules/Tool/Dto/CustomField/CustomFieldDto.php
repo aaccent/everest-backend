@@ -13,7 +13,7 @@ class CustomFieldDto
         public int                     $id,
         public string                  $name,
         public CategoryFieldTypeEnum   $categoryFieldId,
-        public array                   $value,
+        public null|bool|int|float     $value,
         public CustomFieldTypeEnum     $fieldType,
         public ?ObjectTypeEnum         $objectType,
         public CustomFieldInstanceEnum $instanceType,

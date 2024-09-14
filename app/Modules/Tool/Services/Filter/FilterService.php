@@ -58,7 +58,6 @@ class FilterService implements FilterServiceContract
     {
         return $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum, $rent);
 
-
     }
 
 }

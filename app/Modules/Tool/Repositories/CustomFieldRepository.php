@@ -36,30 +36,23 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             })
             ->get()
             ->map(function (CustomFieldValue $customFieldValue) {
-                $item = $customFieldValue->value;
-
-                if (is_array($item['value'])) {
-                    $clone = implode(', ', $item['value']);
-                } else {
-                    $clone = $item['value'];
-                }
+                $item = $customFieldValue->answer->answer;
 
                 if ($customFieldValue->customField->slug === 'price') {
                     return null;
                 }
 
-                $value = $clone . " " . $customFieldValue->customField->prefix;
+                $value = $item . " " . $customFieldValue->customField->prefix;
 
-                if ($customFieldValue->customField->slug === 'floor') {
-                    $value = $clone . " " . "этаж";
+                if ($customFieldValue->customField->slug == 'floor') {
+                    $value = $item . " " . "этаж";
                 }
 
-                if ($customFieldValue->customField->slug === 'room') {
-
-                    if ($item['value'][0] == 'Студия') {
-                        $value = $clone;
+                if ($customFieldValue->customField->slug == 'room') {
+                    if ($item == 'Студия') {
+                        $value = $item;
                     } else {
-                        $value = $clone . " " . "комн";
+                        $value = $item . " " . "комн";
                     }
                 }
 

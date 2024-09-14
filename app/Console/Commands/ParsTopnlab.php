@@ -13,6 +13,7 @@ use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
 use Aws\S3\S3Client;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -116,11 +117,11 @@ class ParsTopnlab extends Command
         return Http::retry(3, 500)
             ->timeout(60)
             ->withOptions([
-            'verify' => storage_path('cacert.pem'),
-        ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
-            'key' => 'b1da8104e15922ef460b19732e1f',
-            'type' => 'realty',
-        ]);
+                'verify' => storage_path('cacert.pem'),
+            ])->get('https://agencies-p.topnlab.ru/public/get-ids', [
+                'key' => 'b1da8104e15922ef460b19732e1f',
+                'type' => 'realty',
+            ]);
     }
 
     private function processId($id, &$processedIds)
@@ -139,7 +140,9 @@ class ParsTopnlab extends Command
                     $this->info("Object ID $id is not in ad and will be skipped.");
                 }
             }
-        } else {
+        }
+
+        if ($detailsResponse->serverError()) {
             $this->error('Status Code: ' . $detailsResponse->status());
             $this->error('Failed to fetch details for ID: ' . $id);
         }
@@ -150,17 +153,18 @@ class ParsTopnlab extends Command
         return Http::retry(3, 500)
             ->timeout(60)
             ->withOptions([
-            'verify' => storage_path('cacert.pem'),
-        ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
-            'id' => $id,
-            'key' => 'b1da8104e15922ef460b19732e1f',
-            'type' => 'realty',
-        ]);
+                'verify' => storage_path('cacert.pem'),
+            ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
+                'id' => $id,
+                'key' => 'b1da8104e15922ef460b19732e1f',
+                'type' => 'realty',
+            ]);
     }
 
     private function processObject($data, &$processedIds)
     {
-        DB::transaction(function () use ($data, &$processedIds) {
+        DB::beginTransaction();
+        try {
             $existingObject = ObjectModel::where('external_id', $data['id'])->first();
 
             if ($existingObject) {
@@ -175,7 +179,13 @@ class ParsTopnlab extends Command
             $this->insertObjectCategory($data, $objectId);
 
             $processedIds[] = $objectId;
-        });
+
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            $this->error($exception->getMessage());
+        }
     }
 
     private function updateOrInsertUser($userData)
@@ -219,9 +229,9 @@ class ParsTopnlab extends Command
     {
         $s3Client = new S3Client([
             'version' => 'latest',
-            'region'  => env('AWS_DEFAULT_REGION'),
+            'region' => env('AWS_DEFAULT_REGION'),
             'credentials' => [
-                'key'    => env('AWS_ACCESS_KEY_ID'),
+                'key' => env('AWS_ACCESS_KEY_ID'),
                 'secret' => env('AWS_SECRET_ACCESS_KEY'),
             ],
             'endpoint' => env('AWS_ENDPOINT'),
@@ -246,9 +256,9 @@ class ParsTopnlab extends Command
                 $content = $response->body();
                 $result = $s3Client->putObject([
                     'Bucket' => env('AWS_BUCKET'),
-                    'Key'    => $fileName,
-                    'Body'   => $content,
-                    'ACL'    => 'public-read',
+                    'Key' => $fileName,
+                    'Body' => $content,
+                    'ACL' => 'public-read',
                 ]);
 
                 if ($result) {
@@ -256,10 +266,10 @@ class ParsTopnlab extends Command
 
                     ObjectGallery::create([
                         'image_path' => $s3Url,
-                        'object_id'  => $objectId,
+                        'object_id' => $objectId,
                     ]);
                 } else {
-                   Log::error("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
+                    Log::error("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
                 }
             } catch (\Exception $e) {
                 Log::error($e->getMessage());
