@@ -26,7 +26,7 @@ class CustomFieldValue extends Model
 
     public function customField(): HasOne
     {
-        return $this->hasOne(CustomField::class, 'id', 'custom_field_answer_id');
+        return $this->hasOne(CustomField::class, 'id', 'custom_field_id');
     }
 
     public function object(): HasOne
