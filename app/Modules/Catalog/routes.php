@@ -15,10 +15,10 @@ Route::group([
     Route::post('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 
-    Route::get('/{typeObject}', [CategoryController::class, 'getCatalog'])
+    Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
         ->name('get-catalog');
 
-    Route::get('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
+    Route::post('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
         ->name('get-object');
 });
 
