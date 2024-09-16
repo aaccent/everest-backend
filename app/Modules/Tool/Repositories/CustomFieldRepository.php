@@ -36,7 +36,7 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             })
             ->get()
             ->map(function (CustomFieldValue $customFieldValue) {
-                $item = $customFieldValue->answer->answer;
+                $item = $customFieldValue->answer->answer ?? null;
 
                 if ($customFieldValue->customField->slug === 'price') {
                     return null;
