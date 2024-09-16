@@ -34,6 +34,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 $query->where('type_id', $objectTypeEnum->value)
                     ->where('instance_type', CustomFieldInstanceEnum::OBJECT);
             }])
+            ->whereHas('customFieldsTypeObjects', function (Builder $query) use ($objectTypeEnum) {
+                $query->where('type_id', $objectTypeEnum->value);
+            })
             ->get()
             ->map(function (CategoryField $categoryField) use ($categoryPath, $objectTypeEnum) {
                 return new CategoryFieldDto(
@@ -52,13 +55,11 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         $values = null;
 
                         if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::RANGE) {
-                            // Получаем все объекты с заданным custom_field_id
                             $objectIdsQuery = CustomFieldValue::query()
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->pluck('instance_id');
 
                             if ($categoryId) {
-                                // Фильтруем объекты по категории
                                 $objectIds = ObjectModel::query()
                                     ->whereIn('id', $objectIdsQuery)
                                     ->whereHas('objectCategories', function (Builder $query) use ($categoryId) {
@@ -69,7 +70,6 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $objectIds = $objectIdsQuery;
                             }
 
-                            // Определяем минимальные и максимальные значения
                             $min = CustomFieldValue::query()
                                 ->whereIn('instance_id', $objectIds)
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
@@ -89,13 +89,11 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         }
 
                         if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::MULTILIST || $customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
-                            // Получаем все instance_id для заданного custom_field_id
                             $objectIdsQuery = CustomFieldValue::query()
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->pluck('instance_id');
 
                             if ($categoryId) {
-                                // Фильтруем объекты по категории
                                 $objectIds = ObjectModel::query()
                                     ->whereIn('id', $objectIdsQuery)
                                     ->whereHas('objectCategories', function (Builder $query) use ($categoryId) {
@@ -107,10 +105,8 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $objectIds = $objectIdsQuery->toArray();
                             }
 
-                            // Получаем ответы на кастомные поля
                             $values = CustomFieldAnswer::query()
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
-                                ->whereIn('id', $objectIds)
                                 ->get()
                                 ->pluck('answer')
                                 ->toArray();
