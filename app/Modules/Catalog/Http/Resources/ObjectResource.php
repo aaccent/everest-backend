@@ -73,6 +73,14 @@ class ObjectResource extends JsonResource
                 type: 'integer',
             ),
             new OA\Property(
+                property: 'latitude',
+                type: 'float',
+            ),
+            new OA\Property(
+                property: 'longitude',
+                type: 'float',
+            ),
+            new OA\Property(
                 property: 'publicationTime',
                 description: 'Время публикации',
                 type: 'string',
@@ -133,7 +141,9 @@ class ObjectResource extends JsonResource
                     'name' => 'tag 2 test'
                 ]
             ],
-            'characteristics' => $customField->getShortCharacterisation($this->id)
+            'characteristics' => $customField->getShortCharacterisation($this->id),
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
         ];
     }
 }

@@ -82,6 +82,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 17000.0,
+                'latitude' => 53.745802,
+                'longitude' => 91.436944,
             ]);
 
         $kvartiua2 = ObjectModel::query()
@@ -103,6 +105,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес 2',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 16000.0,
+                'latitude' => 53.745802,
+                'longitude' => 91.436944,
             ]);
 
         $kvartiuaRecent = ObjectModel::query()
@@ -124,6 +128,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес 2 (аренда)',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 16000.0,
+                'latitude' => 53.715301,
+                'longitude' => 91.42134,
             ]);
 
         $room = ObjectModel::query()
@@ -145,6 +151,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес комнаты 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 22500.0,
+                'latitude' => 53.726367,
+                'longitude' => 91.420091,
             ]);
 
         $roomRent = ObjectModel::query()
@@ -166,6 +174,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес комнаты 1 (аренда)',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 22500.0,
+                'latitude' => 53.728775,
+                'longitude' => 91.425274,
             ]);
 
         $apartament = ObjectModel::query()
@@ -187,6 +197,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес Апартаменты 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 17500.0,
+                'latitude' => 53.726367,
+                'longitude' => 91.420091,
             ]);
 
         $smallHouse = ObjectModel::query()
@@ -208,6 +220,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес Малосемейки 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 15000.0,
+                'latitude' => 53.696353,
+                'longitude' => 91.410255,
             ]);
 
         $smallHouseRent = ObjectModel::query()
@@ -229,6 +243,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес Малосемейки 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 15000.0,
+                'latitude' => 53.714155,
+                'longitude' => 91.406365,
             ]);
 
         $dormitory = ObjectModel::query()
@@ -250,6 +266,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес Общежитие 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 15000.0,
+                'latitude' => 53.819939,
+                'longitude' => 91.294291,
             ]);
 
         $penthouses = ObjectModel::query()
@@ -271,6 +289,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес Пентхаусы 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 25000.0,
+                'latitude' => 53.716388,
+                'longitude' => 91.415905,
             ]);
 
         $penthousesRent = ObjectModel::query()
@@ -292,6 +312,8 @@ class SecondarySeeder extends Seeder
                 'address' => 'Адрес Пентхаусы 1',
                 'text' => 'Полное описание объекта.',
                 'price_per_metre' => 25000.0,
+                'latitude' => 53.742602,
+                'longitude' => 91.458,
             ]);
 
         foreach ($categories as $categoryData) {
