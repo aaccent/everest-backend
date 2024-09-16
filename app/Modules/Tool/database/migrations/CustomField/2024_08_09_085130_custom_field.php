@@ -17,9 +17,6 @@ return new class extends Migration {
                 ->references('id')
                 ->on('tool.category_fields');
 
-            $table->jsonb('value')
-                ->nullable();
-
             $table->string('field_type');
 
             $table->string('instance_type');

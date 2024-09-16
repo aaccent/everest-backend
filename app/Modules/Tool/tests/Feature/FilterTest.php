@@ -9,7 +9,10 @@ class FilterTest extends TestCase
 {
     public function testGetFilters(): void
     {
-        $response = $this->get(route('filter.get', ObjectTypeEnum::SECONDARY->getStringValue()));
+        $response = $this->get(route('filter.get', [
+            'objectType' => ObjectTypeEnum::SECONDARY->getStringValue(),
+            'chainUrl' => 'kvartiua'
+        ]));
 
         $response->assertOk();
     }

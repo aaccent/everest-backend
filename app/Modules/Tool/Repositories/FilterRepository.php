@@ -10,8 +10,9 @@ use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class FilterRepository implements FilterRepositoryContract
 {
@@ -37,10 +38,11 @@ class FilterRepository implements FilterRepositoryContract
     private function compileQuery(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, $rent): Builder
     {
         $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType, $rent);
-
         if (!is_null($data)) {
             foreach ($data as $customField) {
+
                 $customFieldDto = CustomField::find($customField->customFieldId)->toDto();
+
                 $baseQuery
                     ->whereHas('customFieldsValues', function (Builder $subQuery) use ($customFieldDto, $customField) {
                         $subQuery = $subQuery->where('custom_field_id', $customFieldDto->id);
@@ -67,11 +69,10 @@ class FilterRepository implements FilterRepositoryContract
     {
         match ($customFieldDto->fieldType) {
             CustomFieldTypeEnum::TEXT => $this->filterText($query, $value),
-            CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST => $this->filterMultiList($query, $value),
+            CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST => $this->filterMultiList($query, $value, $customFieldDto->id),
             CustomFieldTypeEnum::TOGGLE => $this->filterToogle($query, $value),
             CustomFieldTypeEnum::RANGE => $this->filterRange($query, $value),
             CustomFieldTypeEnum::LIST => $this->filterList($query, $value),
-
         };
     }
 
@@ -91,14 +92,23 @@ class FilterRepository implements FilterRepositoryContract
 
     private function filterText(Builder $query, mixed $value): void
     {
-        $query->where('value->value', 'ilike', '%' . $value . '%');
+        $query->where('value', 'ilike', '%' . $value . '%');
     }
 
-    private function filterMultiList(Builder $query, array $value): void
+    private function filterMultiList(Builder $query, array $value, int $customFieldId): void
     {
-        $query->where(function ($subQuery) use ($value) {
+        $query->where(function ($subQuery) use ($value, $customFieldId) {
             foreach ($value as $item) {
-                $subQuery->orWhereJsonContains('value->value', $item);
+                $id = CustomFieldAnswer::query()
+                    ->where('custom_field_id', $customFieldId)
+                    ->where('answer', $item)
+                    ->first();
+
+                if (is_null($id)) {
+                    continue;
+                }
+
+                $subQuery->orWhere('custom_field_answer_id', $id->id);
             }
         });
     }
@@ -119,9 +129,8 @@ class FilterRepository implements FilterRepositoryContract
     private function filterRange(Builder $query, array $value)
     {
         // костыль
-        $query->whereRaw("CAST(value->>'value' AS NUMERIC) BETWEEN ? AND ?", [$value[0], $value[1]]);
+        $query->whereRaw("CAST(value->>0 AS NUMERIC) BETWEEN ? AND ?", [$value[0], $value[1]]);
     }
-
 
 
 }

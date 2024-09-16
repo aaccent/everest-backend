@@ -66,6 +66,9 @@ return new class extends Migration
             $table->string('house_number')->nullable()->comment('Номер дома');
             $table->string('section')->nullable()->comment('Секция');
 
+            $table->float('latitude')->nullable();
+            $table->float('longitude')->nullable();
+
             $table->timestamps();
         });
     }

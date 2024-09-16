@@ -4,16 +4,22 @@ namespace App\Modules\Tool\Services\Filter;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\CustomField\CustomFieldFiltersDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Helpers\FilterHelper;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\CustomFieldValueTemp;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use function Livewire\of;
 
 class CategoryFieldRepository implements CategoryFieldRepositoryContact
 {
@@ -43,20 +49,77 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 ->value('id');
                         }
 
-                        $customFieldTemp = CustomFieldValueTemp::query()
-                            ->where('object_type', $objectTypeEnum->value)
-                            ->when($categoryPath, function (Builder $query) use ($categoryId) {
-                                $query->where('category_id', $categoryId);
-                            })
-                            ->where('custom_field_id', $customFieldTypeObject->customField->id)
-                            ->first();
+                        $values = null;
 
-                        $value = $customFieldTemp->value ?? null;
+                        if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::RANGE) {
+                            // Получаем все объекты с заданным custom_field_id
+                            $objectIdsQuery = CustomFieldValue::query()
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->pluck('instance_id');
+
+                            if ($categoryId) {
+                                // Фильтруем объекты по категории
+                                $objectIds = ObjectModel::query()
+                                    ->whereIn('id', $objectIdsQuery)
+                                    ->whereHas('objectCategories', function (Builder $query) use ($categoryId) {
+                                        $query->where('category_id', $categoryId);
+                                    })
+                                    ->pluck('id');
+                            } else {
+                                $objectIds = $objectIdsQuery;
+                            }
+
+                            // Определяем минимальные и максимальные значения
+                            $min = CustomFieldValue::query()
+                                ->whereIn('instance_id', $objectIds)
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->selectRaw('MIN((value->>0)::INTEGER) as min_value')
+                                ->value('min_value');
+
+                            $max = CustomFieldValue::query()
+                                ->whereIn('instance_id', $objectIds)
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->selectRaw('MAX((value->>0)::INTEGER) as max_value')
+                                ->value('max_value');
+
+                            $values = [
+                                'min' => $min,
+                                'max' => $max
+                            ];
+                        }
+
+                        if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::MULTILIST || $customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
+                            // Получаем все instance_id для заданного custom_field_id
+                            $objectIdsQuery = CustomFieldValue::query()
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->pluck('instance_id');
+
+                            if ($categoryId) {
+                                // Фильтруем объекты по категории
+                                $objectIds = ObjectModel::query()
+                                    ->whereIn('id', $objectIdsQuery)
+                                    ->whereHas('objectCategories', function (Builder $query) use ($categoryId) {
+                                        $query->where('category_id', $categoryId);
+                                    })
+                                    ->pluck('id')
+                                    ->toArray();
+                            } else {
+                                $objectIds = $objectIdsQuery->toArray();
+                            }
+
+                            // Получаем ответы на кастомные поля
+                            $values = CustomFieldAnswer::query()
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->whereIn('id', $objectIds)
+                                ->get()
+                                ->pluck('answer')
+                                ->toArray();
+                        }
 
                         return new CustomFieldFiltersDto(
                             id: $customFieldTypeObject->customField->id,
                             name: $customFieldTypeObject->customField->name,
-                            value: $value['value'] ?? null,
+                            value: $values,
                             fieldType: $customFieldTypeObject->customField->field_type,
                             prefix: $customFieldTypeObject->customField->prefix,
                         );
@@ -65,6 +128,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 );
             })->toArray();
     }
+
 
     public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
     {
@@ -76,29 +140,44 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
             }])
             ->get()
             ->map(function (CustomField $customField) use ($objectTypeEnum, $categoryPath) {
-                $categoryId = null;
+//                вынести
+                $values = null;
 
-                if (!is_null($categoryPath)) {
-                    $categoryId = Category::query()
-                        ->where('type_id', $objectTypeEnum->value)
-                        ->where('seo_url', $categoryPath)
-                        ->value('id');
+                if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
+                    $min = CustomFieldValue::query()
+                        ->where('custom_field_id', $customField->id)
+                        ->selectRaw('MIN((value->>0)::INTEGER) as min_value')
+                        ->value('min_value');
+
+                    $max = CustomFieldValue::query()
+                        ->where('custom_field_id', $customField->id)
+                        ->selectRaw('MAX((value->>0)::INTEGER) as max_value')
+                        ->value('max_value');
+
+                    $values = [
+                        'min' => $min,
+                        'max' => $max
+                    ];
                 }
 
-                $customFieldTemp = CustomFieldValueTemp::query()
-                    ->where('object_type', $objectTypeEnum->value)
-                    ->when($categoryPath, function (Builder $query) use ($categoryId) {
-                        $query->where('category_id', $categoryId);
-                    })
-                    ->where('custom_field_id', $customField->id)
-                    ->first();
+                if ($customField->field_type === CustomFieldTypeEnum::MULTILIST || $customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
+                    $ids = CustomFieldValue::query()
+                        ->where('custom_field_id', $customField->id)
+                        ->get()
+                        ->pluck('custom_field_answer_id')
+                        ->toArray();
 
-                $value = $customFieldTemp->value ?? null;
+                    $values = CustomFieldAnswer::query()
+                        ->whereIn('id', $ids)
+                        ->get()
+                        ->pluck('answer')
+                        ->toArray();
+                }
 
                 return new CustomFieldFiltersDto(
                     id: $customField->id,
                     name: $customField->name,
-                    value: $value['value'] ?? null,
+                    value: $values,
                     fieldType: $customField->field_type,
                     prefix: $customField->prefix,
                 );

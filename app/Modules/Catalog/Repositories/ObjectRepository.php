@@ -133,10 +133,16 @@ class ObjectRepository implements ObjectRepositoryContract
                     'characteristics' => $categoryField->fields->flatMap(function (CustomField $customField) use ($objectId) {
                         return $customField->customFieldValues
                             ->map(function (CustomFieldValue $customFieldValue) {
+                                $value = $customFieldValue->value;
+
+                                if (is_null($customFieldValue->value)) {
+                                    $value = $customFieldValue->answer->answer;
+                                }
+
                                 return [
                                     'id' => $customFieldValue->id,
-                                    'name' => $customFieldValue->customField->name,
-                                    'value' => $customFieldValue->value['value'],
+                                    'name' => $customFieldValue->customField?->name,
+                                    'value' => $value,
                                 ];
                             });
                     })->toArray(),

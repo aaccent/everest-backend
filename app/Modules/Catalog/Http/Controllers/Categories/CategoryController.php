@@ -346,7 +346,6 @@ class CategoryController extends Controller
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 
-
         $data = new CatalogDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
