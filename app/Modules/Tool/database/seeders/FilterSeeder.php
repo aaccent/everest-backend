@@ -407,7 +407,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'м²',
         ]);
 
         CustomField::create([
@@ -415,7 +416,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'км',
         ]);
 
         $customField = CustomField::create([
@@ -499,7 +501,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'м²',
         ]);
 
         CustomField::create([
@@ -507,7 +510,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'м²',
         ]);
 
         CustomField::create([
@@ -515,7 +519,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'м²',
         ]);
 
         $customField = CustomField::create([
