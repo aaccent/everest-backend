@@ -76,7 +76,11 @@ class CatalogRequest extends FormRequest
 
             'sort' => ['sometimes', 'string'],
             'perPage' => ['sometimes', 'integer'],
-            'page' => ['sometimes', 'integer']
+            'page' => ['sometimes', 'integer'],
+
+            'location.latitude' => ['sometimes', 'float'],
+            'location.longitude' => ['sometimes', 'float'],
+            'location.radius' => ['sometimes', 'float'],
         ];
     }
 

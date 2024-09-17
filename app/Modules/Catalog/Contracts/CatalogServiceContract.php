@@ -17,6 +17,7 @@ use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -31,11 +32,19 @@ interface CatalogServiceContract
 
     /**
      * @param GetSecondaryHousingDto $getSecondaryHousingDto
+     * @param bool $rent
      * @param int $page
      * @param int $perPage
+     * @param LocationObjectDto|null $locationObjectDto
      * @return LengthAwarePaginator
      */
-    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, bool $rent, int $page, int $perPage): LengthAwarePaginator;
+    public function getObjectCatalog(
+        GetSecondaryHousingDto $getSecondaryHousingDto,
+        bool $rent,
+        int $page,
+        int $perPage,
+        ?LocationObjectDto $locationObjectDto = null
+    ): LengthAwarePaginator;
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto

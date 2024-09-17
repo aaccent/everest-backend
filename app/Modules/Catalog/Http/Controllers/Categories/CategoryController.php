@@ -23,6 +23,7 @@ use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
@@ -340,7 +341,13 @@ class CategoryController extends Controller
             ),
             rent: $request->boolean('rent'),
             page: $request->integer('page', 1),
-            perPage: $request->integer('perPage', 32));
+            perPage: $request->integer('perPage', 32),
+            locationObjectDto: new LocationObjectDto(
+                latitude: $request->float('location.latitude'),
+                longitude: $request->float('location.longitude'),
+                radius: $request->float('location.radius'),
+            )
+        );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);
 

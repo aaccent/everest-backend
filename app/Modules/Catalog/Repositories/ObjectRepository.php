@@ -11,6 +11,7 @@ use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
@@ -24,17 +25,25 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param array<int> $ids
      * @return array<ObjectDto>
      */
-    public function getByIds(array $ids, int $page, int $perPage): LengthAwarePaginator
+    public function getByIds(array $ids, int $page, int $perPage, ?LocationObjectDto $locationObjectDto = null): LengthAwarePaginator
     {
         $query = ObjectModel::query()
-            ->whereIn('id', $ids);
+            ->whereIn('id', $ids)
+            ->when($locationObjectDto, function ($query, $locationObjectDto) use ($locationObjectDto) {
+                $query->selectRaw("
+            id, title, latitude, longitude,
+            (ST_Distance_Sphere(
+                point(longitude, latitude),
+                point(?, ?)
+            ) / 1000) as distance
+        ", [$locationObjectDto->longitude, $locationObjectDto->latitude])->having('distance', '<=', $locationObjectDto->radius);
+            });
 
         $objectsCount = $query->count();
 
-
         $objects = $query->forPage($page, $perPage)->get();
 
-        $objectCollection =  $objects->map(function (ObjectModel $objectModel) {
+        $objectCollection = $objects->map(function (ObjectModel $objectModel) {
             return $objectModel->toDto();
         });
 
