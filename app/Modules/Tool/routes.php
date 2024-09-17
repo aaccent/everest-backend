@@ -50,5 +50,15 @@ Route::group([
         ->name('get-main');
 });
 
+Route::group([
+    'prefix' => 'api/v1/location',
+    'as' => 'location.',
+    'middleware' => ['api'],
+], function () {
+    Route::get('/cities', [ContentController::class, 'getCountry'])
+        ->name('get-cities');
+
+
+});
 
 

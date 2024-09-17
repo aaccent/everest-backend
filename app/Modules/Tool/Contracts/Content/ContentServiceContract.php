@@ -4,6 +4,7 @@ namespace App\Modules\Tool\Contracts\Content;
 
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Location\Dto\CityDto;
 
 
 interface ContentServiceContract
@@ -17,4 +18,9 @@ interface ContentServiceContract
      * @return array<ObjectDto>
      */
     public function getNewObjects(): array;
+
+    /**
+     * @return CityDto[]
+     */
+    public function getCity(): array;
 }
