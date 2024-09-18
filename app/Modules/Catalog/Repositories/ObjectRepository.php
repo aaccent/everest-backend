@@ -29,24 +29,40 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $query = ObjectModel::query()
             ->whereIn('id', $ids)
-            ->when($locationObjectDto, function ($query, $locationObjectDto) use ($locationObjectDto) {
+            // Проверяем, передан ли объект с локацией
+            ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
+                // Добавляем вычисление расстояния через вложенный запрос
                 $query->selectRaw("
-            id, title, latitude, longitude,
-            (ST_Distance_Sphere(
-                point(longitude, latitude),
-                point(?, ?)
-            ) / 1000) as distance
-        ", [$locationObjectDto->longitude, $locationObjectDto->latitude])->having('distance', '<=', $locationObjectDto->radius);
+                *,
+                (6371 * acos(cos(radians(?))
+                * cos(radians(latitude))
+                * cos(radians(longitude) - radians(?))
+                + sin(radians(?))
+                * sin(radians(latitude)))) AS distance",
+                    [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude]
+                )
+                    // Фильтруем по радиусу через whereRaw
+                    ->whereRaw("(6371 * acos(cos(radians(?))
+                * cos(radians(latitude))
+                * cos(radians(longitude) - radians(?))
+                + sin(radians(?))
+                * sin(radians(latitude)))) < ?",
+                        [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
+                    );
             });
 
+        // Считаем количество отфильтрованных объектов для пагинации
         $objectsCount = $query->count();
 
+        // Получаем объекты с учётом пагинации
         $objects = $query->forPage($page, $perPage)->get();
 
+        // Преобразуем модели в DTO
         $objectCollection = $objects->map(function (ObjectModel $objectModel) {
             return $objectModel->toDto();
         });
 
+        // Возвращаем пагинированный результат
         return new LengthAwarePaginator(
             items: $objectCollection,
             total: $objectsCount,
