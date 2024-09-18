@@ -148,7 +148,12 @@ class FilterSeeder extends Seeder
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
 
-                if ($object->type_object !== $customField->object_type) {
+                $isExists = CustomFieldTypeObject::query()
+                    ->where('type_id', $object->type_object)
+                    ->where('custom_field_id', $customField->id)
+                    ->exists();
+
+                if (!$isExists) {
                     continue;
                 }
 
