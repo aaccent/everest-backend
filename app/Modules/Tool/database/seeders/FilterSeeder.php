@@ -148,6 +148,10 @@ class FilterSeeder extends Seeder
         foreach ($customFields as $customField) {
             foreach ($objects as $object) {
 
+                if ($object->type_object !== $customField->object_type) {
+                    continue;
+                }
+
                 $values = CustomFieldAnswer::query()
                     ->where('custom_field_id', $customField->id)
                     ->get()
