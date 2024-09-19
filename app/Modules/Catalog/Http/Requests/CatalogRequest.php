@@ -61,6 +61,28 @@ class CatalogRequest extends FormRequest
                 type: 'integer',
                 example: 1
             ),
+            new OA\Property(
+                property: 'location',
+                properties: [
+                    new OA\Property(
+                        property: 'center',
+                        properties: [
+                            new OA\Property(
+                                property: 'latitude',
+                                type: 'float'
+                            ),
+                            new OA\Property(
+                                property: 'longitude',
+                                type: 'float'
+                            ),
+                        ],
+                    ),
+                    new OA\Property(
+                        property: 'radius',
+                        type: 'float'
+                    ),
+                ],
+            ),
         ]
     )]
     public function rules(): array
