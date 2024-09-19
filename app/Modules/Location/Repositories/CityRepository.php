@@ -11,14 +11,17 @@ class CityRepository implements CityRepositoryContract
     /**
      * @return CityDto[]
      */
-    public function get(): array
+    public function getByCountryId(int $countryId): array
     {
         return City::query()
+            ->where('country_id', $countryId)
             ->get()
             ->map(function (City $country) {
                 return new CityDto(
                     id: $country->id,
                     name: $country->name,
+                    latitude: $country->latitude,
+                    longitude: $country->longitude
                 );
             })->toArray();
     }

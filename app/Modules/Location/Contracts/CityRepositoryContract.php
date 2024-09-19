@@ -9,5 +9,5 @@ interface CityRepositoryContract
     /**
      * @return CityDto[]
      */
-    public function get(): array;
+    public function getByCountryId(int $countryId): array;
 }

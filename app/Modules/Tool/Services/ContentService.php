@@ -11,7 +11,9 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 
 use App\Modules\Location\Contracts\CityRepositoryContract;
+use App\Modules\Location\Contracts\CountryRepositoryContract;
 use App\Modules\Location\Dto\CityDto;
+use App\Modules\Location\Dto\GetCountryWithCitiesDto;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 
 class ContentService implements ContentServiceContract
@@ -19,7 +21,8 @@ class ContentService implements ContentServiceContract
     public function __construct(
         public NewBuildingRepositoryContract $buildingRepository,
         public ObjectRepositoryContract      $objectRepository,
-        public CityRepositoryContract        $countryRepository,
+        public CityRepositoryContract        $cityRepository,
+        public CountryRepositoryContract     $countryRepository,
     )
     {
     }
@@ -41,10 +44,18 @@ class ContentService implements ContentServiceContract
     }
 
     /**
-     * @return CityDto[]
+     * @param int $countryId
+     * @return GetCountryWithCitiesDto
      */
-    public function getCity(): array
+    public function getCity(int $countryId): GetCountryWithCitiesDto
     {
-        return $this->countryRepository->get();
+        $country = $this->countryRepository->getById($countryId);
+
+        $cites = $this->cityRepository->getByCountryId($countryId);
+
+        return new GetCountryWithCitiesDto(
+            country: $country,
+            cities: $cites
+        );
     }
 }
