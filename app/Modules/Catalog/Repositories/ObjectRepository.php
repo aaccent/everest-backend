@@ -11,6 +11,7 @@ use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
@@ -24,20 +25,44 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param array<int> $ids
      * @return array<ObjectDto>
      */
-    public function getByIds(array $ids, int $page, int $perPage): LengthAwarePaginator
+    public function getByIds(array $ids, int $page, int $perPage, ?LocationObjectDto $locationObjectDto = null): LengthAwarePaginator
     {
         $query = ObjectModel::query()
-            ->whereIn('id', $ids);
+            ->whereIn('id', $ids)
+            // Проверяем, передан ли объект с локацией
+            ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
+                // Добавляем вычисление расстояния через вложенный запрос
+                $query->selectRaw("
+                *,
+                (6371 * acos(cos(radians(?))
+                * cos(radians(latitude))
+                * cos(radians(longitude) - radians(?))
+                + sin(radians(?))
+                * sin(radians(latitude)))) AS distance",
+                    [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude]
+                )
+                    // Фильтруем по радиусу через whereRaw
+                    ->whereRaw("(6371 * acos(cos(radians(?))
+                * cos(radians(latitude))
+                * cos(radians(longitude) - radians(?))
+                + sin(radians(?))
+                * sin(radians(latitude)))) < ?",
+                        [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
+                    );
+            });
 
+        // Считаем количество отфильтрованных объектов для пагинации
         $objectsCount = $query->count();
 
-
+        // Получаем объекты с учётом пагинации
         $objects = $query->forPage($page, $perPage)->get();
 
-        $objectCollection =  $objects->map(function (ObjectModel $objectModel) {
+        // Преобразуем модели в DTO
+        $objectCollection = $objects->map(function (ObjectModel $objectModel) {
             return $objectModel->toDto();
         });
 
+        // Возвращаем пагинированный результат
         return new LengthAwarePaginator(
             items: $objectCollection,
             total: $objectsCount,

@@ -61,6 +61,28 @@ class CatalogRequest extends FormRequest
                 type: 'integer',
                 example: 1
             ),
+            new OA\Property(
+                property: 'location',
+                properties: [
+                    new OA\Property(
+                        property: 'center',
+                        properties: [
+                            new OA\Property(
+                                property: 'latitude',
+                                type: 'float'
+                            ),
+                            new OA\Property(
+                                property: 'longitude',
+                                type: 'float'
+                            ),
+                        ],
+                    ),
+                    new OA\Property(
+                        property: 'radius',
+                        type: 'float'
+                    ),
+                ],
+            ),
         ]
     )]
     public function rules(): array
@@ -76,7 +98,12 @@ class CatalogRequest extends FormRequest
 
             'sort' => ['sometimes', 'string'],
             'perPage' => ['sometimes', 'integer'],
-            'page' => ['sometimes', 'integer']
+            'page' => ['sometimes', 'integer'],
+
+            'location' => ['sometimes', 'array'],
+            'location.center.latitude' => ['required_with:location'],
+            'location.center.longitude' => ['required_with:location'],
+            'location.radius' => ['required_with:location'],
         ];
     }
 

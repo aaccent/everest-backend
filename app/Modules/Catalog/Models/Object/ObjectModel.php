@@ -201,7 +201,9 @@ class ObjectModel extends Model
             priceDiscount: $this->price_discount,
             userId: $this->user_id,
             mainImagePath: $this->main_img_path,
-            publicationTime: $this->publication_time
+            publicationTime: $this->publication_time,
+            latitude: $this->latitude,
+            longitude: $this->longitude,
         );
     }
 }

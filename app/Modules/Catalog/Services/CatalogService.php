@@ -22,6 +22,7 @@ use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Requests\GetSimmilarRequest;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
@@ -56,7 +57,13 @@ class CatalogService implements CatalogServiceContract
      * @param int $perPage
      * @return LengthAwarePaginator
      */
-    public function getObjectCatalog(GetSecondaryHousingDto $getSecondaryHousingDto, bool $rent, int $page, int $perPage): LengthAwarePaginator
+    public function getObjectCatalog(
+        GetSecondaryHousingDto $getSecondaryHousingDto,
+        bool                   $rent,
+        int                    $page,
+        int                    $perPage,
+        ?LocationObjectDto     $locationObjectDto = null
+    ): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getSecondaryHousingCatalog(
             objectType: $getSecondaryHousingDto->objectType,
@@ -77,7 +84,7 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $objectCategory);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto);
     }
 
 

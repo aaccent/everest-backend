@@ -10,7 +10,7 @@ class ObjectDto
     public function __construct(
         public int            $id,
         public string         $name,
-        public ?string $complexName = null,
+        public ?string        $complexName = null,
         public string         $seoUrl,
         public ?float         $minArea,
         public ObjectTypeEnum $typeObject,
@@ -19,7 +19,9 @@ class ObjectDto
         public float          $priceDiscount,
         public ?int           $userId,
         public ?string        $mainImagePath,
-        public ?string        $publicationTime
+        public ?string        $publicationTime,
+        public ?float         $latitude,
+        public ?float         $longitude,
     )
     {
     }

@@ -38,3 +38,5 @@ Route::group([
 //    Route::get('/{dealType}', [CategoryController::class, 'getCategoriesRent'])
 //        ->name('get-categories-rent');
 });
+
+
