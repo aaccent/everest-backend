@@ -293,6 +293,53 @@ class SecondarySeeder extends Seeder
                 'longitude' => 91.415905,
             ]);
 
+        ObjectModel::query()
+            ->create([
+                'title' => 'Пентхаусы 2',
+                'description' => 'Описание пентхауса 2',
+                'price' => 3000000,
+                'price_discount' => 2800000,
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/penthouses.png',
+                'publication_time' => Carbon::now()->getTimestamp(),
+                'deal_type' => ObjectDealTypeEnum::SALE->value,
+                'seo_url' => 'penthouses-2',
+                'h1' => 'Пентхаусы 2',
+                'name' => 'ЖК Пентхаусы 2',
+                'min_area' => 120,
+                'on_home_page' => true,
+                'short_term_rent' => false,
+                'address' => 'Адрес Пентхаусы 1',
+                'text' => 'Полное описание объекта.',
+                'price_per_metre' => 25000.0,
+                'latitude' => 53.716388,
+                'longitude' => 91.415905,
+            ]);
+
+
+        ObjectModel::query()
+            ->create([
+                'title' => 'Пентхаусы 3',
+                'description' => 'Описание пентхауса 3',
+                'price' => 3000000,
+                'price_discount' => 2800000,
+                'type_object' => ObjectTypeEnum::SECONDARY->value,
+                'main_img_path' => '/images/penthouses.png',
+                'publication_time' => Carbon::now()->getTimestamp(),
+                'deal_type' => ObjectDealTypeEnum::SALE->value,
+                'seo_url' => 'penthouses-3',
+                'h1' => 'Пентхаусы 3',
+                'name' => 'ЖК Пентхаусы 3',
+                'min_area' => 120,
+                'on_home_page' => true,
+                'short_term_rent' => false,
+                'address' => 'Адрес Пентхаусы 3',
+                'text' => 'Полное описание объекта.',
+                'price_per_metre' => 25000.0,
+                'latitude' => 53.716388,
+                'longitude' => 91.415905,
+            ]);
+
         $penthousesRent = ObjectModel::query()
             ->create([
                 'title' => 'Пентхаусы 1',
@@ -315,6 +362,8 @@ class SecondarySeeder extends Seeder
                 'latitude' => 53.742602,
                 'longitude' => 91.458,
             ]);
+
+
 
         foreach ($categories as $categoryData) {
             Category::create($categoryData);
