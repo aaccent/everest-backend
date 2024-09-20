@@ -22,7 +22,7 @@ class NewBuildingDto
         public string $code,
         public string $main_img,
         public string $description,
-        public string $developer_logo,
+        public ?string $developer_logo,
         public string $presentation_link,
         public array $objects
     ) {}
