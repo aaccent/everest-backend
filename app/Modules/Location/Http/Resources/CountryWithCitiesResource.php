@@ -58,8 +58,9 @@ class CountryWithCitiesResource extends JsonResource
     {
         /** @var GetCountryWithCitiesDto $this */
         return [
-            'id' => $this->id,
-            'name' => $this->name,
+            'id' => $this->country->id,
+            'name' => $this->country->name,
+            'slug' => $this->country->slug,
             'cities' => $this->cities
         ];
     }
