@@ -5,8 +5,6 @@ namespace App\Modules\Location\Repositories;
 use App\Modules\Location\Contracts\CountryRepositoryContract;
 use App\Modules\Location\Dto\CountryDto;
 use App\Modules\Location\Models\Country\Country;
-use Exception;
-use Illuminate\Contracts\Queue\EntityNotFoundException;
 
 class CountryRepository implements CountryRepositoryContract
 {

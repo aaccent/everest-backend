@@ -128,6 +128,6 @@ class ContentController extends Controller
     {
         $response = $this->contentService->getCity($countryId);
 
-        return $this->successResponse(CountryWithCitiesResource::collection($response));
+        return $this->successResponse(new CountryWithCitiesResource($response));
     }
 }
