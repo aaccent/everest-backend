@@ -6,6 +6,7 @@ use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Kalnoy\Nestedset\NodeTrait;
 
 /**
@@ -95,6 +96,7 @@ class Type extends Model
     protected $fillable = [
         'name',
         'icon_url',
+        'seo_title',
         'seo_url',
         '_lft',
         '_rgt',
@@ -118,5 +120,10 @@ class Type extends Model
             seoUrl: $this->seo_url,
             categories: (array)$this->categories,
         );
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->icon_url ? Storage::disk('s3')->url($this->icon_url) : null;
     }
 }
