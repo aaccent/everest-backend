@@ -4,8 +4,10 @@ namespace App\Modules\Catalog\Models\NewBuilding;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,6 +64,24 @@ class NewBuilding extends Model
         'on_home_page',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function ($newBuilding) {
+            $newBuilding->category_id = 3;
+            $newBuilding->cod_category = 'complex';
+
+            if ($newBuilding) {
+                foreach ($newBuilding->tags as $tag) {
+                    $newBuilding->tags()->updateExistingPivot($tag->id, ['type' => 'complexes']);
+                }
+            }
+        });
+
+        static::deleting(function ($newBuilding) {
+            $newBuilding->tags()->detach();
+        });
+    }
+
     public function newBuildingLists(): HasMany
     {
         return $this->hasMany(NewBuildingList::class, 'new_building_id');
@@ -70,6 +90,14 @@ class NewBuilding extends Model
     public function objects(): BelongsToMany
     {
         return $this->belongsToMany(ObjectModel::class, 'catalog.new_building_list', 'new_building_id', 'object_id');
+    }
+
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'tool.object_tag', 'object_id', 'tag_id')
+            ->withPivot('type')
+            ->withTimestamps();
     }
 
     public function customFieldsValues(): HasMany

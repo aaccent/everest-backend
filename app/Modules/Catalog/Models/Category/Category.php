@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 use Kalnoy\Nestedset\NodeTrait;
 
 /**
@@ -103,7 +104,7 @@ class Category extends Model
 
     protected $fillable = [
         'name',
-        'icon_psth',
+        'icon_url',
         'seo_title',
         'seo_keywords',
         'seo_description',
@@ -131,5 +132,10 @@ class Category extends Model
             typeId: $this->type_id,
             count: CatalogHelper::getCountCategories($this->id),
         );
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->icon_url ? Storage::disk('s3')->url($this->icon_url) : null;
     }
 }
