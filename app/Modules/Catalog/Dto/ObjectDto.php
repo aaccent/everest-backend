@@ -20,8 +20,8 @@ class ObjectDto
         public ?int           $userId,
         public ?string        $mainImagePath,
         public ?string        $publicationTime,
-        public ?float         $latitude,
-        public ?float         $longitude,
+        public ?float         $latitude = null,
+        public ?float         $longitude = null,
     )
     {
     }
