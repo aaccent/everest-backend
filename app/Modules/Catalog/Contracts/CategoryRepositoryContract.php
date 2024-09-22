@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 
 interface CategoryRepositoryContract
@@ -30,7 +31,12 @@ interface CategoryRepositoryContract
 
     public function getObjectCategories(array $ids): array;
 
-    public function getCategoriesNewBuildings(array $pathParts, SortFilterEnum $sortType, ?array $filter): array;
+    public function getCategoriesNewBuildingsOrComplex(
+        array $pathParts,
+        SortFilterEnum $sortType,
+        ?array $filter,
+        ?LocationObjectDto $locationObjectDto = null
+    ): array;
 
     /**
      * @param array<string> $pathParts

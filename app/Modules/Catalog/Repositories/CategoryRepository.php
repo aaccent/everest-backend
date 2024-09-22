@@ -21,6 +21,7 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
@@ -128,13 +129,21 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
     /**
-     * @param array<string> $pathParts
+     * @param array $pathParts
+     * @param SortFilterEnum $sortType
+     * @param array|null $filter
+     * @param LocationObjectDto|null $locationObjectDto
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesNewBuildings(array $pathParts, SortFilterEnum $sortType, ?array $filter): array
+    public function getCategoriesNewBuildingsOrComplex(
+        array              $pathParts,
+        SortFilterEnum     $sortType,
+        ?array             $filter,
+        ?LocationObjectDto $locationObjectDto = null
+    ): array
     {
         if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
-            return $this->getComplexes($sortType,$filter);
+            return $this->getComplexes($sortType, $filter, $locationObjectDto);
         }
 
         return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts);
@@ -179,7 +188,11 @@ class CategoryRepository implements CategoryRepositoryContract
     /**
      * @return array
      */
-    private function getComplexes(SortFilterEnum $sortType, ?array $filter): array
+    private function getComplexes(
+        SortFilterEnum     $sortType,
+        ?array             $filter,
+        ?LocationObjectDto $locationObjectDto = null
+    ): array
     {
         $category = Category::query()
             ->where('seo_url', 'complexes')
@@ -198,17 +211,34 @@ class CategoryRepository implements CategoryRepositoryContract
                 sortType: $sortType,
                 customFieldInstanceEnum: CustomFieldInstanceEnum::COMPLEX
             )->pluck('id')
-            ->toArray();
+                ->toArray();
         }
 
         $newBuildings = NewBuilding::query()
-            ->when($ids, function (Builder $query) use ($ids){
+            ->when($ids, function (Builder $query) use ($ids) {
                 $query->whereIn('id', $ids);
             })
             /** @phpstan-ignore-next-line */
             ->where('category_id', $category->id)
             ->with(['objects'])
-            ->get();
+            ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
+                $query->selectRaw("
+                *,
+                (6371 * acos(cos(radians(?))
+                * cos(radians(latitude))
+                * cos(radians(longitude) - radians(?))
+                + sin(radians(?))
+                * sin(radians(latitude)))) AS distance",
+                    [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude]
+                )
+                    ->whereRaw("(6371 * acos(cos(radians(?))
+                * cos(radians(latitude))
+                * cos(radians(longitude) - radians(?))
+                + sin(radians(?))
+                * sin(radians(latitude)))) < ?",
+                        [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
+                    );
+            })->get();
 
         return $newBuildings->map(function ($newBuilding) {
             $objects = $newBuilding->objects->map(function ($object) {
@@ -343,7 +373,6 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
 
-
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array
     {
         return $this->getCategorieByDealType($dealTypeEnum);
@@ -405,6 +434,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 );
             })->toArray();
     }
+
     /**
      * @return array
      */
@@ -536,6 +566,7 @@ class CategoryRepository implements CategoryRepositoryContract
         })->toArray();
 
     }
+
     public function getGalleryByObjectId(int $objectId, int $count): array
     {
         return ObjectGallery::query()
@@ -545,6 +576,7 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
 
     }
+
     public function getCountImagesWithoutFirsts(int $objectId, int $count): int
     {
         return ObjectGallery::query()

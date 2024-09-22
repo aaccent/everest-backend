@@ -26,6 +26,10 @@ return new class extends Migration
             $table->string('presentation_link')->nullable()->comment('Ссылка на презентацию ЖК (файл pdf)');
             $table->boolean('on_home_page')
                 ->default(false);
+
+            $table->float('latitude')->nullable();
+            $table->float('longitude')->nullable();
+
             $table->timestamps();
         });
     }

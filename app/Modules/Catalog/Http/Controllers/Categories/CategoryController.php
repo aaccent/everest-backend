@@ -243,10 +243,24 @@ class CategoryController extends Controller
         ),
             rent: $request->boolean('rent'),
             page: $request->integer('page', 1),
-            perPage: $request->integer('perPage', 32)
+            perPage: $request->integer('perPage', 32),
+            locationObjectDto: !is_null($request->get('location')) ? new LocationObjectDto(
+                latitude: $request->float('location.center.latitude'),
+                longitude: $request->float('location.center.longitude'),
+                radius: $request->float('location.radius'),
+            ) : null
         );
 
-        $categories = $this->catalogService->getCategoriesByPathNewBuildings($pathParts, $sort, $request->toFilterDto());
+        $categories = $this->catalogService->getCategoriesByPathNewBuildings(
+            $pathParts,
+            $sort,
+            $request->toFilterDto(),
+            !is_null($request->get('location')) ? new LocationObjectDto(
+                latitude: $request->float('location.center.latitude'),
+                longitude: $request->float('location.center.longitude'),
+                radius: $request->float('location.radius'),
+            ) : null
+        );
 
         $typeDto = $this->typeService->getTypeByEnum(ObjectTypeEnum::NEW_BUILDING);
 
@@ -342,11 +356,11 @@ class CategoryController extends Controller
             rent: $request->boolean('rent'),
             page: $request->integer('page', 1),
             perPage: $request->integer('perPage', 32),
-            locationObjectDto: !is_null($request->get('location')) ?new LocationObjectDto(
+            locationObjectDto: !is_null($request->get('location')) ? new LocationObjectDto(
                 latitude: $request->float('location.center.latitude'),
                 longitude: $request->float('location.center.longitude'),
                 radius: $request->float('location.radius'),
-            ): null
+            ) : null
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts);

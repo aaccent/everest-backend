@@ -29,9 +29,7 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $query = ObjectModel::query()
             ->whereIn('id', $ids)
-            // Проверяем, передан ли объект с локацией
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
-                // Добавляем вычисление расстояния через вложенный запрос
                 $query->selectRaw("
                 *,
                 (6371 * acos(cos(radians(?))
@@ -41,7 +39,6 @@ class ObjectRepository implements ObjectRepositoryContract
                 * sin(radians(latitude)))) AS distance",
                     [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude]
                 )
-                    // Фильтруем по радиусу через whereRaw
                     ->whereRaw("(6371 * acos(cos(radians(?))
                 * cos(radians(latitude))
                 * cos(radians(longitude) - radians(?))
@@ -51,18 +48,14 @@ class ObjectRepository implements ObjectRepositoryContract
                     );
             });
 
-        // Считаем количество отфильтрованных объектов для пагинации
         $objectsCount = $query->count();
 
-        // Получаем объекты с учётом пагинации
         $objects = $query->forPage($page, $perPage)->get();
 
-        // Преобразуем модели в DTO
         $objectCollection = $objects->map(function (ObjectModel $objectModel) {
             return $objectModel->toDto();
         });
 
-        // Возвращаем пагинированный результат
         return new LengthAwarePaginator(
             items: $objectCollection,
             total: $objectsCount,

@@ -62,6 +62,9 @@ class NewBuilding extends Model
         'presentation_link',
         'type_id',
         'on_home_page',
+
+        'latitude',
+        'longitude'
     ];
 
     protected static function booted(): void

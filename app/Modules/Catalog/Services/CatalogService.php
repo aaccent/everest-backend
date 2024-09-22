@@ -90,9 +90,13 @@ class CatalogService implements CatalogServiceContract
 
     /**
      * @param GetNewBuildingsDto $getSubCategoriesDto
+     * @param bool $rent
+     * @param int $page
+     * @param int $perPage
+     * @param LocationObjectDto|null $locationObjectDto
      * @return array
      */
-    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, bool $rent, int $page, int $perPage): LengthAwarePaginator
+    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, bool $rent, int $page, int $perPage, ?LocationObjectDto $locationObjectDto = null,): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getNewBuildingCatalog(
             pathParts: $getSubCategoriesDto->pathParts
@@ -122,16 +126,24 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($newBuildings, $allObjectsNewBuildings);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto);
     }
 
     /**
-     * @param array<string> $pathParts
+     * @param array $pathParts
+     * @param SortFilterEnum $sortType
+     * @param array|null $filter
+     * @param LocationObjectDto|null $locationObjectDto
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesByPathNewBuildings(array $pathParts, SortFilterEnum $sortType, ?array $filter): array
+    public function getCategoriesByPathNewBuildings(
+        array              $pathParts,
+        SortFilterEnum     $sortType,
+        ?array             $filter,
+        ?LocationObjectDto $locationObjectDto = null
+    ): array
     {
-        return $this->catalogRepository->getCategoriesNewBuildings($pathParts, $sortType, $filter);
+        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto);
     }
 
     /**
