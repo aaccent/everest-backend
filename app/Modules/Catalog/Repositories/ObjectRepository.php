@@ -144,6 +144,7 @@ class ObjectRepository implements ObjectRepositoryContract
         return CategoryField::with(['fields.customFieldValues' => function ($query) use ($objectId) {
             $query->where('instance_id', $objectId);
         }])
+            ->whereHas('fields')
             ->get()
             ->map(function (CategoryField $categoryField) use ($objectId) {
                 return [
