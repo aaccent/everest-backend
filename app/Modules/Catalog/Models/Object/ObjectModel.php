@@ -199,6 +199,7 @@ class ObjectModel extends Model
             description: $this->description,
             price: $this->price,
             priceDiscount: $this->price_discount,
+            h1: $this->h1,
             userId: $this->user_id,
             mainImagePath: $this->main_img_path,
             publicationTime: $this->publication_time,

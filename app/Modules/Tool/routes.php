@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Account\Http\Controllers\AuthenticationController;
 use App\Modules\Catalog\Http\Controllers\Categories\CategoryController;
 use App\Modules\Tool\Http\Controllers\ContentController;
 use App\Modules\Tool\Http\Controllers\FeedBackController;

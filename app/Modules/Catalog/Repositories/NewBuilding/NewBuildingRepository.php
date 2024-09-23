@@ -11,6 +11,7 @@ use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,14 +25,20 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
         return NewBuilding::query()
             ->where('on_home_page', true)
             ->limit(5)
-            ->with(['objects'])
-            ->orderByDesc('created_at')
+            ->with(['objects.customFieldsValues' => function ($query) {
+                $query->whereHas('customField', function ($q) {
+                    $q->where('slug', 'square');
+                })->orderBy('value');
+            }])
+            ->orderByDesc('id')
             ->get()
             ->map(function (NewBuilding $newBuilding) {
                 return $newBuilding->toDto();
             })
             ->toArray();
     }
+
+
 
     public function getById(int $newBuildingId): NewBuildingDto
     {
