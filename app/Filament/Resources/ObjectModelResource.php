@@ -4,36 +4,110 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewBuildingObjectResource\Pages;
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ObjectModelResource extends Resource
 {
     protected static ?string $model = ObjectModel::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationLabel = 'Объекты';
+    protected static ?string $modelLabel = 'Объекты';
+    protected static ?string $navigationGroup = 'Объекты';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
+
+
+                Forms\Components\Checkbox::make('use_new_building')
+                    ->label('Использовать жилой комплекс')
+                    ->default(false)
+                    ->reactive(),
+                Forms\Components\Select::make('new_building_id')
+                    ->label('Жилой Комплекс')
+                    ->options(NewBuilding::all()->pluck('name', 'id'))
+                    ->nullable()
+                    ->searchable()
+                    ->disabled(fn($get) => !$get('use_new_building')),
+                Forms\Components\TextInput::make('name')
+                    ->label('Имя объекта'),
+                Forms\Components\TextInput::make('seo_url')
+                    ->label('SEO объекта')
+                    ->required(),
+                Forms\Components\TextInput::make('min_area')
+                    ->label('Минимальная площадь'),
+                Forms\Components\Textarea::make('description')
+                    ->label('Описание')
+                    ->required(),
+                Forms\Components\TextInput::make('price')
+                    ->label('Цена')
+                    ->required()
+                    ->numeric(),
+
+                Forms\Components\TextInput::make('price_discount')
+                    ->label('Цена со скидкой'),
+
+                Forms\Components\Select::make('type_object')
+                    ->label('Тип объекта')
+                    ->options(Type::all()->pluck('name', 'id'))
+                    ->required()
+                    ->searchable()
+                    ->default(2),
+                Forms\Components\Select::make('deal_type')
+                    ->label('Тип сделки')
+                    ->options([
+                        'sale' => 'Продажа',
+                        'rent' => 'Аренда',
+                    ])
+                    ->required(),
                 FileUpload::make('galleries')
                     ->label('Галерея')
-                    ->multiple() // Позволяет загрузить несколько изображений
-                    ->image()    // Указывает, что это изображение
-                    ->disk('public')  // Диск, где хранятся файлы
-                    ->directory('galleries')  // Директория для загрузки файлов
+                    ->multiple()
+                    ->image()
+                    ->disk('public')
+                    ->directory('galleries')
                     ->getUploadedFileNameForStorageUsing(function ($file) {
-                        return (string) str()->uuid() . '.' . $file->getClientOriginalExtension(); // Генерация уникального имени файла
+                        return (string)str()->uuid() . '.' . $file->getClientOriginalExtension();
                     })
-                    ->columns(2)
+                    ->columns(2),
+                Forms\Components\Checkbox::make('on_home_page')
+                    ->label('Показывать на главной странице'),
+                Forms\Components\TextInput::make('main_img_path')
+                    ->label('Путь к главному изображению'),
+                Forms\Components\Select::make('categories')
+                    ->label('Категории')
+                    ->relationship('categories', 'name')
+                    ->required(),
+                Forms\Components\TextInput::make('latitude')
+                    ->label('Широта'),
+                Forms\Components\TextInput::make('longitude')
+                    ->label('Долгота'),
+                Forms\Components\Repeater::make('customFieldsValues')
+                    ->label('Характеристики')
+                    ->relationship('customFieldsValues')
+                    ->schema([
+                        Forms\Components\Select::make('custom_field_id')
+                            ->label('Характеристика')
+                            ->relationship('customField', 'name')
+                            ->required()
+                            ->afterStateUpdated(function ($state) {
+                                return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
+                            }),
+                        Forms\Components\Select::make('custom_field_answer_id')
+                            ->label('Ответ')
+                            ->relationship('answer', 'answer')
+                            ->required(),
+                    ]),
             ]);
     }
 
@@ -62,18 +136,24 @@ class ObjectModelResource extends Resource
                 Tables\Columns\TextColumn::make('price')
                     ->label('Цена')
                     ->sortable()
-                    ->formatStateUsing(fn ($state) => number_format($state, 2) . ' руб.'),
-
-                Tables\Columns\TextColumn::make('custom_field_values.value')
-                    ->label('Значение кастомного поля')
+                    ->formatStateUsing(fn($state) => number_format($state, 2) . ' руб.'),
+//                Tables\Columns\TextColumn::make('custom_field_values.value')
+//                    ->label('Значение кастомного поля')
 //                    ->getStateUsing(function ($record) {
 //                        return optional($record->customFieldValues->first())->value ?: null;
 //                    })
+//                    ->sortable()
+//                    ->searchable(),
+                Tables\Columns\ImageColumn::make('gallery.image_path')
+                    ->label('Галерея')
+                    ->getStateUsing(function ($record) {
+
+                        return $record->gallery->pluck('image_path')->toArray();
+                    })
                     ->sortable()
-                    ->searchable(),
-
-
-
+                    ->searchable()
+                    ->size(50)
+                    ->wrap(),
 
             ])
             ->filters([

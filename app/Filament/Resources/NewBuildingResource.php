@@ -4,24 +4,22 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
-use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\Tag\Tag;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class NewBuildingResource extends Resource
 {
     protected static ?string $model = NewBuilding::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationLabel = 'Жилые комплексы';
     protected static ?string $modelLabel = 'Жилые комплексы';
+    protected static ?string $navigationGroup = 'Объекты';
 
 
     public static function form(Form $form): Form
@@ -46,12 +44,15 @@ class NewBuildingResource extends Resource
                     ->required(),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
-                    ->directory('developer_logos')
-                    ->image()
-                    ->required(),
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+//                    ->disk('s3')
+                    ->directory('images')
+//                    ->visibility('public')
+                    ->image(),
                 Forms\Components\TextInput::make('presentation_link')
                     ->label('Ссылка на презентацию')
                     ->nullable(),
+
                 Forms\Components\Toggle::make('on_home_page')
                     ->label('На главной странице')
                     ->default(false),
@@ -61,6 +62,51 @@ class NewBuildingResource extends Resource
                     ->relationship('tags', 'name')
                     ->preload()
                     ->options(Tag::all()->pluck('name', 'id')->toArray()),
+                Forms\Components\Repeater::make('customFieldsValues')
+                ->label('Характеристики')
+                    ->relationship('customFieldsValues')
+                    ->schema([
+                        Forms\Components\Select::make('custom_field_id')
+                            ->label('Характеристика')
+                            ->relationship('customField', 'name')
+                            ->required()
+                            ->afterStateUpdated(function ($state) {
+                                return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
+                            }),
+                        Forms\Components\Select::make('custom_field_answer_id')
+                            ->label('Ответ')
+                            ->relationship('answer', 'answer')
+                            ->required(),
+                    ]),
+//                Forms\Components\Repeater::make('objects')
+//                    ->label('Объекты Жилого Комплекса')
+//                    ->relationship('objects')
+//                    ->schema([
+//                        Forms\Components\TextInput::make('title')
+//                            ->label('Заголовок'),
+//                        Forms\Components\TextInput::make('name')
+//                            ->label('Имя'),
+//                        Forms\Components\Repeater::make('custom_field_values')
+//                            ->label('Характеристики')
+//                            ->relationship('customFieldsValues')
+//                            ->schema([
+//                                Forms\Components\Select::make('custom_field_id')
+//                                    ->label('Характеристика')
+//                                    ->relationship('customField', 'name')
+//                                    ->required()
+//                                    ->afterStateUpdated(function ($state, callable $get) {
+//                                        return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();;
+//                                    }),
+//                                Forms\Components\Select::make('custom_field_answer_id')
+//                                    ->label('Ответ')
+//                                    ->relationship('answer', 'answer')
+//                                    ->required(),
+//                            ])
+//                            ->columns(2)
+//                            ->defaultItems(1),
+//                    ])
+//                    ->columns(2)
+//                    ->defaultItems(1),
             ]);
     }
 
@@ -89,6 +135,21 @@ class NewBuildingResource extends Resource
                     ->label('Количество квартир')
                     ->getStateUsing(function ($record) {
                         return $record->objects()->count();
+                    })
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('customFieldsValues')
+                    ->label('Характеристики')
+                    ->getStateUsing(function ($record) {
+                        return $record->customFieldsValues
+                            ->filter(function ($customFieldValue) use ($record) {
+                                return $customFieldValue->instance_id === $record->id;
+                            })
+                            ->map(function ($customFieldValue) {
+                                $fieldName = $customFieldValue->customField->name ?? 'N/A';
+                                $answer = $customFieldValue->answer->answer ?? $customFieldValue->value;
+                                return "{$fieldName}: {$answer}";
+                            })
+                            ->implode(', ');
                     })
                     ->sortable(),
             ])
