@@ -5,8 +5,10 @@ namespace App\Modules\Catalog\Repositories\NewBuilding;
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
@@ -25,20 +27,52 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
         return NewBuilding::query()
             ->where('on_home_page', true)
             ->limit(5)
-            ->with(['objects.customFieldsValues' => function ($query) {
-                $query->whereHas('customField', function ($q) {
-                    $q->where('slug', 'square');
-                })->orderBy('value');
+            ->with(['objects' => function ($query) {
+                $query->with(['customFieldsValues' => function ($query) {
+                    $query->whereHas('customField', function ($q) {
+                        $q->where('slug', 'square');
+                    })->orderByRaw('CAST(value->>0 AS NUMERIC) ASC');
+                }]);
             }])
             ->orderByDesc('id')
             ->get()
             ->map(function (NewBuilding $newBuilding) {
-                return $newBuilding->toDto();
+                return new NewBuildingDto(
+                    id: $newBuilding->id,
+                    name: $newBuilding->name,
+                    code: $newBuilding->code,
+                    main_img: $newBuilding->main_img,
+                    description: $newBuilding->description,
+                    developer_logo: $newBuilding->developer_logo,
+                    presentation_link: $newBuilding->presentation_link,
+                    objects: $newBuilding->objects->map(function (ObjectModel $object) {
+                        return new ObjectDto(
+                            id: $object->id,
+                            name: $object->title,
+                            complexName: $object->getComplexName(),
+                            seoUrl: $object->seo_url,
+                            minArea: $object->customFieldsValues?->first()->value,
+                            typeObject: $object->type_object,
+                            description: $object->description,
+                            price: $object->price,
+                            priceDiscount: $object->price_discount,
+                            h1: $object->h1,
+                            userId: $object->user_id,
+                            mainImagePath: $object->main_img_path,
+                            publicationTime: $object->publication_time,
+                            latitude: $object->latitude,
+                            longitude: $object->longitude,
+                        );
+                    })->toArray()
+                );
             })
             ->toArray();
     }
 
-
+    private function getComplexName(): ?string
+    {
+        return $this->newBuildings->first()?->name;
+    }
 
     public function getById(int $newBuildingId): NewBuildingDto
     {
