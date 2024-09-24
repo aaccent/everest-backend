@@ -5,23 +5,23 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\CustomFieldResource\Pages;
 use App\Filament\Resources\CustomFieldResource\RelationManagers;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
-use App\Modules\Tool\Models\CategoryFields\CategoryField;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class CustomFieldResource extends Resource
 {
     protected static ?string $model = CustomField::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-
-    protected static ?string $navigationGroup = 'Теги Характеристики';
+    protected static ?string $navigationLabel = 'Основные фильтры';
+    protected static ?string $modelLabel = 'Основные фильтры';
+    protected static ?string $navigationGroup = 'Фильтры';
 
     public static function form(Form $form): Form
     {
@@ -31,34 +31,101 @@ class CustomFieldResource extends Resource
                     ->label('Название')
                     ->required()
                     ->maxLength(255),
-//                Forms\Components\Select::make('category_field_id')
-//                    ->label('ID категории поля')
-//                    ->options(CategoryFieldTypeEnum::cases())
-//                    ->required(),
-                Forms\Components\TextInput::make('field_type')
-                    ->label('Тип поля')
+                Forms\Components\Select::make('category_field_id')
+                    ->label('ID категории поля')
+                    ->options([
+                        CategoryFieldTypeEnum::MAIN->value => CategoryFieldTypeEnum::MAIN->getLabel(),
+                        CategoryFieldTypeEnum::FLAT->value => CategoryFieldTypeEnum::FLAT->getLabel(),
+                        CategoryFieldTypeEnum::PLOT->value => CategoryFieldTypeEnum::PLOT->getLabel(),
+                        CategoryFieldTypeEnum::HOUSE->value => CategoryFieldTypeEnum::HOUSE->getLabel(),
+                        CategoryFieldTypeEnum::COMMUNICATION->value => CategoryFieldTypeEnum::COMMUNICATION->getLabel(),
+                        CategoryFieldTypeEnum::YARD->value => CategoryFieldTypeEnum::YARD->getLabel(),
+                    ])
                     ->required(),
-                Forms\Components\TextInput::make('instance_type')
+                Forms\Components\Select::make('field_type')
+                    ->label('Тип поля')
+                    ->options([
+                        CustomFieldTypeEnum::TEXT->value => CustomFieldTypeEnum::TEXT->getLabel(),
+                        CustomFieldTypeEnum::LIST->value => CustomFieldTypeEnum::LIST->getLabel(),
+                        CustomFieldTypeEnum::MULTILIST->value => CustomFieldTypeEnum::MULTILIST->getLabel(),
+                        CustomFieldTypeEnum::TOGGLE->value => CustomFieldTypeEnum::TOGGLE->getLabel(),
+                        CustomFieldTypeEnum::RANGE->value => CustomFieldTypeEnum::RANGE->getLabel(),
+                        CustomFieldTypeEnum::INLINE_MULTILIST->value => CustomFieldTypeEnum::INLINE_MULTILIST->getLabel(),
+                    ])
+                    ->required(),
+                Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
+                    ->options([
+                        CustomFieldInstanceEnum::OBJECT->value => CustomFieldInstanceEnum::OBJECT->getLabel(),
+                        CustomFieldInstanceEnum::COMPLEX->value => CustomFieldInstanceEnum::COMPLEX->getLabel(),
+                    ])
                     ->required(),
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')
                     ->default(false),
-                Forms\Components\TextInput::make('prefix')
+                Forms\Components\Select::make('prefix')
                     ->label('Префикс')
-                    ->nullable(),
+                    ->options([
+                        ''   => 'Без префикса',
+                        '₽'  => '₽',
+                        'м²' => 'м²',
+                        'км' => 'км',
+                    ])
+                    ->nullable()
+                    ->placeholder('Выберите префикс'),
                 Forms\Components\TextInput::make('slug')
                     ->label('Slug')
                     ->nullable(),
-                Forms\Components\Repeater::make('value')
+                Forms\Components\Select::make('custom_field_answer_id')
+                    ->label('Значение ответа')
+                    ->options(function (callable $get) {
+                        $customFieldId = $get('id');
+                        return CustomFieldAnswer::where('custom_field_id', $customFieldId)
+                            ->orderBy('id')
+                            ->pluck('answer', 'id')
+                            ->toArray();
+                    })
+                    ->nullable()
+                    ->placeholder('Выберите значение ответа'),
+                Forms\Components\Repeater::make('answers')
                     ->label('Значения')
                     ->schema([
-                        Forms\Components\TextInput::make('value')
+                        Forms\Components\TextInput::make('answer')
                             ->label('Значение')
                             ->required(),
+                        Forms\Components\Hidden::make('id'),  // Добавляем скрытое поле для ID
                     ])
-                    ->reorderableWithButtons('Добавить значение')
-                    ->defaultItems(1),
+                    ->reorderableWithButtons()
+                    ->defaultItems(1)
+                    ->saveRelationshipsUsing(function ($component, $state, $record) {
+                        if (isset($state['deleted'])) {
+                            foreach ($state['deleted'] as $deletedId) {
+                                CustomFieldAnswer::where('id', $deletedId)->delete();
+                            }
+                        }
+                        foreach ($state as $item) {
+                            if (isset($item['id']) && $item['id']) {
+                                CustomFieldAnswer::where('id', $item['id'])
+                                    ->update(['answer' => $item['answer']]);
+                            } else {
+                                CustomFieldAnswer::create([
+                                    'custom_field_id' => $record->id,
+                                    'answer' => $item['answer'],
+                                ]);
+                            }
+                        }
+                    })
+                    ->default(function ($record) {
+                        return CustomFieldAnswer::where('custom_field_id', $record->id)
+                            ->get()
+                            ->map(function ($answer) {
+                                return [
+                                    'answer' => $answer->answer,
+                                    'id' => $answer->id,
+                                ];
+                            })
+                            ->toArray();
+                    }),
             ]);
     }
 
@@ -79,14 +146,9 @@ class CustomFieldResource extends Resource
                 Tables\Columns\TextColumn::make('instance_type')
                     ->label('Тип экземпляра')
                     ->sortable(),
-                Tables\Columns\BooleanColumn::make('is_main')
+                Tables\Columns\CheckboxColumn::make('is_main')
                     ->label('Основной'),
-                Tables\Columns\TextColumn::make('value')
-                    ->label('Значение')
-                    ->getStateUsing(function ($record) {
-                        $decodedValue = json_decode($record->value, true);
-                        return $decodedValue ? implode(', ', $decodedValue['value'] ?? []) : 'Нет данных';
-                    }),
+
             ])
             ->filters([
                 //
