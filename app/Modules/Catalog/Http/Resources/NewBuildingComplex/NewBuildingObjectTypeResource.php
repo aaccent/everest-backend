@@ -36,7 +36,7 @@ class NewBuildingObjectTypeResource extends JsonResource
         /** @var ObjectDto $this */
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'name' => $this->h1,
             'minArea' => $this->minArea,
             'minPrice' => $this->price,
         ];
