@@ -76,6 +76,7 @@ class ObjectModel extends Model
     protected $table = 'catalog.objects';
 
     protected $fillable = [
+        'id',
         'external_id',
         'h1',
         'title',
@@ -110,7 +111,7 @@ class ObjectModel extends Model
 
     public function categories(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class, 'object_category');
+        return $this->belongsToMany(Category::class, 'object_category', 'object_id', 'category_id');
     }
 
     public function gallery(): HasMany
@@ -164,8 +165,8 @@ class ObjectModel extends Model
                     ->updateOrCreate([
                         'custom_field_id' => $customField->id,
                         'value' => (int)$model->price,
-                        'instance_id' => $model->id,
-                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                        'instance_id' => $model->id?? 1,
+//                        'instance_type' => CustomFieldInstanceEnum::OBJECT
                     ]);
             }
         });
@@ -180,8 +181,8 @@ class ObjectModel extends Model
                     ->updateOrCreate([
                         'custom_field_id' => $customField->id,
                         'value' => (int)$model->price,
-                        'instance_id' => $model->id,
-                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                        'instance_id' => $model->id ?? 1234,
+                        //'instance_type' => CustomFieldInstanceEnum::OBJECT
                     ]);
             }
         });

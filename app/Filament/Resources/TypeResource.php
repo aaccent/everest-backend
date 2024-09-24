@@ -10,9 +10,6 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Facades\Storage;
 
 class TypeResource extends Resource
 {
@@ -32,7 +29,7 @@ class TypeResource extends Resource
                     ->disk('s3')
                     ->directory('images')
                     ->label('Загрузка иконки')
-                    ->visibility('public')
+                    ->visibility('publico')
             ]);
     }
 
@@ -48,6 +45,8 @@ class TypeResource extends Resource
                     ->label('СЕО URL'),
                 Tables\Columns\ImageColumn::make('icon_url')
                     ->label('Иконка')
+                    ->disk('s3')
+                    ->visibility('publico')
                     ->getStateUsing(fn($record) => $record->imageUrl),
             ])
             ->filters([

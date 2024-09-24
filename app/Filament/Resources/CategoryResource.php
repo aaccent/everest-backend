@@ -10,18 +10,13 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
-
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-
     protected static ?string $navigationLabel = 'Категории объектов ';
     protected static ?string $modelLabel = 'Категории объектов ';
-
     protected static ?string $navigationGroup = 'Типы и Категории объектов';
 
     public static function form(Form $form): Form
@@ -39,10 +34,13 @@ class CategoryResource extends Resource
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('icon_url')
                     ->image()
+                    ->disk('s3')
+                    ->visibility('publico')
                     ->directory('images')
                     ->required(),
                 Forms\Components\Select::make('type_id')
                     ->label('Тип')
+
                     ->relationship('type', 'name')
                     ->required(),
             ]);
@@ -60,6 +58,8 @@ class CategoryResource extends Resource
                 Tables\Columns\TextColumn::make('seo_url'),
                 Tables\Columns\ImageColumn::make('icon_url')
                     ->label('Icon')
+                    ->disk('s3')
+                    ->visibility('public')
                     ->getStateUsing(fn($record) => $record->imageUrl),
                 Tables\Columns\TextColumn::make('type.name')
                     ->label('Тип'),
