@@ -218,7 +218,6 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->orderByDesc('id')
             ->get();
 
-        // Преобразуем каждый объект в DTO
         return $newBuildings->map(function (NewBuilding $newBuilding) {
             return new NewBuildingBannerDto(
                 id: $newBuilding->id,
