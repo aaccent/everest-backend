@@ -25,6 +25,7 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Tool\Contracts\Tag\TagRepositoryContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Services\Filter\FilterService;
@@ -39,6 +40,7 @@ class CatalogService implements CatalogServiceContract
         public ObjectRepositoryContract      $objectRepository,
         public NewBuildingRepositoryContract $newBuildingRepository,
         public FilterServiceContract         $filterService,
+        public TagRepositoryContract         $tagRepository,
     )
     {
     }

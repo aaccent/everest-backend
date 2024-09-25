@@ -9,8 +9,11 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Tool\Models\Tag\ObjectTag;
+use App\Modules\Tool\Models\Tag\Tag;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class SecondarySeeder extends Seeder
 {
@@ -364,7 +367,6 @@ class SecondarySeeder extends Seeder
             ]);
 
 
-
         foreach ($categories as $categoryData) {
             Category::create($categoryData);
         }
@@ -503,5 +505,23 @@ class SecondarySeeder extends Seeder
         }
 
 
+        $objects = ObjectModel::query()->get();
+
+        $tagsId = [];
+        for ($i = 1; $i < 10; $i++) {
+            $title = Str::random(5);
+
+            $tagsId[] = Tag::query()->create(['name' => $title])->id;
+        }
+
+
+        foreach ($objects as $object) {
+            ObjectTag::query()
+                ->create([
+                    'tag_id' => $tagsId[array_rand($tagsId)],
+                    'instance_id' => $object->id,
+                    'instance_type' => $object->getMorphClass()
+                ]);
+        }
     }
 }

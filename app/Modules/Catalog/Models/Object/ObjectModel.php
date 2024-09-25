@@ -12,6 +12,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -144,11 +145,10 @@ class ObjectModel extends Model
         return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id');
     }
 
-    public function tags(): BelongsToMany
+    public function tags(): HasMany
     {
-        return $this->belongsToMany(Tag::class, 'tool.object_tag', 'object_id', 'tag_id')
-            ->withPivot('type')
-            ->withTimestamps();
+        return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
+            ->where('instance_type', $this->getMorphClass());
     }
 
     protected static function boot()
@@ -165,7 +165,7 @@ class ObjectModel extends Model
                     ->updateOrCreate([
                         'custom_field_id' => $customField->id,
                         'value' => (int)$model->price,
-                        'instance_id' => $model->id?? 1,
+                        'instance_id' => $model->id ?? 1,
 //                        'instance_type' => CustomFieldInstanceEnum::OBJECT
                     ]);
             }

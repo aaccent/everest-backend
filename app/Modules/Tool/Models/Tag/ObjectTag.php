@@ -5,6 +5,7 @@ namespace App\Modules\Tool\Models\Tag;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  *
@@ -33,18 +34,13 @@ class ObjectTag extends Model
     protected $table = 'tool.object_tag';
 
     protected $fillable = [
-        'object_id',
+        'instance_id',
+        'instance_type',
         'tag_id',
-        'type'
     ];
 
-    public function object(): BelongsTo
+    public function tag(): HasOne
     {
-        return $this->belongsTo(ObjectModel::class, 'object_id');
-    }
-
-    public function tag(): BelongsTo
-    {
-        return $this->belongsTo(Tag::class, 'tag_id');
+        return $this->hasOne(Tag::class, 'id', 'tag_id');
     }
 }
