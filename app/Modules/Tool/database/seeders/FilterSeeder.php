@@ -86,13 +86,13 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::HOUSE->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [48],
                 CategoryFieldTypeEnum::YARD->value => [],
             ],
             ObjectTypeEnum::SECONDARY => [
                 CategoryFieldTypeEnum::MAIN->value => [8, 13, 14, 12, 10],
                 CategoryFieldTypeEnum::FLAT->value => [],
-                CategoryFieldTypeEnum::HOUSE->value => [35],
+                CategoryFieldTypeEnum::HOUSE->value => [35, 48],
                 CategoryFieldTypeEnum::YARD->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
@@ -119,7 +119,7 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::MAIN->value => [18, 13, 12],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::HOUSE->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [48],
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
                 CategoryFieldTypeEnum::YARD->value => [],
             ],
@@ -128,7 +128,7 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::MAIN->value => [18],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::HOUSE->value => [],
+                CategoryFieldTypeEnum::HOUSE->value => [48],
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
                 CategoryFieldTypeEnum::YARD->value => [],
             ],
@@ -852,6 +852,23 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Грунт', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Щебень', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Асфальтовая срезка', 'created_at' => $now, 'updated_at' => $now]
+            ]);
+
+
+
+        $customField = CustomField::create([
+            'name' => 'Тип отделки',
+            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
     }
