@@ -133,7 +133,7 @@ class ContentController extends Controller
     }
 
     #[OA\Get(
-        path: '/api/v1/info/get-new-buildings-banner',
+        path: '/api/v1/info/new-buildings-banner',
         description: 'Получение баннера новостроек',
         tags: ['HomePage'],
         responses: [
