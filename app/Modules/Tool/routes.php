@@ -27,6 +27,9 @@ Route::group([
     Route::get('/get-new-buildings', [ContentController::class, 'getNewBuildings'])
         ->name('get-new-buildings');
 
+    Route::get('/get-new-buildings-banner', [ContentController::class, 'getNewBuildingsComplexBanner'])
+        ->name('get-new-buildings-banner');
+
     Route::get('/new-objects', [ContentController::class, 'getNewObjects'])
         ->name('get-new-objects');
 

@@ -101,8 +101,8 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Post(
-        path: '/api/v1/catalog/new-buildings',
-        description: 'Получить все объекты подкатегории "new-building" включая страницу всех ЖК',
+        path: '/api/v1/catalog/complexes',
+        description: 'Получить все объеты ЖК',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
@@ -112,8 +112,7 @@ class CategoryController extends Controller
                 required: false,
                 schema: new OA\Schema(
                     type: 'string',
-                    default: null,
-                    enum: ['complexes', 'apartments', 'penthouses']
+                    default: 'complexes',
                 ),
             ),
         ],
@@ -122,109 +121,22 @@ class CategoryController extends Controller
                 response: 200,
                 description: 'Ok',
                 content: new OA\JsonContent(
-                    examples: [
-                        'NewBuildingComplex' => new OA\Examples(
-                            example: 'NewBuildingComplexResource',
-                            summary: 'Пример ответа для complexes',
-                            value: [
-                                "id" => 0,
-                                "name" => "string",
-                                "seoUrl" => "string",
-                                "count" => 0,
-                                "description" => "string",
-                                "breadcrumbs" => [
-                                    "name" => "string",
-                                    "seo" => "string"
-                                ],
-                                "categories" => [
-                                    [
-                                        "id" => 1,
-                                        "name" => "string",
-                                        "address" => "string",
-                                        "minPrice" => 0,
-                                        "tags" => [
-                                            "id" => 0,
-                                            "name" => "string",
-                                        ],
-                                        "status" => "2024-09-09 13:13:56",
-                                        "seoUrl" => "string",
-                                        "mainImg" => "string",
-                                        "description" => "string",
-                                        "developerLogo" => "string",
-                                        "presentationLink" => "string",
-                                        "objectsType" => [
-                                            "id" => 0,
-                                            "name" => "string",
-                                            "minArea" => 0,
-                                            "minPrice" => 0
-                                        ],
-                                    ]
-                                ]
-                            ]
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/NewBuildingComplexResource"
                         ),
-                        'Catalog' => new OA\Examples(
-                            example: 'CatalogResource',
-                            summary: 'Пример ответа для apartments, penthouses и показать все',
-                            value: [
-                                "data" => [
-                                    "id" => 0,
-                                    "name" => "string",
-                                    "seoUrl" => "string",
-                                    "count" => 0,
-                                    "description" => "string",
-                                    "breadcrumbs" => [
-                                        "name" => "string",
-                                        "seo" => "string"
-                                    ],
-                                    "categories" => [
-                                        [
-                                            "id" => 0,
-                                            "name" => "string",
-                                            "description" => "string",
-                                            "seoUrl" => "string",
-                                            "type" => "string",
-                                            "imageUrl" => "string",
-                                            "count" => 0,
-                                            "subCategories" => []
-                                        ]
-                                    ],
-                                    "objects" => [
-                                        [
-                                            "id" => 0,
-                                            "name" => "string",
-                                            "complexName" => "string",
-                                            "address" => "string",
-                                            "seoUrl" => "string",
-                                            "minArea" => 0,
-                                            "typeObject" => 0,
-                                            "description" => 0,
-                                            "isReserved" => false,
-                                            "price" => 0,
-                                            "priceDiscount" => 0,
-                                            "userId" => 0,
-                                            "gallery" => [
-                                                "images" => [
-                                                    "string"
-                                                ],
-                                                "count" => 0
-                                            ],
-                                            "completionDate" => "2024-09-09 13:13:56",
-                                            "publicationTime" => "2024-09-09 13:13:56",
-                                            "tags" => [
-                                                "id" => 0,
-                                                "name" => "string",
-                                            ],
-                                        ]
-                                    ]
-                                ],
-                            ]
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
                         ),
-                    ],
-                ),
+                    ]
+                )
             ),
-        ],
+        ]
     )]
-    public function getNewBuildings(CatalogRequest $request): JsonResponse
+    public function getNewBuildingComplexes(CatalogRequest $request): JsonResponse
     {
         $path = $request->get('chainUrl');
 
@@ -233,23 +145,7 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
-        $isComplexes = in_array('complexes', $pathParts);
         $sort = $request->enum('sort', SortFilterEnum::class);
-
-        $objects = $this->catalogService->getNewBuildings(new GetNewBuildingsDto(
-            pathParts: $pathParts,
-            sortType: $sort,
-            filters: $request->toFilterDto(),
-        ),
-            rent: $request->boolean('rent'),
-            page: $request->integer('page', 1),
-            perPage: $request->integer('perPage', 32),
-            locationObjectDto: !is_null($request->get('location')) ? new LocationObjectDto(
-                latitude: $request->float('location.center.latitude'),
-                longitude: $request->float('location.center.longitude'),
-                radius: $request->float('location.radius'),
-            ) : null
-        );
 
         $categories = $this->catalogService->getCategoriesByPathNewBuildings(
             $pathParts,
@@ -264,29 +160,15 @@ class CategoryController extends Controller
 
         $typeDto = $this->typeService->getTypeByEnum(ObjectTypeEnum::NEW_BUILDING);
 
-        if ($isComplexes) {
-            $dataComplexes = new CatalogComplexesDto(
-                type: $typeDto,
-                breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
-                categories: $categories,
-                objects: []
-            );
-
-            return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
-        }
-
-        $data = new CatalogDto(
+        $dataComplexes = new CatalogComplexesDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
-            /** @phpstan-ignore-next-line */
-            objectList: $isComplexes ? [] : $objects->items(),
-            total: $objects->total(),
-            page: $objects->currentPage(),
-            perPage: $objects->perPage(),
             categories: $categories,
+            objects: []
         );
 
-        return $this->successResponse(new CatalogResource($data));
+
+        return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
     }
 
     #[OA\Post(

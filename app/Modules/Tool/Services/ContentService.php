@@ -15,6 +15,7 @@ use App\Modules\Location\Contracts\CountryRepositoryContract;
 use App\Modules\Location\Dto\CityDto;
 use App\Modules\Location\Dto\GetCountryWithCitiesDto;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
+use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 
 class ContentService implements ContentServiceContract
 {
@@ -33,6 +34,14 @@ class ContentService implements ContentServiceContract
     public function getNewBuildings(): array
     {
         return $this->buildingRepository->getToMainPage();
+    }
+
+    /**
+     * @return array<NewBuildingBannerDto>
+     */
+    public function getNewBuildingsComplexBannerCatalog(): array
+    {
+        return $this->buildingRepository->getToBannerCatalogPage();
     }
 
     /**

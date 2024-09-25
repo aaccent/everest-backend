@@ -252,6 +252,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     description: $object->description,
                     price: $object->price,
                     priceDiscount: $object->price_discount,
+                    h1: $object->h1,
                     userId: null,
                     mainImagePath: $object->main_img_path,
                     publicationTime: $object->publication_time
