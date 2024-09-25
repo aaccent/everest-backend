@@ -95,14 +95,14 @@ class CategoryController extends Controller
     }
 
     /**
-     * Получить все объекты подкатегории "new-building"
+     * Получить все объекты жк complexes
      *
      * @param CatalogRequest $request
      * @return JsonResponse
      */
     #[OA\Post(
         path: '/api/v1/catalog/complexes',
-        description: 'Получить все объеты ЖК',
+        description: 'Получить все объеты ЖК complexes',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
@@ -173,7 +173,7 @@ class CategoryController extends Controller
 
     #[OA\Post(
         path: '/api/v1/catalog/{typeObject}',
-        description: 'Получение вторички',
+        description: 'Получение объектов всех категорий кроме ЖК',
         requestBody: new OA\RequestBody(
             content: new OA\JsonContent(
                 ref: "#/components/schemas/CatalogRequest",
@@ -189,10 +189,8 @@ class CategoryController extends Controller
                 schema: new OA\Schema(
                     type: 'string',
                     enum: [
+                        'new-building',
                         'secondary-housing',
-                        'house',
-                        'plot',
-                        'commercial'
                     ]
                 ),
             ),
@@ -228,6 +226,10 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
+        $breadcrumbType = $objectType === ObjectTypeEnum::NEW_BUILDING
+            ? ObjectTypeEnum::NEW_BUILDING
+            : ObjectTypeEnum::SECONDARY;
+
         $objects = $this->catalogService->getObjectCatalog(
             getSecondaryHousingDto: new GetSecondaryHousingDto(
                 objectType: $objectType,
@@ -251,7 +253,7 @@ class CategoryController extends Controller
 
         $data = new CatalogDto(
             type: $typeDto,
-            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::SECONDARY, $pathParts),
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($breadcrumbType, $pathParts),
             objectList: $objects->items(),
             total: $objects->total(),
             page: $objects->currentPage(),
