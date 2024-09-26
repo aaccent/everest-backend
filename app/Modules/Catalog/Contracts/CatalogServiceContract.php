@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Contracts;
 
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
-use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
@@ -31,7 +31,7 @@ interface CatalogServiceContract
     public function getAllCategories(): array;
 
     /**
-     * @param GetSecondaryHousingDto $getSecondaryHousingDto
+     * @param GetObjectsToCatalogDto $getObjectsToCatalogDto
      * @param bool $rent
      * @param int $page
      * @param int $perPage
@@ -39,26 +39,26 @@ interface CatalogServiceContract
      * @return LengthAwarePaginator
      */
     public function getObjectCatalog(
-        GetSecondaryHousingDto $getSecondaryHousingDto,
+        GetObjectsToCatalogDto $getObjectsToCatalogDto,
         bool                   $rent,
         int                    $page,
         int                    $perPage,
         ?LocationObjectDto     $locationObjectDto = null
     ): LengthAwarePaginator;
 
-    /**
-     * @param GetNewBuildingsDto $getSubCategoriesDto
-     * @param int $page
-     * @param int $perPage
-     * @return LengthAwarePaginator
-     */
-    public function getNewBuildings(
-        GetNewBuildingsDto $getSubCategoriesDto,
-        bool               $rent,
-        int                $page,
-        int                $perPage,
-        ?LocationObjectDto $locationObjectDto = null
-    ): LengthAwarePaginator;
+//    /**
+//     * @param GetNewBuildingsDto $getSubCategoriesDto
+//     * @param int $page
+//     * @param int $perPage
+//     * @return LengthAwarePaginator
+//     */
+//    public function getNewBuildings(
+//        GetNewBuildingsDto $getSubCategoriesDto,
+//        bool               $rent,
+//        int                $page,
+//        int                $perPage,
+//        ?LocationObjectDto $locationObjectDto = null
+//    ): LengthAwarePaginator;
 
     /**
      * @param array $pathParts
@@ -75,7 +75,7 @@ interface CatalogServiceContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesByPath(array $pathParts): array;
+    public function getCategoriesByPath(array $pathParts, string $objectTypeValue): array;
 
     public function getCategoryCatalogRentOneDay(): array;
 

@@ -7,7 +7,7 @@ use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
-use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
+use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
@@ -25,6 +25,8 @@ use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use Exception;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -40,7 +42,9 @@ class CategoryController extends Controller
     /**
      * Получение всех категорий с их подкатегориями
      *
+     * @param ObjectDealTypeEnum|null $dealType
      * @return JsonResponse
+     * @throws BindingResolutionException
      */
     #[OA\Get(
         path: '/api/v1/category/{category_type}',
@@ -95,14 +99,14 @@ class CategoryController extends Controller
     }
 
     /**
-     * Получить все объекты жк complexes
+     * Получить все объекты ЖК (complexes)
      *
      * @param CatalogRequest $request
      * @return JsonResponse
      */
     #[OA\Post(
         path: '/api/v1/catalog/complexes',
-        description: 'Получить все объеты ЖК complexes',
+        description: 'Получить все объеты ЖК (complexes)',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
@@ -171,6 +175,9 @@ class CategoryController extends Controller
         return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
     }
 
+    /**
+     * @throws Exception
+     */
     #[OA\Post(
         path: '/api/v1/catalog/{typeObject}',
         description: 'Получение объектов всех категорий кроме ЖК',
@@ -231,7 +238,7 @@ class CategoryController extends Controller
             : ObjectTypeEnum::SECONDARY;
 
         $objects = $this->catalogService->getObjectCatalog(
-            getSecondaryHousingDto: new GetSecondaryHousingDto(
+            getObjectsToCatalogDto: new GetObjectsToCatalogDto(
                 objectType: $objectType,
                 pathParts: $pathParts,
                 filters: $request->toFilterDto(),
@@ -247,7 +254,7 @@ class CategoryController extends Controller
             ) : null
         );
 
-        $categories = $this->catalogService->getCategoriesByPath($pathParts);
+        $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType->value);
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 
@@ -334,7 +341,7 @@ class CategoryController extends Controller
 
     #[OA\Post(
         path: '/api/v1/catalog/{objectType}/{object}',
-        description: 'Получение объекта',
+        description: 'Получение детальной объекта',
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
@@ -389,7 +396,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getObject(string $objectType, string $codeObject, CatalogRequest $request)
+    public function getObject(string $objectType, string $codeObject, CatalogRequest $request): JsonResponse
     {
         $path = $request->get('chainUrl');
 
