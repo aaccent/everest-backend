@@ -12,7 +12,7 @@ class NewBuildingDto
      * @param string $code
      * @param string $main_img
      * @param string $description
-     * @param string $developer_logo
+     * @param string|null $developer_logo
      * @param string $presentation_link
      * @param ObjectDto[] $objects
      */

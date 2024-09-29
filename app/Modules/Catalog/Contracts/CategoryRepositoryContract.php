@@ -15,19 +15,12 @@ use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 
 interface CategoryRepositoryContract
 {
-
     /**
      * @return array
      */
     public function getAllWithCategories(): array;
 
-    /**
-     * @param array $pathParts
-     * @return mixed
-     */
-    public function getNewBuildingCatalog(array $pathParts): array;
-
-    public function getSecondaryHousingCatalog(ObjectTypeEnum $objectType, array $pathParts);
+    public function getCategoriesIdByType(ObjectTypeEnum $objectType, array $pathParts);
 
     public function getObjectCategories(array $ids): array;
 
@@ -42,7 +35,7 @@ interface CategoryRepositoryContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategories(array $pathParts): array;
+    public function getCategories(array $pathParts, ObjectTypeEnum $objectType): array;
 
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto;
 
