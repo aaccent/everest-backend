@@ -107,6 +107,10 @@ class SimmilarObjectResource extends JsonResource
                 property: 'characteristics',
                 description: 'short characteristics',
             ),
+            new OA\Property(
+                property: 'tags',
+                description: 'теги',
+            ),
         ]
     )]
     public function toArray(Request $request): array
@@ -130,16 +134,7 @@ class SimmilarObjectResource extends JsonResource
             'gallery' => CatalogHelper::getGalleryByObjectId($this->id, 4),
             'completionDate' => Carbon::now()->format('Y-m-d H:i:s'),
             'publicationTime' => $this->publicationTime,
-            'tags' => [
-                [
-                    'id' => 1,
-                    'name' => 'tag test'
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'tag 2 test'
-                ]
-            ],
+            'tags' => $this->tags,
             'characteristics' => $customField->getShortCharacterisation($this->id)
         ];
     }

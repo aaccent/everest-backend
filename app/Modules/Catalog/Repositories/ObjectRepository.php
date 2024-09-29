@@ -229,7 +229,13 @@ class ObjectRepository implements ObjectRepositoryContract
                 text: $similarObject->text,
                 publicationTime: $similarObject->publication_time,
                 priceForMeter: $similarObject->price_per_metre,
-                price: $similarObject->price
+                price: $similarObject->price,
+                tags: $similarObject->tags->map(function (ObjectTag $objectTag) {
+                    return new TagDto(
+                        id: $objectTag->tag->id,
+                        name: $objectTag->tag->name,
+                    );
+                })->toArray(),
             );
         })->toArray();
     }

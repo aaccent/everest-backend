@@ -210,8 +210,8 @@ class CatalogService implements CatalogServiceContract
         );
     }
 
-    public function getSimilarObjects(string $objectId, string $type): array
+    public function getSimilarObjects(string $objectSeoUrl, string $type): array
     {
-        return $this->objectRepository->getObjectsBySimilar($objectId, $type);
+        return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
 }
