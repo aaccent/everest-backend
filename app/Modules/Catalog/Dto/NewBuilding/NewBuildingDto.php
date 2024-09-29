@@ -25,7 +25,7 @@ class NewBuildingDto
         public ?string $developer_logo,
         public string  $presentation_link,
         public array   $objects,
-        public ?array  $tags,
+        public ?array  $tags = null,
     )
     {
     }
