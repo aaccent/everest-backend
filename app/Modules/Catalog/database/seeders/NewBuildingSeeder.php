@@ -10,7 +10,10 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Models\Tag\ObjectTag;
+use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 
 class NewBuildingSeeder extends Seeder
@@ -69,6 +72,24 @@ class NewBuildingSeeder extends Seeder
         foreach ($newBuildings as $buildingData) {
             $building = NewBuilding::create($buildingData);
             $this->createObjects($building, $buildingData['name']);
+        }
+
+        $newBuildings = NewBuilding::query()->get();
+
+        $tagsId = [];
+        for ($i = 1; $i < 10; $i++) {
+            $title = Str::random(5);
+
+            $tagsId[] = Tag::query()->create(['name' => $title])->id;
+        }
+
+        foreach ($newBuildings as $newBuilding) {
+            ObjectTag::query()
+                ->create([
+                    'tag_id' => $tagsId[array_rand($tagsId)],
+                    'instance_id' => $newBuilding->id,
+                    'instance_type' => $newBuilding->getMorphClass()
+                ]);
         }
 
     }

@@ -17,13 +17,16 @@ class NewBuildingDto
      * @param ObjectDto[] $objects
      */
     public function __construct(
-        public int $id,
-        public string $name,
-        public string $code,
-        public string $main_img,
-        public string $description,
+        public int     $id,
+        public string  $name,
+        public string  $code,
+        public string  $main_img,
+        public string  $description,
         public ?string $developer_logo,
-        public string $presentation_link,
-        public array $objects
-    ) {}
+        public string  $presentation_link,
+        public array   $objects,
+        public ?array  $tags,
+    )
+    {
+    }
 }

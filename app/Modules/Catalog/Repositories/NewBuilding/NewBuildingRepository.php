@@ -9,9 +9,11 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\Tag\ObjectTag;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
@@ -62,6 +64,12 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                             publicationTime: $object->publication_time,
                             latitude: $object->latitude,
                             longitude: $object->longitude,
+                        );
+                    })->toArray(),
+                    tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
+                        return new TagDto(
+                            id: $objectTag->tag->id,
+                            name: $objectTag->tag->name,
                         );
                     })->toArray()
                 );

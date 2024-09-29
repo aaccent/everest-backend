@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -96,11 +97,10 @@ class NewBuilding extends Model
     }
 
 
-    public function tags(): BelongsToMany
+    public function tags(): HasMany
     {
-        return $this->belongsToMany(Tag::class, 'tool.object_tag', 'object_id', 'tag_id')
-            ->withPivot('type')
-            ->withTimestamps();
+        return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
+            ->where('instance_type', $this->getMorphClass());
     }
 
     public function customFieldsValues(): HasMany
@@ -120,7 +120,8 @@ class NewBuilding extends Model
             presentation_link: $this->presentation_link,
             objects: $this->objects->map(function (ObjectModel $object) {
                 return $object->toDto();
-            })->toArray()
+            })->toArray(),
+            tags: []
 
         );
     }
