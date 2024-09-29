@@ -108,9 +108,9 @@ class CatalogService implements CatalogServiceContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesByPath(array $pathParts, string $objectTypeValue): array
+    public function getCategoriesByPath(array $pathParts, ObjectTypeEnum $objectType): array
     {
-        return $this->catalogRepository->getCategories($pathParts, $objectTypeValue);
+        return $this->catalogRepository->getCategories($pathParts, $objectType);
     }
 
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array

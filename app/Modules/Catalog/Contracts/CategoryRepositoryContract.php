@@ -35,7 +35,7 @@ interface CategoryRepositoryContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategories(array $pathParts, string $objectTypeValue): array;
+    public function getCategories(array $pathParts, ObjectTypeEnum $objectType): array;
 
     public function getByTypeAndId(ObjectTypeEnum $typeEnum, string $url): CategoryDto;
 

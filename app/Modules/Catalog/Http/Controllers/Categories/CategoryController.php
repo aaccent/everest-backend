@@ -254,7 +254,7 @@ class CategoryController extends Controller
             ) : null
         );
 
-        $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType->value);
+        $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 

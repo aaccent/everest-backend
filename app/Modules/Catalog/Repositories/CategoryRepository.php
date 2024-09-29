@@ -262,10 +262,10 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategories(array $pathParts, string $objectTypeValue): array
+    public function getCategories(array $pathParts, ObjectTypeEnum $objectType): array
     {
         return Category::query()
-            ->where('type_id', $objectTypeValue)
+            ->where('type_id', $objectType->value)
             ->whereNull('parent_id')
             ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
                 $query->get();
