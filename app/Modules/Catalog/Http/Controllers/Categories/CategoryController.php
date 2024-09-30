@@ -473,9 +473,7 @@ class CategoryController extends Controller
     {
         $newBuilding = $this->catalogService->getNewBuildingComplexDetailObjects($complexSeoUrl);
 
-
-
-        return $this->successResponse();
+        return $this->successResponse(['data' => $newBuilding]);
 
     }
 
