@@ -95,16 +95,7 @@ class NewBuildingMainPageResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'minPrice' => 8500000,
-            'tags' => [
-                [
-                    'id' => 1,
-                    'name' => '🔥 tag test'
-                ],
-                [
-                    'id' => 2,
-                    'name' => '🔥 tag 2 test'
-                ]
-            ],
+            'tags' => $this->tags,
             'status' => now(),
             'seoUrl' => $this->code,
             'mainImg' => !is_null($this->main_img) ? Storage::disk('s3')->url($this->main_img) : null,

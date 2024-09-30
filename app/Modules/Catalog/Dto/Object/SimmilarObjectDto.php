@@ -16,7 +16,8 @@ class SimmilarObjectDto
         public ?string $text,
         public ?string $publicationTime,
         public float   $priceForMeter,
-        public float   $price
+        public float   $price,
+        public ?array  $tags,
 
     )
     {

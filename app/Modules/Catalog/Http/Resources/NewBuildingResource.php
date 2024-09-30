@@ -4,9 +4,8 @@ namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CategoryHelper;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
+use OpenApi\Attributes as OA;
 
 class NewBuildingResource extends JsonResource
 {
@@ -111,16 +110,7 @@ class NewBuildingResource extends JsonResource
             'userId' => $this->userId,
             'subCategory' => CategoryHelper::getCategoryByNewBuilding($this->id),
             'publicationTime' => $this->publicationTime,
-            'tags' => [
-                [
-                    'id' => 1,
-                    'name' => 'tag test'
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'tag 2 test'
-                ]
-            ]
+            'tags' => $this->tags
         ];
     }
 }

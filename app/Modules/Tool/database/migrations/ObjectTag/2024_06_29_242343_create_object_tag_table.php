@@ -13,13 +13,13 @@ return new class extends Migration {
         Schema::create('tool.object_tag', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('object_id')
-                ->constrained('catalog.objects');
-
             $table->foreignId('tag_id')
-                ->constrained('tool.tags');
+                ->constrained('tool.tags')
+                ->cascadeOnDelete();
 
-            $table->string('type');
+            $table->string('instance_type');
+
+            $table->integer('instance_id');
 
             $table->timestamps();
         });

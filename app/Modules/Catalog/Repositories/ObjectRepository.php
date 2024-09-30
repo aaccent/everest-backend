@@ -12,9 +12,11 @@ use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Location\Dto\LocationObjectDto;
+use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -53,7 +55,29 @@ class ObjectRepository implements ObjectRepositoryContract
         $objects = $query->forPage($page, $perPage)->get();
 
         $objectCollection = $objects->map(function (ObjectModel $objectModel) {
-            return $objectModel->toDto();
+            return new ObjectDto(
+                id: $objectModel->id,
+                name: $objectModel->title,
+                complexName: $objectModel->getComplexName(),
+                seoUrl: $objectModel->seo_url,
+                minArea: $objectModel->min_area,
+                typeObject: $objectModel->type_object,
+                description: $objectModel->description,
+                price: $objectModel->price,
+                priceDiscount: $objectModel->price_discount,
+                h1: $objectModel->h1,
+                userId: $objectModel->user_id,
+                mainImagePath: $objectModel->main_img_path,
+                publicationTime: $objectModel->publication_time,
+                tags: $objectModel->tags->map(function (ObjectTag $objectTag) {
+                    return new TagDto(
+                        id: $objectTag->tag->id,
+                        name: $objectTag->tag->name,
+                    );
+                })->toArray(),
+                latitude: $objectModel->latitude,
+                longitude: $objectModel->longitude,
+            );
         });
 
         return new LengthAwarePaginator(
@@ -205,7 +229,13 @@ class ObjectRepository implements ObjectRepositoryContract
                 text: $similarObject->text,
                 publicationTime: $similarObject->publication_time,
                 priceForMeter: $similarObject->price_per_metre,
-                price: $similarObject->price
+                price: $similarObject->price,
+                tags: $similarObject->tags->map(function (ObjectTag $objectTag) {
+                    return new TagDto(
+                        id: $objectTag->tag->id,
+                        name: $objectTag->tag->name,
+                    );
+                })->toArray(),
             );
         })->toArray();
     }

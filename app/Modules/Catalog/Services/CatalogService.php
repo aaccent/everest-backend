@@ -15,6 +15,8 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Tool\Contracts\Tag\TagRepositoryContract;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -25,6 +27,7 @@ class CatalogService implements CatalogServiceContract
         public ObjectRepositoryContract      $objectRepository,
         public NewBuildingRepositoryContract $newBuildingRepository,
         public FilterServiceContract         $filterService,
+        public TagRepositoryContract         $tagRepository,
     )
     {
     }
@@ -165,8 +168,8 @@ class CatalogService implements CatalogServiceContract
         );
     }
 
-    public function getSimilarObjects(string $objectId, string $type): array
+    public function getSimilarObjects(string $objectSeoUrl, string $type): array
     {
-        return $this->objectRepository->getObjectsBySimilar($objectId, $type);
+        return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
 }

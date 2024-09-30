@@ -28,7 +28,7 @@ class Tag extends Model
     protected $table = 'tool.tags';
 
     protected $fillable = [
-        'name'
+        'name',
     ];
 
     public function objects()
