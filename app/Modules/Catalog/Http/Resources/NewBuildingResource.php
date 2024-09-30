@@ -10,7 +10,7 @@ use OpenApi\Attributes as OA;
 class NewBuildingResource extends JsonResource
 {
     #[OA\Schema(
-        schema: 'ObjectResource',
+        schema: 'ObjectNewBuildingResource',
         properties: [
             new OA\Property(
                 property: 'id',
