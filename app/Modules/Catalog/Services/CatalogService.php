@@ -172,4 +172,10 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
+
+    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl): array
+    {
+        return $this->objectRepository->getObjectsByNewBuildingIdByOrder($newBuildingSeoUrl);
+    }
 }
+

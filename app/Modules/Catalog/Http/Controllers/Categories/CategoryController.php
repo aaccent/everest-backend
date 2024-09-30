@@ -469,4 +469,14 @@ class CategoryController extends Controller
         return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
     }
 
+    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl): JsonResponse
+    {
+        $newBuilding = $this->catalogService->getNewBuildingComplexDetailObjects($complexSeoUrl);
+
+
+
+        return $this->successResponse();
+
+    }
+
 }

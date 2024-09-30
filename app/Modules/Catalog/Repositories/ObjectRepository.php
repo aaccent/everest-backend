@@ -8,6 +8,8 @@ use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CategoryHelper;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
@@ -238,6 +240,32 @@ class ObjectRepository implements ObjectRepositoryContract
                 })->toArray(),
             );
         })->toArray();
+    }
+
+    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo): array
+    {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+        $customFieldValueTable = (new CustomFieldValue())->getTable();
+
+        return ObjectModel::query()
+            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->leftJoin("$customFieldValueTable as room_cf", function ($join) use($customFieldValueTable, $objectTable) {
+                $join->on("$customFieldValueTable.instance_id", '=', "$objectTable.id")
+                    ->where('room_cf.slug', '=', 'room');
+            })
+            ->leftJoin("$customFieldValueTable as square_cf", function ($join) use($customFieldValueTable, $objectTable) {
+                $join->on("$customFieldValueTable.instance_id", '=', "$objectTable.id")
+                    ->where('square_cf.slug', '=', 'square');
+            })
+            ->where("$newBuildingTable.code", $newBuildingSeo)
+            ->orderByDesc("room_cf.value")
+            ->orderByDesc("square.value")
+            ->get()
+            ->map(function (ObjectModel $object) {})
+            ->toArray();
     }
 
 

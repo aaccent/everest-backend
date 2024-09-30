@@ -40,4 +40,5 @@ interface ObjectRepositoryContract
 
     public function getCharacteristics(int $objectId): array;
     public function getObjectsBySimilar(string $objectSeo,  string $typeSimilar): array;
+    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo): array;
 }

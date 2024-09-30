@@ -96,4 +96,6 @@ interface CatalogServiceContract
     public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto;
 
     public function getSimilarObjects(string $objectSeoUrl, string $type): array;
+
+    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl): array;
 }

@@ -23,6 +23,15 @@ Route::group([
 });
 
 Route::group([
+    'prefix' => 'api/v1/catalog/complexes',
+    'as' => 'complex.',
+    'middleware' => ['api'],
+], function () {
+    Route::post('/complexes/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
+        ->name('get-new-building-complex-detail-objects');
+});
+
+Route::group([
     'prefix' => 'api/v1/category',
     'as' => 'category.',
     'middleware' => ['api'],
