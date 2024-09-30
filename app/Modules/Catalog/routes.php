@@ -12,7 +12,7 @@ Route::group([
     Route::post('/complexes', [CategoryController::class, 'getNewBuildingComplexes'])
         ->name('get-new-building-sub-category');
 
-    Route::post('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
+    Route::post('/complexes/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 
     Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
