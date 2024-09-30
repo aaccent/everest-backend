@@ -6,7 +6,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 
-class GetSecondaryHousingDto
+class GetObjectsToCatalogDto
 {
     /**
      * @param ObjectTypeEnum $objectType

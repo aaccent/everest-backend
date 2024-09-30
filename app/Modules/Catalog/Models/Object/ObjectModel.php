@@ -156,6 +156,7 @@ class ObjectModel extends Model
         parent::boot();
 
         parent::creating(function (ObjectModel $model) {
+            //сделать проверку что есть is nul model то ничего не деалем
             $model->seo_url = Str::slug($model->title);
 
             $customField = CustomField::query()->where('slug', 'price')->first();
@@ -165,8 +166,7 @@ class ObjectModel extends Model
                     ->updateOrCreate([
                         'custom_field_id' => $customField->id,
                         'value' => (int)$model->price,
-                        'instance_id' => $model->id ?? 1,
-//                        'instance_type' => CustomFieldInstanceEnum::OBJECT
+                        'instance_id' => $model->id,
                     ]);
             }
         });

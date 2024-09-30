@@ -11,7 +11,7 @@ interface NewBuildingRepositoryContract
      * @return array<NewBuildingDto>
      */
     public function getToMainPage(): array;
-
+    public function getToBannerCatalogPage(): array;
     public function getById(int $newBuildingId): NewBuildingDto;
     public function getByCode(string $code): NewBuildingDto;
 

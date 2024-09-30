@@ -40,6 +40,8 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
     /**
+     * Получает все типы с их категориями и возвращает массив DTO объектов.
+     *
      * @return array
      */
     public function getAllWithCategories(): array
@@ -72,9 +74,11 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
     /**
+     *
+     *
      * @return array<int>
      */
-    public function getSecondaryHousingCatalog(ObjectTypeEnum $objectType, array $pathParts): array
+    public function getCategoriesIdByType(ObjectTypeEnum $objectType, array $pathParts): array
     {
         $categories = Category::query()
             ->where('type_id', $objectType->value)
@@ -85,24 +89,6 @@ class CategoryRepository implements CategoryRepositoryContract
                 $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
             })
             ->with('children')
-            ->get();
-        return $this->getAllIds($categories);
-    }
-
-    /**
-     * @param array $pathParts
-     * @return array
-     */
-    public function getNewBuildingCatalog(array $pathParts): array
-    {
-        $categories = Category::query()
-            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
-            ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
-                $query->get();
-            })
-            ->when(isset($pathParts[0]) && $pathParts[0] !== '', function ($queryPart) use ($pathParts) {
-                $queryPart->where('seo_url', $pathParts[1] ?? $pathParts[0]);
-            })
             ->get();
 
         return $this->getAllIds($categories);
@@ -252,6 +238,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     description: $object->description,
                     price: $object->price,
                     priceDiscount: $object->price_discount,
+                    h1: $object->h1,
                     userId: null,
                     mainImagePath: $object->main_img_path,
                     publicationTime: $object->publication_time
@@ -275,10 +262,10 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategories(array $pathParts): array
+    public function getCategories(array $pathParts, ObjectTypeEnum $objectType): array
     {
         return Category::query()
-            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
+            ->where('type_id', $objectType->value)
             ->whereNull('parent_id')
             ->when(isset($pathParts[0]) && $pathParts[0] == '', function ($query) {
                 $query->get();

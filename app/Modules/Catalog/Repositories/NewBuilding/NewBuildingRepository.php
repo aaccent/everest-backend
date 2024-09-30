@@ -9,6 +9,7 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
@@ -210,5 +211,32 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                 ],
             ],
         ];
+    }
+
+    public function getToBannerCatalogPage(): array
+    {
+        $newBuildings = NewBuilding::query()
+            ->where('on_home_page', true)
+            ->limit(5)
+            ->with(['objects.customFieldsValues' => function ($query) {
+                $query->whereHas('customField', function ($q) {
+                    $q->where('slug', 'square');
+                })->orderBy('value');
+            }])
+            ->orderByDesc('id')
+            ->get();
+
+        return $newBuildings->map(function (NewBuilding $newBuilding) {
+            return new NewBuildingBannerDto(
+                id: $newBuilding->id,
+                name: $newBuilding->name,
+                code: $newBuilding->code,
+                main_img: $newBuilding->main_img,
+                address: $newBuilding->address,
+                description: $newBuilding->description,
+                developer_logo: $newBuilding->developer_logo,
+                presentation_link: $newBuilding->presentation_link
+            );
+        })->toArray();
     }
 }

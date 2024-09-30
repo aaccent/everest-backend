@@ -9,7 +9,7 @@ Route::group([
     'middleware' => ['api'],
 ], function () {
 
-    Route::post('/new-buildings', [CategoryController::class, 'getNewBuildings'])
+    Route::post('/complexes', [CategoryController::class, 'getNewBuildingComplexes'])
         ->name('get-new-building-sub-category');
 
     Route::post('/new-buildings/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])

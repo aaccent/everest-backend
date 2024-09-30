@@ -7,31 +7,18 @@ use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
-use App\Modules\Catalog\Dto\GetSecondaryHousingDto;
-use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
-use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
-use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
-use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
-use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
-use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
-use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
-use App\Modules\Catalog\Http\Requests\GetSimmilarRequest;
-use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Location\Dto\LocationObjectDto;
-use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Contracts\Tag\TagRepositoryContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
-use App\Modules\Tool\Services\Filter\FilterService;
-use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Kalnoy\Nestedset\Collection;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -54,67 +41,39 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
-     * @param GetSecondaryHousingDto $getSecondaryHousingDto
+     * @param GetObjectsToCatalogDto $getObjectsToCatalogDto
+     * @param bool $rent
      * @param int $page
      * @param int $perPage
+     * @param LocationObjectDto|null $locationObjectDto
      * @return LengthAwarePaginator
      */
     public function getObjectCatalog(
-        GetSecondaryHousingDto $getSecondaryHousingDto,
+        GetObjectsToCatalogDto $getObjectsToCatalogDto,
         bool                   $rent,
         int                    $page,
         int                    $perPage,
         ?LocationObjectDto     $locationObjectDto = null
     ): LengthAwarePaginator
     {
-        $ids = $this->catalogRepository->getSecondaryHousingCatalog(
-            objectType: $getSecondaryHousingDto->objectType,
-            pathParts: $getSecondaryHousingDto->pathParts
+        $ids = $this->catalogRepository->getCategoriesIdByType(
+            objectType: $getObjectsToCatalogDto->objectType,
+            pathParts: $getObjectsToCatalogDto->pathParts
         );
 
         $objectCategory = $this->catalogRepository->getObjectCategories(
             ids: $ids
         );
 
-        $objectIds = $this->filterService->getObjectWithFilter(
-            filters: $getSecondaryHousingDto->filters,
-            sortType: $getSecondaryHousingDto->sortType,
-            rent: $rent
-        )
-            ->pluck('id')
-            ->toArray();
-
-        $newObjects = array_intersect($objectIds, $objectCategory);
-
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto);
-    }
-
-
-    /**
-     * @param GetNewBuildingsDto $getSubCategoriesDto
-     * @param bool $rent
-     * @param int $page
-     * @param int $perPage
-     * @param LocationObjectDto|null $locationObjectDto
-     * @return array
-     */
-    public function getNewBuildings(GetNewBuildingsDto $getSubCategoriesDto, bool $rent, int $page, int $perPage, ?LocationObjectDto $locationObjectDto = null,): LengthAwarePaginator
-    {
-        $ids = $this->catalogRepository->getNewBuildingCatalog(
-            pathParts: $getSubCategoriesDto->pathParts
-        );
-
-        $objectCategory = $this->catalogRepository->getObjectCategories($ids);
-
-        $newBuildings = $this->filterService->getObjectWithFilter(
-            filters: $getSubCategoriesDto->filters,
-            sortType: $getSubCategoriesDto->sortType,
-            rent: $rent
-        )
-            ->pluck('id')
-            ->toArray();
-
         $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
+
+        $objectIds = $this->filterService->getObjectWithFilter(
+            filters: $getObjectsToCatalogDto->filters,
+            sortType: $getObjectsToCatalogDto->sortType,
+            rent: $rent
+        )
+            ->pluck('id')
+            ->toArray();
 
         $newBuildingObjectIds = [];
 
@@ -126,7 +85,7 @@ class CatalogService implements CatalogServiceContract
 
         $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
 
-        $newObjects = array_intersect($newBuildings, $allObjectsNewBuildings);
+        $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
         return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto);
     }
@@ -152,10 +111,9 @@ class CatalogService implements CatalogServiceContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesByPath(array $pathParts): array
+    public function getCategoriesByPath(array $pathParts, ObjectTypeEnum $objectType): array
     {
-
-        return $this->catalogRepository->getCategories($pathParts);
+        return $this->catalogRepository->getCategories($pathParts, $objectType);
     }
 
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array

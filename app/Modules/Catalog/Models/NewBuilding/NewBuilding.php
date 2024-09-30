@@ -125,7 +125,6 @@ class NewBuilding extends Model
 
         );
     }
-
     public function toDetailDto(): NewBuildingDetailDto
     {
         return new NewBuildingDetailDto(
