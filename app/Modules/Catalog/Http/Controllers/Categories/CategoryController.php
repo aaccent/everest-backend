@@ -278,7 +278,7 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Post(
-        path: '/api/v1/catalog/new-buildings/{complexCode}',
+        path: '/api/v1/catalog/complexes/{complexCode}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
         tags: ['Catalog'],
         parameters: [
