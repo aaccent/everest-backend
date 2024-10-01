@@ -16,6 +16,8 @@ use App\Modules\Location\Dto\CityDto;
 use App\Modules\Location\Dto\GetCountryWithCitiesDto;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
+use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
+use App\Modules\Tool\Repositories\BannerRepository;
 
 class ContentService implements ContentServiceContract
 {
@@ -24,6 +26,7 @@ class ContentService implements ContentServiceContract
         public ObjectRepositoryContract      $objectRepository,
         public CityRepositoryContract        $cityRepository,
         public CountryRepositoryContract     $countryRepository,
+        public BannerRepository $bannerRepository
     )
     {
     }
@@ -66,5 +69,13 @@ class ContentService implements ContentServiceContract
             country: $country,
             cities: $cites
         );
+    }
+
+    /**
+     * @return ServiceBannerDto
+     */
+    public function retrieveServiceBanner(): ServiceBannerDto
+    {
+        return $this->bannerRepository->findActiveBanner();
     }
 }

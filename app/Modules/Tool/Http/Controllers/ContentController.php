@@ -3,15 +3,13 @@
 namespace App\Modules\Tool\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingBannerResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingMainPageResource;
-use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingResource;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Location\Http\Resources\CountryWithCitiesResource;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
+use App\Modules\Tool\Http\Resources\ServiceBannerResource;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Js;
 use OpenApi\Attributes as OA;
 
 class ContentController extends Controller
@@ -164,5 +162,39 @@ class ContentController extends Controller
         $response = $this->contentService->getNewBuildingsComplexBannerCatalog();
 
         return $this->successResponse(NewBuildingBannerResource::collection($response));
+    }
+
+    #[OA\Get(
+        path: '/api/v1/info/service-banner',
+        description: 'Получение баннера услуги',
+        tags: ['HomePage'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/ServiceBannerResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getServiceBanner(): JsonResponse
+    {
+        $response = $this->contentService->retrieveServiceBanner();
+
+        return $this->successResponse(new ServiceBannerResource($response));
     }
 }
