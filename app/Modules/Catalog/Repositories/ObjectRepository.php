@@ -243,7 +243,7 @@ class ObjectRepository implements ObjectRepositoryContract
         })->toArray();
     }
 
-    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo): array
+    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo, bool $withType = false): array
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
