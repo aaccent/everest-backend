@@ -19,8 +19,8 @@ class ObjectModelResource extends Resource
 {
     protected static ?string $model = ObjectModel::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationLabel = 'Объекты';
-    protected static ?string $modelLabel = 'Объекты';
+    protected static ?string $navigationLabel = 'Объекты ';
+    protected static ?string $modelLabel = 'Объекты ';
     protected static ?string $navigationGroup = 'Объекты';
 
     public static function form(Form $form): Form
