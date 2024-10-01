@@ -21,6 +21,7 @@ use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 
 class ObjectRepository implements ObjectRepositoryContract
@@ -248,26 +249,57 @@ class ObjectRepository implements ObjectRepositoryContract
         $objectTable = (new ObjectModel())->getTable();
         $newBuildingTable = (new NewBuilding())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
+        $customField = (new CustomField())->getTable();
 
         return ObjectModel::query()
+            ->select([
+                "$objectTable.*",
+                "room_cf_value.value as room_value",
+                "square_cf_value.value as square_value",
+                "finish_type_cf_value.value as finish_type_value",
+            ])
+            ->distinct()
+
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
-            ->leftJoin("$customFieldValueTable as room_cf", function ($join) use($customFieldValueTable, $objectTable) {
-                $join->on("$customFieldValueTable.instance_id", '=', "$objectTable.id")
-                    ->where('room_cf.slug', '=', 'room');
-            })
-            ->leftJoin("$customFieldValueTable as square_cf", function ($join) use($customFieldValueTable, $objectTable) {
-                $join->on("$customFieldValueTable.instance_id", '=', "$objectTable.id")
-                    ->where('square_cf.slug', '=', 'square');
-            })
-            ->where("$newBuildingTable.code", $newBuildingSeo)
-            ->orderByDesc("room_cf.value")
-            ->orderByDesc("square.value")
+
+            ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
+            ->where("room_cf.slug", '=', 'room')
+
+            ->leftJoin(DB::raw("$customFieldValueTable as square_cf_value"), "square_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as square_cf"), "square_cf.id", '=', "square_cf_value.custom_field_id")
+            ->where("square_cf.slug", '=', 'square')
+
+            ->leftJoin(DB::raw("$customFieldValueTable as finish_type_cf_value"), "finish_type_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as finish_type_cf"), "finish_type_cf.id", '=', "finish_type_cf_value.custom_field_id")
+            ->where("finish_type_cf.slug", '=', 'finish_type')
+
+            ->orderByDesc("room_cf_value.value")
+            ->orderByDesc("square_cf_value.value")
+            ->orderByDesc("finish_type_cf_value.value")
+
             ->get()
-            ->map(function (ObjectModel $object) {})
+            ->map(function (ObjectModel $object) {
+                return new ObjectDto(
+                    id: $object->id,
+                    name: $object->title,
+                    seoUrl: $object->seo_url,
+                    minArea: $object->min_area,
+                    typeObject: $object->type_object,
+                    description: $object->description,
+                    price: $object->price,
+                    priceDiscount: $object->price_discount,
+                    h1: $object->h1,
+                    userId: $object->user_id,
+                    mainImagePath: $object->main_img_path,
+                    publicationTime: $object->publication_time,
+                    latitude: $object->latitude,
+                    longitude: $object->longitude,
+                );
+            })
             ->toArray();
     }
-
 
 }
 
