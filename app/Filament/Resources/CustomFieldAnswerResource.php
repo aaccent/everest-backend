@@ -16,7 +16,7 @@ class CustomFieldAnswerResource extends Resource
     protected static ?string $model = CustomFieldAnswer::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationLabel = 'Ответы основных фильтров';
-    protected static ?string $modelLabel = 'Ответы основных фильтров';
+    protected static ?string $modelLabel = 'Ответы основных фильтров ';
     protected static ?string $navigationGroup = 'Фильтры';
 
     public static function form(Form $form): Form
