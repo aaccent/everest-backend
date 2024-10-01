@@ -10,7 +10,10 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 class BannerRepository implements BannerRepositoryContract
 {
 
-    public function findActiveBanner(): ServiceBannerDto
+    /**
+     * @return ServiceBannerDto
+     */
+    public function getActiveBanner(): ServiceBannerDto
     {
         $banner = ServiceBanner::with('tags')
             ->where('is_active', true)

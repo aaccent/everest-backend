@@ -76,6 +76,6 @@ class ContentService implements ContentServiceContract
      */
     public function retrieveServiceBanner(): ServiceBannerDto
     {
-        return $this->bannerRepository->findActiveBanner();
+        return $this->bannerRepository->getActiveBanner();
     }
 }

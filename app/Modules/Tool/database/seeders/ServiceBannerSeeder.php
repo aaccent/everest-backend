@@ -26,8 +26,8 @@ class ServiceBannerSeeder extends Seeder
         ]);
 
 
-            $banner1->tags()->attach(1, ['instance_type' => 'App\Modules\Tool\Models\ServiceBanner\ServiceBanner']);
-            $banner2->tags()->attach(5, ['instance_type' => 'App\Modules\Tool\Models\ServiceBanner\ServiceBanner']);
+            $banner1->tags()->attach(1, ['instance_type' => (new ServiceBanner())->getMorphClass()]);
+            $banner2->tags()->attach(5, ['instance_type' => (new ServiceBanner())->getMorphClass()]);
 
     }
 }

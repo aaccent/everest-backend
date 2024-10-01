@@ -9,5 +9,5 @@ interface BannerRepositoryContract
     /**
      * @return ServiceBannerDto
      */
-    public function findActiveBanner(): ServiceBannerDto;
+    public function getActiveBanner(): ServiceBannerDto;
 }
