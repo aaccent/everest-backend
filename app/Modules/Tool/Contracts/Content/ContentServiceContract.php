@@ -6,6 +6,8 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Location\Dto\CityDto;
 use App\Modules\Location\Dto\GetCountryWithCitiesDto;
+use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
+use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
 
 
 interface ContentServiceContract
@@ -16,6 +18,11 @@ interface ContentServiceContract
     public function getNewBuildings(): array;
 
     /**
+     * @return array<NewBuildingBannerDto>
+     */
+    public function getNewBuildingsComplexBannerCatalog(): array;
+
+    /**
      * @return array<ObjectDto>
      */
     public function getNewObjects(): array;
@@ -24,4 +31,11 @@ interface ContentServiceContract
      * @return CityDto[]
      */
     public function getCity(int $countryId): GetCountryWithCitiesDto;
+
+    /**
+     * @return ServiceBannerDto
+     */
+    public function retrieveServiceBanner(): ServiceBannerDto;
+
+
 }

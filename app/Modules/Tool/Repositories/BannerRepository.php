@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Modules\Tool\Repositories;
+
+use App\Modules\Tool\Contracts\Banner\BannerRepositoryContract;
+use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
+use App\Modules\Tool\Models\ServiceBanner\ServiceBanner;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+
+class BannerRepository implements BannerRepositoryContract
+{
+
+    /**
+     * @return ServiceBannerDto
+     */
+    public function getActiveBanner(): ServiceBannerDto
+    {
+        $banner = ServiceBanner::with('tags')
+            ->where('is_active', true)
+            ->first();
+
+        if (is_null($banner)) {
+            throw new ModelNotFoundException();
+        }
+
+        $tags = $banner->tags->pluck('name')->implode(', ');
+
+        return new ServiceBannerDto(
+            title: $banner->title,
+            text: $banner->text,
+            image: $banner->image,
+            link: $banner->link,
+            tags: $tags
+        );
+    }
+}
