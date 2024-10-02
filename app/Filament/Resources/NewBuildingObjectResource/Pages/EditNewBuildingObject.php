@@ -16,4 +16,9 @@ class EditNewBuildingObject extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
+    public function getBreadcrumb(): string
+    {
+        return 'Редактировать объект' . $this->record->name;
+    }
 }

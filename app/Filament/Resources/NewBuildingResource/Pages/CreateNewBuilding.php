@@ -9,4 +9,9 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateNewBuilding extends CreateRecord
 {
     protected static string $resource = NewBuildingResource::class;
+
+    public function getBreadcrumb(): string
+    {
+        return 'Создать ЖК';
+    }
 }

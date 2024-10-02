@@ -16,4 +16,9 @@ class ListNewBuildingObjects extends ListRecords
             Actions\CreateAction::make(),
         ];
     }
+
+    public function getBreadcrumb(): string
+    {
+        return '';
+    }
 }
