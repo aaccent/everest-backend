@@ -251,7 +251,7 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param bool $withType
      * @return array
      */
-    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo, array $objectIds,?array $filters = null, bool $withType = false): array
+    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo,int $houseNumber, array $objectIds,?array $filters = null, bool $withType = false): array
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
@@ -271,6 +271,8 @@ class ObjectRepository implements ObjectRepositoryContract
 
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->where("$newBuildingTable.code", $newBuildingSeo)
+            ->where("$objectTable.house_number", $houseNumber)
 
             ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
             ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
@@ -308,6 +310,26 @@ class ObjectRepository implements ObjectRepositoryContract
                 longitude: $object->longitude,
             );
         })->toArray();
+    }
+
+    /**
+     * @param string $newBuildingSeoUrl
+     * @return array
+     */
+    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array
+    {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+
+        return ObjectModel::query()
+            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->where("$newBuildingTable.code", $newBuildingSeoUrl)
+            ->get()
+            ->pluck('house_number')
+            ->unique()
+            ->toArray();
     }
 
 }

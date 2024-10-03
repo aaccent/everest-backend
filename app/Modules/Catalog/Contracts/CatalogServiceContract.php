@@ -97,5 +97,11 @@ interface CatalogServiceContract
 
     public function getSimilarObjects(string $objectSeoUrl, string $type): array;
 
-    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl, ?array $filters = null): array;
+    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array;
+
+    /**
+     * @param string $newBuildingSeoUrl
+     * @return array
+     */
+    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
 }

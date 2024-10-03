@@ -174,7 +174,7 @@ class CatalogService implements CatalogServiceContract
         return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
 
-    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl, ?array $filters = null): array
+    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array
     {
         $objectIds = $this->filterService->getObjectWithFilter(
             filters: $filters
@@ -182,10 +182,21 @@ class CatalogService implements CatalogServiceContract
 
         return $this->objectRepository->getObjectsByNewBuildingIdByOrder(
             newBuildingSeo: $newBuildingSeoUrl,
+            houseNumber:$houseNumber,
             objectIds: $objectIds->pluck('id')
                 ->toArray(),
             filters: $filters
         );
     }
+
+    /**
+     * @param string $newBuildingSeoUrl
+     * @return array
+     */
+    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array
+    {
+        return $this->objectRepository->getNewBuildingComplexDetailObjectsHouseNumbers($newBuildingSeoUrl);
+    }
 }
+
 

@@ -17,6 +17,7 @@ use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
@@ -514,12 +515,19 @@ class CategoryController extends Controller
     )]
     public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, CatalogRequest $request): JsonResponse
     {
-        $newBuilding = $this->catalogService->getNewBuildingComplexDetailObjects(
-            newBuildingSeoUrl: $complexSeoUrl,
-            filters: $request->toFilterDto()
-        );
+        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexSeoUrl);
+        $newBuildings = [];
 
-        return $this->successResponse(ObjectResource::collection($newBuilding));
+        foreach ($houseNumbers as $key=> $houseNumber) {
+            $newBuildings[$key]['houseNumber'] = $houseNumber;
+            $newBuildings[$key]['objects'] = $this->catalogService->getNewBuildingComplexDetailObjects(
+                newBuildingSeoUrl: $complexSeoUrl,
+                houseNumber: (int)$houseNumber,
+                filters: $request->toFilterDto()
+            );
+        }
+
+        return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
     }
 
 }
