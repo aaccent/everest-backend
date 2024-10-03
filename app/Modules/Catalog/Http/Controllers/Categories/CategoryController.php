@@ -500,7 +500,7 @@ class CategoryController extends Controller
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: "#/components/schemas/ObjectPageDetailResource"
+                            ref: "#/components/schemas/ObjectResource"
                         ),
                         new OA\Property(
                             property: 'message',
