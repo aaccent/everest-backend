@@ -479,6 +479,7 @@ class CategoryController extends Controller
         requestBody: new OA\RequestBody(
             content: new OA\JsonContent(
                 ref: "#/components/schemas/CatalogRequest",
+                description: 'Использовать только фильтры',
             )
         ),
         tags: ['Catalog'],
