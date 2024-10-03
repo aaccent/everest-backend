@@ -27,7 +27,7 @@ Route::group([
     'as' => 'complex.',
     'middleware' => ['api'],
 ], function () {
-    Route::get('/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
+    Route::post('/{complexCode}/objects', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
         ->name('get-new-building-complex-detail-objects');
 });
 
