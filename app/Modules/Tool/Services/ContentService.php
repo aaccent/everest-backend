@@ -78,4 +78,9 @@ class ContentService implements ContentServiceContract
     {
         return $this->bannerRepository->getActiveBanner();
     }
+
+    public function getNearbyNewBuildings(float $latitude, float $longitude, int $radius): array
+    {
+        return $this->buildingRepository->getComplexBuildingsWithinDistance($latitude, $longitude, $radius);
+    }
 }

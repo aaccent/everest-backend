@@ -38,4 +38,14 @@ interface ContentServiceContract
     public function retrieveServiceBanner(): ServiceBannerDto;
 
 
+    /**
+     * Получение новостроек рядом с указанными координатами.
+     *
+     * @param float $latitude
+     * @param float $longitude
+     * @param int $radius
+     * @return array<NewBuildingDto>
+     */
+    public function getNearbyNewBuildings(float $latitude, float $longitude, int $radius): array;
+
 }

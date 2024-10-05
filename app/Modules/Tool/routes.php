@@ -38,6 +38,9 @@ Route::group([
 
     Route::get('/service-banner', [ContentController::class, 'getServiceBanner'])
         ->name('get-service-banner');
+
+    Route::post('/nearby-complexes', [ContentController::class, 'getNearbyComplexObjectsByLocation'])
+        ->name('get-nearby-new-buildings');
 });
 
 Route::group([
@@ -62,7 +65,6 @@ Route::group([
 ], function () {
     Route::get('/country/{countryId}', [ContentController::class, 'getCountry'])
         ->name('get-cities');
-
 
 });
 

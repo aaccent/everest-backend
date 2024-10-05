@@ -3,7 +3,6 @@
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -69,6 +68,16 @@ class NewBuildingResource extends JsonResource
                     ref: "#/components/schemas/NewBuildingResource"
                 ),
             ),
+            new OA\Property(
+                property: 'latitude',
+                description: 'Широта объекта',
+                type: 'float',
+            ),
+            new OA\Property(
+                property: 'longitude',
+                description: 'Долгота объекта',
+                type: 'float',
+            ),
         ]
     )]
     public function toArray(Request $request): array
@@ -88,6 +97,8 @@ class NewBuildingResource extends JsonResource
             'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
             'presentationLink' => !is_null($this->presentation_link) ? Storage::disk('s3')->url($this->presentation_link) : null,
             'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
         ];
     }
 }

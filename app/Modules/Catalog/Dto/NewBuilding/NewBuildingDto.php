@@ -15,6 +15,9 @@ class NewBuildingDto
      * @param string|null $developer_logo
      * @param string $presentation_link
      * @param ObjectDto[] $objects
+     * @param array|null $tags
+     * @param float $latitude
+     * @param float $longitude
      */
     public function __construct(
         public int     $id,
@@ -26,6 +29,8 @@ class NewBuildingDto
         public string  $presentation_link,
         public array   $objects,
         public ?array  $tags = null,
+        public float   $latitude,
+        public float   $longitude
     )
     {
     }
