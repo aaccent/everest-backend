@@ -52,7 +52,6 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         return new ObjectDto(
                             id: $object->id,
                             name: $object->title,
-                            complexName: $object->getComplexName(),
                             seoUrl: $object->seo_url,
                             minArea: $object->customFieldsValues?->first()->value,
                             typeObject: $object->type_object,
@@ -65,6 +64,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                             publicationTime: $object->publication_time,
                             latitude: $object->latitude,
                             longitude: $object->longitude,
+                            complexName: $object->getComplexName(),
                         );
                     })->toArray(),
                     tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
@@ -72,7 +72,9 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                             id: $objectTag->tag->id,
                             name: $objectTag->tag->name,
                         );
-                    })->toArray()
+                    })->toArray(),
+                    latitude: $newBuilding->latitude,
+                    longitude: $newBuilding->longitude
                 );
             })
             ->toArray();
