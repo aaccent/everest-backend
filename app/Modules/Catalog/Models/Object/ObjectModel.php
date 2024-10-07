@@ -94,6 +94,7 @@ class ObjectModel extends Model
         'short_term_rent',
         'publication_time',
         'seo_url',
+        'house_number',
 
         'latitude',
         'longitude'

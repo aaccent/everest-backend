@@ -48,11 +48,15 @@ Route::group([
     Route::get('/complex', [FilterController::class, 'getComplexFilters'])
         ->name('get-complex-filters');
 
+    Route::get('/complex/detail', [FilterController::class, 'getComplexDetailFilters'])
+        ->name('get-complex-details-filters');
+
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])
         ->name('get');
 
     Route::get('/{objectType}/main', [FilterController::class, 'getMainFilters'])
         ->name('get-main');
+
 });
 
 Route::group([
