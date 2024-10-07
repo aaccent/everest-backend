@@ -253,7 +253,10 @@ class CategoryRepository implements CategoryRepositoryContract
                 description: $newBuilding->description,
                 developer_logo: $newBuilding->developer_logo,
                 presentation_link: $newBuilding->presentation_link,
-                objects: $objects
+                objects: $objects,
+                tags: null,
+                latitude: $newBuilding->latitude,
+                longitude: $newBuilding->longitude
             );
         })->toArray();
     }
