@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use Illuminate\Support\Facades\Storage;
 
 class CatalogHelper
 {
@@ -43,6 +44,7 @@ class CatalogHelper
             return ["images" =>null, "count" => 0];
         }
         $count = $categoryRepository->getCountImagesWithoutFirsts($objectId, $count);
+
         return ["images" => $images, "count"=>$count];
     }
 

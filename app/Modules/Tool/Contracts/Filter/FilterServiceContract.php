@@ -28,10 +28,12 @@ interface FilterServiceContract
      */
     public function getObjectWithFilter(
         ?array                  $filters,
-        SortFilterEnum          $sortType,
+        SortFilterEnum          $sortType = SortFilterEnum::DEFAULT,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
         bool                    $rent = false,
     );
 
     public function getComplexFilters(): array;
+
+    public function getComplexDetailFilters(): array;
 }

@@ -8,6 +8,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingMainPageRes
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Location\Http\Resources\CountryWithCitiesResource;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
+use App\Modules\Tool\Http\Requests\NearbyNewBuildingRequest;
 use App\Modules\Tool\Http\Resources\ServiceBannerResource;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
@@ -197,4 +198,48 @@ class ContentController extends Controller
 
         return $this->successResponse(new ServiceBannerResource($response));
     }
+
+    #[OA\Post(
+        path: '/api/v1/info/nearby-complexes',
+        description: 'Получение ближайших объектов ЖК на детельной странице ЖК',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/NearbyNewBuildingRequest",
+            )
+        ),
+        tags: ['Location'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Успех',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/NewBuildingMainPageResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getNearbyComplexObjectsByLocation(NearbyNewBuildingRequest $request): JsonResponse
+    {
+        $latitude = $request->input('location.center.latitude');
+        $longitude = $request->input('location.center.longitude');
+        $radius = $request->input('location.radius', 10);
+
+        $response = $this->contentService->getNearbyNewBuildings($latitude, $longitude, $radius);
+
+        return $this->successResponse(NewBuildingMainPageResource::collection($response));
+    }
+
 }

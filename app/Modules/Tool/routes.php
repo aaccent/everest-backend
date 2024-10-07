@@ -38,6 +38,9 @@ Route::group([
 
     Route::get('/service-banner', [ContentController::class, 'getServiceBanner'])
         ->name('get-service-banner');
+
+    Route::post('/nearby-complexes', [ContentController::class, 'getNearbyComplexObjectsByLocation'])
+        ->name('get-nearby-new-buildings');
 });
 
 Route::group([
@@ -48,11 +51,15 @@ Route::group([
     Route::get('/complex', [FilterController::class, 'getComplexFilters'])
         ->name('get-complex-filters');
 
+    Route::get('/complex/detail', [FilterController::class, 'getComplexDetailFilters'])
+        ->name('get-complex-details-filters');
+
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])
         ->name('get');
 
     Route::get('/{objectType}/main', [FilterController::class, 'getMainFilters'])
         ->name('get-main');
+
 });
 
 Route::group([
@@ -62,7 +69,6 @@ Route::group([
 ], function () {
     Route::get('/country/{countryId}', [ContentController::class, 'getCountry'])
         ->name('get-cities');
-
 
 });
 

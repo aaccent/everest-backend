@@ -22,4 +22,14 @@ interface NewBuildingRepositoryContract
     public function getNewBuildingObjectIds(int $newBuildingId): array;
 
     public function getComplexCharacteristics(int $complexId): array;
+
+    /**
+     * Получение новостроек в указанном радиусе от заданных координат.
+     *
+     * @param float $latitude
+     * @param float $longitude
+     * @param int $radius
+     * @return array<NewBuildingDto>
+     */
+    public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array;
 }

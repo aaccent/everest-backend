@@ -44,6 +44,8 @@ class NewBuildingSeeder extends Seeder
                 'presentation_link' => 'path_to_presentation_1.pdf',
                 'category_id' => $categoryComplex->id,
                 'on_home_page' => true,
+                'latitude' => 53.740627,
+                'longitude' => 91.442516,
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ДВА',
@@ -55,6 +57,8 @@ class NewBuildingSeeder extends Seeder
                 'presentation_link' => 'path_to_presentation_2.pdf',
                 'category_id' => $categoryComplex->id,
                 'on_home_page' => true,
+                'latitude' => 53.738177,
+                'longitude' => 91.415366,
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
@@ -66,12 +70,14 @@ class NewBuildingSeeder extends Seeder
                 'presentation_link' => 'path_to_presentation_3.pdf',
                 'category_id' => $categoryComplex->id,
                 'on_home_page' => false,
+                'latitude' => 53.740002,
+                'longitude' => 91.410534,
             ]
         ];
 
         foreach ($newBuildings as $buildingData) {
             $building = NewBuilding::create($buildingData);
-            $this->createObjects($building, $buildingData['name']);
+            $this->createObjects($building, $buildingData['name'], $buildingData['latitude'], $buildingData['longitude']);
         }
 
         $newBuildings = NewBuilding::query()->get();
@@ -94,7 +100,7 @@ class NewBuildingSeeder extends Seeder
 
     }
 
-    private function createObjects($building, $buildingName): void
+    private function createObjects($building, $buildingName, $latitude, $longitude): void
     {
         $objects = [
             [
@@ -112,6 +118,8 @@ class NewBuildingSeeder extends Seeder
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
                 'h1' => '1 - комнатные',
+                'latitude' => $latitude,
+                'longitude' => $longitude,
             ],
             [
                 'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
@@ -128,6 +136,8 @@ class NewBuildingSeeder extends Seeder
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
                 'h1' => '2 - комнатные',
+                'latitude' => $latitude,
+                'longitude' => $longitude,
             ],
             [
                 'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
@@ -140,11 +150,12 @@ class NewBuildingSeeder extends Seeder
                 'deal_type' => ObjectDealTypeEnum::SALE->value,
                 'house_number' => '2',
                 'section' => '1',
-
                 'price_per_metre' => 17000.0,
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
                 'h1' => '3 - комнатные',
+                'latitude' => $latitude,
+                'longitude' => $longitude,
             ],
             [
                 'title' => 'Квартира студия ЖК в ' . $buildingName,
@@ -161,6 +172,8 @@ class NewBuildingSeeder extends Seeder
                 'text' => 'Полное описание объекта.',
                 'address' => 'Адрес 1',
                 'h1' => 'Студии',
+                'latitude' => $latitude,
+                'longitude' => $longitude,
             ]
         ];
 
@@ -186,6 +199,24 @@ class NewBuildingSeeder extends Seeder
         }
 
         $this->createCategoryObjects();
+    }
+
+    function generateRandomCoordinatesAbakan(): array
+    {
+        $earthRadius = 6371000;
+        $randomDistance = mt_rand(0, 5000);
+        $randomAngle = mt_rand(0, 360);
+
+        $deltaLatitude = $randomDistance * cos(deg2rad($randomAngle)) / $earthRadius;
+        $newLatitude = 53.717 + rad2deg($deltaLatitude);
+
+        $deltaLongitude = $randomDistance * sin(deg2rad($randomAngle)) / ($earthRadius * cos(deg2rad(53.717)));
+        $newLongitude = 91.429 + rad2deg($deltaLongitude);
+
+        return [
+            'latitude' => $newLatitude,
+            'longitude' => $newLongitude,
+        ];
     }
 
     private function createCategoryObjects(): void
@@ -216,6 +247,11 @@ class NewBuildingSeeder extends Seeder
             ];
 
             foreach ($objects as $objectData) {
+                $randomCoordinates = $this->generateRandomCoordinatesAbakan();
+
+                $objectData['latitude'] = $randomCoordinates['latitude'];
+                $objectData['longitude'] = $randomCoordinates['longitude'];
+
                 $object = ObjectModel::create($objectData);
 
                 $images = [

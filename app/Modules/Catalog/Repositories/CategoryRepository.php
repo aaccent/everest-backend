@@ -253,7 +253,10 @@ class CategoryRepository implements CategoryRepositoryContract
                 description: $newBuilding->description,
                 developer_logo: $newBuilding->developer_logo,
                 presentation_link: $newBuilding->presentation_link,
-                objects: $objects
+                objects: $objects,
+                tags: null,
+                latitude: $newBuilding->latitude,
+                longitude: $newBuilding->longitude
             );
         })->toArray();
     }
@@ -560,6 +563,9 @@ class CategoryRepository implements CategoryRepositoryContract
             ->where('object_id', $objectId)
             ->take($count)
             ->pluck('image_path')
+            ->map(function ($gallery) {
+                return !is_null($gallery) ? Storage::disk('s3')->url($gallery) : null;
+            })
             ->toArray();
 
     }

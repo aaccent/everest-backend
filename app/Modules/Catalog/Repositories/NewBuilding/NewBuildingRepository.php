@@ -52,7 +52,6 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         return new ObjectDto(
                             id: $object->id,
                             name: $object->title,
-                            complexName: $object->getComplexName(),
                             seoUrl: $object->seo_url,
                             minArea: $object->customFieldsValues?->first()->value,
                             typeObject: $object->type_object,
@@ -65,6 +64,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                             publicationTime: $object->publication_time,
                             latitude: $object->latitude,
                             longitude: $object->longitude,
+                            complexName: $object->getComplexName(),
                         );
                     })->toArray(),
                     tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
@@ -72,7 +72,9 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                             id: $objectTag->tag->id,
                             name: $objectTag->tag->name,
                         );
-                    })->toArray()
+                    })->toArray(),
+                    latitude: $newBuilding->latitude,
+                    longitude: $newBuilding->longitude
                 );
             })
             ->toArray();
@@ -238,5 +240,82 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                 presentation_link: $newBuilding->presentation_link
             );
         })->toArray();
+    }
+
+    /**
+     * @param float $latitude
+     * @param float $longitude
+     * @param int $radius
+     * @return array|NewBuildingDto[]
+     */
+    public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array
+    {
+        return NewBuilding::query()
+            ->select('new_buildings.*')
+            ->selectRaw("
+    (6371 * acos(
+        cos(radians(?)) *
+        cos(radians(latitude)) *
+        cos(radians(longitude) - radians(?)) +
+        sin(radians(?)) *
+        sin(radians(latitude))
+    )) AS distance", [$latitude, $longitude, $latitude])
+            ->whereRaw("
+    (6371 * acos(
+        cos(radians(?)) *
+        cos(radians(latitude)) *
+        cos(radians(longitude) - radians(?)) +
+        sin(radians(?)) *
+        sin(radians(latitude))
+    )) < ?", [$latitude, $longitude, $latitude, $radius])
+            ->whereRaw('latitude != ? AND longitude != ?', [$latitude, $longitude])
+            ->with(['objects' => function ($query) {
+                $query->with(['customFieldsValues' => function ($query) {
+                    $query->whereHas('customField', function ($q) {
+                        $q->where('slug', 'square');
+                    })->orderByRaw('CAST(value->>0 AS NUMERIC) ASC');
+                }]);
+            }])
+            ->orderBy('distance')
+            ->get()
+            ->map(function (NewBuilding $newBuilding) {
+                return new NewBuildingDto(
+                    id: $newBuilding->id,
+                    name: $newBuilding->name,
+                    code: $newBuilding->code,
+                    main_img: $newBuilding->main_img,
+                    description: $newBuilding->description,
+                    developer_logo: $newBuilding->developer_logo,
+                    presentation_link: $newBuilding->presentation_link,
+                    objects: $newBuilding->objects->map(function (ObjectModel $object) {
+                        return new ObjectDto(
+                            id: $object->id,
+                            name: $object->title,
+                            complexName: $object->getComplexName(),
+                            seoUrl: $object->seo_url,
+                            minArea: $object->customFieldsValues?->first()->value,
+                            typeObject: $object->type_object,
+                            description: $object->description,
+                            price: $object->price,
+                            priceDiscount: $object->price_discount,
+                            h1: $object->h1,
+                            userId: $object->user_id,
+                            mainImagePath: $object->main_img_path,
+                            publicationTime: $object->publication_time,
+                            latitude: $object->latitude,
+                            longitude: $object->longitude,
+                        );
+                    })->toArray(),
+                    tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
+                        return new TagDto(
+                            id: $objectTag->tag->id,
+                            name: $objectTag->tag->name,
+                        );
+                    })->toArray(),
+                    latitude: $newBuilding->latitude,
+                    longitude: $newBuilding->longitude
+                );
+            })
+            ->toArray();
     }
 }
