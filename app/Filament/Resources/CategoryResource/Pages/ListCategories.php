@@ -16,4 +16,9 @@ class ListCategories extends ListRecords
             Actions\CreateAction::make(),
         ];
     }
+
+    public function getBreadcrumb(): string
+    {
+        return '';
+    }
 }

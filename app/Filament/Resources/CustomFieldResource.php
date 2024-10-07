@@ -19,8 +19,8 @@ class CustomFieldResource extends Resource
 {
     protected static ?string $model = CustomField::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationLabel = 'Основные фильтры';
-    protected static ?string $modelLabel = 'Основные фильтры';
+    protected static ?string $navigationLabel = 'Основные фильтры ';
+    protected static ?string $modelLabel = 'Основные фильтры ';
     protected static ?string $navigationGroup = 'Фильтры';
 
     public static function form(Form $form): Form
@@ -116,6 +116,9 @@ class CustomFieldResource extends Resource
                         }
                     })
                     ->default(function ($record) {
+                        if (!$record || !$record->id) {
+                            return [];
+                        }
                         return CustomFieldAnswer::where('custom_field_id', $record->id)
                             ->get()
                             ->map(function ($answer) {

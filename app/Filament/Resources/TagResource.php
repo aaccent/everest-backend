@@ -15,8 +15,8 @@ class TagResource extends Resource
 {
     protected static ?string $model = Tag::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationLabel = 'Теги';
-    protected static ?string $modelLabel = 'Теги';
+    protected static ?string $navigationLabel = 'Теги ';
+    protected static ?string $modelLabel = 'Теги ';
     protected static ?string $navigationGroup = 'Теги Характеристики';
 
     public static function form(Form $form): Form

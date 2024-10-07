@@ -35,6 +35,9 @@ Route::group([
 
     Route::get('/similar', [CategoryController::class, 'getSimilar'])
         ->name('get-object');
+
+    Route::get('/service-banner', [ContentController::class, 'getServiceBanner'])
+        ->name('get-service-banner');
 });
 
 Route::group([

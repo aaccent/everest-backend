@@ -17,8 +17,8 @@ class NewBuildingResource extends Resource
 {
     protected static ?string $model = NewBuilding::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationLabel = 'Жилые комплексы';
-    protected static ?string $modelLabel = 'Жилые комплексы';
+    protected static ?string $navigationLabel = 'Жилые комплексы ';
+    protected static ?string $modelLabel = 'Жилые комплексы ';
     protected static ?string $navigationGroup = 'Объекты';
 
 

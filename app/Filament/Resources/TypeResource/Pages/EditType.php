@@ -16,4 +16,9 @@ class EditType extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
+    public function getBreadcrumb(): string
+    {
+        return 'Редактировать тип';
+    }
 }
