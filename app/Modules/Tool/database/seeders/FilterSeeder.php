@@ -494,7 +494,8 @@ class FilterSeeder extends Seeder
             'name' => 'Тип отделки',
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'finish_type'
         ]);
 
         CustomFieldAnswer::query()

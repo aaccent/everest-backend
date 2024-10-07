@@ -17,13 +17,17 @@ use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
+use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Location\Dto\LocationObjectDto;
+use App\Modules\Tool\Dto\FilterCustomFieldDto;
+use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -467,6 +471,64 @@ class CategoryController extends Controller
         );
 
         return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
+    }
+
+    #[OA\Post(
+        path: '/api/v1/catalog/complexes/{complexCode}/objects',
+        description: 'Получение детальной объекта',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/CatalogRequest",
+                description: 'Использовать только фильтры',
+            )
+        ),
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'complexCode',
+                description: 'код ЖК',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/ObjectResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, CatalogRequest $request): JsonResponse
+    {
+        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexSeoUrl);
+        $newBuildings = [];
+
+        foreach ($houseNumbers as $key=> $houseNumber) {
+            $newBuildings[$key]['houseNumber'] = $houseNumber;
+            $newBuildings[$key]['objects'] = $this->catalogService->getNewBuildingComplexDetailObjects(
+                newBuildingSeoUrl: $complexSeoUrl,
+                houseNumber: (int)$houseNumber,
+                filters: $request->toFilterDto()
+            );
+        }
+
+        return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
     }
 
 }

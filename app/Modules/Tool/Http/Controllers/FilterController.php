@@ -175,4 +175,35 @@ class FilterController extends Controller
             'sorts' => SortResource::collection($response->sorts),
         ]);
     }
+
+    #[OA\Get(
+        path: '/api/v1/filter/complex/detail',
+        description: 'Получение списка логов для объектов на странице жк.',
+        tags: ['Filter'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/CustomFieldResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getComplexDetailFilters()
+    {
+        $response = $this->filterService->getComplexDetailFilters();
+
+        return $this->successResponse(CustomFieldResource::collection($response));
+    }
 }

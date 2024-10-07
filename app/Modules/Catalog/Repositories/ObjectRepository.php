@@ -8,17 +8,22 @@ use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CategoryHelper;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Location\Dto\LocationObjectDto;
+use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 
 class ObjectRepository implements ObjectRepositoryContract
@@ -240,6 +245,92 @@ class ObjectRepository implements ObjectRepositoryContract
         })->toArray();
     }
 
+    /**
+     * @param string $newBuildingSeo
+     * @param FilterCustomFieldDto[] $filters
+     * @param bool $withType
+     * @return array
+     */
+    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo,int $houseNumber, array $objectIds,?array $filters = null, bool $withType = false): array
+    {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+        $customFieldValueTable = (new CustomFieldValue())->getTable();
+        $customField = (new CustomField())->getTable();
+
+        $query = ObjectModel::query()
+            ->whereIn("$objectTable.id", $objectIds)
+            ->select([
+                "$objectTable.*",
+                "room_cf_value.value as room_value",
+                "square_cf_value.value as square_value",
+                "finish_type_cf_value.value as finish_type_value",
+            ])
+            ->distinct()
+
+            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->where("$newBuildingTable.code", $newBuildingSeo)
+            ->where("$objectTable.house_number", $houseNumber)
+
+            ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
+            ->where("room_cf.slug", '=', 'room')
+
+            ->leftJoin(DB::raw("$customFieldValueTable as square_cf_value"), "square_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as square_cf"), "square_cf.id", '=', "square_cf_value.custom_field_id")
+            ->where("square_cf.slug", '=', 'square')
+
+            ->leftJoin(DB::raw("$customFieldValueTable as finish_type_cf_value"), "finish_type_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as finish_type_cf"), "finish_type_cf.id", '=', "finish_type_cf_value.custom_field_id")
+            ->where("finish_type_cf.slug", '=', 'finish_type');
+
+        $result = $query
+            ->orderByDesc("room_cf_value.value")
+            ->orderByDesc("square_cf_value.value")
+            ->orderByDesc("finish_type_cf_value.value")
+            ->get();
+
+        return $result->map(function (ObjectModel $object) {
+            return new ObjectDto(
+                id: $object->id,
+                name: $object->title,
+                seoUrl: $object->seo_url,
+                minArea: $object->min_area,
+                typeObject: $object->type_object,
+                description: $object->description,
+                price: $object->price,
+                priceDiscount: $object->price_discount,
+                h1: $object->h1,
+                userId: $object->user_id,
+                mainImagePath: $object->main_img_path,
+                publicationTime: $object->publication_time,
+                latitude: $object->latitude,
+                longitude: $object->longitude,
+            );
+        })->toArray();
+    }
+
+    /**
+     * @param string $newBuildingSeoUrl
+     * @return array
+     */
+    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array
+    {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+
+        return ObjectModel::query()
+            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->where("$newBuildingTable.code", $newBuildingSeoUrl)
+            ->get()
+            ->pluck('house_number')
+            ->unique()
+            ->toArray();
+    }
 
 }
 

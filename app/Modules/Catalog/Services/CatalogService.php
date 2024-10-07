@@ -16,6 +16,7 @@ use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Contracts\Tag\TagRepositoryContract;
+use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -172,4 +173,30 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
+
+    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array
+    {
+        $objectIds = $this->filterService->getObjectWithFilter(
+            filters: $filters
+        );
+
+        return $this->objectRepository->getObjectsByNewBuildingIdByOrder(
+            newBuildingSeo: $newBuildingSeoUrl,
+            houseNumber:$houseNumber,
+            objectIds: $objectIds->pluck('id')
+                ->toArray(),
+            filters: $filters
+        );
+    }
+
+    /**
+     * @param string $newBuildingSeoUrl
+     * @return array
+     */
+    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array
+    {
+        return $this->objectRepository->getNewBuildingComplexDetailObjectsHouseNumbers($newBuildingSeoUrl);
+    }
 }
+
+
