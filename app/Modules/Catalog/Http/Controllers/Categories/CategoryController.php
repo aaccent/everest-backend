@@ -15,6 +15,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
+use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
@@ -478,8 +479,7 @@ class CategoryController extends Controller
         description: 'Получение детальной объекта',
         requestBody: new OA\RequestBody(
             content: new OA\JsonContent(
-                ref: "#/components/schemas/CatalogRequest",
-                description: 'Использовать только фильтры',
+                ref: "#/components/schemas/GetComplexObjectsRequest",
             )
         ),
         tags: ['Catalog'],
@@ -514,7 +514,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, CatalogRequest $request): JsonResponse
+    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
     {
         $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexSeoUrl);
         $newBuildings = [];
