@@ -19,14 +19,17 @@ class GetComplexObjectsRequest extends FormRequest
             new OA\Property(
                 property: 'filter',
                 description: 'Фильтры',
-                properties: [
-                    new OA\Property(
-                        property: 'id',
-                    ),
-                    new OA\Property(
-                        property: 'value',
-                    ),
-                ],
+                type: 'array',
+                items: new OA\Items(
+                    properties: [
+                        new OA\Property(
+                            property: 'id',
+                        ),
+                        new OA\Property(
+                            property: 'value',
+                        ),
+                    ],
+                ),
             ),
         ]
     )]
