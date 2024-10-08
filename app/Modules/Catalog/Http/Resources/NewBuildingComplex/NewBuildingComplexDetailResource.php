@@ -38,7 +38,19 @@ class NewBuildingComplexDetailResource extends JsonResource
                     ),
                     new OA\Property(
                         property: 'h1',
-                        description: 'Название жилого комплекса',
+                        description: 'h1',
+                        type: 'string',
+                        nullable: true
+                    ),
+                    new OA\Property(
+                        property: 'text',
+                        description: 'текст',
+                        type: 'string',
+                        nullable: true
+                    ),
+                    new OA\Property(
+                        property: 'title',
+                        description: 'title',
                         type: 'string',
                         nullable: true
                     ),
@@ -112,6 +124,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'name' => $this->complex->name,
                 'title' => $this->complex->title,
                 'h1' => $this->complex->h1,
+                'text' => $this->complex->text,
                 'address' => $this->complex->address,
                 'seoUrl' => $this->complex->code,
                 'mainImg' => !is_null($this->complex->main_img) ? Storage::disk('s3')->url($this->complex->main_img) : null,

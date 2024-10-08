@@ -19,6 +19,7 @@ class NewBuildingDetailDto
         public ?string $h1,
         public ?string $address,
         public ?string $title,
+        public ?string $text,
         public string  $code,
         public string  $main_img,
         public string  $description,

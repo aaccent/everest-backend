@@ -66,6 +66,7 @@ class NewBuilding extends Model
         'h1',
         'address',
         'title',
+        'text',
 
         'latitude',
         'longitude'
@@ -136,6 +137,7 @@ class NewBuilding extends Model
             h1: $this->h1,
             address: $this->address,
             title: $this->title,
+            text: $this->text,
             code: $this->code,
             main_img: $this->main_img,
             description: $this->description,

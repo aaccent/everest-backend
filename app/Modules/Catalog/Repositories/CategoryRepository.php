@@ -505,6 +505,7 @@ class CategoryRepository implements CategoryRepositoryContract
             h1: $newBuilding->h1,
             address: $newBuilding->address,
             title: $newBuilding->title,
+            text: $newBuilding->text,
             code: $newBuilding->code,
             main_img: $newBuilding->main_img,
             description: $newBuilding->description,
