@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -14,6 +13,12 @@ return new class extends Migration
         Schema::create('catalog.new_buildings', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('h1')
+                ->nullable();
+            $table->string('title')
+                ->nullable();
+            $table->string('address')
+                ->nullable();
             $table->foreignId('category_id')
                 ->nullable()
                 ->constrained('catalog.categories')
@@ -39,7 +44,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if(!app()->isProduction()) {
+        if (!app()->isProduction()) {
             Schema::dropIfExists('catalog.new_buildings');
         }
     }

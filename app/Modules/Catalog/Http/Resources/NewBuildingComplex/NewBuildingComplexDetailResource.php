@@ -34,7 +34,14 @@ class NewBuildingComplexDetailResource extends JsonResource
                     new OA\Property(
                         property: 'name',
                         description: 'Название жилого комплекса',
-                        type: 'string'),
+                        type: 'string'
+                    ),
+                    new OA\Property(
+                        property: 'h1',
+                        description: 'Название жилого комплекса',
+                        type: 'string',
+                        nullable: true
+                    ),
                     new OA\Property(property: 'seoUrl',
                         description: 'SEO URL жилого комплекса',
                         type: 'string'),
@@ -103,14 +110,18 @@ class NewBuildingComplexDetailResource extends JsonResource
             'complex' => [
                 'id' => $this->complex->id,
                 'name' => $this->complex->name,
+                'title' => $this->complex->title,
+                'h1' => $this->complex->h1,
+                'address' => $this->complex->address,
                 'seoUrl' => $this->complex->code,
                 'mainImg' => !is_null($this->complex->main_img) ? Storage::disk('s3')->url($this->complex->main_img) : null,
                 'description' => $this->complex->description,
-                'developerLogo' => !is_null($this->complex->developer_logo) ? Storage::disk('s3')->url($this->complex->developer_logo) : null,
-                'presentationLink' => !is_null($this->complex->presentation_link) ? Storage::disk('s3')->url($this->complex->presentation_link) : null,
+                'developerLogo' => !is_null($this->complex->developerLogo) ? Storage::disk('s3')->url($this->complex->developerLogo) : null,
+                'presentationLink' => !is_null($this->complex->presentationLink) ? Storage::disk('s3')->url($this->complex->presentationLink) : null,
                 'characteristics' => is_array($this->characteristics) && isset($this->characteristics[0]) && is_array($this->characteristics[0])
                     ? $this->characteristics[0]
                     : $this->characteristics,
+                'minPrice' => $this->complex->minPrice
             ],
             'gallery' => $this->gallery,
             'objects' => ObjectComplexDetailResource::collection($this->objects),

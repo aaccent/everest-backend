@@ -499,7 +499,19 @@ class CategoryRepository implements CategoryRepositoryContract
             throw new NotFoundHttpException('New building not found.');
         }
 
-        return $newBuilding->toDetailDto();
+        return new NewBuildingDetailDto(
+            id: $newBuilding->id,
+            name: $newBuilding->name,
+            h1: $newBuilding->h1,
+            address: $newBuilding->address,
+            title: $newBuilding->title,
+            code: $newBuilding->code,
+            main_img: $newBuilding->main_img,
+            description: $newBuilding->description,
+            developerLogo: $newBuilding->developer_logo,
+            presentationLink: $newBuilding->presentation_link,
+            minPrice: $newBuilding->objects->min('price'),
+        );
     }
 
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto

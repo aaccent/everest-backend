@@ -63,6 +63,9 @@ class NewBuilding extends Model
         'presentation_link',
         'type_id',
         'on_home_page',
+        'h1',
+        'address',
+        'title',
 
         'latitude',
         'longitude'
@@ -130,11 +133,14 @@ class NewBuilding extends Model
         return new NewBuildingDetailDto(
             id: $this->id,
             name: $this->name,
+            h1: $this->h1,
+            address: $this->address,
+            title: $this->title,
             code: $this->code,
             main_img: $this->main_img,
             description: $this->description,
-            developer_logo: $this->developer_logo,
-            presentation_link: $this->presentation_link,
+            developerLogo: $this->developer_logo,
+            presentationLink: $this->presentation_link,
         );
     }
 }

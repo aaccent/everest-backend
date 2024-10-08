@@ -29,8 +29,8 @@ class NewBuildingDto
         public string  $presentation_link,
         public array   $objects,
         public ?array  $tags = null,
-        public float   $latitude,
-        public float   $longitude
+        public ?float  $latitude = null,
+        public ?float  $longitude = null,
     )
     {
     }
