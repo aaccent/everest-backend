@@ -43,7 +43,7 @@ class CatalogHelper
         if(is_null($images)) {
             return ["images" =>null, "count" => 0];
         }
-        $count = $categoryRepository->getCountImagesWithoutFirsts($objectId, $count);
+        $count = count($images);
 
         return ["images" => $images, "count"=>$count];
     }
