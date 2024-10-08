@@ -14,17 +14,17 @@ class NewBuildingDetailDto
      * @param string $presentationLink
      */
     public function __construct(
-        public int    $id,
-        public string $name,
-        public string $h1,
-        public string $address,
-        public string $title,
-        public string $code,
-        public string $main_img,
-        public string $description,
-        public string $developerLogo,
-        public string $presentationLink,
-        public ?float $minPrice = null,
+        public int     $id,
+        public string  $name,
+        public ?string $h1,
+        public ?string $address,
+        public ?string $title,
+        public string  $code,
+        public string  $main_img,
+        public string  $description,
+        public string  $developerLogo,
+        public string  $presentationLink,
+        public ?float  $minPrice = null,
     )
     {
     }
