@@ -334,7 +334,8 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
-            'slug' => 'floor'
+            'slug' => 'floor',
+            'prefix' => 'этаж',
         ]);
 
         CustomField::create([
@@ -343,7 +344,8 @@ class FilterSeeder extends Seeder
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
-            'is_main' => true
+            'is_main' => true,
+            'prefix' => 'этаж',
         ]);
 
         $customField = CustomField::create([
@@ -743,7 +745,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
 //            'value' => ['value' => ['min' => 11, 'max' => 12]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'этаж',
         ]);
 
         $customField = CustomField::create([
