@@ -83,4 +83,12 @@ class ContentService implements ContentServiceContract
     {
         return $this->buildingRepository->getComplexBuildingsWithinDistance($latitude, $longitude, $radius);
     }
+
+    /**
+     * @return array
+     */
+    public function getAllBonuses(): array
+    {
+        return $this->bannerRepository->getAllActiveBonuses();
+    }
 }

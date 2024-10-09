@@ -48,4 +48,9 @@ interface ContentServiceContract
      */
     public function getNearbyNewBuildings(float $latitude, float $longitude, int $radius): array;
 
+    /**
+     * @return array
+     */
+    public function getAllBonuses(): array;
+
 }
