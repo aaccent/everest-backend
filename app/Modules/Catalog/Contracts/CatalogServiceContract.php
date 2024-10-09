@@ -104,4 +104,6 @@ interface CatalogServiceContract
      * @return array
      */
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
+
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array;
 }

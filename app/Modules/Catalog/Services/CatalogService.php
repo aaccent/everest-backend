@@ -20,6 +20,7 @@ use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Carbon\Carbon;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -197,6 +198,14 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->objectRepository->getNewBuildingComplexDetailObjectsHouseNumbers($newBuildingSeoUrl);
     }
+
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array
+    {
+        $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
+
+        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom. $dateTo);
+    }
 }
+
 
 

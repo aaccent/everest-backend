@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
@@ -19,6 +20,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Carbon\Carbon;
 
 class NewBuildingRepository implements NewBuildingRepositoryContract
 {
@@ -316,6 +318,16 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                     longitude: $newBuilding->longitude
                 );
             })
+            ->toArray();
+    }
+
+    public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array
+    {
+        return NewBuildingBuildingProgress::query()
+            ->where('new_building_id', $newBuildingId)
+            ->whereBetween('created_at', [$dateFrom, $dateTo])
+            ->get()
+            ->pluck('image_path')
             ->toArray();
     }
 }

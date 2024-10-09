@@ -531,4 +531,11 @@ class CategoryController extends Controller
         return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
     }
 
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl): JsonResponse
+    {
+        $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress($complexSeoUrl);
+
+        return $this->successResponse();
+    }
+
 }

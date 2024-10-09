@@ -29,6 +29,9 @@ Route::group([
 ], function () {
     Route::post('/{complexCode}/objects', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
         ->name('get-new-building-complex-detail-objects');
+
+    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgress'])
+        ->name('get-new-building-complex-detail');
 });
 
 Route::group([
