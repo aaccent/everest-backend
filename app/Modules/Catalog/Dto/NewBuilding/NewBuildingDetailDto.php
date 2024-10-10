@@ -10,16 +10,23 @@ class NewBuildingDetailDto
      * @param string $code
      * @param string $main_img
      * @param string $description
-     * @param string $developer_logo
-     * @param string $presentation_link
+     * @param string $developerLogo
+     * @param string $presentationLink
      */
     public function __construct(
-        public int $id,
-        public string $name,
-        public string $code,
-        public string $main_img,
-        public string $description,
-        public string $developer_logo,
-        public string $presentation_link,
-    ) {}
+        public int     $id,
+        public string  $name,
+        public ?string $h1,
+        public ?string $address,
+        public ?string $title,
+        public ?string $text,
+        public string  $code,
+        public string  $main_img,
+        public string  $description,
+        public string  $developerLogo,
+        public string  $presentationLink,
+        public ?float  $minPrice = null,
+    )
+    {
+    }
 }

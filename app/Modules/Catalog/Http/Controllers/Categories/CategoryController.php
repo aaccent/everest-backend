@@ -338,7 +338,7 @@ class CategoryController extends Controller
             complex: $newBuilding,
             characteristics: $characteristics,
             gallery: $gallery,
-            objects: $objects
+            objects: $objects,
         );
 
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
