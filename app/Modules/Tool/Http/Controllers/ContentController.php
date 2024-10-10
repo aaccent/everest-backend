@@ -10,6 +10,7 @@ use App\Modules\Location\Http\Resources\CountryWithCitiesResource;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 use App\Modules\Tool\Http\Requests\NearbyNewBuildingRequest;
 use App\Modules\Tool\Http\Resources\BonusResource;
+use App\Modules\Tool\Http\Resources\ExclusiveOfferResource;
 use App\Modules\Tool\Http\Resources\ServiceBannerResource;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
@@ -246,7 +247,7 @@ class ContentController extends Controller
     #[OA\Get(
         path: '/api/v1/info/bonuses',
         description: 'Получение блока бонусов',
-        tags: ['ComplexDetailPage'],
+        tags: ['BlocksComplexDetailPage'],
         responses: [
             new OA\Response(
                 response: 200,
@@ -275,6 +276,41 @@ class ContentController extends Controller
         $response = $this->contentService->getAllBonuses();
 
         return $this->successResponse(BonusResource::collection($response));
+    }
+
+
+    #[OA\Get(
+        path: '/api/v1/info/exclusive-offers',
+        description: 'Получение блока эксклюзивных предложений ЖК',
+        tags: ['BlocksComplexDetailPage'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Успех',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/ExclusiveOfferResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getExclusiveOffers(): JsonResponse
+    {
+        $response = $this->contentService->getAllExclusiveOffers();
+
+        return $this->successResponse(new ExclusiveOfferResource($response));
     }
 
 }

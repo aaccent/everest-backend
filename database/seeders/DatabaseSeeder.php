@@ -10,6 +10,7 @@ use App\Modules\Location\database\seeders\LocationSeeder;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
 use App\Modules\Tool\database\seeders\BonusSeeder;
+use App\Modules\Tool\database\seeders\ExclusiveOffersSeeder;
 use App\Modules\Tool\database\seeders\FilterSeeder;
 use App\Modules\Tool\database\seeders\ServiceBannerSeeder;
 use App\Modules\Tool\Models\ServiceBanner\ServiceBanner;
@@ -29,7 +30,8 @@ class DatabaseSeeder extends Seeder
             SecondarySeeder::class,
             FilterSeeder::class,
             ServiceBannerSeeder::class,
-            BonusSeeder::class
+            BonusSeeder::class,
+            ExclusiveOffersSeeder::class
         ]);
 
 

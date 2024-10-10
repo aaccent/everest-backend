@@ -11,4 +11,6 @@ class Bonus extends Model
         'title',
         'text',
     ];
+
+    protected $table = 'tool.bonuses';
 }
