@@ -251,7 +251,7 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param bool $withType
      * @return array
      */
-    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo,int $houseNumber, array $objectIds,?array $filters = null, bool $withType = false): array
+    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo, int $houseNumber, array $objectIds, ?array $filters = null, bool $withType = false): array
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
@@ -268,20 +268,16 @@ class ObjectRepository implements ObjectRepositoryContract
                 "finish_type_cf_value.value as finish_type_value",
             ])
             ->distinct()
-
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
             ->where("$newBuildingTable.code", $newBuildingSeo)
             ->where("$objectTable.house_number", $houseNumber)
-
             ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
             ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
             ->where("room_cf.slug", '=', 'room')
-
             ->leftJoin(DB::raw("$customFieldValueTable as square_cf_value"), "square_cf_value.instance_id", '=', "$objectTable.id")
             ->leftJoin(DB::raw("$customField as square_cf"), "square_cf.id", '=', "square_cf_value.custom_field_id")
             ->where("square_cf.slug", '=', 'square')
-
             ->leftJoin(DB::raw("$customFieldValueTable as finish_type_cf_value"), "finish_type_cf_value.instance_id", '=', "$objectTable.id")
             ->leftJoin(DB::raw("$customField as finish_type_cf"), "finish_type_cf.id", '=', "finish_type_cf_value.custom_field_id")
             ->where("finish_type_cf.slug", '=', 'finish_type');
@@ -330,6 +326,55 @@ class ObjectRepository implements ObjectRepositoryContract
             ->pluck('house_number')
             ->unique()
             ->toArray();
+    }
+
+    public function test(array $objectIds)
+    {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+        $customFieldValueTable = (new CustomFieldValue())->getTable();
+        $customField = (new CustomField())->getTable();
+
+        $query = ObjectModel::query()
+            ->whereIn("$objectTable.id", $objectIds)
+            ->select([
+                "$objectTable.*",
+                "room_cf_value.value as room_value",
+                "square_cf_value.value as square_value",
+                "finish_type_cf_value.value as finish_type_value",
+            ])
+            ->distinct()
+            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
+            ->where("room_cf.slug", '=', 'room')
+            ->leftJoin(DB::raw("$customFieldValueTable as square_cf_value"), "square_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as square_cf"), "square_cf.id", '=', "square_cf_value.custom_field_id")
+            ->where("square_cf.slug", '=', 'square')
+            ->leftJoin(DB::raw("$customFieldValueTable as finish_type_cf_value"), "finish_type_cf_value.instance_id", '=', "$objectTable.id")
+            ->leftJoin(DB::raw("$customField as finish_type_cf"), "finish_type_cf.id", '=', "finish_type_cf_value.custom_field_id")
+            ->where("finish_type_cf.slug", '=', 'finish_type')
+
+            // Добавляем группировку
+            ->groupBy('room_cf_value.value', 'square_cf_value.value', 'finish_type_cf_value.value')
+
+            // Опционально: сортировка, если нужно
+            ->orderByDesc("room_cf_value.value")
+            ->orderByDesc("square_cf_value.value")
+            ->orderByDesc("finish_type_cf_value.value");
+
+        $result = $query->get();
+
+        return $result->map(function (ObjectModel $object) {
+            return [
+                'id' => $object->id,
+                'room_value' => $object->room_value,
+                'square_value' => $object->square_value,
+                'finish_type_value' => $object->finish_type_value,
+            ];
+        })->toArray();
     }
 
 }

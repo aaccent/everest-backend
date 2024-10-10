@@ -6,14 +6,18 @@ use App\Helpers\FileHelper;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuildingServiceContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
+use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Repositories\CategoryRepository;
 use App\Modules\Catalog\Repositories\NewBuilding\NewBuildingRepository;
 use App\Modules\Catalog\Repositories\ObjectRepository;
+use App\Modules\Catalog\Repositories\TypeOfLayoutRepository;
 use App\Modules\Catalog\Repositories\TypeRepository;
 use App\Modules\Catalog\Services\CatalogService;
+use App\Modules\Catalog\Services\NewBuildingService;
 use App\Modules\Catalog\Services\TypeService;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +35,10 @@ class CatalogServiceProvider extends ServiceProvider
         $this->app->bind(NewBuildingRepositoryContract::class, NewBuildingRepository::class);
 
         $this->app->bind(TypeServiceContract::class, TypeService::class);
+
+        $this->app->bind(TypeOfLayoutRepositoryContract::class, TypeOfLayoutRepository::class);
+        $this->app->bind(NewBuildingServiceContract::class, NewBuildingService::class);
+
     }
 
     public function boot(): void

@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Contracts\NewBuildingServiceContract;
 use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
@@ -38,8 +39,9 @@ use OpenApi\Attributes as OA;
 class CategoryController extends Controller
 {
     public function __construct(
-        public CatalogServiceContract $catalogService,
-        public TypeServiceContract    $typeService,
+        public CatalogServiceContract     $catalogService,
+        public TypeServiceContract        $typeService,
+        public NewBuildingServiceContract $newBuildingService,
     )
     {
     }
@@ -519,7 +521,7 @@ class CategoryController extends Controller
         $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexSeoUrl);
         $newBuildings = [];
 
-        foreach ($houseNumbers as $key=> $houseNumber) {
+        foreach ($houseNumbers as $key => $houseNumber) {
             $newBuildings[$key]['houseNumber'] = $houseNumber;
             $newBuildings[$key]['objects'] = $this->catalogService->getNewBuildingComplexDetailObjects(
                 newBuildingSeoUrl: $complexSeoUrl,
@@ -529,6 +531,13 @@ class CategoryController extends Controller
         }
 
         return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
+    }
+
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo): JsonResponse
+    {
+        $response = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes($complexSeo);
+
+        return $this->successResponse();
     }
 
 }
