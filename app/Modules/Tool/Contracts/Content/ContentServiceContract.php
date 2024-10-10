@@ -8,6 +8,7 @@ use App\Modules\Location\Dto\CityDto;
 use App\Modules\Location\Dto\GetCountryWithCitiesDto;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
+use App\Modules\Tool\Dto\ExclusiveOffer\ExclusiveOfferDTO;
 
 
 interface ContentServiceContract
@@ -47,5 +48,16 @@ interface ContentServiceContract
      * @return array<NewBuildingDto>
      */
     public function getNearbyNewBuildings(float $latitude, float $longitude, int $radius): array;
+
+    /**
+     * @return array
+     */
+    public function getAllBonuses(): array;
+
+
+    /**
+     * @return ExclusiveOfferDTO
+     */
+    public function getAllExclusiveOffers(): ExclusiveOfferDTO;
 
 }

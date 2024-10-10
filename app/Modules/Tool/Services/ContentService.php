@@ -17,6 +17,7 @@ use App\Modules\Location\Dto\GetCountryWithCitiesDto;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
+use App\Modules\Tool\Dto\ExclusiveOffer\ExclusiveOfferDTO;
 use App\Modules\Tool\Repositories\BannerRepository;
 
 class ContentService implements ContentServiceContract
@@ -82,5 +83,18 @@ class ContentService implements ContentServiceContract
     public function getNearbyNewBuildings(float $latitude, float $longitude, int $radius): array
     {
         return $this->buildingRepository->getComplexBuildingsWithinDistance($latitude, $longitude, $radius);
+    }
+
+    /**
+     * @return array
+     */
+    public function getAllBonuses(): array
+    {
+        return $this->bannerRepository->getAllActiveBonuses();
+    }
+
+    public function getAllExclusiveOffers(): ExclusiveOfferDTO
+    {
+        return $this->bannerRepository->getAllActiveOffers();
     }
 }
