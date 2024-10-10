@@ -2,10 +2,6 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
-use App\Modules\Catalog\Dto\CatalogDto;
-use App\Modules\Catalog\Http\Resources\ObjectResource;
-use App\Modules\Catalog\Http\Resources\Type\CategoryWithSubCategoriesResource;
-use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Http\Resources\Json\JsonResource;
