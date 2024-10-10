@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Bonus extends Model
 {
     protected $fillable = [
-        'photo_url',
+        'photo_path',
         'title',
         'text',
     ];

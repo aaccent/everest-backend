@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
+use App\Modules\Tool\Dto\Bonus\BonusDTO;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
@@ -19,7 +20,7 @@ class BonusResource extends JsonResource
                 type: 'integer'
             ),
             new OA\Property(
-                property: 'photo_url',
+                property: 'photoPath',
                 description: 'URL изображения бонуса',
                 type: 'string',
                 format: 'uri'
@@ -38,9 +39,11 @@ class BonusResource extends JsonResource
     )]
     public function toArray($request)
     {
+        /** @var BonusDTO $this */
+
         return [
             'id' => $this->id,
-            'photoUrl' => $this->photoUrl ? Storage::disk('s3')->url($this->photoUrl) : null,
+            'photoPath' => $this->photoPath ? Storage::disk('s3')->url($this->photoPath) : null,
             'title' => $this->title,
             'text' => $this->text,
         ];

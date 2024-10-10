@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('tool.bonuses', function (Blueprint $table) {
             $table->id();
-            $table->string('photo_url');
+            $table->string('photo_path');
             $table->string('title');
             $table->text('text');
             $table->boolean('is_visible')->default(true);

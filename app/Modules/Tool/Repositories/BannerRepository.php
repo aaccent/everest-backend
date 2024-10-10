@@ -48,7 +48,7 @@ class BannerRepository implements BannerRepositoryContract
         return $bonuses->map(function ($bonus) {
             return new BonusDTO(
                 id: $bonus->id,
-                photoUrl: $bonus->photo_url,
+                photoPath: $bonus->photo_path,
                 title: $bonus->title,
                 text: $bonus->text
             );

@@ -6,13 +6,13 @@ class BonusDTO
 {
     /**
      * @param int $id
-     * @param string $photoUrl
+     * @param string $photoPath
      * @param string $title
      * @param string $text
      */
     public function __construct(
-        public int $id,
-        public string $photoUrl,
+        public int    $id,
+        public string $photoPath,
         public string $title,
         public string $text
     ) {

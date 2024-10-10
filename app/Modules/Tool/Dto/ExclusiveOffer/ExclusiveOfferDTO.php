@@ -6,7 +6,7 @@ class ExclusiveOfferDTO
 {
     /**
      * @param string $title
-     * @param array $items
+     * @param ExclusiveOfferItemDTO[] $items
      */
     public function __construct(
         public string $title,

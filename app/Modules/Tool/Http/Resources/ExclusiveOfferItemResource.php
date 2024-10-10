@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
+use App\Modules\Tool\Dto\ExclusiveOffer\ExclusiveOfferItemDTO;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
@@ -32,6 +33,8 @@ class ExclusiveOfferItemResource extends JsonResource
     )]
     public function toArray($request): array
     {
+        /** @var ExclusiveOfferItemDTO $this */
+
         return [
             'id' => $this->id,
             'title' => $this->title,
