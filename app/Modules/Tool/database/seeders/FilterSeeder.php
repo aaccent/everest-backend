@@ -186,6 +186,10 @@ class FilterSeeder extends Seeder
                     $value = (int)$object->price;
                 }
 
+                if ($customField->slug === 'floor') {
+                    $value = rand(0, 10);
+                }
+
                 $isExists = CustomFieldTypeObject::query()
                     ->where('type_id', $object->type_object)
                     ->where('custom_field_id', $customField->id)

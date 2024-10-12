@@ -46,6 +46,5 @@ interface ObjectRepositoryContract
      * @return array
      */
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
-
-    public function test(array $objectIds);
+    public function test(string $complexSeo);
 }

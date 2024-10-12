@@ -13,6 +13,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\TagDto;
@@ -328,54 +329,85 @@ class ObjectRepository implements ObjectRepositoryContract
             ->toArray();
     }
 
-    public function test(array $objectIds)
+    public function test(string $complexSeo)
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
         $newBuildingTable = (new NewBuilding())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
         $customField = (new CustomField())->getTable();
+        $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
+        $typeOfLayoutTable = (new TypeOfLayout())->getTable();
 
         $query = ObjectModel::query()
-            ->whereIn("$objectTable.id", $objectIds)
             ->select([
-                "$objectTable.*",
-                "room_cf_value.value as room_value",
-                "square_cf_value.value as square_value",
-                "finish_type_cf_value.value as finish_type_value",
+                "$typeOfLayoutTable.id as type_of_layout_id",  // ID типа планировки
+                "$typeOfLayoutTable.name as type_of_layout_name",  // Имя типа планировки
+
+                "floor_cf_value.value as floor_value",  // Значение этажа
+                "floor_cf_value.custom_field_id as floor_custom_field_id",  // ID поля этажа
+
+                "room_cf_answer.answer as room_value",  // Ответ для комнаты
+                "room_cf_answer.custom_field_id as room_value_custom_field_id",  // Ответ для комнаты
+
+                DB::raw("COUNT($objectTable.id) as object_count")  // Подсчет объектов
             ])
-            ->distinct()
+            ->where("$newBuildingTable.code", $complexSeo)
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
-            ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
-            ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
-            ->where("room_cf.slug", '=', 'room')
-            ->leftJoin(DB::raw("$customFieldValueTable as square_cf_value"), "square_cf_value.instance_id", '=', "$objectTable.id")
-            ->leftJoin(DB::raw("$customField as square_cf"), "square_cf.id", '=', "square_cf_value.custom_field_id")
-            ->where("square_cf.slug", '=', 'square')
-            ->leftJoin(DB::raw("$customFieldValueTable as finish_type_cf_value"), "finish_type_cf_value.instance_id", '=', "$objectTable.id")
-            ->leftJoin(DB::raw("$customField as finish_type_cf"), "finish_type_cf.id", '=', "finish_type_cf_value.custom_field_id")
-            ->where("finish_type_cf.slug", '=', 'finish_type')
+            ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id")
 
-            // Добавляем группировку
-            ->groupBy('room_cf_value.value', 'square_cf_value.value', 'finish_type_cf_value.value')
+            ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
+                $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as floor_cf')
+                            ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
+                            ->where('floor_cf.slug', '=', 'floor');
+                    });
+            })
 
-            // Опционально: сортировка, если нужно
-            ->orderByDesc("room_cf_value.value")
-            ->orderByDesc("square_cf_value.value")
-            ->orderByDesc("finish_type_cf_value.value");
+            ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
+                $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as room_cf')
+                            ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
+                            ->where('room_cf.slug', '=', 'room');
+                    });
+            })
+            ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
+
+            ->groupBy([
+                "$typeOfLayoutTable.id",
+                "$typeOfLayoutTable.name",
+                "floor_cf_value.value",
+                "floor_cf_value.custom_field_id",
+                "room_cf_answer.answer",
+                "room_cf_answer.id"
+            ]);
 
         $result = $query->get();
 
-        return $result->map(function (ObjectModel $object) {
+        return $result->map(function ($object) {
             return [
-                'id' => $object->id,
-                'room_value' => $object->room_value,
-                'square_value' => $object->square_value,
-                'finish_type_value' => $object->finish_type_value,
+                'name' => "$object->room_value комнатная $object->type_of_layout_name",
+                'type_of_layout_id' => $object->type_of_layout_id,
+                'characteristics' => [
+                    [
+                        'custom_field_id' => $object->floor_custom_field_id,
+                        'value' => "$object->floor_value этаж"
+                    ],
+                    [
+                        'custom_field_id' => $object->room_value_custom_field_id,
+                        'value' => "$object->room_value комн"
+                    ]
+                ],
+                'object_count' => $object->object_count,  // Количество объектов
             ];
         })->toArray();
     }
+
 
 }
 

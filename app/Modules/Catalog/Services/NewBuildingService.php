@@ -23,7 +23,7 @@ class NewBuildingService implements NewBuildingServiceContract
 
         $ids = $this->typeOfLayoutRepository->getTypeOfLayouts($newBuilding->id);
 
-        $data = $this->objectRepository->test($ids);
+        $data = $this->objectRepository->test($complexSeo);
 
         dd($data);
 

@@ -13,7 +13,15 @@ class TypeOfLayoutRepository implements TypeOfLayoutRepositoryContract
             ->withCount('objects')
             ->where('new_building_id', $newBuildingId)
             ->get()
-            ->pluck('id')
+            ->map(function (TypeOfLayout $typeOfLayout) {
+                return [
+                    "id" => $typeOfLayout->id,
+                    "new_building_id" => $typeOfLayout->new_building_id,
+                    "name" => $typeOfLayout->name,
+                    "layout_path" => $typeOfLayout->layout_path,
+                    "objects_count" => $typeOfLayout->objects_count
+                ];
+            })
             ->toArray();
     }
 }
