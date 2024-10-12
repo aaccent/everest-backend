@@ -48,9 +48,5 @@ interface ObjectRepositoryContract
      */
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
 
-    /**
-     * @param string $complexSeo
-     * @return GroupBylLayoutTypeDto[]
-     */
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo);
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page): LengthAwarePaginator;
 }

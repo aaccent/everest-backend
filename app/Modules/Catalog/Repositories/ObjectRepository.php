@@ -330,11 +330,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ->toArray();
     }
 
-    /**
-     * @param string $complexSeo
-     * @return GroupBylLayoutTypeDto[]
-     */
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo): array
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page): LengthAwarePaginator
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
@@ -364,7 +360,6 @@ class ObjectRepository implements ObjectRepositoryContract
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id")
-
             ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -374,7 +369,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('floor_cf.slug', '=', 'floor');
                     });
             })
-
             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -385,7 +379,6 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
-
             ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -395,7 +388,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('square_cf.slug', '=', 'square');
                     });
             })
-
             ->groupBy([
                 "$typeOfLayoutTable.id",
                 "$typeOfLayoutTable.name",
@@ -407,9 +399,11 @@ class ObjectRepository implements ObjectRepositoryContract
                 "square_cf_value.custom_field_id"
             ]);
 
-        $result = $query->get();
+        $count = $query->count();
 
-        return $result->map(function ($object) {
+        $result = $query->forPage($page, $perPage)->get();
+
+        $resultCollection = $result->map(function ($object) {
             return new GroupBylLayoutTypeDto(
                 name: "$object->room_value комнатная $object->type_of_layout_name",
                 typeOfLayoutId: $object->type_of_layout_id,
@@ -430,6 +424,13 @@ class ObjectRepository implements ObjectRepositoryContract
                 objectCount: $object->object_count
             );
         })->toArray();
+
+        return new LengthAwarePaginator(
+            items: $resultCollection,
+            total: $count,
+            perPage: $perPage,
+            currentPage: $page
+        );
     }
 }
 

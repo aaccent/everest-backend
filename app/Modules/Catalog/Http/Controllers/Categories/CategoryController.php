@@ -17,6 +17,7 @@ use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
+use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
@@ -534,9 +535,13 @@ class CategoryController extends Controller
         return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
     }
 
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo): JsonResponse
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): JsonResponse
     {
-        $response = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes($complexSeo);
+        $response = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
+            complexSeo: $complexSeo,
+            perPage: $request->integer('perPage', 50),
+            page: $request->integer('page', 1)
+        );
 
         return $this->successResponse(GroupBylLayoutTypeResource::collection($response));
     }
