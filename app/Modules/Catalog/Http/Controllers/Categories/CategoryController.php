@@ -22,6 +22,7 @@ use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
+use App\Modules\Catalog\Http\Resources\Object\GroupBylLayoutTypeResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
@@ -537,7 +538,7 @@ class CategoryController extends Controller
     {
         $response = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes($complexSeo);
 
-        return $this->successResponse();
+        return $this->successResponse(GroupBylLayoutTypeResource::collection($response));
     }
 
 }

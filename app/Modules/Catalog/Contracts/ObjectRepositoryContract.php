@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Contracts;
 
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
@@ -46,5 +47,10 @@ interface ObjectRepositoryContract
      * @return array
      */
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
-    public function test(string $complexSeo);
+
+    /**
+     * @param string $complexSeo
+     * @return GroupBylLayoutTypeDto[]
+     */
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo);
 }

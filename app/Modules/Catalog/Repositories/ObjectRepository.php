@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
@@ -329,7 +330,11 @@ class ObjectRepository implements ObjectRepositoryContract
             ->toArray();
     }
 
-    public function test(string $complexSeo)
+    /**
+     * @param string $complexSeo
+     * @return GroupBylLayoutTypeDto[]
+     */
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo): array
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
@@ -341,16 +346,19 @@ class ObjectRepository implements ObjectRepositoryContract
 
         $query = ObjectModel::query()
             ->select([
-                "$typeOfLayoutTable.id as type_of_layout_id",  // ID типа планировки
-                "$typeOfLayoutTable.name as type_of_layout_name",  // Имя типа планировки
+                "$typeOfLayoutTable.id as type_of_layout_id",
+                "$typeOfLayoutTable.name as type_of_layout_name",
 
-                "floor_cf_value.value as floor_value",  // Значение этажа
-                "floor_cf_value.custom_field_id as floor_custom_field_id",  // ID поля этажа
+                "floor_cf_value.value as floor_value",
+                "floor_cf_value.custom_field_id as floor_custom_field_id",
 
-                "room_cf_answer.answer as room_value",  // Ответ для комнаты
-                "room_cf_answer.custom_field_id as room_value_custom_field_id",  // Ответ для комнаты
+                "room_cf_answer.answer as room_value",
+                "room_cf_answer.custom_field_id as room_value_custom_field_id",
 
-                DB::raw("COUNT($objectTable.id) as object_count")  // Подсчет объектов
+                "square_cf_value.value as square_value",
+                "square_cf_value.custom_field_id as square_custom_field_id",
+
+                DB::raw("COUNT($objectTable.id) as object_count")
             ])
             ->where("$newBuildingTable.code", $complexSeo)
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
@@ -378,22 +386,34 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
 
+            ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
+                $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as square_cf')
+                            ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
+                            ->where('square_cf.slug', '=', 'square');
+                    });
+            })
+
             ->groupBy([
                 "$typeOfLayoutTable.id",
                 "$typeOfLayoutTable.name",
                 "floor_cf_value.value",
                 "floor_cf_value.custom_field_id",
                 "room_cf_answer.answer",
-                "room_cf_answer.id"
+                "room_cf_answer.custom_field_id",
+                "square_cf_value.value",
+                "square_cf_value.custom_field_id"
             ]);
 
         $result = $query->get();
 
         return $result->map(function ($object) {
-            return [
-                'name' => "$object->room_value комнатная $object->type_of_layout_name",
-                'type_of_layout_id' => $object->type_of_layout_id,
-                'characteristics' => [
+            return new GroupBylLayoutTypeDto(
+                name: "$object->room_value комнатная $object->type_of_layout_name",
+                typeOfLayoutId: $object->type_of_layout_id,
+                characteristics: [
                     [
                         'custom_field_id' => $object->floor_custom_field_id,
                         'value' => "$object->floor_value этаж"
@@ -401,13 +421,15 @@ class ObjectRepository implements ObjectRepositoryContract
                     [
                         'custom_field_id' => $object->room_value_custom_field_id,
                         'value' => "$object->room_value комн"
+                    ],
+                    [
+                        'custom_field_id' => $object->square_custom_field_id,
+                        'value' => "$object->square_value м²"
                     ]
                 ],
-                'object_count' => $object->object_count,  // Количество объектов
-            ];
+                objectCount: $object->object_count
+            );
         })->toArray();
     }
-
-
 }
 

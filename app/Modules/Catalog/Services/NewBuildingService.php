@@ -6,6 +6,7 @@ use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\NewBuildingServiceContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 
 class NewBuildingService implements NewBuildingServiceContract
 {
@@ -17,16 +18,13 @@ class NewBuildingService implements NewBuildingServiceContract
     {
     }
 
+
+    /**
+     * @param string $complexSeo
+     * @return GroupBylLayoutTypeDto[]
+     */
     public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo): array
     {
-        $newBuilding = $this->newBuildingRepository->getByCode($complexSeo);
-
-        $ids = $this->typeOfLayoutRepository->getTypeOfLayouts($newBuilding->id);
-
-        $data = $this->objectRepository->test($complexSeo);
-
-        dd($data);
-
-        return $this->newBuildingRepository();
+        return $this->objectRepository->getNewBuildingComplexDetailLayoutTypes($complexSeo);
     }
 }
