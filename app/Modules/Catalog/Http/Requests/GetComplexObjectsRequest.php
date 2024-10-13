@@ -17,6 +17,23 @@ class GetComplexObjectsRequest extends FormRequest
         description: '',
         properties: [
             new OA\Property(
+                property: 'houseNumber',
+                description: 'Номер дома',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'orderBy',
+                description: 'orderBy',
+                type: 'string',
+                enum: ['asc', 'desc']
+            ),
+            new OA\Property(
+                property: 'orderByWord',
+                description: 'orderByWord',
+                type: 'string',
+                enum: ['section,number,room,square,floor,finishType,price']
+            ),
+            new OA\Property(
                 property: 'filter',
                 description: 'Фильтры',
                 type: 'array',
@@ -30,6 +47,16 @@ class GetComplexObjectsRequest extends FormRequest
                         ),
                     ],
                 ),
+            ),
+            new OA\Property(
+                property: 'perPage',
+                description: 'Количество элементов на странице',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'page',
+                description: 'Текущая страница',
+                type: 'integer',
             ),
         ]
     )]
