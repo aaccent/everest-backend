@@ -509,7 +509,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
         CustomField::create([
@@ -876,7 +875,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
     }

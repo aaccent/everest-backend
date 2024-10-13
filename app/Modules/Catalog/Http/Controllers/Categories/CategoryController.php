@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
@@ -333,6 +334,8 @@ class CategoryController extends Controller
 
         $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
+        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexCode);
+
         $data = new NewBuildingComplexDetailDTO(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
                 ObjectTypeEnum::NEW_BUILDING,
@@ -344,6 +347,7 @@ class CategoryController extends Controller
             characteristics: $characteristics,
             gallery: $gallery,
             objects: $objects,
+            houseNumbers: $houseNumbers,
         );
 
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
@@ -519,32 +523,26 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
+    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): LengthAwarePaginator
     {
-        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexSeoUrl);
-        $newBuildings = [];
-
-        foreach ($houseNumbers as $key => $houseNumber) {
-            $newBuildings[$key]['houseNumber'] = $houseNumber;
-            $newBuildings[$key]['objects'] = $this->catalogService->getNewBuildingComplexDetailObjects(
+        return $this->catalogService->getNewBuildingComplexDetailObjects(
+            new GetNewBuildingComplexDetailObjectDto(
                 newBuildingSeoUrl: $complexSeoUrl,
-                houseNumber: (int)$houseNumber,
-                filters: $request->toFilterDto()
-            );
-        }
-
-        return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
+                houseNumber: $request->integer('houseNumber'),
+                perPage: $request->integer('perPage', 10),
+                page: $request->integer('page', 1),
+                filters: $request->toFilterDto(),
+            )
+        );
     }
 
     public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
     {
-        $response = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
+        return $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
             perPage: $request->integer('perPage', 50),
             page: $request->integer('page', 1)
         );
-
-        return $response;
     }
 
 }

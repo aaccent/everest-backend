@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Dto\Object\GetObjectsByNewBuildingIdByOrderDto;
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
@@ -253,62 +254,126 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param bool $withType
      * @return array
      */
-    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo, int $houseNumber, array $objectIds, ?array $filters = null, bool $withType = false): array
+    public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
         $newBuildingTable = (new NewBuilding())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
-        $customField = (new CustomField())->getTable();
+        $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
 
         $query = ObjectModel::query()
-            ->whereIn("$objectTable.id", $objectIds)
+            ->whereIn("$objectTable.id", $getObjectsByNewBuildingIdByOrderDto->objectIds)
             ->select([
                 "$objectTable.*",
-                "room_cf_value.value as room_value",
                 "square_cf_value.value as square_value",
-                "finish_type_cf_value.value as finish_type_value",
+                "room_cf_answer.answer as room_value",
+                "floor_cf_value.value as floor_value",
+                "finish_type_cf_answer.answer as finish_type_value",
+                "price_cf_value.value as price_value",
             ])
             ->distinct()
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
-            ->where("$newBuildingTable.code", $newBuildingSeo)
-            ->where("$objectTable.house_number", $houseNumber)
-            ->leftJoin(DB::raw("$customFieldValueTable as room_cf_value"), "room_cf_value.instance_id", '=', "$objectTable.id")
-            ->leftJoin(DB::raw("$customField as room_cf"), "room_cf.id", '=', "room_cf_value.custom_field_id")
-            ->where("room_cf.slug", '=', 'room')
-            ->leftJoin(DB::raw("$customFieldValueTable as square_cf_value"), "square_cf_value.instance_id", '=', "$objectTable.id")
-            ->leftJoin(DB::raw("$customField as square_cf"), "square_cf.id", '=', "square_cf_value.custom_field_id")
-            ->where("square_cf.slug", '=', 'square')
-            ->leftJoin(DB::raw("$customFieldValueTable as finish_type_cf_value"), "finish_type_cf_value.instance_id", '=', "$objectTable.id")
-            ->leftJoin(DB::raw("$customField as finish_type_cf"), "finish_type_cf.id", '=', "finish_type_cf_value.custom_field_id")
-            ->where("finish_type_cf.slug", '=', 'finish_type');
+            ->where("$newBuildingTable.code", $getObjectsByNewBuildingIdByOrderDto->newBuildingSeo)
+            ->where("$objectTable.house_number", $getObjectsByNewBuildingIdByOrderDto->houseNumber)
+
+            ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
+                $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as square_cf')
+                            ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
+                            ->where('square_cf.slug', '=', 'square');
+                    });
+            })
+
+            ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
+                $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as room_cf')
+                            ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
+                            ->where('room_cf.slug', '=', 'room');
+                    });
+            })
+            ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
+
+            ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
+                $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as floor_cf')
+                            ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
+                            ->where('floor_cf.slug', '=', 'floor');
+                    });
+            })
+
+            ->leftJoin($customFieldValueTable . ' as finish_type_cf_value', function ($join) use ($objectTable) {
+                $join->on('finish_type_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as finish_type_cf')
+                            ->whereRaw('finish_type_cf.id = finish_type_cf_value.custom_field_id')
+                            ->where('finish_type_cf.slug', '=', 'finish_type');
+                    });
+            })
+            ->leftJoin($customFieldAnswerTable . ' as finish_type_cf_answer', 'finish_type_cf_answer.id', '=', 'finish_type_cf_value.custom_field_answer_id')
+
+            ->leftJoin($customFieldValueTable . ' as price_cf_value', function ($join) use ($objectTable) {
+                $join->on('price_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as price_cf')
+                            ->whereRaw('price_cf.id = price_cf_value.custom_field_id')
+                            ->where('price_cf.slug', '=', 'price');
+                    });
+            });
+
+        if (!is_null($getObjectsByNewBuildingIdByOrderDto->sortWord)) {
+            switch ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
+                case 'price':
+                    $query->orderBy("price_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy);
+                    break;
+                case 'room':
+                    $query->orderBy("room_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy);
+                    break;
+                case 'floor':
+                    $query->orderBy("floor_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy);
+                    break;
+                case 'finish_type':
+                    $query->orderBy("finish_type_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy);
+                    break;
+                default:
+                    $query->orderBy("square_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy);
+                    break;
+            }
+        }
+
+        $count = $query->count();
 
         $result = $query
-            ->orderByDesc("room_cf_value.value")
-            ->orderByDesc("square_cf_value.value")
-            ->orderByDesc("finish_type_cf_value.value")
             ->get();
 
-        return $result->map(function (ObjectModel $object) {
-            return new ObjectDto(
-                id: $object->id,
-                name: $object->title,
-                seoUrl: $object->seo_url,
-                minArea: $object->min_area,
-                typeObject: $object->type_object,
-                description: $object->description,
-                price: $object->price,
-                priceDiscount: $object->price_discount,
-                h1: $object->h1,
-                userId: $object->user_id,
-                mainImagePath: $object->main_img_path,
-                publicationTime: $object->publication_time,
-                latitude: $object->latitude,
-                longitude: $object->longitude,
-            );
+        $resultCollection = $result->map(function (ObjectModel $object) {
+            return [
+                'id' => $object->id,
+                'square' => $object->square_value,
+                'room' => $object->room_value,
+                'floor' => $object->floor_value,
+                'finishType' => $object->finish_type_value,
+                'price' => $object->price_value,
+            ];
         })->toArray();
+
+        return new LengthAwarePaginator(
+            items: $resultCollection,
+            total: $count,
+            perPage: $getObjectsByNewBuildingIdByOrderDto->perPage,
+            currentPage: $getObjectsByNewBuildingIdByOrderDto->page
+        );
     }
+
 
     /**
      * @param string $newBuildingSeoUrl
