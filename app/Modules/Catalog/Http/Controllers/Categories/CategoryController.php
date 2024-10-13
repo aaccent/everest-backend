@@ -36,6 +36,7 @@ use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
@@ -535,7 +536,7 @@ class CategoryController extends Controller
         return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
     }
 
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): JsonResponse
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
     {
         $response = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
@@ -543,7 +544,7 @@ class CategoryController extends Controller
             page: $request->integer('page', 1)
         );
 
-        return $this->successResponse(GroupBylLayoutTypeResource::collection($response));
+        return $response;
     }
 
 }
