@@ -41,7 +41,7 @@ class ParsTopnlab extends Command
     {
         $this->info('Starting to fetch order IDs...');
 
-        $processedIds = []; // Массив для хранения ID обработанных объектов
+        $processedIds = [];
 
         try {
             $this->initializeDatabase();

@@ -32,4 +32,10 @@ interface NewBuildingRepositoryContract
      * @return array<NewBuildingDto>
      */
     public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array;
+
+    /**
+     * @param int $newBuildingId
+     * @return array
+     */
+    public function getDocumentsByNewBuildingId(int $newBuildingId): array;
 }

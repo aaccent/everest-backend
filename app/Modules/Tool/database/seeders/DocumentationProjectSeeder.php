@@ -16,7 +16,7 @@ class DocumentationProjectSeeder extends Seeder
             'title' => 'Документ 1',
             'size' => '1 MB',
             'format' => 'PDF',
-            'link' => '/documents/doc1 ZK1.pdf',
+            'file_path' => '/documents/doc1 ZK1.pdf',
             'new_building_id' => 1,
             'is_visible' => true,
         ]);
@@ -25,7 +25,7 @@ class DocumentationProjectSeeder extends Seeder
             'title' => 'Документ 2',
             'size' => '2 MB',
             'format' => 'PDF',
-            'link' => '/documents/doc2 ZK1.pdf',
+            'file_path' => '/documents/doc2 ZK1.pdf',
             'new_building_id' => 1,
             'is_visible' => true,
         ]);

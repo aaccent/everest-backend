@@ -16,7 +16,7 @@
                 $table->string('title');
                 $table->string('size');
                 $table->string('format');
-                $table->string('link');
+                $table->string('file_path');
                 $table->timestamps();
                 $table->boolean('is_visible')->default(true);
                 $table->foreignId('new_building_id')

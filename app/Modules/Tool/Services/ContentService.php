@@ -97,4 +97,15 @@ class ContentService implements ContentServiceContract
     {
         return $this->bannerRepository->getAllActiveOffers();
     }
+
+    /**
+     * Get documents by complex code.
+     *
+     * @param string $complexCode
+     * @return array
+     */
+    public function getDocumentsByComplexCode(string $complexCode): array
+    {
+        return $this->buildingRepository->getDocumentsByComplexCode($complexCode);
+    }
 }
