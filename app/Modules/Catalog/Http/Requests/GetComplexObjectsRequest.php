@@ -33,7 +33,7 @@ class GetComplexObjectsRequest extends FormRequest
                 property: 'orderByWord',
                 description: 'orderByWord',
                 type: 'string',
-                enum: ['section,number,room,square,floor,finishType,price']
+                enum: ObjectSortEnum::class
             ),
             new OA\Property(
                 property: 'filter',

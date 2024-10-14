@@ -504,25 +504,6 @@ class CategoryController extends Controller
                 )
             ),
         ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Ok',
-                content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                            ref: "#/components/schemas/ObjectResource"
-                        ),
-                        new OA\Property(
-                            property: 'message',
-                            type: 'string',
-                            default: 'Успех'
-                        ),
-                    ]
-                )
-            ),
-        ]
     )]
     public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): LengthAwarePaginator
     {
@@ -539,6 +520,27 @@ class CategoryController extends Controller
         );
     }
 
+    #[OA\Post(
+        path: '/api/v1/catalog/complexes/{complexCode}/layouts',
+        description: 'Получение детальной объекта',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetNewBuildingComplexDetailLayoutTypesRequest",
+            )
+        ),
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'complexCode',
+                description: 'код ЖК',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            ),
+        ],
+    )]
     public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
     {
         return $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
