@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingBannerResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingMainPageResource;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
+use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Location\Http\Resources\CountryWithCitiesResource;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
+use App\Modules\Tool\Http\Requests\GetDocumentsByComplexCodeRequest;
 use App\Modules\Tool\Http\Requests\NearbyNewBuildingRequest;
 use App\Modules\Tool\Http\Resources\BonusResource;
 use App\Modules\Tool\Http\Resources\ExclusiveOfferResource;
 use App\Modules\Tool\Http\Resources\ServiceBannerResource;
+use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
@@ -313,4 +316,40 @@ class ContentController extends Controller
         return $this->successResponse(new ExclusiveOfferResource($response));
     }
 
+
+    #[OA\Post(
+        path: '/api/v1/info/get-documents-by-complex-code/{complexCode}',
+        description: 'Получение документов по коду ЖК',
+        tags: ['BlocksComplexDetailPage'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Успех',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/DocumentResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getDocumentsByComplexCode(GetDocumentsByComplexCodeRequest $request): JsonResponse
+    {
+        $complexCode = $request->input('complexCode');
+
+        $documents = $this->contentService->getDocumentsByComplexCode($complexCode);
+
+        return $this->successResponse(DocumentResource::collection($documents));
+    }
 }
