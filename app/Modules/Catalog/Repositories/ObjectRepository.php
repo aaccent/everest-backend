@@ -9,6 +9,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -271,6 +272,8 @@ class ObjectRepository implements ObjectRepositoryContract
                 "floor_cf_value.value as floor_value",
                 "finish_type_cf_answer.answer as finish_type_value",
                 "price_cf_value.value as price_value",
+                "section_cf_value.value as section_value", // Add section
+                "flat_number_cf_value.value as flat_number_value", // Add flat_number
             ])
             ->distinct()
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
@@ -278,6 +281,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ->where("$newBuildingTable.code", $getObjectsByNewBuildingIdByOrderDto->newBuildingSeo)
             ->where("$objectTable.house_number", $getObjectsByNewBuildingIdByOrderDto->houseNumber)
 
+            // Join for 'square' field
             ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -288,6 +292,7 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
 
+            // Join for 'room' field
             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -299,6 +304,7 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
 
+            // Join for 'floor' field
             ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -309,6 +315,7 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
 
+            // Join for 'finish_type' field
             ->leftJoin($customFieldValueTable . ' as finish_type_cf_value', function ($join) use ($objectTable) {
                 $join->on('finish_type_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -320,6 +327,7 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->leftJoin($customFieldAnswerTable . ' as finish_type_cf_answer', 'finish_type_cf_answer.id', '=', 'finish_type_cf_value.custom_field_answer_id')
 
+            // Join for 'price' field
             ->leftJoin($customFieldValueTable . ' as price_cf_value', function ($join) use ($objectTable) {
                 $join->on('price_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -328,27 +336,39 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->whereRaw('price_cf.id = price_cf_value.custom_field_id')
                             ->where('price_cf.slug', '=', 'price');
                     });
-            });
+            })
 
-        if (!is_null($getObjectsByNewBuildingIdByOrderDto->sortWord)) {
-            switch ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
-                case 'price':
-                    $query->orderBy("price_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy);
-                    break;
-                case 'room':
-                    $query->orderBy("room_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy);
-                    break;
-                case 'floor':
-                    $query->orderBy("floor_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy);
-                    break;
-                case 'finish_type':
-                    $query->orderBy("finish_type_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy);
-                    break;
-                default:
-                    $query->orderBy("square_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy);
-                    break;
-            }
-        }
+            // Join for 'section' field
+            ->leftJoin($customFieldValueTable . ' as section_cf_value', function ($join) use ($objectTable) {
+                $join->on('section_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as section_cf')
+                            ->whereRaw('section_cf.id = section_cf_value.custom_field_id')
+                            ->where('section_cf.slug', '=', 'section');
+                    });
+            })
+
+            // Join for 'flat_number' field
+            ->leftJoin($customFieldValueTable . ' as flat_number_cf_value', function ($join) use ($objectTable) {
+                $join->on('flat_number_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as flat_number_cf')
+                            ->whereRaw('flat_number_cf.id = flat_number_cf_value.custom_field_id')
+                            ->where('flat_number_cf.slug', '=', 'flat_number');
+                    });
+            });
+        match ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
+            ObjectSortEnum::FLAT_NUMBER => $query->orderBy("flat_number_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::SECTION => $query->orderBy("section_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::PRICE => $query->orderBy("price_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::ROOM => $query->orderBy("room_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::FLOOR => $query->orderBy("floor_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::FINISH_TYPE => $query->orderBy("finish_type_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::SQUARE => $query->orderBy("square_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            default => $query->orderBy("$objectTable.id", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+        };
 
         $count = $query->count();
 
@@ -363,6 +383,8 @@ class ObjectRepository implements ObjectRepositoryContract
                 'floor' => $object->floor_value,
                 'finishType' => $object->finish_type_value,
                 'price' => $object->price_value,
+                'section' => $object->section_value, // Include section
+                'flat_number' => $object->flat_number_value, // Include flat_number
             ];
         })->toArray();
 
@@ -373,6 +395,7 @@ class ObjectRepository implements ObjectRepositoryContract
             currentPage: $getObjectsByNewBuildingIdByOrderDto->page
         );
     }
+
 
 
     /**

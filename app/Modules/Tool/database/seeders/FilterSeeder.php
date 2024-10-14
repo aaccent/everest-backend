@@ -321,6 +321,24 @@ class FilterSeeder extends Seeder
             ]);
 
         CustomField::create([
+            'name' => 'Секция',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'section',
+            'is_hidden' => true
+        ]);
+
+        CustomField::create([
+            'name' => 'Номер квартиры',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'flat_number',
+            'is_hidden' => true
+        ]);
+
+        CustomField::create([
             'name' => 'Общая площадь',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],

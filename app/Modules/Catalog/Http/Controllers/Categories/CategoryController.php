@@ -13,6 +13,7 @@ use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
+use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
@@ -531,6 +532,8 @@ class CategoryController extends Controller
                 houseNumber: $request->integer('houseNumber'),
                 perPage: $request->integer('perPage', 10),
                 page: $request->integer('page', 1),
+                objectSortEnum: $request->enum(ObjectSortEnum::class, 'orderByWord'),
+                orderBy: $request->string('orderBy', 'asc'),
                 filters: $request->toFilterDto(),
             )
         );

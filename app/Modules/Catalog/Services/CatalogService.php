@@ -190,6 +190,8 @@ class CatalogService implements CatalogServiceContract
                     ->toArray(),
                 perPage: $getNewBuildingComplexDetailObjectDto->perPage,
                 page: $getNewBuildingComplexDetailObjectDto->page,
+                sortWord: $getNewBuildingComplexDetailObjectDto->objectSortEnum,
+                orderBy: $getNewBuildingComplexDetailObjectDto->orderBy,
                 filters: $getNewBuildingComplexDetailObjectDto->filters
             )
         );

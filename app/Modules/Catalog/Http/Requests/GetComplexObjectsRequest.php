@@ -2,8 +2,10 @@
 
 namespace App\Modules\Catalog\Http\Requests;
 
+use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
 
 class GetComplexObjectsRequest extends FormRequest
@@ -66,7 +68,7 @@ class GetComplexObjectsRequest extends FormRequest
             'houseNumber' => ['required', 'integer'],
 
             'orderBy' => ['sometimes', 'string', 'in:asc,desc'],
-            'orderByWord' => ['sometimes', 'string', 'in:section,number,room,square,floor,finishType,price'],
+            'orderByWord' => ['sometimes', 'string', Rule::enum(ObjectSortEnum::class)],
 
             'filter' => ['sometimes', 'array'],
             'filter.*.id' => ['required'],
