@@ -504,6 +504,24 @@ class CategoryController extends Controller
                 )
             ),
         ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
     )]
     public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): LengthAwarePaginator
     {
@@ -540,6 +558,24 @@ class CategoryController extends Controller
                 )
             ),
         ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
     )]
     public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
     {
