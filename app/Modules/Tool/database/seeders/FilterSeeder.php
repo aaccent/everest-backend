@@ -536,6 +536,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'м²',
+            'slug' => 'square_kitchen',
         ]);
 
         CustomField::create([

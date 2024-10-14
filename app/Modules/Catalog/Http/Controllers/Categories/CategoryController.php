@@ -582,7 +582,8 @@ class CategoryController extends Controller
         return $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
             perPage: $request->integer('perPage', 50),
-            page: $request->integer('page', 1)
+            page: $request->integer('page', 1),
+            filters: $request->toFilterDto()
         );
     }
 

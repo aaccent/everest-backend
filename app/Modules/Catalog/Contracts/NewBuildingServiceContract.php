@@ -8,6 +8,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface NewBuildingServiceContract
 {
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page): LengthAwarePaginator;
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page, ?array $filters): LengthAwarePaginator;
 
 }

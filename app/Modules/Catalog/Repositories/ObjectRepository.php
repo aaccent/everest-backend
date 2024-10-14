@@ -397,7 +397,6 @@ class ObjectRepository implements ObjectRepositoryContract
     }
 
 
-
     /**
      * @param string $newBuildingSeoUrl
      * @return array
@@ -418,7 +417,12 @@ class ObjectRepository implements ObjectRepositoryContract
             ->toArray();
     }
 
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page): LengthAwarePaginator
+    public function getNewBuildingComplexDetailLayoutTypes(
+        string $complexSeo,
+        int $perPage,
+        int $page,
+        ?array $objectIds
+    ): LengthAwarePaginator
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
@@ -429,6 +433,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
 
         $query = ObjectModel::query()
+            ->whereNot("$objectTable.id", $objectIds)
             ->select([
                 "$typeOfLayoutTable.id as type_of_layout_id",
                 "$typeOfLayoutTable.name as type_of_layout_name",
@@ -442,7 +447,14 @@ class ObjectRepository implements ObjectRepositoryContract
                 "square_cf_value.value as square_value",
                 "square_cf_value.custom_field_id as square_custom_field_id",
 
-                DB::raw("COUNT($objectTable.id) as object_count")
+                "square_kitchen_cf_value.value as square_kitchen_value",
+                "square_kitchen_cf_value.custom_field_id as square_kitchen_custom_field_id",
+
+                DB::raw("COUNT($objectTable.id) as object_count"),
+                DB::raw("MIN($objectTable.price) as object_min_price"),
+
+                DB::raw("MIN($objectTable.address) as object_address")
+
             ])
             ->where("$newBuildingTable.code", $complexSeo)
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
@@ -476,6 +488,17 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('square_cf.slug', '=', 'square');
                     });
             })
+
+            ->leftJoin($customFieldValueTable . ' as square_kitchen_cf_value', function ($join) use ($objectTable) {
+                $join->on('square_kitchen_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('tool.custom_fields as square_kitchen_cf')
+                            ->whereRaw('square_kitchen_cf.id = square_kitchen_cf_value.custom_field_id')
+                            ->where('square_kitchen_cf.slug', '=', 'square_kitchen');
+                    });
+            })
+
             ->groupBy([
                 "$typeOfLayoutTable.id",
                 "$typeOfLayoutTable.name",
@@ -484,7 +507,9 @@ class ObjectRepository implements ObjectRepositoryContract
                 "room_cf_answer.answer",
                 "room_cf_answer.custom_field_id",
                 "square_cf_value.value",
-                "square_cf_value.custom_field_id"
+                "square_cf_value.custom_field_id",
+                "square_kitchen_cf_value.value",
+                "square_kitchen_cf_value.custom_field_id",
             ]);
 
         $count = $query->count();
@@ -495,21 +520,32 @@ class ObjectRepository implements ObjectRepositoryContract
             return new GroupBylLayoutTypeDto(
                 name: "$object->room_value комнатная $object->type_of_layout_name",
                 typeOfLayoutId: $object->type_of_layout_id,
-                characteristics: [
+                params: [
+                    "$object->room_value комн",
+                    "$object->square_value м²",
+                    "$object->floor_value этаж",
+                ],
+                count: $object->object_count,
+                priceFrom: $object->object_min_price,
+                filters: [
                     [
-                        'custom_field_id' => $object->floor_custom_field_id,
-                        'value' => "$object->floor_value этаж"
+                        'id' => $object->floor_custom_field_id,
+                        'value' => [(int)$object->floor_value, (int)$object->floor_value]
                     ],
                     [
-                        'custom_field_id' => $object->room_value_custom_field_id,
-                        'value' => "$object->room_value комн"
+                        'id' => $object->room_value_custom_field_id,
+                        'value' => [$object->room_value]
                     ],
                     [
-                        'custom_field_id' => $object->square_custom_field_id,
-                        'value' => "$object->square_value м²"
+                        'id' => $object->square_custom_field_id,
+                        'value' => [(int)$object->square_value, (int)$object->square_value]
+                    ],
+                    [
+                        'id' => $object->square_kitchen_custom_field_id,
+                        'value' => [(int)$object->square_kitchen_value, (int)$object->square_kitchen_value]
                     ]
                 ],
-                objectCount: $object->object_count
+                address: $object->object_address
             );
         })->toArray();
 
