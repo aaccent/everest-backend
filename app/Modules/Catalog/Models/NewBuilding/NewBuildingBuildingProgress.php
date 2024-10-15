@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Models\NewBuilding;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class NewBuildingBuildingProgress extends Model
@@ -12,5 +13,9 @@ class NewBuildingBuildingProgress extends Model
         'new_building_id',
         'image_path',
         'date'
+    ];
+
+    protected $casts = [
+        'date' => 'datetime'
     ];
 }
