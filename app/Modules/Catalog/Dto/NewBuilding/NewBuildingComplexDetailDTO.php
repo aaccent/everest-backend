@@ -10,11 +10,12 @@ class NewBuildingComplexDetailDTO
      * @param array $objects
      */
     public function __construct(
-        public array $breadcrumbs,
+        public array                $breadcrumbs,
         public NewBuildingDetailDto $complex,
-        public array $characteristics,
-        public array $gallery,
-        public array $objects,
+        public array                $characteristics,
+        public array                $gallery,
+        public array                $objects,
+        public array                $houseNumbers,
     )
     {
     }

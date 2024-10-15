@@ -95,7 +95,8 @@ class ObjectModel extends Model
         'publication_time',
         'seo_url',
         'house_number',
-
+        'type_of_layout_id',
+        'address',
         'latitude',
         'longitude'
     ];

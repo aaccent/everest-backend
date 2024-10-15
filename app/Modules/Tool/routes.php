@@ -41,6 +41,13 @@ Route::group([
 
     Route::post('/nearby-complexes', [ContentController::class, 'getNearbyComplexObjectsByLocation'])
         ->name('get-nearby-new-buildings');
+
+    Route::get('/bonuses', [ContentController::class, 'getBonuses'])->name('get-bonuses');
+
+    Route::get('/exclusive-offers', [ContentController::class, 'getExclusiveOffers'])->name('get-exclusive-offers');
+
+    Route::get('/documents-by-complex/{complexCode}', [ContentController::class, 'getDocumentsByComplexCode'])->name('get-documents-by-complex');
+
 });
 
 Route::group([

@@ -10,6 +10,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Seeder;
@@ -97,6 +98,9 @@ class NewBuildingSeeder extends Seeder
                     'instance_type' => $newBuilding->getMorphClass()
                 ]);
         }
+
+        $this->setUpTypeOfLayotes();
+        $this->setUpObjectToTypeOfLayotes();
 
     }
 
@@ -301,5 +305,50 @@ class NewBuildingSeeder extends Seeder
                 'icon_url' => '/images/Rectangle 1909 (7).png',
             ],
         ];
+    }
+
+    private function setUpTypeOfLayotes()
+    {
+        $newBuildings = NewBuilding::all();
+
+        foreach ($newBuildings as $newBuilding) {
+            TypeOfLayout::query()
+                ->create([
+                    'new_building_id' => $newBuilding->id,
+                    'name' => 'тип' . random_int(1, 100),
+                    'layout_path' => '/type-of-layouts/template-1.png'
+                ]);
+
+            TypeOfLayout::query()
+                ->create([
+                    'new_building_id' => $newBuilding->id,
+                    'name' => 'тип' . random_int(1, 100),
+                    'layout_path' => '/type-of-layouts/template-2.png'
+                ]);
+
+            TypeOfLayout::query()
+                ->create([
+                    'new_building_id' => $newBuilding->id,
+                    'name' => 'тип' . random_int(1, 100),
+                    'layout_path' => '/type-of-layouts/template-3.png'
+                ]);
+        }
+    }
+
+    private function setUpObjectToTypeOfLayotes()
+    {
+        $newBuildings = NewBuilding::all();
+
+        foreach ($newBuildings as $newBuilding) {
+            $typeOfLayout = TypeOfLayout::query()->where('new_building_id', $newBuilding->id)->get()->pluck('id')->toArray();
+
+            $objects = $newBuilding->objects;
+
+            foreach ($objects as $object) {
+                $object->update([
+                    'type_of_layout_id' => $typeOfLayout[array_rand($typeOfLayout)],
+                ]);
+            }
+        }
     }
 }

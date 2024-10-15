@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
@@ -99,7 +100,7 @@ interface CatalogServiceContract
 
     public function getSimilarObjects(string $objectSeoUrl, string $type): array;
 
-    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array;
+    public function getNewBuildingComplexDetailObjects(GetNewBuildingComplexDetailObjectDto $getNewBuildingComplexDetailObjectDto): LengthAwarePaginator;
 
     /**
      * @param string $newBuildingSeoUrl

@@ -6,6 +6,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use Carbon\Carbon;
+use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 
 interface NewBuildingRepositoryContract
 {
@@ -34,6 +35,12 @@ interface NewBuildingRepositoryContract
      * @return array<NewBuildingDto>
      */
     public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array;
+
+    /**
+     * @param int $newBuildingId
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByNewBuildingId(int $newBuildingId): array;
 
     /**
      * @param int $newBuildingId

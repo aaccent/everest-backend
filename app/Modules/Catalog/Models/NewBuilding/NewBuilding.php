@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +64,10 @@ class NewBuilding extends Model
         'presentation_link',
         'type_id',
         'on_home_page',
+        'h1',
+        'address',
+        'title',
+        'text',
 
         'latitude',
         'longitude'
@@ -108,6 +113,11 @@ class NewBuilding extends Model
         return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id');
     }
 
+    public function documentationProjects()
+    {
+        return $this->hasMany(DocumentationProject::class);
+    }
+
     public function toDto(): NewBuildingDto
     {
         return new NewBuildingDto(
@@ -130,11 +140,15 @@ class NewBuilding extends Model
         return new NewBuildingDetailDto(
             id: $this->id,
             name: $this->name,
+            h1: $this->h1,
+            address: $this->address,
+            title: $this->title,
+            text: $this->text,
             code: $this->code,
             main_img: $this->main_img,
             description: $this->description,
-            developer_logo: $this->developer_logo,
-            presentation_link: $this->presentation_link,
+            developerLogo: $this->developer_logo,
+            presentationLink: $this->presentation_link,
         );
     }
 }
