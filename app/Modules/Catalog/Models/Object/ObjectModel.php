@@ -156,7 +156,7 @@ class ObjectModel extends Model
     {
         parent::boot();
 
-        parent::creating(function (ObjectModel $model) {
+        parent::created(function (ObjectModel $model) {
             //сделать проверку что есть is nul model то ничего не деалем
             $model->seo_url = Str::slug($model->title);
 
@@ -172,7 +172,7 @@ class ObjectModel extends Model
             }
         });
 
-        parent::updating(function (ObjectModel $model) {
+        parent::updated(function (ObjectModel $model) {
             $model->seo_url = Str::slug($model->title);
 
             $customField = CustomField::query()->where('slug', 'price')->first();

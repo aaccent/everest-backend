@@ -6,6 +6,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.1",
+        "amphp/parallel": "^1.4",
+        "amphp/parallel-functions": "^1.1",
         "darkaonline/l5-swagger": "^8.6",
         "filament/filament": "^3.2",
         "guzzlehttp/guzzle": "^7.2",
@@ -13,7 +15,11 @@
         "laravel/framework": "^10.0",
         "laravel/sanctum": "^3.2",
         "laravel/tinker": "^2.8",
-        "league/flysystem-aws-s3-v3": "^3.0"
+        "league/flysystem-aws-s3-v3": "^3.0",
+        "react/child-process": "^0.6.5",
+        "react/event-loop": "^1.5",
+        "react/promise": "^3.2",
+        "spatie/async": "^1.6"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.0",

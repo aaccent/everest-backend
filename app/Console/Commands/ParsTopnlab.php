@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Spatie\Async\Pool;
+use React\EventLoop\Factory;
 
 class ParsTopnlab extends Command
 {
@@ -36,6 +38,9 @@ class ParsTopnlab extends Command
      * @var string
      */
     protected $description = 'Command to pars topnlanb';
+
+
+    protected $timeout = 1000;
 
     public function handle()
     {
@@ -131,11 +136,43 @@ class ParsTopnlab extends Command
         $detailsResponse = $this->fetchDetails($id);
         if ($detailsResponse->successful()) {
             $details = $detailsResponse->json();
-
+            $children = []; //Массив для хранения дочерних PID
             foreach ($details as $id => $data) {
                 if (isset($data['in_ad']) && $data['in_ad'] === true) {
                     $this->info("Processing object ID: $id");
+
+                      // Чистый php   https://www.php.net/manual/en/function.pcntl-fork.php
+
+//                    $pid = pcntl_fork();
+//                    if ($pid == -1) {
+//                        $this->error('Could not create child process.');
+//                    } elseif ($pid) {
+//                        $children[] = $pid; // Сохраняем PID дочернего процесса
+//                    } else {
+//
+//                        $this->processObject($data, $processedIds);
+//                        exit(0); // выход после обработки
+//                    // Дождаться завершения всех дочерних процессов.
+//                    foreach ($children as $child) {
+//                        pcntl_waitpid($child, $status); // используем  pcntl_waitpid для ожидания каждого дочернего процесса.
+//                    }
+//                    }
+
                     $this->processObject($data, $processedIds);
+
+                      // https://github.com/spatie/async
+
+//                    $pool = Pool::create(); // Нужно перед циклам объявить
+//                    $pool[] = async(function () use ($data, $processedIds) {
+//                        return self::processObject($data, $processedIds);
+//                    });
+
+
+//                    $results = $pool->wait(); //Дождаемсай завершения всех задач.
+//                    foreach ($results as $result) {
+//                        $this->info($result);
+//                    }
+
                 } else {
                     $this->info("Object ID $id is not in ad and will be skipped.");
                 }
