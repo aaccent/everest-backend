@@ -32,7 +32,8 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
         return CategoryField::query()
             ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
                 $query->where('type_id', $objectTypeEnum->value)
-                    ->where('instance_type', CustomFieldInstanceEnum::OBJECT);
+                    ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+                    ->where('is_hidden', false);
             }])
             ->whereHas('customFieldsTypeObjects', function (Builder $query) use ($objectTypeEnum) {
                 $query->where('type_id', $objectTypeEnum->value);
@@ -131,6 +132,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
         return CustomField::query()
             ->where('is_main', true)
             ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+            ->where('is_hidden', false)
             ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
                 $query->where('type_id', $objectTypeEnum->value);
             }])

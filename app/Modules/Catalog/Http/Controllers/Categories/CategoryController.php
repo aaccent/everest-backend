@@ -4,23 +4,30 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
+use App\Modules\Catalog\Contracts\NewBuildingServiceContract;
 use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
+use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
+use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
+use App\Modules\Catalog\Http\Requests\GetComplexBuildingProgressRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
+use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
+use App\Modules\Catalog\Http\Resources\Object\GroupBylLayoutTypeResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
@@ -30,16 +37,19 @@ use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
 {
     public function __construct(
-        public CatalogServiceContract $catalogService,
-        public TypeServiceContract    $typeService,
+        public CatalogServiceContract     $catalogService,
+        public TypeServiceContract        $typeService,
+        public NewBuildingServiceContract $newBuildingService,
     )
     {
     }
@@ -328,6 +338,8 @@ class CategoryController extends Controller
 
         $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
+        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexCode);
+
         $data = new NewBuildingComplexDetailDTO(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
                 ObjectTypeEnum::NEW_BUILDING,
@@ -339,6 +351,7 @@ class CategoryController extends Controller
             characteristics: $characteristics,
             gallery: $gallery,
             objects: $objects,
+            houseNumbers: $houseNumbers,
         );
 
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
@@ -502,7 +515,6 @@ class CategoryController extends Controller
                     properties: [
                         new OA\Property(
                             property: 'data',
-                            ref: "#/components/schemas/ObjectResource"
                         ),
                         new OA\Property(
                             property: 'message',
@@ -514,21 +526,119 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
+    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): LengthAwarePaginator
     {
-        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexSeoUrl);
-        $newBuildings = [];
-
-        foreach ($houseNumbers as $key=> $houseNumber) {
-            $newBuildings[$key]['houseNumber'] = $houseNumber;
-            $newBuildings[$key]['objects'] = $this->catalogService->getNewBuildingComplexDetailObjects(
+        return $this->catalogService->getNewBuildingComplexDetailObjects(
+            new GetNewBuildingComplexDetailObjectDto(
                 newBuildingSeoUrl: $complexSeoUrl,
-                houseNumber: (int)$houseNumber,
-                filters: $request->toFilterDto()
-            );
-        }
+                houseNumber: $request->integer('houseNumber'),
+                perPage: $request->integer('perPage', 10),
+                page: $request->integer('page', 1),
+                objectSortEnum: $request->enum(ObjectSortEnum::class, 'orderByWord'),
+                orderBy: $request->string('orderBy', 'asc'),
+                filters: $request->toFilterDto(),
+            )
+        );
+    }
 
-        return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
+    #[OA\Post(
+        path: '/api/v1/catalog/complexes/{complexCode}/layouts',
+        description: 'Получение детальной объекта',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetNewBuildingComplexDetailLayoutTypesRequest",
+            )
+        ),
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'complexCode',
+                description: 'код ЖК',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
+    {
+        return $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
+            complexSeo: $complexSeo,
+            perPage: $request->integer('perPage', 50),
+            page: $request->integer('page', 1),
+            filters: $request->toFilterDto()
+        );
+    }
+
+    #[OA\Post(
+        path: '/api/v1/catalog/complexes/{complexCode}/building-progress',
+        description: 'Получение хода строительства',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetComplexBuildingProgressRequest",
+            )
+        ),
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'complexCode',
+                description: 'код ЖК',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/GetNewBuildingComplexDetailBuildingProgressResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
+    {
+        $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress(
+            complexSeoUrl: $complexSeoUrl,
+            dateFrom: $request->date('dateFrom'),
+            dateTo: $request->date('dateTo')
+        );
+
+        return $this->successResponse(GetNewBuildingComplexDetailBuildingProgressResource::collection($response));
     }
 
 }

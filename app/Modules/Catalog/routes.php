@@ -8,7 +8,6 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
-
     Route::post('/complexes', [CategoryController::class, 'getNewBuildingComplexes'])
         ->name('get-new-building-sub-category');
 
@@ -29,6 +28,12 @@ Route::group([
 ], function () {
     Route::post('/{complexCode}/objects', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
         ->name('get-new-building-complex-detail-objects');
+
+    Route::post('/{complexCode}/layouts', [CategoryController::class, 'getNewBuildingComplexDetailLayoutTypes'])
+        ->name('get-new-building-complex-layout-types');
+
+    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgress'])
+        ->name('get-new-building-complex-detail');
 });
 
 Route::group([

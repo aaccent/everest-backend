@@ -7,8 +7,10 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Dto\ObjectDto;
@@ -19,6 +21,7 @@ use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Kalnoy\Nestedset\Collection;
@@ -97,11 +100,19 @@ interface CatalogServiceContract
 
     public function getSimilarObjects(string $objectSeoUrl, string $type): array;
 
-    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array;
+    public function getNewBuildingComplexDetailObjects(GetNewBuildingComplexDetailObjectDto $getNewBuildingComplexDetailObjectDto): LengthAwarePaginator;
 
     /**
      * @param string $newBuildingSeoUrl
      * @return array
      */
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
+
+    /**
+     * @param string $complexSeoUrl
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array;
 }

@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
@@ -110,6 +111,11 @@ class NewBuilding extends Model
     public function customFieldsValues(): HasMany
     {
         return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id');
+    }
+
+    public function documentationProjects()
+    {
+        return $this->hasMany(DocumentationProject::class);
     }
 
     public function toDto(): NewBuildingDto

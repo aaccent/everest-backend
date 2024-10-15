@@ -4,21 +4,26 @@ namespace App\Modules\Catalog\Repositories\NewBuilding;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
+use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Carbon\Carbon;
 
 class NewBuildingRepository implements NewBuildingRepositoryContract
 {
@@ -314,6 +319,63 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                     })->toArray(),
                     latitude: $newBuilding->latitude,
                     longitude: $newBuilding->longitude
+                );
+            })
+            ->toArray();
+    }
+
+    /**
+     * Fetch documents by new building code.
+     *
+     * @param string $complexCode
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByComplexCode(string $complexCode): array
+    {
+        $newBuilding = $this->getByCode($complexCode);
+
+        return $this->getDocumentsByNewBuildingId($newBuilding->id);
+    }
+
+    /**
+     * Fetch documents by New Building ID
+     *
+     * @param int $newBuildingId
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByNewBuildingId(int $newBuildingId): array
+    {
+        $documents = DocumentationProject::query()
+            ->where('new_building_id', $newBuildingId)
+            ->get();
+
+        return $documents->map(function ($document) {
+            return new DocumentDto(
+                id: $document->id,
+                title: $document->title,
+                size: $document->size,
+                format: $document->format,
+                filePath: $document->file_path
+            );
+        })->toArray();
+    }
+
+    /**
+     * @param int $newBuildingId
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
+    public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array
+    {
+        return NewBuildingBuildingProgress::query()
+            ->where('new_building_id', $newBuildingId)
+            ->whereBetween('date', [$dateFrom, $dateTo])
+            ->get()
+            ->map(function (NewBuildingBuildingProgress $buildingBuildingProgress) {
+                return new NewBuildingBuildingProgressDto(
+                    imagePath: $buildingBuildingProgress->image_path,
+                    date: $buildingBuildingProgress->date,
                 );
             })
             ->toArray();

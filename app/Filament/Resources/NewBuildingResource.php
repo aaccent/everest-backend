@@ -12,6 +12,8 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Component;
 
 class NewBuildingResource extends Resource
 {
@@ -78,6 +80,44 @@ class NewBuildingResource extends Resource
                             ->relationship('answer', 'answer')
                             ->required(),
                     ]),
+                Forms\Components\Repeater::make('documentationProjects')
+                    ->label('Документация')
+                    ->relationship('documentationProjects')
+                    ->schema([
+                        Forms\Components\FileUpload::make('link')
+                            ->label('Документ')
+                            ->directory('documentation_projects')
+                            ->required()
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->preserveFilenames()
+                            ->getUploadedFileNameForStorageUsing(function ($file) {
+                                return $file->getClientOriginalName();
+                            })
+                            ->afterStateUpdated(function (Component $liveware, $state, $set) {
+                                if ($state) {
+                                    $filePath = $state;
+
+                                    $sizeInBytes = Storage::disk('s3')->size($filePath);
+                                    $sizeInKb = round($sizeInBytes / 1024, 2);
+                                    $set('size', $sizeInKb);
+
+                                    $extension = strtoupper(pathinfo($filePath, PATHINFO_EXTENSION));
+                                    $set('format', $extension);
+                                }
+                            }),
+
+                        Forms\Components\Hidden::make('size'),
+                        Forms\Components\Hidden::make('format')->default('PDF'),
+
+                        Forms\Components\TextInput::make('title')
+                            ->label('Заголовок документации')
+                            ->required(),
+                    ])
+                    ->createItemButtonLabel('Добавить документ'),
+
+// Скрываем поля для размера и формата
+                Forms\Components\Hidden::make('size'),
+                Forms\Components\Hidden::make('format')->default('PDF'),
 //                Forms\Components\Repeater::make('objects')
 //                    ->label('Объекты Жилого Комплекса')
 //                    ->relationship('objects')
