@@ -590,6 +590,46 @@ class CategoryController extends Controller
         );
     }
 
+    #[OA\Post(
+        path: '/api/v1/catalog/complexes/{complexCode}/building-progress',
+        description: 'Получение хода строительства',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetComplexBuildingProgressRequest",
+            )
+        ),
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'complexCode',
+                description: 'код ЖК',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'string'
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/GetNewBuildingComplexDetailBuildingProgressResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
     {
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress(
