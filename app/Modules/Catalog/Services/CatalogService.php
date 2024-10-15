@@ -9,6 +9,8 @@ use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
+use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
+use App\Modules\Catalog\Dto\Object\GetObjectsByNewBuildingIdByOrderDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
@@ -174,18 +176,24 @@ class CatalogService implements CatalogServiceContract
         return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
 
-    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array
+    public function getNewBuildingComplexDetailObjects(GetNewBuildingComplexDetailObjectDto $getNewBuildingComplexDetailObjectDto): LengthAwarePaginator
     {
         $objectIds = $this->filterService->getObjectWithFilter(
-            filters: $filters
+            filters: $getNewBuildingComplexDetailObjectDto->filters
         );
 
         return $this->objectRepository->getObjectsByNewBuildingIdByOrder(
-            newBuildingSeo: $newBuildingSeoUrl,
-            houseNumber:$houseNumber,
-            objectIds: $objectIds->pluck('id')
-                ->toArray(),
-            filters: $filters
+            new GetObjectsByNewBuildingIdByOrderDto(
+                newBuildingSeo: $getNewBuildingComplexDetailObjectDto->newBuildingSeoUrl,
+                houseNumber: $getNewBuildingComplexDetailObjectDto->houseNumber,
+                objectIds: $objectIds->pluck('id')
+                    ->toArray(),
+                perPage: $getNewBuildingComplexDetailObjectDto->perPage,
+                page: $getNewBuildingComplexDetailObjectDto->page,
+                sortWord: $getNewBuildingComplexDetailObjectDto->objectSortEnum,
+                orderBy: $getNewBuildingComplexDetailObjectDto->orderBy,
+                filters: $getNewBuildingComplexDetailObjectDto->filters
+            )
         );
     }
 

@@ -15,6 +15,7 @@ class NewBuildingComplexDetailDTO
         public array                $characteristics,
         public array                $gallery,
         public array                $objects,
+        public array                $houseNumbers,
     )
     {
     }

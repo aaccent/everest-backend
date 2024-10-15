@@ -109,6 +109,10 @@ class NewBuildingComplexDetailResource extends JsonResource
                 type: 'array',
                 items: new OA\Items(ref: '#/components/schemas/ObjectComplexDetailResource')
             ),
+            new OA\Property(
+                property: 'houseNumbers',
+                description: 'номера домов'
+            ),
 
         ],
         type: 'object'
@@ -138,6 +142,7 @@ class NewBuildingComplexDetailResource extends JsonResource
             ],
             'gallery' => $this->gallery,
             'objects' => ObjectComplexDetailResource::collection($this->objects),
+            'houseNumbers' => $this->houseNumbers
         ];
     }
 }
