@@ -20,6 +20,8 @@ return new class extends Migration
 
             $table->string('image_path');
 
+            $table->date('date');
+
             $table->timestamps();
         });
     }

@@ -8,6 +8,7 @@ use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
@@ -175,7 +176,7 @@ class CatalogService implements CatalogServiceContract
         return $this->objectRepository->getObjectsBySimilar($objectSeoUrl, $type);
     }
 
-    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl,int $houseNumber, ?array $filters = null): array
+    public function getNewBuildingComplexDetailObjects(string $newBuildingSeoUrl, int $houseNumber, ?array $filters = null): array
     {
         $objectIds = $this->filterService->getObjectWithFilter(
             filters: $filters
@@ -183,7 +184,7 @@ class CatalogService implements CatalogServiceContract
 
         return $this->objectRepository->getObjectsByNewBuildingIdByOrder(
             newBuildingSeo: $newBuildingSeoUrl,
-            houseNumber:$houseNumber,
+            houseNumber: $houseNumber,
             objectIds: $objectIds->pluck('id')
                 ->toArray(),
             filters: $filters
@@ -199,11 +200,17 @@ class CatalogService implements CatalogServiceContract
         return $this->objectRepository->getNewBuildingComplexDetailObjectsHouseNumbers($newBuildingSeoUrl);
     }
 
+    /**
+     * @param string $complexSeoUrl
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
     public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array
     {
         $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
 
-        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom. $dateTo);
+        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
     }
 }
 

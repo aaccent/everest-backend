@@ -15,10 +15,12 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
+use App\Modules\Catalog\Http\Requests\GetComplexBuildingProgressRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
@@ -30,6 +32,7 @@ use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\JsonResponse;
@@ -531,11 +534,15 @@ class CategoryController extends Controller
         return $this->successResponse(getNewBuildingComplexDetailObjectsResourceCollection::collection($newBuildings));
     }
 
-    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl): JsonResponse
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
     {
-        $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress($complexSeoUrl);
+        $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress(
+            complexSeoUrl: $complexSeoUrl,
+            dateFrom: $request->date('dateFrom'),
+            dateTo: $request->date('dateTo')
+        );
 
-        return $this->successResponse();
+        return $this->successResponse(GetNewBuildingComplexDetailBuildingProgressResource::collection($response));
     }
 
 }

@@ -10,6 +10,7 @@ class NewBuildingBuildingProgress extends Model
 
     protected $fillable = [
         'new_building_id',
-        'image_path'
+        'image_path',
+        'date'
     ];
 }

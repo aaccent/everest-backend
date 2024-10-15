@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Contracts\NewBuilding;
 
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use Carbon\Carbon;
@@ -34,5 +35,11 @@ interface NewBuildingRepositoryContract
      */
     public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array;
 
+    /**
+     * @param int $newBuildingId
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
     public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array;
 }

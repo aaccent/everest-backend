@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Repositories\NewBuilding;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -321,13 +322,24 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->toArray();
     }
 
+    /**
+     * @param int $newBuildingId
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
     public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array
     {
         return NewBuildingBuildingProgress::query()
             ->where('new_building_id', $newBuildingId)
-            ->whereBetween('created_at', [$dateFrom, $dateTo])
+            ->whereBetween('date', [$dateFrom, $dateTo])
             ->get()
-            ->pluck('image_path')
+            ->map(function (NewBuildingBuildingProgress $buildingBuildingProgress) {
+                return new NewBuildingBuildingProgressDto(
+                    imagePath: $buildingBuildingProgress->image_path,
+                    date: $buildingBuildingProgress->date,
+                );
+            })
             ->toArray();
     }
 }
