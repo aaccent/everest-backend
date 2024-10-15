@@ -31,6 +31,9 @@ Route::group([
 
     Route::post('/{complexCode}/layouts', [CategoryController::class, 'getNewBuildingComplexDetailLayoutTypes'])
         ->name('get-new-building-complex-layout-types');
+
+    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgress'])
+        ->name('get-new-building-complex-detail');
 });
 
 Route::group([

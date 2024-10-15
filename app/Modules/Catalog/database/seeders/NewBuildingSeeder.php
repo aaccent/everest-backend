@@ -6,6 +6,7 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
@@ -13,6 +14,7 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -101,6 +103,7 @@ class NewBuildingSeeder extends Seeder
 
         $this->setUpTypeOfLayotes();
         $this->setUpObjectToTypeOfLayotes();
+        $this->setUpBlockConstruction();
 
     }
 
@@ -348,6 +351,23 @@ class NewBuildingSeeder extends Seeder
                 $object->update([
                     'type_of_layout_id' => $typeOfLayout[array_rand($typeOfLayout)],
                 ]);
+            }
+        }
+    }
+
+    private function setUpBlockConstruction()
+    {
+        $newBuildings = NewBuilding::all();
+
+        foreach ($newBuildings as $newBuilding) {
+
+            for ($x = 1; $x <= 3; $x++) {
+                NewBuildingBuildingProgress::query()
+                    ->create([
+                        'new_building_id' => $newBuilding->id,
+                        'image_path' => "/images/block-$x.jpg",
+                        'date' => Carbon::now()->subQuarters($x)->subYears($x)
+                    ]);
             }
         }
     }

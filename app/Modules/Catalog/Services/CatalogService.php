@@ -8,6 +8,7 @@ use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Dto\Object\GetObjectsByNewBuildingIdByOrderDto;
@@ -22,6 +23,7 @@ use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Carbon\Carbon;
 
 class CatalogService implements CatalogServiceContract
 {
@@ -205,6 +207,20 @@ class CatalogService implements CatalogServiceContract
     {
         return $this->objectRepository->getNewBuildingComplexDetailObjectsHouseNumbers($newBuildingSeoUrl);
     }
+
+    /**
+     * @param string $complexSeoUrl
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
+    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array
+    {
+        $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
+
+        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
+    }
 }
+
 
 
