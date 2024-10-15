@@ -10,10 +10,12 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
+use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -317,5 +319,41 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                 );
             })
             ->toArray();
+    }
+
+    /**
+     * Fetch documents by new building code.
+     *
+     * @param string $complexCode
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByComplexCode(string $complexCode): array
+    {
+        $newBuilding = $this->getByCode($complexCode);
+
+        return $this->getDocumentsByNewBuildingId($newBuilding->id);
+    }
+
+    /**
+     * Fetch documents by New Building ID
+     *
+     * @param int $newBuildingId
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByNewBuildingId(int $newBuildingId): array
+    {
+        $documents = DocumentationProject::query()
+            ->where('new_building_id', $newBuildingId)
+            ->get();
+
+        return $documents->map(function ($document) {
+            return new DocumentDto(
+                id: $document->id,
+                title: $document->title,
+                size: $document->size,
+                format: $document->format,
+                filePath: $document->file_path
+            );
+        })->toArray();
     }
 }

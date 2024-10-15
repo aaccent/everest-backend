@@ -60,4 +60,11 @@ interface ContentServiceContract
      */
     public function getAllExclusiveOffers(): ExclusiveOfferDTO;
 
+
+    /**
+     * @param string $complexCode
+     * @return array<ObjectDto>
+     */
+    public function getDocumentsByComplexCode(string $complexCode): array;
+
 }
