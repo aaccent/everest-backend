@@ -11,7 +11,7 @@ class GetComplexBuildingProgressRequest extends FormRequest
      * @return array<string, array<string>>
      */
     #[OA\Schema(
-        schema: 'GetComplexBuildingProgress',
+        schema: 'GetComplexBuildingProgressRequest',
         description: 'Получение хода строительства',
         properties: [
             new OA\Property(
