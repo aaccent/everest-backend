@@ -17,6 +17,7 @@ use App\Modules\Location\Dto\GetCountryWithCitiesDto;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
+use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\ExclusiveOffer\ExclusiveOfferDTO;
 use App\Modules\Tool\Repositories\BannerRepository;
 
@@ -102,7 +103,7 @@ class ContentService implements ContentServiceContract
      * Get documents by complex code.
      *
      * @param string $complexCode
-     * @return array
+     * @return array<DocumentDto>
      */
     public function getDocumentsByComplexCode(string $complexCode): array
     {

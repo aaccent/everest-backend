@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Contracts\NewBuilding;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 
 interface NewBuildingRepositoryContract
 {
@@ -35,7 +36,7 @@ interface NewBuildingRepositoryContract
 
     /**
      * @param int $newBuildingId
-     * @return array
+     * @return array<DocumentDto>
      */
     public function getDocumentsByNewBuildingId(int $newBuildingId): array;
 }
