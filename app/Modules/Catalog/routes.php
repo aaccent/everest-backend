@@ -8,18 +8,17 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
+    Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
+        ->name('get-catalog');
+
+    Route::post('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
+        ->name('get-object');
 
     Route::get('/complexes', [CategoryController::class, 'getNewBuildingComplexes'])
         ->name('get-new-building-sub-category');
 
     Route::post('/complexes/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
-
-    Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
-        ->name('get-catalog');
-
-    Route::post('/{typeObject}/{object}', [CategoryController::class, 'getObject'])
-        ->name('get-object');
 });
 
 Route::group([
