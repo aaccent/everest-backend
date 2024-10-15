@@ -28,6 +28,7 @@ use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 
 class ObjectRepository implements ObjectRepositoryContract
@@ -419,8 +420,8 @@ class ObjectRepository implements ObjectRepositoryContract
 
     public function getNewBuildingComplexDetailLayoutTypes(
         string $complexSeo,
-        int $perPage,
-        int $page,
+        int    $perPage,
+        int    $page,
         ?array $objectIds
     ): LengthAwarePaginator
     {
@@ -437,6 +438,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ->select([
                 "$typeOfLayoutTable.id as type_of_layout_id",
                 "$typeOfLayoutTable.name as type_of_layout_name",
+                "$typeOfLayoutTable.layout_path as type_of_layout_image_path",
 
                 "floor_cf_value.value as floor_value",
                 "floor_cf_value.custom_field_id as floor_custom_field_id",
@@ -488,7 +490,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('square_cf.slug', '=', 'square');
                     });
             })
-
             ->leftJoin($customFieldValueTable . ' as square_kitchen_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_kitchen_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -498,10 +499,10 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('square_kitchen_cf.slug', '=', 'square_kitchen');
                     });
             })
-
             ->groupBy([
                 "$typeOfLayoutTable.id",
                 "$typeOfLayoutTable.name",
+                "$typeOfLayoutTable.layout_path",
                 "floor_cf_value.value",
                 "floor_cf_value.custom_field_id",
                 "room_cf_answer.answer",
@@ -545,7 +546,9 @@ class ObjectRepository implements ObjectRepositoryContract
                         'value' => [(int)$object->square_kitchen_value, (int)$object->square_kitchen_value]
                     ]
                 ],
-                address: $object->object_address
+                address: $object->object_address,
+                image: !is_null($object->type_of_layout_image_path) ? Storage::disk('s3')->url($object->type_of_layout_image_path) : null
+
             );
         })->toArray();
 
