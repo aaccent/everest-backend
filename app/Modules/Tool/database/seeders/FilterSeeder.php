@@ -186,7 +186,7 @@ class FilterSeeder extends Seeder
                     $value = (int)$object->price;
                 }
 
-                if ($customField->slug === 'floor') {
+                if ($customField->slug === 'floor_flat') {
                     $value = rand(0, 10);
                 }
 
@@ -356,7 +356,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
-            'slug' => 'floor',
+            'slug' => 'floor_flat',
             'prefix' => 'этаж',
         ]);
 
@@ -769,6 +769,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'этаж',
+            'slug' => 'floors',
         ]);
 
         $customField = CustomField::create([
