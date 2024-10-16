@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Async\Pool;
-use React\EventLoop\Factory;
 
 class ParsTopnlab extends Command
 {
@@ -39,8 +38,6 @@ class ParsTopnlab extends Command
      */
     protected $description = 'Command to pars topnlanb';
 
-
-    protected $timeout = 1000;
 
     public function handle()
     {
@@ -134,14 +131,16 @@ class ParsTopnlab extends Command
         $this->info("Fetching details for ID: $id");
 
         $detailsResponse = $this->fetchDetails($id);
+
+
         if ($detailsResponse->successful()) {
             $details = $detailsResponse->json();
-            $children = []; //Массив для хранения дочерних PID
+//            $children = []; //Массив для хранения дочерних PID
             foreach ($details as $id => $data) {
                 if (isset($data['in_ad']) && $data['in_ad'] === true) {
                     $this->info("Processing object ID: $id");
 
-                      // Чистый php   https://www.php.net/manual/en/function.pcntl-fork.php
+                    // Чистый php   https://www.php.net/manual/en/function.pcntl-fork.php
 
 //                    $pid = pcntl_fork();
 //                    if ($pid == -1) {
@@ -160,18 +159,25 @@ class ParsTopnlab extends Command
 
                     $this->processObject($data, $processedIds);
 
-                      // https://github.com/spatie/async
+                    // https://github.com/spatie/async
 
-//                    $pool = Pool::create(); // Нужно перед циклам объявить
-//                    $pool[] = async(function () use ($data, $processedIds) {
-//                        return self::processObject($data, $processedIds);
-//                    });
-
-
-//                    $results = $pool->wait(); //Дождаемсай завершения всех задач.
-//                    foreach ($results as $result) {
-//                        $this->info($result);
-//                    }
+//                      $pool = Pool::create();
+//                      $results = [];
+//                      foreach ($array as $item) {
+//                          $pool->add(function () use ($item) {
+//                              return (new self())->processObject($data, $processedIds);
+//                          })->then(
+//                              function ($output) use (&$results) {
+//                                  $results[] = $output; // Collect the output
+//                              }
+//                          );
+//                      }
+//
+//                      $pool->wait();
+//
+//                      foreach ($results as $result) {
+//                          echo $result;
+//                      }
 
                 } else {
                     $this->info("Object ID $id is not in ad and will be skipped.");
@@ -183,6 +189,7 @@ class ParsTopnlab extends Command
             $this->error('Status Code: ' . $detailsResponse->status());
             $this->error('Failed to fetch details for ID: ' . $id);
         }
+
     }
 
     private function fetchDetails($id)
@@ -241,6 +248,14 @@ class ParsTopnlab extends Command
 
     private function insertObject($data, $userId)
     {
+        ObjectModel::setAdditionalData(
+            [
+                'floor' => $data['floor'],
+                'square_kitchen' => $data['area_kitchen'],
+                'floors' => $data['floors'],
+                'floors_flat' => $data['floors_flat']
+            ]
+        );
         return ObjectModel::create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],

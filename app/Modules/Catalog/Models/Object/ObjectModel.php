@@ -107,6 +107,8 @@ class ObjectModel extends Model
         'publication_time' => 'datetime'
     ];
 
+    protected static $additionalData;
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -153,6 +155,16 @@ class ObjectModel extends Model
             ->where('instance_type', $this->getMorphClass());
     }
 
+    public static function setAdditionalData($data): void
+    {
+        static::$additionalData = $data;
+    }
+
+    public static function getAdditionalData(): array
+    {
+        return static::$additionalData;
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -161,16 +173,40 @@ class ObjectModel extends Model
             //сделать проверку что есть is nul model то ничего не деалем
             $model->seo_url = Str::slug($model->title);
 
-            $customField = CustomField::query()->where('slug', 'price')->first();
+            $customFields = CustomField::query()
+                ->whereIn('slug', ['price', 'square_kitchen', 'floor', 'floors', 'floors_flat'])
+                ->get()
+                ->keyBy('slug');
 
-            if (!is_null($customField)) {
-                CustomFieldValue::query()
-                    ->updateOrCreate([
+            $values = [
+                'price' => (int)$model->price,
+                'floor' => (int)$model->getAdditionalData()['floor'],
+                'square_kitchen' => (int)$model->getAdditionalData()['square_kitchen'],
+                'floors' => (int)$model->getAdditionalData()['floors'],
+                'floors_flat' => (int)$model->getAdditionalData()['floors_flat'],
+            ];
+
+            foreach ($customFields as $slug => $customField) {
+                if (array_key_exists($slug, $values)) {
+                    CustomFieldValue::query()->updateOrCreate([
                         'custom_field_id' => $customField->id,
-                        'value' => (int)$model->price,
+                        'value' => $values[$slug],
                         'instance_id' => $model->id,
                     ]);
+                }
             }
+
+//            $customField = CustomField::query()->where('slug', 'price')->first();
+
+//            if (!is_null($customField)) {
+//                CustomFieldValue::query()
+//                    ->updateOrCreate([
+//                        'custom_field_id' => $customField->id,
+//                        'value' => (int)$model->price,
+//                        'instance_id' => $model->id,
+//                    ]);
+//            }
+
         });
 
         parent::updated(function (ObjectModel $model) {
