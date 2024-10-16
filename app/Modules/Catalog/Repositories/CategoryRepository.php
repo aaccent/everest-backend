@@ -488,8 +488,8 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
     /**
-     * @param array $pathParts
-     * @return NewBuildingDto
+     * @param string $code
+     * @return NewBuildingDetailDto
      */
     public function getNewBuildingDetailByCode(string $code): NewBuildingDetailDto
     {
@@ -511,6 +511,8 @@ class CategoryRepository implements CategoryRepositoryContract
             description: $newBuilding->description,
             developerLogo: $newBuilding->developer_logo,
             presentationLink: $newBuilding->presentation_link,
+            latitude: $newBuilding->latitude,
+            longitude: $newBuilding->longitude,
             minPrice: $newBuilding->objects->min('price'),
         );
     }

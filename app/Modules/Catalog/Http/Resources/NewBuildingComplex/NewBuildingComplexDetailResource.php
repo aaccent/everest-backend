@@ -138,7 +138,9 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'characteristics' => is_array($this->characteristics) && isset($this->characteristics[0]) && is_array($this->characteristics[0])
                     ? $this->characteristics[0]
                     : $this->characteristics,
-                'minPrice' => $this->complex->minPrice
+                'minPrice' => $this->complex->minPrice,
+                'latitude' => $this->complex->latitude,
+                'longitude' => $this->complex->longitude,
             ],
             'gallery' => $this->gallery,
             'objects' => ObjectComplexDetailResource::collection($this->objects),

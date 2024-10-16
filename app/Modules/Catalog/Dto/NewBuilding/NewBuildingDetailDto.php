@@ -7,11 +7,18 @@ class NewBuildingDetailDto
     /**
      * @param int $id
      * @param string $name
+     * @param string|null $h1
+     * @param string|null $address
+     * @param string|null $title
+     * @param string|null $text
      * @param string $code
      * @param string $main_img
      * @param string $description
      * @param string $developerLogo
      * @param string $presentationLink
+     * @param string $latitude
+     * @param string $longitude
+     * @param float|null $minPrice
      */
     public function __construct(
         public int     $id,
@@ -25,6 +32,8 @@ class NewBuildingDetailDto
         public string  $description,
         public string  $developerLogo,
         public string  $presentationLink,
+        public string  $latitude,
+        public string  $longitude,
         public ?float  $minPrice = null,
     )
     {
