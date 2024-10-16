@@ -179,14 +179,11 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         return CategoryField::query()
             ->withWhereHas('fields.customFieldValues', function ($query) use ($objectId) {
-                $query->where('instance_id', $objectId)
-                    ->withWhereHas('object', function ($query) use ($objectId) {
-                        $query->where('id', $objectId)
-                            ->where('deal_type', ObjectDealTypeEnum::SALE);
-                    });
+                $query->where('instance_id', $objectId);
             })
             ->withWhereHas('fields', function ($query) use ($typeId) {
                 $query->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+                    ->where('is_rent', false)
                     ->withWhereHas('customFieldsTypeObjects', function ($query) use ($typeId) {
                         $query->where('type_id', $typeId);
                     });

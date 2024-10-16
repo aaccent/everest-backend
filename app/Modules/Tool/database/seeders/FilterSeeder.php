@@ -457,7 +457,8 @@ class FilterSeeder extends Seeder
             'name' => 'Период аренды',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_rent' => true,
         ]);
 
         CustomFieldAnswer::query()
