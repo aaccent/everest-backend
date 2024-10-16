@@ -180,11 +180,11 @@ class ObjectRepository implements ObjectRepositoryContract
             ->withWhereHas('fields.customFieldValues', function ($query) use ($objectId) {
                 $query->where('instance_id', $objectId);
             })
-            ->withWhereHas('fields', function ($query) {
-                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT);
-            })
-            ->withWhereHas('CustomFieldTypeObjects', function ($query) use ($typeId) {
-                $query->where('type_id', $typeId);
+            ->withWhereHas('fields', function ($query) use ($typeId){
+                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+                    ->withWhereHas('customFieldsTypeObjects', function ($query) use ($typeId) {
+                        $query->where('type_id', $typeId);
+                    });
             })
             ->get()
             ->map(function (CategoryField $categoryField) use ($objectId) {
