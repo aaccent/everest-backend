@@ -20,6 +20,7 @@ use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\TagDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
@@ -181,6 +182,9 @@ class ObjectRepository implements ObjectRepositoryContract
             ->whereHas('fields.customFieldValues', function ($query) use ($objectId) {
                 $query->where('instance_id', $objectId);
             })
+            ->withWhereHas('fields', function ($query) {
+                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT);
+            })
             ->get()
             ->map(function (CategoryField $categoryField) use ($objectId) {
                 return [
@@ -312,7 +316,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('tool.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
-                            ->where('floor_cf.slug', '=', 'floor');
+                            ->where('floor_cf.slug', '=', 'floor_flat');
                     });
             })
 
@@ -468,7 +472,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('tool.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
-                            ->where('floor_cf.slug', '=', 'floor');
+                            ->where('floor_cf.slug', '=', 'floor_flat');
                     });
             })
             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
