@@ -174,16 +174,17 @@ class ObjectRepository implements ObjectRepositoryContract
 
     }
 
-    public function getCharacteristics(int $objectId): array
+    public function getCharacteristics(int $objectId, int $typeId): array
     {
-        return CategoryField::with(['fields.customFieldValues' => function ($query) use ($objectId) {
-            $query->where('instance_id', $objectId);
-        }])
-            ->whereHas('fields.customFieldValues', function ($query) use ($objectId) {
+        return CategoryField::query()
+            ->withWhereHas('fields.customFieldValues', function ($query) use ($objectId) {
                 $query->where('instance_id', $objectId);
             })
             ->withWhereHas('fields', function ($query) {
                 $query->where('instance_type', CustomFieldInstanceEnum::OBJECT);
+            })
+            ->withWhereHas('CustomFieldTypeObjects', function ($query) use ($typeId) {
+                $query->where('type_id', $typeId);
             })
             ->get()
             ->map(function (CategoryField $categoryField) use ($objectId) {

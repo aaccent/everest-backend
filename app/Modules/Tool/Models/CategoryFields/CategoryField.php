@@ -35,6 +35,11 @@ class CategoryField extends Model
         return $this->hasMany(CustomField::class, 'category_field_id', 'id');
     }
 
+    public function CustomFieldTypeObjects(): HasMany
+    {
+        return $this->hasMany(CustomFieldTypeObject::class, 'category_field_id', 'id');
+    }
+
     public function customFieldsTypeObjects(): HasManyThrough
     {
         return $this->hasManyThrough(
