@@ -20,6 +20,7 @@ use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\TagDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
@@ -180,6 +181,9 @@ class ObjectRepository implements ObjectRepositoryContract
         }])
             ->whereHas('fields.customFieldValues', function ($query) use ($objectId) {
                 $query->where('instance_id', $objectId);
+            })
+            ->withWhereHas('fields', function ($query) {
+                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT);
             })
             ->get()
             ->map(function (CategoryField $categoryField) use ($objectId) {
