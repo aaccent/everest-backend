@@ -37,6 +37,7 @@ use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use App\Modules\Tool\Http\Resources\CustomPaginatorResource;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -185,7 +186,6 @@ class CategoryController extends Controller
             categories: $categories,
             objects: []
         );
-
 
         return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
     }
@@ -580,14 +580,16 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): CustomPaginatorResource
     {
-        return $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
+        $paginator = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
             perPage: $request->integer('perPage', 50),
             page: $request->integer('page', 1),
             filters: $request->toFilterDto()
         );
+
+        return new CustomPaginatorResource($paginator);
     }
 
     #[OA\Post(
