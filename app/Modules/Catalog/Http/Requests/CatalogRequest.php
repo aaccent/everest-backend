@@ -104,6 +104,9 @@ class CatalogRequest extends FormRequest
             'location.center.latitude' => ['required_with:location'],
             'location.center.longitude' => ['required_with:location'],
             'location.radius' => ['required_with:location'],
+
+            'complexSeo' => ['sometimes', 'string'],
+            'typeOfLayoutId' => ['sometimes', 'integer'],
         ];
     }
 

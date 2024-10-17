@@ -39,10 +39,23 @@ class ObjectRepository implements ObjectRepositoryContract
      * @param array<int> $ids
      * @return array<ObjectDto>
      */
-    public function getByIds(array $ids, int $page, int $perPage, ?LocationObjectDto $locationObjectDto = null): LengthAwarePaginator
+    public function getByIds(
+        array              $ids,
+        int                $page,
+        int                $perPage,
+        ?LocationObjectDto $locationObjectDto = null,
+        ?string            $complexSeo = null,
+        ?int               $typeOfLayoutId = null): LengthAwarePaginator
     {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+
         $query = ObjectModel::query()
             ->whereIn('id', $ids)
+            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+            ->where("$newBuildingTable.code", $complexSeo)
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -60,7 +73,13 @@ class ObjectRepository implements ObjectRepositoryContract
                 * sin(radians(latitude)))) < ?",
                         [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
                     );
-            });
+            })
+            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId) {
+                $query->where('type_of_layout_id', $typeOfLayoutId);
+            })
+            ->when($complexSeo, function ($query) use ($complexSeo) {
+                $query->where('type_of_layout_id', $complexSeo);
+            });;
 
         $objectsCount = $query->count();
 
@@ -70,7 +89,6 @@ class ObjectRepository implements ObjectRepositoryContract
             return new ObjectDto(
                 id: $objectModel->id,
                 name: $objectModel->title,
-                complexName: $objectModel->getComplexName(),
                 seoUrl: $objectModel->seo_url,
                 minArea: $objectModel->min_area,
                 typeObject: $objectModel->type_object,
@@ -89,6 +107,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 })->toArray(),
                 latitude: $objectModel->latitude,
                 longitude: $objectModel->longitude,
+                complexName: $objectModel->getComplexName(),
             );
         });
 

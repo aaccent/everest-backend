@@ -58,7 +58,9 @@ class CatalogService implements CatalogServiceContract
         bool                   $rent,
         int                    $page,
         int                    $perPage,
-        ?LocationObjectDto     $locationObjectDto = null
+        ?LocationObjectDto     $locationObjectDto = null,
+        ?string                $complexSeo = null,
+        ?int                   $typeOfLayoutId = null
     ): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getCategoriesIdByType(
@@ -92,7 +94,7 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId);
     }
 
     /**
