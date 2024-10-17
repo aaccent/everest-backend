@@ -83,6 +83,16 @@ class CatalogRequest extends FormRequest
                     ),
                 ],
             ),
+            new OA\Property(
+                property: 'complexSeo',
+                description: 'код жк',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'typeOfLayoutId',
+                description: 'id типа планировки',
+                type: 'integer',
+            ),
         ]
     )]
     public function rules(): array
