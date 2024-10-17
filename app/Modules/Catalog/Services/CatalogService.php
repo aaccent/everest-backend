@@ -100,16 +100,20 @@ class CatalogService implements CatalogServiceContract
      * @param SortFilterEnum $sortType
      * @param array|null $filter
      * @param LocationObjectDto|null $locationObjectDto
-     * @return array<CategoryWithSubCategoryDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getCategoriesByPathNewBuildings(
         array              $pathParts,
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator
     {
-        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto);
+        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto, $page, $perPage);
     }
 
     /**
