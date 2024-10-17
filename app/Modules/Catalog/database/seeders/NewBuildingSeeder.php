@@ -49,6 +49,8 @@ class NewBuildingSeeder extends Seeder
                 'on_home_page' => true,
                 'latitude' => 53.740627,
                 'longitude' => 91.442516,
+                'status' => Carbon::now()->addYear(2)->toDateTimeString(),
+
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ДВА',
@@ -62,6 +64,7 @@ class NewBuildingSeeder extends Seeder
                 'on_home_page' => true,
                 'latitude' => 53.738177,
                 'longitude' => 91.415366,
+                'status' => Carbon::now()->addYear(1)->toDateTimeString(),
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
@@ -75,6 +78,7 @@ class NewBuildingSeeder extends Seeder
                 'on_home_page' => false,
                 'latitude' => 53.740002,
                 'longitude' => 91.410534,
+                'status' => Carbon::now()->addYear(3)->toDateTimeString(),
             ]
         ];
 

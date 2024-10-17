@@ -135,7 +135,7 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
-     * @param array $pathParts
+     * @param string $code
      * @return NewBuildingDetailDto
      */
     public function getNewBuildingComplex(string $code): NewBuildingDetailDto

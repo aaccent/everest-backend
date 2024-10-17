@@ -172,6 +172,9 @@ class CategoryRepository implements CategoryRepositoryContract
     }
 
     /**
+     * @param SortFilterEnum $sortType
+     * @param array|null $filter
+     * @param LocationObjectDto|null $locationObjectDto
      * @return array
      */
     private function getComplexes(
@@ -231,7 +234,6 @@ class CategoryRepository implements CategoryRepositoryContract
                 return new ObjectDto(
                     id: $object->id,
                     name: $object->name,
-                    complexName: null,
                     seoUrl: $object->seo_url,
                     minArea: $object->min_area,
                     typeObject: $object->type_object,
@@ -241,7 +243,8 @@ class CategoryRepository implements CategoryRepositoryContract
                     h1: $object->h1,
                     userId: null,
                     mainImagePath: $object->main_img_path,
-                    publicationTime: $object->publication_time
+                    publicationTime: $object->publication_time,
+                    complexName: null
                 );
             })->toArray();
 
@@ -255,6 +258,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 presentation_link: $newBuilding->presentation_link,
                 objects: $objects,
                 tags: null,
+                status: $newBuilding->status,
                 latitude: $newBuilding->latitude,
                 longitude: $newBuilding->longitude
             );
@@ -514,6 +518,7 @@ class CategoryRepository implements CategoryRepositoryContract
             latitude: $newBuilding->latitude,
             longitude: $newBuilding->longitude,
             minPrice: $newBuilding->objects->min('price'),
+            status: $newBuilding->status,
         );
     }
 
