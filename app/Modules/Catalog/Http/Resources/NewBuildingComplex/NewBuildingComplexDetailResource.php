@@ -141,6 +141,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'minPrice' => $this->complex->minPrice,
                 'latitude' => $this->complex->latitude,
                 'longitude' => $this->complex->longitude,
+                'status' => $this->complex->status,
             ],
             'gallery' => $this->gallery,
             'objects' => ObjectComplexDetailResource::collection($this->objects),
