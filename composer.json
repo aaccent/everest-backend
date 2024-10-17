@@ -19,7 +19,8 @@
         "react/child-process": "^0.6.5",
         "react/event-loop": "^1.5",
         "react/promise": "^3.2",
-        "spatie/async": "^1.6"
+        "spatie/async": "^1.6",
+        "vxm/laravel-async": "^5.0"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.0",

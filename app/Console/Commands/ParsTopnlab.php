@@ -135,50 +135,10 @@ class ParsTopnlab extends Command
 
         if ($detailsResponse->successful()) {
             $details = $detailsResponse->json();
-//            $children = []; //Массив для хранения дочерних PID
             foreach ($details as $id => $data) {
                 if (isset($data['in_ad']) && $data['in_ad'] === true) {
                     $this->info("Processing object ID: $id");
-
-                    // Чистый php   https://www.php.net/manual/en/function.pcntl-fork.php
-
-//                    $pid = pcntl_fork();
-//                    if ($pid == -1) {
-//                        $this->error('Could not create child process.');
-//                    } elseif ($pid) {
-//                        $children[] = $pid; // Сохраняем PID дочернего процесса
-//                    } else {
-//
-//                        $this->processObject($data, $processedIds);
-//                        exit(0); // выход после обработки
-//                    // Дождаться завершения всех дочерних процессов.
-//                    foreach ($children as $child) {
-//                        pcntl_waitpid($child, $status); // используем  pcntl_waitpid для ожидания каждого дочернего процесса.
-//                    }
-//                    }
-
                     $this->processObject($data, $processedIds);
-
-                    // https://github.com/spatie/async
-
-//                      $pool = Pool::create();
-//                      $results = [];
-//                      foreach ($array as $item) {
-//                          $pool->add(function () use ($item) {
-//                              return (new self())->processObject($data, $processedIds);
-//                          })->then(
-//                              function ($output) use (&$results) {
-//                                  $results[] = $output; // Collect the output
-//                              }
-//                          );
-//                      }
-//
-//                      $pool->wait();
-//
-//                      foreach ($results as $result) {
-//                          echo $result;
-//                      }
-
                 } else {
                     $this->info("Object ID $id is not in ad and will be skipped.");
                 }
