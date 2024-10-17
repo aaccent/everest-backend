@@ -31,7 +31,6 @@ class NewBuildingComplexResource extends JsonResource
     public function toArray(Request $request): array
     {
         /** @var CatalogComplexesDto $this */
-
         return [
             'id' => $this->type->id,
             'name' => $this->type->name,

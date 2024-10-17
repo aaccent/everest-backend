@@ -10,6 +10,7 @@ use App\Modules\Location\Http\Resources\CountryWithCitiesResource;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
 use App\Modules\Tool\Http\Requests\NearbyNewBuildingRequest;
 use App\Modules\Tool\Http\Resources\BonusResource;
+use App\Modules\Tool\Http\Resources\DocumentResource;
 use App\Modules\Tool\Http\Resources\ExclusiveOfferResource;
 use App\Modules\Tool\Http\Resources\ServiceBannerResource;
 use Illuminate\Http\JsonResponse;
@@ -313,4 +314,46 @@ class ContentController extends Controller
         return $this->successResponse(new ExclusiveOfferResource($response));
     }
 
+
+    #[OA\Get(
+        path: '/api/v1/info/documents-by-complex/{complexCode}',
+        description: 'Получение документов по коду ЖК',
+        tags: ['BlocksComplexDetailPage'],
+        parameters: [
+            new OA\Parameter(
+                name: 'complexCode',
+                description: 'code',
+                in: 'path',
+                example: 'gk-testovyi-odin'
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Успех',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/DocumentResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getDocumentsByComplexCode(string $complexCode): JsonResponse
+    {
+        $documents = $this->contentService->getDocumentsByComplexCode($complexCode);
+
+        return $this->successResponse(DocumentResource::collection($documents));
+    }
 }

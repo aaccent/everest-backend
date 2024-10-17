@@ -2,6 +2,8 @@
 
 namespace App\Modules\Catalog\Contracts;
 
+use App\Modules\Catalog\Dto\Object\GetObjectsByNewBuildingIdByOrderDto;
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
@@ -38,12 +40,14 @@ interface ObjectRepositoryContract
      */
     public function getObjectGalleryByObjectId(int $objectId): array;
 
-    public function getCharacteristics(int $objectId): array;
+    public function getCharacteristics(int $objectId, int $typeId): array;
     public function getObjectsBySimilar(string $objectSeo,  string $typeSimilar): array;
-    public function getObjectsByNewBuildingIdByOrder(string $newBuildingSeo,int $houseNumber, array $objectIds, ?array $filters = null, bool $withType = false): array;
+    public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator;
     /**
      * @param string $newBuildingSeoUrl
      * @return array
      */
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
+
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page, ?array $objectIds): LengthAwarePaginator;
 }

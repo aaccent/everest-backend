@@ -46,6 +46,7 @@ Route::group([
 
     Route::get('/exclusive-offers', [ContentController::class, 'getExclusiveOffers'])->name('get-exclusive-offers');
 
+    Route::get('/documents-by-complex/{complexCode}', [ContentController::class, 'getDocumentsByComplexCode'])->name('get-documents-by-complex');
 
 });
 

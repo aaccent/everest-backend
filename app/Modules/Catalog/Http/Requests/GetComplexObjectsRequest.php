@@ -2,8 +2,10 @@
 
 namespace App\Modules\Catalog\Http\Requests;
 
+use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
 
 class GetComplexObjectsRequest extends FormRequest
@@ -16,6 +18,23 @@ class GetComplexObjectsRequest extends FormRequest
         schema: 'GetComplexObjectsRequest',
         description: '',
         properties: [
+            new OA\Property(
+                property: 'houseNumber',
+                description: 'Номер дома',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'orderBy',
+                description: 'orderBy',
+                type: 'string',
+                enum: ['asc', 'desc']
+            ),
+            new OA\Property(
+                property: 'orderByWord',
+                description: 'orderByWord',
+                type: 'string',
+                enum: ObjectSortEnum::class
+            ),
             new OA\Property(
                 property: 'filter',
                 description: 'Фильтры',
@@ -31,14 +50,32 @@ class GetComplexObjectsRequest extends FormRequest
                     ],
                 ),
             ),
+            new OA\Property(
+                property: 'perPage',
+                description: 'Количество элементов на странице',
+                type: 'integer',
+            ),
+            new OA\Property(
+                property: 'page',
+                description: 'Текущая страница',
+                type: 'integer',
+            ),
         ]
     )]
     public function rules(): array
     {
         return [
+            'houseNumber' => ['required', 'integer'],
+
+            'orderBy' => ['sometimes', 'string', 'in:asc,desc'],
+            'orderByWord' => ['sometimes', 'string', Rule::enum(ObjectSortEnum::class)],
+
             'filter' => ['sometimes', 'array'],
             'filter.*.id' => ['required'],
             'filter.*.value' => ['required'],
+
+            'perPage' => ['sometimes'],
+            'page' => ['sometimes']
         ];
     }
 
@@ -71,5 +108,3 @@ class GetComplexObjectsRequest extends FormRequest
         return $data;
     }
 }
-
-

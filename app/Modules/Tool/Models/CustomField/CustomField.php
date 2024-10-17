@@ -24,6 +24,8 @@ class CustomField extends Model
         'is_main',
         'prefix',
         'slug',
+        'is_hidden',
+        'is_rent',
     ];
 
     protected $table = 'tool.custom_fields';

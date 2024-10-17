@@ -6,12 +6,15 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -97,6 +100,10 @@ class NewBuildingSeeder extends Seeder
                     'instance_type' => $newBuilding->getMorphClass()
                 ]);
         }
+
+        $this->setUpTypeOfLayotes();
+        $this->setUpObjectToTypeOfLayotes();
+        $this->setUpBlockConstruction();
 
     }
 
@@ -301,5 +308,67 @@ class NewBuildingSeeder extends Seeder
                 'icon_url' => '/images/Rectangle 1909 (7).png',
             ],
         ];
+    }
+
+    private function setUpTypeOfLayotes()
+    {
+        $newBuildings = NewBuilding::all();
+
+        foreach ($newBuildings as $newBuilding) {
+            TypeOfLayout::query()
+                ->create([
+                    'new_building_id' => $newBuilding->id,
+                    'name' => 'тип' . random_int(1, 100),
+                    'layout_path' => '/type-of-layouts/template-1.png'
+                ]);
+
+            TypeOfLayout::query()
+                ->create([
+                    'new_building_id' => $newBuilding->id,
+                    'name' => 'тип' . random_int(1, 100),
+                    'layout_path' => '/type-of-layouts/template-2.png'
+                ]);
+
+            TypeOfLayout::query()
+                ->create([
+                    'new_building_id' => $newBuilding->id,
+                    'name' => 'тип' . random_int(1, 100),
+                    'layout_path' => '/type-of-layouts/template-3.png'
+                ]);
+        }
+    }
+
+    private function setUpObjectToTypeOfLayotes()
+    {
+        $newBuildings = NewBuilding::all();
+
+        foreach ($newBuildings as $newBuilding) {
+            $typeOfLayout = TypeOfLayout::query()->where('new_building_id', $newBuilding->id)->get()->pluck('id')->toArray();
+
+            $objects = $newBuilding->objects;
+
+            foreach ($objects as $object) {
+                $object->update([
+                    'type_of_layout_id' => $typeOfLayout[array_rand($typeOfLayout)],
+                ]);
+            }
+        }
+    }
+
+    private function setUpBlockConstruction()
+    {
+        $newBuildings = NewBuilding::all();
+
+        foreach ($newBuildings as $newBuilding) {
+
+            for ($x = 1; $x <= 3; $x++) {
+                NewBuildingBuildingProgress::query()
+                    ->create([
+                        'new_building_id' => $newBuilding->id,
+                        'image_path' => "/images/block-$x.jpg",
+                        'date' => Carbon::now()->subQuarters($x)->subYears($x)
+                    ]);
+            }
+        }
     }
 }

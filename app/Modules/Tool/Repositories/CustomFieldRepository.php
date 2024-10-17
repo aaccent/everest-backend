@@ -48,7 +48,7 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
 
                 $value = $item . " " . $customFieldValue->customField->prefix;
 
-                if ($customFieldValue->customField->slug == 'floor') {
+                if ($customFieldValue->customField->slug == 'floor_flat') {
                     $value = $item . " " . "этаж";
                 }
 
@@ -126,7 +126,7 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
     public function getComplexDetailFiltersIds(): array
     {
         return CustomField::query()
-            ->whereIn('slug', ['room', 'price', 'square','floor'])
+            ->whereIn('slug', ['room', 'price', 'square','floor_flat'])
             ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
             ->get()
             ->pluck('id')

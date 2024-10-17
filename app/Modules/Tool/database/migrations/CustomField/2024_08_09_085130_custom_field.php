@@ -24,6 +24,12 @@ return new class extends Migration {
             $table->boolean('is_main')
                 ->default(false);
 
+            $table->boolean('is_hidden')
+                ->default(false);
+
+            $table->boolean('is_rent')
+                ->default(false);
+
             $table->string('prefix')
                 ->nullable();
 

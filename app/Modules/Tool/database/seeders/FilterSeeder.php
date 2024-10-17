@@ -186,6 +186,10 @@ class FilterSeeder extends Seeder
                     $value = (int)$object->price;
                 }
 
+                if ($customField->slug === 'floor_flat') {
+                    $value = rand(0, 10);
+                }
+
                 $isExists = CustomFieldTypeObject::query()
                     ->where('type_id', $object->type_object)
                     ->where('custom_field_id', $customField->id)
@@ -317,6 +321,24 @@ class FilterSeeder extends Seeder
             ]);
 
         CustomField::create([
+            'name' => 'Секция',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'section',
+            'is_hidden' => true
+        ]);
+
+        CustomField::create([
+            'name' => 'Номер квартиры',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'flat_number',
+            'is_hidden' => true
+        ]);
+
+        CustomField::create([
             'name' => 'Общая площадь',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
@@ -334,7 +356,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
-            'slug' => 'floor',
+            'slug' => 'floor_flat',
             'prefix' => 'этаж',
         ]);
 
@@ -435,7 +457,8 @@ class FilterSeeder extends Seeder
             'name' => 'Период аренды',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_rent' => true,
         ]);
 
         CustomFieldAnswer::query()
@@ -505,7 +528,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
         CustomField::create([
@@ -515,6 +537,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'м²',
+            'slug' => 'square_kitchen',
         ]);
 
         CustomField::create([
@@ -747,6 +770,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'этаж',
+            'slug' => 'floors',
         ]);
 
         $customField = CustomField::create([
@@ -872,7 +896,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
     }
