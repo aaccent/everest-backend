@@ -599,6 +599,11 @@ class CategoryRepository implements CategoryRepositoryContract
 
     }
 
+    public function getGalleryByObjectIdCount(int $objectId): int
+    {
+        return ObjectGallery::query()->where('object_id', $objectId)->count();
+    }
+
     public function getCountImagesWithoutFirsts(int $objectId, int $count): int
     {
         return ObjectGallery::query()
