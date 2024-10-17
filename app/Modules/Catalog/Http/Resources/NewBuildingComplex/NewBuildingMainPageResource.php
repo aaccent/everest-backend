@@ -103,7 +103,7 @@ class NewBuildingMainPageResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
             'presentationLink' => !is_null($this->presentation_link) ? Storage::disk('s3')->url($this->presentation_link) : null,
-            'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
+            'objectsType' => $this->objects[0],
         ];
     }
 }

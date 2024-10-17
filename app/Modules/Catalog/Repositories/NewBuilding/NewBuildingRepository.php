@@ -58,28 +58,28 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                     description: $newBuilding->description,
                     developer_logo: $newBuilding->developer_logo,
                     presentation_link: $newBuilding->presentation_link,
-                    objects: $newBuilding->objects->map(function (ObjectModel $object) use($newBuilding){
+                    objects: $newBuilding->objects->map(function (ObjectModel $object) use ($newBuilding) {
                         $newBuildingListTable = (new NewBuildingList())->getTable();
                         $objectTable = (new ObjectModel())->getTable();
                         $newBuildingTable = (new NewBuilding())->getTable();
                         $customFieldValueTable = (new CustomFieldValue())->getTable();
-                        $customField = (new CustomField())->getTable();
                         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
                         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
 
                         $query = ObjectModel::query()
                             ->select([
                                 "$typeOfLayoutTable.id as type_of_layout_id",
-                                "$typeOfLayoutTable.name as type_of_layout_name",
-                                "$typeOfLayoutTable.layout_path as type_of_layout_image_path",
-                                DB::raw("MIN(square_cf_value.value) as object_square_value"),
+
+                                "room_cf_answer.answer as room_value",
+                                "room_cf_answer.custom_field_id as room_value_custom_field_id",
+
+                                DB::raw("MIN(CAST(square_cf_value.value AS NUMERIC)) as object_square_value"),
                                 DB::raw("MIN($objectTable.price) as object_min_price"),
                             ])
                             ->where("$newBuildingTable.code", $newBuilding->code)
                             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
                             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
                             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id")
-
                             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
                                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                                     ->whereExists(function ($query) {
@@ -103,17 +103,21 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                                 "$typeOfLayoutTable.id",
                                 "$typeOfLayoutTable.name",
                                 "$typeOfLayoutTable.layout_path",
+                                "room_cf_answer.answer",
+                                "room_cf_answer.custom_field_id",
+                            ])
+                        ->orderBy('object_square_value');
 
-                                "object_square_value",
-                                "object_min_price"
+                        $test = $query->get();
 
-                            ]);
-
-                        return new GroupBylLayoutTypeToMainDto(
-                            name: "$object->room_value комнатная",
-                            minArea: $object->object_square_value,
-                            minPrice: $object->object_min_price,
-                        );
+                        return $test->map(function ($object) {
+                            return new GroupBylLayoutTypeToMainDto(
+                                id: $object->type_of_layout_id,
+                                name: "{$object->room_value} комнатная",
+                                minArea: $object->object_square_value,
+                                minPrice: $object->object_min_price,
+                            );
+                        })->toArray();
                     })->toArray(),
                     tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
                         return new TagDto(
