@@ -37,6 +37,7 @@ use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use App\Modules\Tool\Http\Resources\CustomPaginatorResource;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -122,6 +123,61 @@ class CategoryController extends Controller
     #[OA\Post(
         path: '/api/v1/catalog/complexes',
         description: 'Получить все объеты ЖК (complexes)',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(
+                        property: 'sort',
+                        description: 'Порядок сортировки объектов',
+                        type: 'string',
+                        enum: ['popularity', 'price', 'area']
+                    ),
+                    new OA\Property(
+                        property: 'perPage',
+                        description: 'Количество объектов на страницу',
+                        type: 'integer',
+                        default: 20
+                    ),
+                    new OA\Property(
+                        property: 'page',
+                        description: 'Номер страницы для получения',
+                        type: 'integer',
+                        default: 1
+                    ),
+                    new OA\Property(
+                        property: 'location',
+                        properties: [
+                            new OA\Property(
+                                property: 'center',
+                                properties: [
+                                    new OA\Property(
+                                        property: 'latitude',
+                                        description: 'Широта',
+                                        type: 'number',
+                                        format: 'float'
+                                    ),
+                                    new OA\Property(
+                                        property: 'longitude',
+                                        description: 'Долгота',
+                                        type: 'number',
+                                        format: 'float'
+                                    ),
+                                ],
+                                type: 'object'
+                            ),
+                            new OA\Property(
+                                property: 'radius',
+                                description: 'Радиус в метрах',
+                                type: 'number',
+                                format: 'float'
+                            ),
+                        ],
+                        type: 'object'
+                    ),
+                ],
+                type: 'object'
+            )
+        ),
         tags: ['Catalog'],
         parameters: [
             new OA\Parameter(
@@ -173,8 +229,10 @@ class CategoryController extends Controller
             !is_null($request->get('location')) ? new LocationObjectDto(
                 latitude: $request->float('location.center.latitude'),
                 longitude: $request->float('location.center.longitude'),
-                radius: $request->float('location.radius'),
-            ) : null
+                radius: $request->float('location.radius')
+            ) : null,
+            page: $request->integer('page', 1),
+            perPage: $request->integer('perPage', 32)
         );
 
         $typeDto = $this->typeService->getTypeByEnum(ObjectTypeEnum::NEW_BUILDING);
@@ -182,14 +240,13 @@ class CategoryController extends Controller
         $dataComplexes = new CatalogComplexesDto(
             type: $typeDto,
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs(ObjectTypeEnum::NEW_BUILDING, $pathParts),
-            categories: $categories,
-            objects: []
+            categories: $categories->items(),
+            objects: [],
+            paginator: new CustomPaginatorResource($categories)
         );
-
 
         return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
     }
-
     /**
      * @throws Exception
      */
@@ -566,28 +623,21 @@ class CategoryController extends Controller
                 response: 200,
                 description: 'Ok',
                 content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(
-                            property: 'data',
-                        ),
-                        new OA\Property(
-                            property: 'message',
-                            type: 'string',
-                            default: 'Успех'
-                        ),
-                    ]
+                    ref: "#/components/schemas/CustomPaginatorResource"
                 )
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): LengthAwarePaginator
+    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): CustomPaginatorResource
     {
-        return $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
+        $paginator = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
             perPage: $request->integer('perPage', 50),
             page: $request->integer('page', 1),
             filters: $request->toFilterDto()
         );
+
+        return new CustomPaginatorResource($paginator);
     }
 
     #[OA\Post(

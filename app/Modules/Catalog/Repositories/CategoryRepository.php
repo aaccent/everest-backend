@@ -26,7 +26,7 @@ use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -119,20 +119,24 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param SortFilterEnum $sortType
      * @param array|null $filter
      * @param LocationObjectDto|null $locationObjectDto
-     * @return array<CategoryWithSubCategoryDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getCategoriesNewBuildingsOrComplex(
         array              $pathParts,
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator
     {
         if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
-            return $this->getComplexes($sortType, $filter, $locationObjectDto);
+            return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
         }
 
-        return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts);
+        return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts); // Этот метод пока оставляем без изменений
     }
 
     /**
@@ -175,13 +179,17 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param SortFilterEnum $sortType
      * @param array|null $filter
      * @param LocationObjectDto|null $locationObjectDto
-     * @return array
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     private function getComplexes(
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator
     {
         $category = Category::query()
             ->where('seo_url', 'complexes')
@@ -189,25 +197,22 @@ class CategoryRepository implements CategoryRepositoryContract
             ->first();
 
         if (!$category) {
-            return [];
+            return new LengthAwarePaginator([], 0, $perPage, $page);
         }
 
-
-        //Костыль
+        $ids = [];
         if (!is_null($filter)) {
             $ids = $this->filterRepository->getObjectsByFilter(
                 data: $filter,
                 sortType: $sortType,
                 customFieldInstanceEnum: CustomFieldInstanceEnum::COMPLEX
-            )->pluck('id')
-                ->toArray();
+            )->pluck('id')->toArray();
         }
 
-        $newBuildings = NewBuilding::query()
+        $newBuildingsQuery = NewBuilding::query()
             ->when($ids, function (Builder $query) use ($ids) {
                 $query->whereIn('id', $ids);
             })
-            /** @phpstan-ignore-next-line */
             ->where('category_id', $category->id)
             ->with(['objects'])
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
@@ -227,9 +232,11 @@ class CategoryRepository implements CategoryRepositoryContract
                 * sin(radians(latitude)))) < ?",
                         [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
                     );
-            })->get();
+            });
 
-        return $newBuildings->map(function ($newBuilding) {
+        $newBuildings = $newBuildingsQuery->paginate($perPage, ['*'], 'page', $page);
+
+        $newBuildings->getCollection()->transform(function ($newBuilding) {
             $objects = $newBuilding->objects->map(function ($object) {
                 return new ObjectDto(
                     id: $object->id,
@@ -262,7 +269,9 @@ class CategoryRepository implements CategoryRepositoryContract
                 latitude: $newBuilding->latitude,
                 longitude: $newBuilding->longitude
             );
-        })->toArray();
+        });
+
+        return $newBuildings;
     }
 
     /**
