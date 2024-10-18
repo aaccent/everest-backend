@@ -160,7 +160,7 @@ class ObjectModel extends Model
         static::$additionalData = $data;
     }
 
-    public static function getAdditionalData(): array
+    public static function getAdditionalData(): array|null
     {
         return static::$additionalData;
     }
@@ -174,17 +174,23 @@ class ObjectModel extends Model
             $model->seo_url = Str::slug($model->title);
 
             $customFields = CustomField::query()
-                ->whereIn('slug', ['price', 'square_kitchen', 'floor', 'floors', 'floors_flat'])
+                ->whereIn('slug',
+                    [
+                        'price', 'square_kitchen', 'floor', 'floors', 'floors_flat',
+                        'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
+                        'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
+                        'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
+                        'house_type', 'elevator', 'chute', 'built_year'
+                    ])
                 ->get()
                 ->keyBy('slug');
 
-            $values = [
-                'price' => (int)$model->price,
-                'floor' => (int)$model->getAdditionalData()['floor'],
-                'square_kitchen' => (int)$model->getAdditionalData()['square_kitchen'],
-                'floors' => (int)$model->getAdditionalData()['floors'],
-                'floors_flat' => (int)$model->getAdditionalData()['floors_flat'],
-            ];
+            $values = [];
+            if(!is_null($model->getAdditionalData())){
+                $values = $model->getAdditionalData();
+                $values['price'] = (int)$model->price;
+            }
+
 
             foreach ($customFields as $slug => $customField) {
                 if (array_key_exists($slug, $values)) {
