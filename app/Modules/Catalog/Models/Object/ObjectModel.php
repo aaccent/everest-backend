@@ -184,12 +184,9 @@ class ObjectModel extends Model
                     ])
                 ->get()
                 ->keyBy('slug');
-
-            $values = [];
-            if(!is_null($model->getAdditionalData())){
-                $values = $model->getAdditionalData();
-                $values['price'] = (int)$model->price;
-            }
+            
+            $values = !is_null($model->getAdditionalData()) ? $model->getAdditionalData() : [];
+            $values['price'] = (int)$model->price;
 
 
             foreach ($customFields as $slug => $customField) {
