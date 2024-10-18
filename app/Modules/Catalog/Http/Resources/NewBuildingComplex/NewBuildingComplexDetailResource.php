@@ -73,6 +73,32 @@ class NewBuildingComplexDetailResource extends JsonResource
                         property: 'presentationLink',
                         description: 'Ссылка на презентацию',
                         type: 'string'),
+                    new OA\Property(
+                        property: 'minPrice',
+                        description: 'Минимальная цена жилого комплекса',
+                        type: 'number',
+                        format: 'float',
+                        nullable: true
+                    ),
+                    new OA\Property(
+                        property: 'latitude',
+                        description: 'Широта расположения',
+                        type: 'number',
+                        format: 'float',
+                        nullable: true
+                    ),
+                    new OA\Property(
+                        property: 'longitude',
+                        description: 'Долгота расположения',
+                        type: 'number',
+                        format: 'float',
+                        nullable: true
+                    ),
+                    new OA\Property(
+                        property: 'status',
+                        description: 'Статус жилого комплекса (например, в продаже, продан и т.д.)',
+                        type: 'string'
+                    ),
                 ],
                 type: 'object'
             ),
@@ -141,6 +167,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'minPrice' => $this->complex->minPrice,
                 'latitude' => $this->complex->latitude,
                 'longitude' => $this->complex->longitude,
+                'status' => $this->complex->status,
             ],
             'gallery' => $this->gallery,
             'objects' => ObjectComplexDetailResource::collection($this->objects),

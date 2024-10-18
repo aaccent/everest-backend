@@ -9,6 +9,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -174,16 +175,18 @@ class ObjectRepository implements ObjectRepositoryContract
 
     }
 
-    public function getCharacteristics(int $objectId): array
+    public function getCharacteristics(int $objectId, int $typeId): array
     {
-        return CategoryField::with(['fields.customFieldValues' => function ($query) use ($objectId) {
-            $query->where('instance_id', $objectId);
-        }])
-            ->whereHas('fields.customFieldValues', function ($query) use ($objectId) {
+        return CategoryField::query()
+            ->withWhereHas('fields.customFieldValues', function ($query) use ($objectId) {
                 $query->where('instance_id', $objectId);
             })
-            ->withWhereHas('fields', function ($query) {
-                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT);
+            ->withWhereHas('fields', function ($query) use ($typeId) {
+                $query->where('instance_type', CustomFieldInstanceEnum::OBJECT)
+                    ->where('is_rent', false)
+                    ->withWhereHas('customFieldsTypeObjects', function ($query) use ($typeId) {
+                        $query->where('type_id', $typeId);
+                    });
             })
             ->get()
             ->map(function (CategoryField $categoryField) use ($objectId) {

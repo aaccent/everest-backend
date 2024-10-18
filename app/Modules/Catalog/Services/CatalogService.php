@@ -100,16 +100,20 @@ class CatalogService implements CatalogServiceContract
      * @param SortFilterEnum $sortType
      * @param array|null $filter
      * @param LocationObjectDto|null $locationObjectDto
-     * @return array<CategoryWithSubCategoryDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getCategoriesByPathNewBuildings(
         array              $pathParts,
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator
     {
-        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto);
+        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto, $page, $perPage);
     }
 
     /**
@@ -135,7 +139,7 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
-     * @param array $pathParts
+     * @param string $code
      * @return NewBuildingDetailDto
      */
     public function getNewBuildingComplex(string $code): NewBuildingDetailDto
@@ -163,7 +167,7 @@ class CatalogService implements CatalogServiceContract
 
         $gallery = $this->objectRepository->getObjectGalleryByObjectId($object->id);
 
-        $characteristics = $this->objectRepository->getCharacteristics($object->id);
+        $characteristics = $this->objectRepository->getCharacteristics($object->id, $objectType->value);
 
         return new ObjectDetailPageDto(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsWithObject($objectType, $pathParts, $objectCode),

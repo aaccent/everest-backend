@@ -39,7 +39,8 @@ class NewBuildingComplexResource extends JsonResource
             'description' => $this->type->description,
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => NewBuildingResource::collection($this->categories),
-            'objects' => []
+            'objects' => [],
+            'pagination' => $this->paginator ? $this->paginator->toArray($request) : [],
         ];
     }
 }

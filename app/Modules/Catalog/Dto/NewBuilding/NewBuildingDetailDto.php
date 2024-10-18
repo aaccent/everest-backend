@@ -19,6 +19,7 @@ class NewBuildingDetailDto
      * @param string $latitude
      * @param string $longitude
      * @param float|null $minPrice
+     * @param string|null $status
      */
     public function __construct(
         public int     $id,
@@ -35,6 +36,7 @@ class NewBuildingDetailDto
         public string  $latitude,
         public string  $longitude,
         public ?float  $minPrice = null,
+        public ?string $status = null,
     )
     {
     }

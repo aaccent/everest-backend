@@ -37,6 +37,8 @@ return new class extends Migration {
             $table->float('latitude')->nullable();
             $table->float('longitude')->nullable();
 
+            $table->date('status')->nullable();
+
             $table->timestamps();
         });
     }

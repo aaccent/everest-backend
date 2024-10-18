@@ -12,6 +12,7 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface CategoryRepositoryContract
 {
@@ -25,11 +26,13 @@ interface CategoryRepositoryContract
     public function getObjectCategories(array $ids): array;
 
     public function getCategoriesNewBuildingsOrComplex(
-        array $pathParts,
-        SortFilterEnum $sortType,
-        ?array $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array;
+        array              $pathParts,
+        SortFilterEnum     $sortType,
+        ?array             $filter,
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator;
 
     /**
      * @param array<string> $pathParts

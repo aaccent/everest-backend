@@ -40,7 +40,7 @@ interface ObjectRepositoryContract
      */
     public function getObjectGalleryByObjectId(int $objectId): array;
 
-    public function getCharacteristics(int $objectId): array;
+    public function getCharacteristics(int $objectId, int $typeId): array;
     public function getObjectsBySimilar(string $objectSeo,  string $typeSimilar): array;
     public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator;
     /**

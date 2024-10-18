@@ -64,15 +64,24 @@ interface CatalogServiceContract
 //    ): LengthAwarePaginator;
 
     /**
-     * @param array $pathParts
-     * @return array
+     * Возвращает категории с использованием пагинации.
+     *
+     * @param array<string> $pathParts
+     * @param SortFilterEnum $sortType
+     * @param array|null $filter
+     * @param LocationObjectDto|null $locationObjectDto
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getCategoriesByPathNewBuildings(
         array              $pathParts,
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array;
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator;
 
     /**
      * @param array<string> $pathParts
@@ -85,14 +94,14 @@ interface CatalogServiceContract
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array;
 
     /**
-     * @param array $pathParts
-     * @return NewBuildingDto
+     * @param string $code
+     * @return NewBuildingDetailDto
      */
     public function getNewBuildingComplex(string $code): NewBuildingDetailDto;
 
     /**
      * @param $newBuildingId
-     * @return GroupedObjectDTO
+     * @return array
      */
     public function getObjectsByNewBuildingId($newBuildingId): array;
 
