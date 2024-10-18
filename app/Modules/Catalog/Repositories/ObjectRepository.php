@@ -52,7 +52,10 @@ class ObjectRepository implements ObjectRepositoryContract
         $newBuildingTable = (new NewBuilding())->getTable();
 
         $query = ObjectModel::query()
-            ->whereIn('id', $ids)
+            ->select([
+                $objectTable.'.*',
+            ])
+            ->whereIn("$objectTable.id", $ids)
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -71,8 +74,8 @@ class ObjectRepository implements ObjectRepositoryContract
                         [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
                     );
             })
-            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId) {
-                $query->where('type_of_layout_id', $typeOfLayoutId);
+            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId, $objectTable) {
+                $query->where("$objectTable.type_of_layout_id", $typeOfLayoutId);
             })
             ->when($complexSeo, function ($query) use ($complexSeo, $newBuildingListTable, $newBuildingTable, $objectTable) {
                 $query->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
