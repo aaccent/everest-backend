@@ -84,8 +84,8 @@ class CatalogRequest extends FormRequest
                 ],
             ),
             new OA\Property(
-                property: 'complexSeo',
-                description: 'код жк',
+                property: 'complexSeo (для этого роута /api/v1/catalog/{typeObject})',
+                description: 'код жк (для этого роута /api/v1/catalog/{typeObject})',
                 type: 'string',
             ),
             new OA\Property(
