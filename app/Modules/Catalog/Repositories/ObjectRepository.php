@@ -53,9 +53,6 @@ class ObjectRepository implements ObjectRepositoryContract
 
         $query = ObjectModel::query()
             ->whereIn('id', $ids)
-            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
-            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
-            ->where("$newBuildingTable.code", $complexSeo)
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -77,9 +74,12 @@ class ObjectRepository implements ObjectRepositoryContract
             ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId) {
                 $query->where('type_of_layout_id', $typeOfLayoutId);
             })
-            ->when($complexSeo, function ($query) use ($complexSeo) {
-                $query->where('type_of_layout_id', $complexSeo);
-            });;
+            ->when($complexSeo, function ($query) use ($complexSeo, $newBuildingListTable, $newBuildingTable, $objectTable) {
+                $query->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+                    ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+                    ->where("$newBuildingTable.code", $complexSeo);
+            });
+
 
         $objectsCount = $query->count();
 
