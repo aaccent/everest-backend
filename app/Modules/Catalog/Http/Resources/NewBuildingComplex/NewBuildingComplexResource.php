@@ -26,11 +26,33 @@ class NewBuildingComplexResource extends JsonResource
                     ref: "#/components/schemas/NewBuildingResource"
                 ),
             ),
+            new OA\Property(
+                property: 'objects',
+                description: 'Массив объектов (пустой)',
+                type: 'array',
+                items: new OA\Items(type: 'string')
+            ),
+            new OA\Property(
+                property: 'total',
+                description: 'Общее количество объектов',
+                type: 'integer'
+            ),
+            new OA\Property(
+                property: 'perPage',
+                description: 'Количество объектов на странице',
+                type: 'integer'
+            ),
+            new OA\Property(
+                property: 'page',
+                description: 'Номер текущей страницы',
+                type: 'integer'
+            )
         ]
     )]
     public function toArray(Request $request): array
     {
         /** @var CatalogComplexesDto $this */
+
         return [
             'id' => $this->type->id,
             'name' => $this->type->name,
@@ -40,7 +62,9 @@ class NewBuildingComplexResource extends JsonResource
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => NewBuildingResource::collection($this->categories),
             'objects' => [],
-            'pagination' => $this->paginator ? $this->paginator->toArray($request) : [],
+            'total' => $this->paginator ? $this->paginator->resource->total() : 0,
+            'perPage' => $this->paginator ? $this->paginator->resource->perPage() : 0,
+            'page' => $this->paginator ? $this->paginator->resource->currentPage() : 0
         ];
     }
 }
