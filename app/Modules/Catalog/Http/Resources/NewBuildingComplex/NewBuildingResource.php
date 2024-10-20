@@ -90,7 +90,7 @@ class NewBuildingResource extends JsonResource
             'address' => 'ул. Тестовая, д. 1',
             'minPrice' => 8500000,
             'tags' => $this->tags,
-            'status' => now(),
+            'status' => $this->status,
             'seoUrl' => $this->code,
             'mainImg' => !is_null($this->main_img) ? Storage::disk('s3')->url($this->main_img) : null,
             'description' => $this->description,
