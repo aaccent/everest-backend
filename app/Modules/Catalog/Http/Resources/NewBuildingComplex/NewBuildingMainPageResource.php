@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -89,7 +90,7 @@ class NewBuildingMainPageResource extends JsonResource
     )]
     public function toArray(Request $request): array
     {
-        /** @var NewBuildingDto $this */
+        /** @var NewBuildingLayoutDto $this */
 
         return [
             'id' => $this->id,
@@ -102,7 +103,7 @@ class NewBuildingMainPageResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
             'presentationLink' => !is_null($this->presentation_link) ? Storage::disk('s3')->url($this->presentation_link) : null,
-            'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
+            'objectsType' => $this->objects[0],
         ];
     }
 }

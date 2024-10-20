@@ -46,7 +46,9 @@ interface CatalogServiceContract
         bool                   $rent,
         int                    $page,
         int                    $perPage,
-        ?LocationObjectDto     $locationObjectDto = null
+        ?LocationObjectDto     $locationObjectDto = null,
+        ?string                $complexSeo = null,
+        ?int                   $typeOfLayoutId = null
     ): LengthAwarePaginator;
 
 //    /**
