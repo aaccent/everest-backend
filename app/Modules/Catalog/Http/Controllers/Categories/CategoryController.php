@@ -323,7 +323,9 @@ class CategoryController extends Controller
                 latitude: $request->float('location.center.latitude'),
                 longitude: $request->float('location.center.longitude'),
                 radius: $request->float('location.radius'),
-            ) : null
+            ) : null,
+            complexSeo: $request->get('complexSeo'),
+            typeOfLayoutId: $request->integer('typeOfLayoutId', null),
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);

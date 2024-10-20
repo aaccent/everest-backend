@@ -10,7 +10,7 @@ class GroupBylLayoutTypeDto
         public array   $params,
         public int     $count,
         public float   $priceFrom,
-        public array   $filters,
+        public ?array   $filters,
         public ?string $address,
         public ?string $image
     )
