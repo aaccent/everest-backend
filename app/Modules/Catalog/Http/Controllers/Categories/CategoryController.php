@@ -9,6 +9,8 @@ use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailObjectsDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailObjectsResponseDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
@@ -27,6 +29,7 @@ use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourc
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
+use App\Modules\Catalog\Http\Resources\Object\GetNewBuildingComplexDetailObjectsResource;
 use App\Modules\Catalog\Http\Resources\Object\GroupBylLayoutTypeResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
@@ -583,9 +586,9 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): LengthAwarePaginator
+    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
     {
-        return $this->catalogService->getNewBuildingComplexDetailObjects(
+        $response =  $this->catalogService->getNewBuildingComplexDetailObjects(
             new GetNewBuildingComplexDetailObjectDto(
                 newBuildingSeoUrl: $complexSeoUrl,
                 houseNumber: $request->integer('houseNumber'),
@@ -596,6 +599,15 @@ class CategoryController extends Controller
                 filters: $request->toFilterDto(),
             )
         );
+
+        $data = new GetNewBuildingComplexDetailObjectsResponseDto(
+            items: $response->items(),
+            total: $response->total(),
+            perPage: $response->perPage(),
+            page: $response->currentPage(),
+        );
+
+        return $this->successResponse(GetNewBuildingComplexDetailObjectsResource::collection($data));
     }
 
     #[OA\Post(
