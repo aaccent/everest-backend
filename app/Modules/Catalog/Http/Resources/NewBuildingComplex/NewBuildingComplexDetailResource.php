@@ -170,7 +170,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'status' => $this->complex->status,
             ],
             'gallery' => $this->gallery,
-            'objects' => ObjectComplexDetailResource::collection($this->objects),
+//            'objects' => ObjectComplexDetailResource::collection($this->objects),
             'houseNumbers' => $this->houseNumbers
         ];
     }
