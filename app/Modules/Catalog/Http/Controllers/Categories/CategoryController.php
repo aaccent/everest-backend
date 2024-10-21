@@ -606,8 +606,7 @@ class CategoryController extends Controller
             perPage: $response->perPage(),
             page: $response->currentPage(),
         );
-
-        return $this->successResponse(GetNewBuildingComplexDetailObjectsResource::collection($data));
+        return $this->successResponse(new GetNewBuildingComplexDetailObjectsResource($data));
     }
 
     #[OA\Post(

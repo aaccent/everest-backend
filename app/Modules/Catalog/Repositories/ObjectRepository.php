@@ -378,7 +378,7 @@ class ObjectRepository implements ObjectRepositoryContract
             return new GetNewBuildingComplexDetailObjectsDto(
                 id: $object->id,
                 square:$object->square_value,
-                room: $object->room_value,
+                room: (int)$object->room_value,
                 floor: $object->floor_value,
                 floors: 9,
                 finishType: $object->finish_type_value,
