@@ -131,6 +131,7 @@ class NewBuildingSeeder extends Seeder
                 'h1' => '1 - комнатные',
                 'latitude' => $latitude,
                 'longitude' => $longitude,
+                'seo_url' => Str::slug('Квартира 1 однокомнатная в ' . $buildingName),
             ],
             [
                 'title' => 'Квартира 2 однокомнатная в ' . $buildingName,
@@ -149,6 +150,7 @@ class NewBuildingSeeder extends Seeder
                 'h1' => '2 - комнатные',
                 'latitude' => $latitude,
                 'longitude' => $longitude,
+                'seo_url' => Str::slug('Квартира 2 однокомнатная в ' . $buildingName),
             ],
             [
                 'title' => 'Квартира 3 однокомнатная ЖК ' . $buildingName,
@@ -167,6 +169,7 @@ class NewBuildingSeeder extends Seeder
                 'h1' => '3 - комнатные',
                 'latitude' => $latitude,
                 'longitude' => $longitude,
+                'seo_url' => Str::slug('Квартира 3 однокомнатная в ' . $buildingName),
             ],
             [
                 'title' => 'Квартира студия ЖК в ' . $buildingName,
@@ -185,6 +188,7 @@ class NewBuildingSeeder extends Seeder
                 'h1' => 'Студии',
                 'latitude' => $latitude,
                 'longitude' => $longitude,
+                'seo_url' => Str::slug('Квартира студия ЖК в  ' . $buildingName),
             ]
         ];
 
@@ -245,6 +249,7 @@ class NewBuildingSeeder extends Seeder
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
                     'price_per_metre' => 17000.0,
+                    'seo_url' => Str::slug('квартира не жк' . $category->name . ' 1'),
                 ],
                 [
                     'title' => $category->name . ' 2',
@@ -254,6 +259,7 @@ class NewBuildingSeeder extends Seeder
                     'type_object' => ObjectTypeEnum::NEW_BUILDING->value,
                     'deal_type' => ObjectDealTypeEnum::SALE->value,
                     'price_per_metre' => 17000.0,
+                    'seo_url' => Str::slug('квартира не жк' . $category->name . ' 2'),
                 ]
             ];
 
