@@ -575,6 +575,7 @@ class CategoryController extends Controller
                     properties: [
                         new OA\Property(
                             property: 'data',
+                            ref: "#/components/schemas/GetNewBuildingComplexDetailObjectsResource",
                         ),
                         new OA\Property(
                             property: 'message',
