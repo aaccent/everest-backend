@@ -20,9 +20,9 @@ class FilterSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->setUpCategoryField();
-        $this->setUp();
-        $this->setUpTypeOBject();
+//        $this->setUpCategoryField();
+//        $this->setUp();
+//        $this->setUpTypeOBject();
         $this->setUpCharacteristics();
     }
 
@@ -162,6 +162,10 @@ class FilterSeeder extends Seeder
                     ->get()
                     ->pluck('id')
                     ->toArray();
+
+                if(empty($values)){
+                    continue;
+                }
 
                 CustomFieldValue::query()
                     ->create([
