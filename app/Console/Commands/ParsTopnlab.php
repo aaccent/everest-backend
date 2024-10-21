@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use VXM\Async\AsyncFacade as Async;
 
 class ParsTopnlab extends Command
 {
@@ -37,6 +38,8 @@ class ParsTopnlab extends Command
      */
     protected $description = 'Command to pars topnlanb';
 
+//    protected $timeout = 3600;
+
     public function handle()
     {
         $this->info('Starting to fetch order IDs...');
@@ -49,9 +52,17 @@ class ParsTopnlab extends Command
             $response = $this->fetchIds();
             if ($response->successful()) {
                 $ids = $response->json();
+//                $first500 = array_slice($ids, 0, 500);
                 foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
+
+                    //Перед асинхронным запуском закомментировать  $this->info на строках на 140 и 149
+//                    Async::run(function () use ($id, $processedIds) {
+//                        return (new self())->processId($id, $processedIds);
+//                    });
                 }
+//                var_dump(implode(', ', Async::wait()));
+
             } else {
                 $this->error('Failed to fetch IDs.');
             }
@@ -129,9 +140,10 @@ class ParsTopnlab extends Command
         $this->info("Fetching details for ID: $id");
 
         $detailsResponse = $this->fetchDetails($id);
+
+
         if ($detailsResponse->successful()) {
             $details = $detailsResponse->json();
-
             foreach ($details as $id => $data) {
                 if (isset($data['in_ad']) && $data['in_ad'] === true) {
                     $this->info("Processing object ID: $id");
@@ -146,6 +158,7 @@ class ParsTopnlab extends Command
             $this->error('Status Code: ' . $detailsResponse->status());
             $this->error('Failed to fetch details for ID: ' . $id);
         }
+
     }
 
     private function fetchDetails($id)
@@ -166,12 +179,10 @@ class ParsTopnlab extends Command
         DB::beginTransaction();
         try {
             $existingObject = ObjectModel::where('external_id', $data['id'])->first();
-
             if ($existingObject) {
                 $this->info("Object with external_id {$data['id']} already exists. Skipping...");
                 return;
             }
-
             $userId = $this->updateOrInsertUser($data['user']);
             $objectId = $this->insertObject($data, $userId);
             $this->insertPhotos($data['photos'], $objectId);
@@ -181,6 +192,8 @@ class ParsTopnlab extends Command
             $processedIds[] = $objectId;
 
             DB::commit();
+
+            return $objectId;
         } catch (Exception $exception) {
             DB::rollBack();
 
@@ -204,6 +217,34 @@ class ParsTopnlab extends Command
 
     private function insertObject($data, $userId)
     {
+        ObjectModel::setAdditionalData(
+            [
+                'floor' => (int)$data['floor'],
+                'square_kitchen' => (int)$data['area_kitchen'],
+                'floors' => (int)$data['floors'],
+                'floors_flat' => (int)$data['floors_flat'],
+                'rooms' => (int)$data['rooms'],
+                'square' => (int)$data['area_common'],
+                'area_room' => (int)$data['area_room'],
+                'area_living' =>(int) $data['area_living'],
+                'area_hallway' => (int)$data['area_hallway'],
+                'roof_height' => (int)$data['roof_height'],
+                'wc' => (int)$data['wc'],
+                'heating' => (int)$data['heating'],
+                'window_view' => (int)$data['window_view'],
+                'cadastral_num' => (int)$data['cadastral_num'],
+                'europlanning' => (int)$data['europlanning'],
+                'overhaul' => (int)$data['overhaul'],
+                'layout' => (int)$data['layout'],
+                'gas' => (int)$data['gas_location'],
+                'corpus' => (int)$data['corpus'],
+                'city_distance' =>(int) $data['city_distance'],
+                'house_type' => (int)$data['house_type'],
+                'elevator' => (int)$data['elevator'],
+                'chute' => (int)$data['chute'],
+                'built_year' => (int)$data['built_year']
+            ]
+        );
         return ObjectModel::create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
