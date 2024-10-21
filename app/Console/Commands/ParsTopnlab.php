@@ -52,11 +52,8 @@ class ParsTopnlab extends Command
             $response = $this->fetchIds();
             if ($response->successful()) {
                 $ids = $response->json();
-//                $first500 = array_slice($ids, 0, 500);
                 foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
-
-                    //Перед асинхронным запуском закомментировать  $this->info на строках на 140 и 149
 //                    Async::run(function () use ($id, $processedIds) {
 //                        return (new self())->processId($id, $processedIds);
 //                    });

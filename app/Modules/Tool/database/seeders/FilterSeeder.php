@@ -949,7 +949,7 @@ class FilterSeeder extends Seeder
         $customField =  CustomField::create([
             'name' => 'Санузел',
             'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
-            'field_type' => CustomFieldTypeEnum::RANGE,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,
             'prefix' => 'м',
@@ -1028,7 +1028,7 @@ class FilterSeeder extends Seeder
         CustomField::create([
             'name' => 'Мусоропровод',
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'chute',
         ]);

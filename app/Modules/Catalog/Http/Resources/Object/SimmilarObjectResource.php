@@ -131,7 +131,7 @@ class SimmilarObjectResource extends JsonResource
             'text' => $this->text,
             'price' => $this->price,
             'priceForMeter' => $this->priceForMeter,
-            'gallery' => CatalogHelper::getGalleryByObjectId($this->id, 4),
+            'gallery' => CatalogHelper::getGalleryByObjectId($this->id),
             'completionDate' => Carbon::now()->format('Y-m-d H:i:s'),
             'publicationTime' => $this->publicationTime,
             'tags' => $this->tags,
