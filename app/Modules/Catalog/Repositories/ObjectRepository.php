@@ -372,6 +372,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $count = $query->count();
 
         $result = $query
+            ->forPage($getObjectsByNewBuildingIdByOrderDto->page, $getObjectsByNewBuildingIdByOrderDto->perPage)
             ->get();
 
         $resultCollection = $result->map(function (ObjectModel $object) {
