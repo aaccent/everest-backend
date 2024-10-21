@@ -12,7 +12,7 @@ class GetNewBuildingComplexDetailObjectsResource extends JsonResource
         /** @var GetNewBuildingComplexDetailObjectsResponseDto $this */
 
         return [
-            'data' => $this->items,
+            'data' => GetNewBuildingComplexDetailObjectsDtoResource::collection($this->items),
             'total' => $this->total,
             'perPage' => $this->perPage,
             'page' => $this->page,
