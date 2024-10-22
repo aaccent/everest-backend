@@ -586,11 +586,10 @@ class CategoryRepository implements CategoryRepositoryContract
 
     }
 
-    public function getGalleryByObjectId(int $objectId, int $count): array
+    public function getGalleryByObjectId(int $objectId): array
     {
         return ObjectGallery::query()
             ->where('object_id', $objectId)
-            ->take($count)
             ->pluck('image_path')
             ->map(function ($gallery) {
                 return !is_null($gallery) ? Storage::disk('s3')->url($gallery) : null;
@@ -598,12 +597,6 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
 
     }
-
-    public function getGalleryByObjectIdCount(int $objectId): int
-    {
-        return ObjectGallery::query()->where('object_id', $objectId)->count();
-    }
-
     public function getCountImagesWithoutFirsts(int $objectId, int $count): int
     {
         return ObjectGallery::query()
