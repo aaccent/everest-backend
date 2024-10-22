@@ -26,6 +26,7 @@ use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequ
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
@@ -709,7 +710,7 @@ class CategoryController extends Controller
     {
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgressDate($complexSeoUrl);
 
-        return $this->successResponse();
+        return $this->successResponse(new GetNewBuildingComplexDetailBuildingProgressDateResource($response));
     }
 
 }
