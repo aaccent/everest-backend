@@ -181,13 +181,15 @@ class ObjectModel extends Model
                         'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
                         'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
                         'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
-                        'house_type', 'elevator', 'chute', 'built_year'
+                        'house_type', 'elevator', 'chute', 'built_year', 'has_electricity', 'electricity',
+                        'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna'
                     ])
                 ->get()
                 ->keyBy('slug');
 
             $values = !is_null($model->getAdditionalData()) ? $model->getAdditionalData() : [];
             $values['price'] = (int)$model->price;
+
 
 
             foreach ($customFields as $slug => $customField) {
