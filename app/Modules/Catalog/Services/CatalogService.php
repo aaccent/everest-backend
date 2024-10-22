@@ -8,6 +8,7 @@ use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
@@ -227,7 +228,7 @@ class CatalogService implements CatalogServiceContract
         return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
     }
 
-    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): array
+    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): GetNewBuildingComplexDetailBuildingProgressDateDto
     {
         $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
 

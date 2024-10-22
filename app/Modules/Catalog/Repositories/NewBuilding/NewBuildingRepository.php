@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Repositories\NewBuilding;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
@@ -428,7 +429,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->toArray();
     }
 
-    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): array
+    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): GetNewBuildingComplexDetailBuildingProgressDateDto
     {
         return NewBuildingBuildingProgress::query()
             ->select([
@@ -436,7 +437,13 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                 DB::raw("MAX(date) as max_date"),
             ])
             ->where('new_building_id', $newBuildingId)
-            ->groupBy('date')
-            ->get();
+            ->groupBy('min_date', 'max_date')
+            ->get()
+            ->map(function (NewBuildingBuildingProgress $buildingBuildingProgress) {
+                return new GetNewBuildingComplexDetailBuildingProgressDateDto(
+                    dateFrom: $buildingBuildingProgress->min_date,
+                    dateTo: $buildingBuildingProgress->max_date
+                );
+            });
     }
 }
