@@ -427,4 +427,16 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             })
             ->toArray();
     }
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): array
+    {
+        return NewBuildingBuildingProgress::query()
+            ->select([
+                DB::raw("MIN(date) as min_date"),
+                DB::raw("MAX(date) as max_date"),
+            ])
+            ->where('new_building_id', $newBuildingId)
+            ->groupBy('date')
+            ->get();
+    }
 }

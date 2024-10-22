@@ -226,6 +226,13 @@ class CatalogService implements CatalogServiceContract
 
         return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
     }
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): array
+    {
+        $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
+
+        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgressDate($newBuilding->id);
+    }
 }
 
 

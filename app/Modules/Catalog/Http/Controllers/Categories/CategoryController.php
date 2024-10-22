@@ -705,4 +705,11 @@ class CategoryController extends Controller
         return $this->successResponse(GetNewBuildingComplexDetailBuildingProgressResource::collection($response));
     }
 
+    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): JsonResponse
+    {
+        $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgressDate($complexSeoUrl);
+
+        return $this->successResponse();
+    }
+
 }

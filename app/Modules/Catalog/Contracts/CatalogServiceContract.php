@@ -126,4 +126,6 @@ interface CatalogServiceContract
      * @return NewBuildingBuildingProgressDto[]
      */
     public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array;
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): array;
 }

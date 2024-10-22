@@ -49,4 +49,6 @@ interface NewBuildingRepositoryContract
      * @return NewBuildingBuildingProgressDto[]
      */
     public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array;
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): array;
 }
