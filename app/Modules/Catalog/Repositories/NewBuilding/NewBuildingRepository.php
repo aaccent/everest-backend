@@ -431,19 +431,15 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
 
     public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): GetNewBuildingComplexDetailBuildingProgressDateDto
     {
-        return NewBuildingBuildingProgress::query()
-            ->select([
-                DB::raw("MIN(date) as min_date"),
-                DB::raw("MAX(date) as max_date"),
-            ])
+        $result = NewBuildingBuildingProgress::query()
+            ->selectRaw("MIN(date) as min_date, MAX(date) as max_date")
             ->where('new_building_id', $newBuildingId)
-            ->groupBy('min_date', 'max_date')
-            ->get()
-            ->map(function (NewBuildingBuildingProgress $buildingBuildingProgress) {
-                return new GetNewBuildingComplexDetailBuildingProgressDateDto(
-                    dateFrom: $buildingBuildingProgress->min_date,
-                    dateTo: $buildingBuildingProgress->max_date
-                );
-            });
+            ->first();
+
+        return new GetNewBuildingComplexDetailBuildingProgressDateDto(
+            dateFrom: Carbon::parse($result->min_date),
+            dateTo: Carbon::parse($result->max_date),
+        );
     }
+
 }
