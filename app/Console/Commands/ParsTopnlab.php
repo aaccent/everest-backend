@@ -173,6 +173,7 @@ class ParsTopnlab extends Command
 
     private function processObject($data, &$processedIds)
     {
+
         DB::beginTransaction();
         try {
             $existingObject = ObjectModel::where('external_id', $data['id'])->first();
@@ -240,8 +241,7 @@ class ParsTopnlab extends Command
                 'elevator' => (int)$data['elevator'],
                 'chute' => (int)$data['chute'],
                 'built_year' => (int)$data['built_year'],
-                'latitude' => (int)$data['latitude'],
-                'longitude' => (int)$data['longitude']
+
             ]
         );
         return ObjectModel::create([
@@ -262,6 +262,8 @@ class ParsTopnlab extends Command
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
             'house_number' => $data['house'],
+            'latitude' => (int)$data['latitude'],
+            'longitude' => (int)$data['longitude']
         ])->id;
     }
 
