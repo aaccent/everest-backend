@@ -463,7 +463,9 @@ class ObjectRepository implements ObjectRepositoryContract
         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
 
         $query = ObjectModel::query()
-            ->whereNot("$objectTable.id", $objectIds)
+            ->when(!empty($objectIds), function ($query) use ($objectIds, $objectTable) {
+                $query->whereIn("$objectTable.id", $objectIds);
+            })
             ->select([
                 "$typeOfLayoutTable.id as type_of_layout_id",
                 "$typeOfLayoutTable.name as type_of_layout_name",
