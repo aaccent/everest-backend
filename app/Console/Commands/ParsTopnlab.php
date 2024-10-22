@@ -239,7 +239,9 @@ class ParsTopnlab extends Command
                 'house_type' => (int)$data['house_type'],
                 'elevator' => (int)$data['elevator'],
                 'chute' => (int)$data['chute'],
-                'built_year' => (int)$data['built_year']
+                'built_year' => (int)$data['built_year'],
+                'latitude' => (int)$data['latitude'],
+                'longitude' => (int)$data['longitude']
             ]
         );
         return ObjectModel::create([

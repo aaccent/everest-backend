@@ -20,9 +20,9 @@ class FilterSeeder extends Seeder
 {
     public function run(): void
     {
-//        $this->setUpCategoryField();
-//        $this->setUp();
-//        $this->setUpTypeOBject();
+        $this->setUpCategoryField();
+        $this->setUp();
+        $this->setUpTypeOBject();
         $this->setUpCharacteristics();
     }
 
