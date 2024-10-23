@@ -74,18 +74,18 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                             $min = CustomFieldValue::query()
                                 ->whereIn('instance_id', $objectIds)
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
-                                ->selectRaw('MIN((value->>0)::INTEGER) as min_value')
+                                ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
                                 ->value('min_value');
 
                             $max = CustomFieldValue::query()
                                 ->whereIn('instance_id', $objectIds)
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
-                                ->selectRaw('MAX((value->>0)::INTEGER) as max_value')
+                                ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
                                 ->value('max_value');
 
                             $values = [
-                                'min' => $min,
-                                'max' => $max
+                                'min' => (float)$min,
+                                'max' => (float)$max
                             ];
                         }
 
