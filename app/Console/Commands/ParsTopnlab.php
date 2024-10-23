@@ -264,8 +264,8 @@ class ParsTopnlab extends Command
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
             'house_number' => $data['house'],
-            'latitude' => (int)$data['latitude'],
-            'longitude' => (int)$data['longitude'],
+            'latitude' => $data['latitude'],
+            'longitude' => $data['longitude'],
         ])->id;
     }
 
