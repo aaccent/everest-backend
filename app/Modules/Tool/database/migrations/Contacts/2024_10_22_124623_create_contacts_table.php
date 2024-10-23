@@ -36,7 +36,7 @@ return new class extends Migration
     public function down(): void
     {
         if(!app()->isProduction()) {
-            Schema::dropIfExists('contacts');
+            Schema::dropIfExists('tool.contacts');
         }
     }
 };
