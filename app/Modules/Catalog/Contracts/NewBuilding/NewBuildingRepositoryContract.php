@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Contracts\NewBuilding;
 
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -49,4 +50,6 @@ interface NewBuildingRepositoryContract
      * @return NewBuildingBuildingProgressDto[]
      */
     public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array;
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): GetNewBuildingComplexDetailBuildingProgressDateDto;
 }
