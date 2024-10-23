@@ -5,6 +5,7 @@ use App\Modules\Tool\Http\Controllers\ContentController;
 use App\Modules\Tool\Http\Controllers\FeedBackController;
 use App\Modules\Tool\Http\Controllers\FilterController;
 use Illuminate\Support\Facades\Route;
+use App\Modules\Tool\Http\Controllers\ContactController;
 
 Route::group([
     'prefix' => 'api/v1/feedback',
@@ -77,6 +78,13 @@ Route::group([
     Route::get('/country/{countryId}', [ContentController::class, 'getCountry'])
         ->name('get-cities');
 
+});
+
+Route::group(['prefix' => 'api/v1/contacts',
+    'as' => 'contact.',
+    'middleware' => ['api'],
+], function () {
+    Route::get('/{cityId}', [ContactController::class, 'getContactByCity'])->name('get-contacts-by-city');
 });
 
 
