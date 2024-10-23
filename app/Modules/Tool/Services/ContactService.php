@@ -4,6 +4,7 @@ namespace App\Modules\Tool\Services;
 
 use App\Modules\Tool\Contracts\Contact\ContactRepositoryContact;
 use App\Modules\Tool\Contracts\Contact\ContactServiceContract;
+use App\Modules\Tool\Dto\Contact\ContactDto;
 
 class ContactService implements ContactServiceContract
 {
@@ -16,7 +17,7 @@ class ContactService implements ContactServiceContract
 
     /**
      * @param int $citytId
-     * @return array
+     * @return array<ContactDto>
      */
     public function getContactByCity(int $citytId): array
     {

@@ -11,7 +11,7 @@ class ContactRepository implements ContactRepositoryContact
 {
     /**
      * @param int $citytId
-     * @return array
+     * @return array<ContactDto>
      */
     public function getContactByCity(int $citytId): array
     {

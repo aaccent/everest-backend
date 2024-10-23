@@ -2,12 +2,14 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
+use App\Modules\Tool\Dto\Contact\ContactDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
 class ContactResource extends JsonResource
 {
+
     #[OA\Schema(
         schema: 'ContactResource',
         properties: [
@@ -100,6 +102,7 @@ class ContactResource extends JsonResource
 
     public function toArray(Request $request): array
     {
+        /** @var ContactDto $this */
 
         return [
             'id' => $this->id,

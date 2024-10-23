@@ -23,10 +23,9 @@ return new class extends Migration
             $table->string('work_time_to');
             $table->string('longitude');
             $table->string('latitude');
-            $table->
-            foreignId('city_id')->
-            constrained('location.cities')->
-            cascadeOnDelete();
+            $table->foreignId('city_id')
+                ->constrained('location.cities')
+                ->cascadeOnDelete();
             $table->timestamps();
         });
     }
