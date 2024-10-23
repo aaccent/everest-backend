@@ -14,9 +14,16 @@ class Contact extends Model
     protected $table = 'tool.contacts';
 
     protected $fillable = [
-        'email', 'phone', 'photo', 'work_week_day_from',
-        'work_week_day_to', 'work_time_from', 'work_time_to',
-        'longitude', 'latitude,', 'city_id'
+        'email',
+        'phone',
+        'photo',
+        'work_week_day_from',
+        'work_week_day_to',
+        'work_time_from',
+        'work_time_to',
+        'longitude',
+        'latitude,',
+        'city_id'
     ];
 
     /**
