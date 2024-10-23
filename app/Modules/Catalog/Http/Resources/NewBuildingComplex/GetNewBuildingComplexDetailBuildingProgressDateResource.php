@@ -13,14 +13,14 @@ class GetNewBuildingComplexDetailBuildingProgressDateResource extends JsonResour
         schema: 'GetNewBuildingComplexDetailBuildingProgressDateResource',
         properties: [
             new OA\Property(
-                property: 'date',
-                description: 'Дата',
+                property: 'dateFrom',
+                description: 'Дата с',
                 type: 'date',
             ),
             new OA\Property(
-                property: 'image',
-                description: 'Фотография',
-                type: 'string',
+                property: 'dateTo',
+                description: 'Дата по',
+                type: 'date',
             ),
         ]
     )]
