@@ -35,17 +35,17 @@ class CatalogHelper
             ->where('category_id', $categoryId)
             ->count();
     }
-    public static function getGalleryByObjectId(int $objectId, int $count): array
+    public static function getGalleryByObjectId(int $objectId): array
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
-        $images = $categoryRepository->getGalleryByObjectId($objectId, $count);
+        $images = $categoryRepository->getGalleryByObjectId($objectId);
 
         if(is_null($images)) {
             return ["images" =>null, "count" => 0];
         }
 
-        $count = $categoryRepository->getGalleryByObjectIdCount($objectId);
-        
+        $count = count($images);
+
         return ["images" => $images, "count"=>$count];
     }
 

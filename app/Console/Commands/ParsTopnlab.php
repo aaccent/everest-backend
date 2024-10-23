@@ -38,7 +38,7 @@ class ParsTopnlab extends Command
      */
     protected $description = 'Command to pars topnlanb';
 
-//    protected $timeout = 3600;
+    protected $timeout = 3600;
 
     public function handle()
     {
@@ -52,17 +52,9 @@ class ParsTopnlab extends Command
             $response = $this->fetchIds();
             if ($response->successful()) {
                 $ids = $response->json();
-//                $first500 = array_slice($ids, 0, 500);
                 foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
-
-                    //Перед асинхронным запуском закомментировать  $this->info на строках на 140 и 149
-//                    Async::run(function () use ($id, $processedIds) {
-//                        return (new self())->processId($id, $processedIds);
-//                    });
                 }
-//                var_dump(implode(', ', Async::wait()));
-
             } else {
                 $this->error('Failed to fetch IDs.');
             }
@@ -219,30 +211,39 @@ class ParsTopnlab extends Command
     {
         ObjectModel::setAdditionalData(
             [
-                'floor' => (int)$data['floor'],
-                'square_kitchen' => (int)$data['area_kitchen'],
-                'floors' => (int)$data['floors'],
-                'floors_flat' => (int)$data['floors_flat'],
-                'rooms' => (int)$data['rooms'],
-                'square' => (int)$data['area_common'],
-                'area_room' => (int)$data['area_room'],
-                'area_living' =>(int) $data['area_living'],
-                'area_hallway' => (int)$data['area_hallway'],
-                'roof_height' => (int)$data['roof_height'],
-                'wc' => (int)$data['wc'],
-                'heating' => (int)$data['heating'],
-                'window_view' => (int)$data['window_view'],
-                'cadastral_num' => (int)$data['cadastral_num'],
-                'europlanning' => (int)$data['europlanning'],
-                'overhaul' => (int)$data['overhaul'],
-                'layout' => (int)$data['layout'],
-                'gas' => (int)$data['gas_location'],
-                'corpus' => (int)$data['corpus'],
-                'city_distance' =>(int) $data['city_distance'],
-                'house_type' => (int)$data['house_type'],
-                'elevator' => (int)$data['elevator'],
-                'chute' => (int)$data['chute'],
-                'built_year' => (int)$data['built_year']
+                'floor' => $data['floor'],
+                'square_kitchen' => $data['area_kitchen'],
+                'floors' => $data['floors'],
+                'floors_flat' => $data['floors_flat'],
+                'rooms' => $data['rooms'],
+                'square' => $data['area_common'],
+                'area_room' =>  array_sum(explode('+', $data['area_room'])),
+                'area_living' => $data['area_living'],
+                'area_hallway' => $data['area_hallway'],
+                'roof_height' => $data['roof_height'],
+                'wc' => $data['wc'],
+                'heating' => $data['heating'],
+                'window_view' => $data['window_view'],
+                'cadastral_num' => $data['cadastral_num'],
+                'europlanning' => $data['europlanning'],
+                'overhaul' => $data['overhaul'],
+                'layout' => $data['layout'],
+                'gas' => $data['gas_location'],
+                'corpus' => $data['corpus'],
+                'city_distance' => $data['city_distance'],
+                'house_type' => $data['house_type'],
+                'elevator' => $data['elevator'],
+                'chute' => $data['chute'],
+                'built_year' => $data['built_year'],
+                'has_electricity' => $data['has_electricity'],
+                'electricity' => $data['electricity'],
+                'water' => $data['water'],
+                'area_land' => $data['area_land'],
+                'sewerage' => $data['sewerage'],
+                'pool' => $data['pool'],
+                'cadastral_num_land' => $data['cadastral_num_land'],
+                'sauna' => $data['sauna'],
+
             ]
         );
         return ObjectModel::create([
@@ -263,6 +264,8 @@ class ParsTopnlab extends Command
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
             'house_number' => $data['house'],
+            'latitude' => (int)$data['latitude'],
+            'longitude' => (int)$data['longitude'],
         ])->id;
     }
 

@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
@@ -180,20 +181,27 @@ class ObjectModel extends Model
                         'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
                         'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
                         'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
-                        'house_type', 'elevator', 'chute', 'built_year'
+                        'house_type', 'elevator', 'chute', 'built_year', 'has_electricity', 'electricity',
+                        'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna'
                     ])
                 ->get()
                 ->keyBy('slug');
-            
+
             $values = !is_null($model->getAdditionalData()) ? $model->getAdditionalData() : [];
             $values['price'] = (int)$model->price;
 
 
+
             foreach ($customFields as $slug => $customField) {
                 if (array_key_exists($slug, $values)) {
+                    $customFieldAnswerId = CustomFieldAnswer::
+                    where('custom_field_id', $customField->id)->
+                    pluck('id')->first();
+
                     CustomFieldValue::query()->updateOrCreate([
+                        'custom_field_answer_id' => $customFieldAnswerId,
                         'custom_field_id' => $customField->id,
-                        'value' => $values[$slug],
+                        'value' => $customFieldAnswerId ? null : $values[$slug],
                         'instance_id' => $model->id,
                     ]);
                 }
