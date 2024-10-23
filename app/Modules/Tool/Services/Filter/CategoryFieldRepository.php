@@ -153,8 +153,8 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         ->value('max_value');
 
                     $values = [
-                        'min' => $min,
-                        'max' => $max
+                        'min' => (float)$min,
+                        'max' => (float)$max
                     ];
                 }
 
