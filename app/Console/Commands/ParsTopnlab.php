@@ -212,8 +212,7 @@ class ParsTopnlab extends Command
 
     private function insertObject($data, $userId)
     {
-        $values =
-            [
+        $values = [
                 'floor' => $data['floor'],
                 'square_kitchen' => $data['area_kitchen'],
                 'floors' => $data['floors'],
@@ -246,7 +245,6 @@ class ParsTopnlab extends Command
                 'pool' => $data['pool'],
                 'cadastral_num_land' => $data['cadastral_num_land'],
                 'sauna' => $data['sauna'],
-
             ];
 
         $object = ObjectModel::create([
@@ -374,7 +372,7 @@ class ParsTopnlab extends Command
         $customFields = CustomField::query()
             ->whereIn('slug',
                 [
-                    'price', 'square_kitchen', 'floor', 'floors', 'floors_flat',
+                    'square_kitchen', 'floor', 'floors', 'floors_flat',
                     'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
                     'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
                     'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
