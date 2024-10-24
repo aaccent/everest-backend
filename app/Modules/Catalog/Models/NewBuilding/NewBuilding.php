@@ -70,7 +70,8 @@ class NewBuilding extends Model
         'text',
 
         'latitude',
-        'longitude'
+        'longitude',
+        'min_price'
     ];
 
     protected static function booted(): void

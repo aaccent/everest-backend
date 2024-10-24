@@ -10,7 +10,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
-use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use Illuminate\Support\Facades\Log;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -221,7 +221,11 @@ class ObjectRepository implements ObjectRepositoryContract
                                 $value = $customFieldValue->value;
 
                                 if (is_null($customFieldValue->value)) {
-                                    $value = $customFieldValue->answer->answer;
+                                    if (!is_null($customFieldValue->answer)) {
+                                        $value = $customFieldValue->answer->answer;
+                                    } else {
+                                        Log::warning("Объект answer отсутствует для значения кастомного поля с ID: {$customFieldValue->id}");
+                                    }
                                 }
 
                                 return [

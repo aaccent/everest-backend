@@ -32,6 +32,7 @@ class NewBuildingLayoutDto
         public ?array  $tags = null,
         public ?float  $latitude = null,
         public ?float  $longitude = null,
+        public ?float  $minPrice = null,
     )
     {
     }

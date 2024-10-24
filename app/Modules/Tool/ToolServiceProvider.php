@@ -20,6 +20,10 @@ use App\Modules\Tool\Services\ContentService;
 use App\Modules\Tool\Services\FeedbackService;
 use App\Modules\Tool\Services\Filter\CategoryFieldRepository;
 use App\Modules\Tool\Services\Filter\FilterService;
+use App\Modules\Tool\Contracts\Contact\ContactRepositoryContact;
+use App\Modules\Tool\Contracts\Contact\ContactServiceContract;
+use App\Modules\Tool\Repositories\ContactRepository;
+use App\Modules\Tool\Services\ContactService;
 use Illuminate\Support\ServiceProvider;
 
 class ToolServiceProvider extends ServiceProvider
@@ -36,6 +40,9 @@ class ToolServiceProvider extends ServiceProvider
         $this->app->bind(abstract: CustomFieldRepositoryContract::class, concrete: CustomFieldRepository::class);
 
         $this->app->bind(abstract: TagRepositoryContract::class, concrete: TagRepository::class);
+
+        $this->app->bind(abstract: ContactServiceContract::class, concrete: ContactService::class);
+        $this->app->bind(abstract: ContactRepositoryContact::class, concrete: ContactRepository::class);
     }
 
     public function boot(): void
