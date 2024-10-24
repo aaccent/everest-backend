@@ -259,7 +259,7 @@ class ParsTopnlab extends Command
             'price' => $data['price'],
             'price_per_metre' => $data['price_per_meter'],
             'user_id' => $userId,
-            'main_img_path' => $data['photos'][0]['medium_hash'] ?? null,
+//            'main_img_path' => $data['photos'][0]['medium_hash'] ?? null,
             'deal_type' => $data['action'],
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
@@ -288,6 +288,7 @@ class ParsTopnlab extends Command
         foreach ($photos as $photo) {
             $photoUrl = $photo['medium_hash'];
             $fileName = 'images/' . Str::random(40) . '.png';
+            $relativePath = '/' . $fileName;
 
             try {
                 $response = Http::withOptions([
@@ -306,10 +307,10 @@ class ParsTopnlab extends Command
                 ]);
 
                 if ($result) {
-                    $s3Url = $result['ObjectURL'];
+//                    $s3Url = $result['ObjectURL'];
 
                     ObjectGallery::create([
-                        'image_path' => $s3Url,
+                        'image_path' => $relativePath,
                         'object_id' => $objectId,
                     ]);
                 } else {
