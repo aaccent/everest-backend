@@ -16,6 +16,7 @@ use App\Modules\Tool\database\seeders\FilterSeeder;
 use App\Modules\Tool\database\seeders\ServiceBannerSeeder;
 use App\Modules\Tool\Models\ServiceBanner\ServiceBanner;
 use App\Modules\Tool\database\seeders\ContactSeeder;
+use App\Modules\Catalog\database\seeders\NewBuildingMinPriceSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -35,7 +36,8 @@ class DatabaseSeeder extends Seeder
             BonusSeeder::class,
             ExclusiveOffersSeeder::class,
             DocumentationProjectSeeder::class,
-            ContactSeeder::class
+            ContactSeeder::class,
+            NewBuildingMinPriceSeeder::class,
         ]);
 
 

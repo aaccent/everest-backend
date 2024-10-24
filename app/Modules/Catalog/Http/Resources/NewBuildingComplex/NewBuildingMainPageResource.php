@@ -95,7 +95,7 @@ class NewBuildingMainPageResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'minPrice' => 8500000,
+            'minPrice' => $this->minPrice ?? 8500000,
             'tags' => $this->tags,
             'status' => now(),
             'seoUrl' => $this->code,

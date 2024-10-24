@@ -93,7 +93,7 @@ class NewBuildingBannerResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'minPrice' => 8500000,
+            'minPrice' => $this->minPrice ?? 8500000,
             'address' => $this->address?? 'ул. Тестовая, д.5',
             'tags' => [
                 [
