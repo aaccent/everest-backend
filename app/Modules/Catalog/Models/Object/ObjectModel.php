@@ -198,26 +198,16 @@ class ObjectModel extends Model
                     where('custom_field_id', $customField->id)->
                     pluck('id')->first();
 
-                    CustomFieldValue::query()->updateOrCreate([
-                        'custom_field_answer_id' => $customFieldAnswerId,
-                        'custom_field_id' => $customField->id,
-                        'value' => $customFieldAnswerId ? null : $values[$slug],
-                        'instance_id' => $model->id,
-                    ]);
+                    if(!is_null($values[$slug]) || $customFieldAnswerId){
+                        CustomFieldValue::query()->updateOrCreate([
+                            'custom_field_answer_id' => $customFieldAnswerId,
+                            'custom_field_id' => $customField->id,
+                            'value' => $customFieldAnswerId ? null : $values[$slug],
+                            'instance_id' => $model->id,
+                        ]);
+                    }
                 }
             }
-
-//            $customField = CustomField::query()->where('slug', 'price')->first();
-
-//            if (!is_null($customField)) {
-//                CustomFieldValue::query()
-//                    ->updateOrCreate([
-//                        'custom_field_id' => $customField->id,
-//                        'value' => (int)$model->price,
-//                        'instance_id' => $model->id,
-//                    ]);
-//            }
-
         });
 
         parent::updated(function (ObjectModel $model) {
