@@ -242,7 +242,6 @@ class ObjectModel extends Model
         return new ObjectDto(
             id: $this->id,
             name: $this->title,
-            complexName: $this->getComplexName(),
             seoUrl: $this->seo_url,
             minArea: $this->min_area,
             typeObject: $this->type_object,
@@ -253,8 +252,10 @@ class ObjectModel extends Model
             userId: $this->user_id,
             mainImagePath: $this->main_img_path,
             publicationTime: $this->publication_time,
+            typeOfLayoutId: $this->type_of_layout_id,
             latitude: $this->latitude,
             longitude: $this->longitude,
+            complexName: $this->getComplexName(),
         );
     }
 }

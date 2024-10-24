@@ -46,12 +46,15 @@ class CatalogHelper
 
         $images = $categoryRepository->getGalleryByObjectId($objectId);
         $object = $objectRepository->getById($objectId);
-        $layoutPath = $typeOfLayoutRepository->getLayoutPath($object);
 
         $layoutUrl = [];
 
-        if (!is_null($layoutPath)) {
-            $layoutUrl = [Storage::disk('s3')->url($layoutPath)];
+        if (!is_null($object->typeOfLayoutId)) {
+            $layoutPath = $typeOfLayoutRepository->getByIdImage($object->typeOfLayoutId);
+
+            if (!is_null($layoutPath)) {
+                $layoutUrl = [Storage::disk('s3')->url($layoutPath)];
+            }
         }
 
         $images = [...$layoutUrl, ...$images];
