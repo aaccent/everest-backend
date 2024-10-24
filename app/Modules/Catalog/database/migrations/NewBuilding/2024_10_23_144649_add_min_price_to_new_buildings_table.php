@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('new_buildings', function (Blueprint $table) {
-            $table->decimal('min_price', 10, 2)->nullable()->after('status');
+            $table->float('min_price', 10, 2)->after('status');
         });
     }
 };

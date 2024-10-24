@@ -88,7 +88,7 @@ class NewBuildingResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'address' => 'ул. Тестовая, д. 1',
-            'minPrice' => $this->minPrice ?? 8500000,
+            'minPrice' => $this->minPrice,
             'tags' => $this->tags,
             'status' => $this->status,
             'seoUrl' => $this->code,
