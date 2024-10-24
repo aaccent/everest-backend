@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class TypeOfLayoutRepository implements TypeOfLayoutRepositoryContract
 {
@@ -23,5 +24,17 @@ class TypeOfLayoutRepository implements TypeOfLayoutRepositoryContract
                 ];
             })
             ->toArray();
+    }
+
+    public function getByIdImage(int $typeOfLayoutId): ?string
+    {
+        $typeOfLayout = TypeOfLayout::query()
+            ->find($typeOfLayoutId);
+
+        if (is_null($typeOfLayout)) {
+            throw new ModelNotFoundException();
+        }
+
+        return $typeOfLayout?->layout_path;
     }
 }

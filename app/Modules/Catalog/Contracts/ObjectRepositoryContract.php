@@ -60,4 +60,6 @@ interface ObjectRepositoryContract
     public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
 
     public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page, ?array $objectIds): LengthAwarePaginator;
+
+    public function getById(int $objectId): ObjectDto;
 }
