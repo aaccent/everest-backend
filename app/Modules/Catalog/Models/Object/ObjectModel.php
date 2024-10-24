@@ -155,17 +155,6 @@ class ObjectModel extends Model
         return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
             ->where('instance_type', $this->getMorphClass());
     }
-
-    public static function setAdditionalData($data): void
-    {
-        static::$additionalData = $data;
-    }
-
-    public static function getAdditionalData(): array|null
-    {
-        return static::$additionalData;
-    }
-
     protected static function boot()
     {
         parent::boot();
