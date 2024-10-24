@@ -3,7 +3,10 @@
 namespace App\Modules\Catalog\Http\Resources\Object;
 
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailObjectsDto;
+use App\Modules\Catalog\Helpers\CatalogHelper;
+use App\Modules\Catalog\Services\ExampleService;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 use OpenApi\Attributes as OA;
 
 class GetNewBuildingComplexDetailObjectsDtoResource extends JsonResource
@@ -55,19 +58,30 @@ class GetNewBuildingComplexDetailObjectsDtoResource extends JsonResource
     )]
     public function toArray($request): array
     {
+        $customField = app(ExampleService::class);
+
         /** @var GetNewBuildingComplexDetailObjectsDto $this */
 
         return [
             "id" => $this->id,
-            "square" => $this->square,
-            "room" => $this->room,
-            "floor" => "$this->floor/$this->floors",
-            "finishType" => $this->finishType,
-            "price" => $this->price,
-            "section" => $this->section,
-            "flatNumber" => $this->flatNumber,
+            "name" => $this->name,
+            "complexName" => $this->complexName,
             "address" => $this->address,
-            "layoutUrl" => $this->layoutUrl,
+            "seoUrl" => $this->seoUrl,
+            "minArea" => $this->minArea,
+            "typeObject" => $this->typeObject,
+            "description" => $this->description,
+            "isReserved" => false,
+            "price" => $this->price,
+            "priceDiscount" => $this->priceDiscount,
+            "userId" => $this->userId,
+            "gallery" => CatalogHelper::getGalleryByObjectId($this->id),
+            "completionDate" => Carbon::now()->format('Y-m-d H:i:s'),
+            "publicationTime" => $this->publicationTime,
+            "tags" => $this->tags,
+            "characteristics" => $customField->getShortCharacterisation($this->id),
+            "latitude" => $this->latitude,
+            "longitude" => $this->longitude,
         ];
     }
 }

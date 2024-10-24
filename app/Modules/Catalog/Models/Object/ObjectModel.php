@@ -9,6 +9,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
@@ -154,6 +155,11 @@ class ObjectModel extends Model
     {
         return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
             ->where('instance_type', $this->getMorphClass());
+    }
+
+    public function typeObject(): BelongsTo
+    {
+        return $this->belongsTo(Type::class, 'type_object');
     }
 
     public static function setAdditionalData($data): void

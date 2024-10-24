@@ -400,19 +400,27 @@ class ObjectRepository implements ObjectRepositoryContract
         $resultCollection = $result->map(function (ObjectModel $object) {
             return new GetNewBuildingComplexDetailObjectsDto(
                 id: $object->id,
-                square:$object->square_value,
-                room: (int)$object->room_value,
-                floor: $object->floor_value,
-                floors: 9,
-                finishType: $object->finish_type_value,
-                price: (float)$object->price_value,
-                section: $object->section_value,
-                flatNumber: $object->flat_number_value,
+                name: $object->name,
+                complexName: $object->complexName,
                 address: $object->address,
-                layoutUrl: !is_null($object->layout_path) ? Storage::disk('s3')->url($object->layout_path) : null,
+                seoUrl: $object->seoUrl,
+                minArea: $object->min_area,
+                typeObject: $object->typeObject->name,
+                description: $object->description,
+                price: (float)$object->price_value,
+                priceDiscount: (float)$object->price_discount,
+                userId: $object->user_id,
+                publicationTime: $object->publication_time,
+                tags: $object->tags->map(function (ObjectTag $objectTag) {
+                    return new TagDto(
+                        id: $objectTag->tag->id,
+                        name: $objectTag->tag->name,
+                    );
+                })->toArray(),
+                latitude: $object->latitude,
+                longitude: $object->longitude,
             );
         })->toArray();
-
         return new LengthAwarePaginator(
             items: $resultCollection,
             total: $count,
