@@ -267,7 +267,8 @@ class CategoryRepository implements CategoryRepositoryContract
                 tags: null,
                 status: $newBuilding->status,
                 latitude: $newBuilding->latitude,
-                longitude: $newBuilding->longitude
+                longitude: $newBuilding->longitude,
+                minPrice: $newBuilding->min_price,
             );
         });
 

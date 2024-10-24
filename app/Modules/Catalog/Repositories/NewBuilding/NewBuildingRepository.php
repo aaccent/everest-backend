@@ -127,7 +127,8 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         );
                     })->toArray(),
                     latitude: $newBuilding->latitude,
-                    longitude: $newBuilding->longitude
+                    longitude: $newBuilding->longitude,
+                    minPrice: $newBuilding->min_price
                 );
             })
             ->toArray();
@@ -290,7 +291,8 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                 address: $newBuilding->address,
                 description: $newBuilding->description,
                 developer_logo: $newBuilding->developer_logo,
-                presentation_link: $newBuilding->presentation_link
+                presentation_link: $newBuilding->presentation_link,
+                minPrice: $newBuilding->min_price,
             );
         })->toArray();
     }
@@ -366,7 +368,8 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         );
                     })->toArray(),
                     latitude: $newBuilding->latitude,
-                    longitude: $newBuilding->longitude
+                    longitude: $newBuilding->longitude,
+                    minPrice: $newBuilding->min_price,
                 );
             })
             ->toArray();

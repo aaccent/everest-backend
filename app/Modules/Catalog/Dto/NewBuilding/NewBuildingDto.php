@@ -33,6 +33,7 @@ class NewBuildingDto
         public ?string $status = null,
         public ?float  $latitude = null,
         public ?float  $longitude = null,
+        public ?float  $minPrice = null,
     )
     {
     }
