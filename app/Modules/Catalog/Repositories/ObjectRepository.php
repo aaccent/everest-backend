@@ -406,6 +406,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 id: $object->id,
                 square:$object->square_value,
                 room: (int)$object->room_value,
+                seoUrl: $object->seo_url,
                 floor: $object->floor_value,
                 floors: 9,
                 finishType: $object->finish_type_value,

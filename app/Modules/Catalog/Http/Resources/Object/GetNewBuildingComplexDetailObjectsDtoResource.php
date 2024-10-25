@@ -24,6 +24,10 @@ class GetNewBuildingComplexDetailObjectsDtoResource extends JsonResource
                 type: 'integer',
             ),
             new OA\Property(
+                property: 'seoUrl',
+                type: 'sting',
+            ),
+            new OA\Property(
                 property: 'floor',
                 type: 'integer',
             ),
@@ -61,6 +65,7 @@ class GetNewBuildingComplexDetailObjectsDtoResource extends JsonResource
             "id" => $this->id,
             "square" => $this->square,
             "room" => $this->room,
+            "seoUrl" => $this->seoUrl,
             "floor" => "$this->floor/$this->floors",
             "finishType" => $this->finishType,
             "price" => $this->price,
