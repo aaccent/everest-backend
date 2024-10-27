@@ -16,6 +16,7 @@ class GetNewBuildingComplexDetailObjectsDto
         public ?int    $flatNumber,
         public ?string $address,
         public ?string $layoutUrl,
+        public ?string $seoUrl,
 
     )
     {
