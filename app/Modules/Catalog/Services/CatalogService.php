@@ -52,6 +52,8 @@ class CatalogService implements CatalogServiceContract
      * @param int $page
      * @param int $perPage
      * @param LocationObjectDto|null $locationObjectDto
+     * @param string|null $complexSeo
+     * @param int|null $typeOfLayoutId
      * @return LengthAwarePaginator
      */
     public function getObjectCatalog(

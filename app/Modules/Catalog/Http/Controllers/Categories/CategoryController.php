@@ -242,6 +242,7 @@ class CategoryController extends Controller
 
         return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
     }
+
     /**
      * @throws Exception
      */
@@ -411,6 +412,9 @@ class CategoryController extends Controller
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
     }
 
+    /**
+     * @throws Exception
+     */
     #[OA\Post(
         path: '/api/v1/catalog/{objectType}/{object}',
         description: 'Получение детальной объекта',
