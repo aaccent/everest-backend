@@ -9,9 +9,7 @@ use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
-use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailObjectsDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailObjectsResponseDto;
-use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
@@ -31,22 +29,15 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexD
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\GetNewBuildingComplexDetailObjectsResource;
-use App\Modules\Catalog\Http\Resources\Object\GroupBylLayoutTypeResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
-use App\Modules\Catalog\Http\Resources\Object\ObjectPageResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
-use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Location\Dto\LocationObjectDto;
-use App\Modules\Tool\Dto\FilterCustomFieldDto;
-use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Http\Resources\CustomPaginatorResource;
-use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Pagination\LengthAwarePaginator;
 use OpenApi\Attributes as OA;
 
 class CategoryController extends Controller
@@ -251,6 +242,7 @@ class CategoryController extends Controller
 
         return $this->successResponse(new NewBuildingComplexResource($dataComplexes));
     }
+
     /**
      * @throws Exception
      */
@@ -420,6 +412,9 @@ class CategoryController extends Controller
         return $this->successResponse(new NewBuildingComplexDetailResource($data));
     }
 
+    /**
+     * @throws Exception
+     */
     #[OA\Post(
         path: '/api/v1/catalog/{objectType}/{object}',
         description: 'Получение детальной объекта',

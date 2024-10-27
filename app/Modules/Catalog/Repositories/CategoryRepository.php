@@ -244,6 +244,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     seoUrl: $object->seo_url,
                     minArea: $object->min_area,
                     typeObject: $object->type_object,
+                    category: $object->categories->first()?->seo_url ?? '',
                     description: $object->description,
                     price: $object->price,
                     priceDiscount: $object->price_discount,

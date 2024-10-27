@@ -29,6 +29,7 @@ use Illuminate\Support\Str;
  * @property string|null $name добавлено поле для вывода в typeObjects ЖК временно
  * @property string|null $min_area добавлено поле для вывода в typeObjects ЖК временно
  * @property ObjectTypeEnum $type_object
+ * @property string $category
  * @property string $description
  * @property string $price
  * @property string $seo_url
@@ -242,10 +243,10 @@ class ObjectModel extends Model
         return new ObjectDto(
             id: $this->id,
             name: $this->title,
-            complexName: $this->getComplexName(),
             seoUrl: $this->seo_url,
             minArea: $this->min_area,
             typeObject: $this->type_object,
+            category: $this->categories->first()?->seo_url ?? '',
             description: $this->description,
             price: $this->price,
             priceDiscount: $this->price_discount,
@@ -255,6 +256,7 @@ class ObjectModel extends Model
             publicationTime: $this->publication_time,
             latitude: $this->latitude,
             longitude: $this->longitude,
+            complexName: $this->getComplexName(),
         );
     }
 }

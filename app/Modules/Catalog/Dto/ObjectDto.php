@@ -13,6 +13,7 @@ class ObjectDto
         public string         $seoUrl,
         public ?float         $minArea,
         public ObjectTypeEnum $typeObject,
+        public string         $category,
         public string         $description,
         public float          $price,
         public float          $priceDiscount,
