@@ -38,7 +38,12 @@ class ObjectRepository implements ObjectRepositoryContract
 {
     /**
      * @param array<int> $ids
-     * @return array<ObjectDto>
+     * @param int $page
+     * @param int $perPage
+     * @param LocationObjectDto|null $locationObjectDto
+     * @param string|null $complexSeo
+     * @param int|null $typeOfLayoutId
+     * @return LengthAwarePaginator
      */
     public function getByIds(
         array              $ids,
@@ -57,6 +62,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $objectTable.'.*',
             ])
             ->whereIn("$objectTable.id", $ids)
+            ->with(['categories'])
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -96,6 +102,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 seoUrl: $objectModel->seo_url,
                 minArea: $objectModel->min_area,
                 typeObject: $objectModel->type_object,
+                category: $objectModel->categories->first()?->seo_url ?? null,
                 description: $objectModel->description,
                 price: $objectModel->price,
                 priceDiscount: $objectModel->price_discount,
@@ -123,15 +130,15 @@ class ObjectRepository implements ObjectRepositoryContract
         );
     }
 
-    public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array
-    {
-        return ObjectModel::query()
-            ->whereIn('id', $objectIds)
-            ->orderBy('price', 'asc')
-            ->limit($limit)
-            ->get()
-            ->toArray();
-    }
+//    public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array
+//    {
+//        return ObjectModel::query()
+//            ->whereIn('id', $objectIds)
+//            ->orderBy('price', 'asc')
+//            ->limit($limit)
+//            ->get()
+//            ->toArray();
+//    }
 
     /**
      * @return array<ObjectDto>
@@ -174,6 +181,7 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $object = ObjectModel::query()
             ->where('seo_url', $code)
+            ->with(['categories'])
             ->first();
 
         return $object->toDto();
@@ -285,10 +293,8 @@ class ObjectRepository implements ObjectRepositoryContract
     }
 
     /**
-     * @param string $newBuildingSeo
-     * @param FilterCustomFieldDto[] $filters
-     * @param bool $withType
-     * @return array
+     * @param GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto
+     * @return LengthAwarePaginator
      */
     public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator
     {
@@ -406,6 +412,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 id: $object->id,
                 square:$object->square_value,
                 room: (int)$object->room_value,
+                seoUrl: $object->seo_url,
                 floor: $object->floor_value,
                 floors: 9,
                 finishType: $object->finish_type_value,

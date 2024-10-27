@@ -27,7 +27,7 @@ class GetNewBuildingComplexDetailObjectsResource extends JsonResource
                 type: 'integer',
             ),
             new OA\Property(
-                property: 'data',
+                property: 'objects',
                 description: 'Объекты',
                 type: 'array',
                 items: new OA\Items(
@@ -41,7 +41,7 @@ class GetNewBuildingComplexDetailObjectsResource extends JsonResource
         /** @var GetNewBuildingComplexDetailObjectsResponseDto $this */
 
         return [
-            'data' => GetNewBuildingComplexDetailObjectsDtoResource::collection($this->items),
+            'objects' => GetNewBuildingComplexDetailObjectsDtoResource::collection($this->items),
             'total' => $this->total,
             'perPage' => $this->perPage,
             'page' => $this->page,
