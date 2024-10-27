@@ -12,6 +12,9 @@ use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
+use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Aws\S3\S3Client;
 use Exception;
 use Illuminate\Console\Command;
@@ -209,15 +212,14 @@ class ParsTopnlab extends Command
 
     private function insertObject($data, $userId)
     {
-        ObjectModel::setAdditionalData(
-            [
+        $values = [
                 'floor' => $data['floor'],
                 'square_kitchen' => $data['area_kitchen'],
                 'floors' => $data['floors'],
                 'floors_flat' => $data['floors_flat'],
                 'rooms' => $data['rooms'],
                 'square' => $data['area_common'],
-                'area_room' =>  array_sum(explode('+', $data['area_room'])),
+                'area_room' => array_sum(explode('+', $data['area_room'])),
                 'area_living' => $data['area_living'],
                 'area_hallway' => $data['area_hallway'],
                 'roof_height' => $data['roof_height'],
@@ -243,10 +245,9 @@ class ParsTopnlab extends Command
                 'pool' => $data['pool'],
                 'cadastral_num_land' => $data['cadastral_num_land'],
                 'sauna' => $data['sauna'],
+            ];
 
-            ]
-        );
-        return ObjectModel::create([
+        $object = ObjectModel::create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
             'description' => $data['mydescription'],
@@ -267,6 +268,10 @@ class ParsTopnlab extends Command
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
         ])->id;
+
+        $this->insertCustomFieldValues($values, $object);
+
+        return $object;
     }
 
     private function insertPhotos($photos, $objectId)
@@ -360,6 +365,38 @@ class ParsTopnlab extends Command
     private function getCountryId()
     {
         return Country::where('slug', 'russia')->first()->id;
+    }
+
+    private function insertCustomFieldValues($values, $objectId)
+    {
+        $customFields = CustomField::query()
+            ->whereIn('slug',
+                [
+                    'square_kitchen', 'floor', 'floors', 'floors_flat',
+                    'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
+                    'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
+                    'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
+                    'house_type', 'elevator', 'chute', 'built_year', 'has_electricity', 'electricity',
+                    'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna'
+                ])
+            ->get()
+            ->keyBy('slug');
+        foreach ($customFields as $slug => $customField) {
+            if (array_key_exists($slug, $values)) {
+                $customFieldAnswerId = CustomFieldAnswer::
+                where('custom_field_id', $customField->id)->
+                pluck('id')->first();
+
+                if (!is_null($values[$slug]) || $customFieldAnswerId) {
+                    CustomFieldValue::query()->updateOrCreate([
+                        'custom_field_answer_id' => $customFieldAnswerId,
+                        'custom_field_id' => $customField->id,
+                        'value' => $customFieldAnswerId ? null : $values[$slug],
+                        'instance_id' => $objectId,
+                    ]);
+                }
+            }
+        }
     }
 
 }
