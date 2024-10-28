@@ -102,7 +102,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 seoUrl: $objectModel->seo_url,
                 minArea: $objectModel->min_area,
                 typeObject: $objectModel->type_object,
-                category: $objectModel->categories->first()?->seo_url ?? null,
+                category: $objectModel->categories->first()?->seo_url ?? '',
                 description: $objectModel->description,
                 price: $objectModel->price,
                 priceDiscount: $objectModel->price_discount,
