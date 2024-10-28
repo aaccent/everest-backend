@@ -210,6 +210,7 @@ class ObjectModel extends Model
             userId: $this->user_id,
             mainImagePath: $this->main_img_path,
             publicationTime: $this->publication_time,
+            typeOfLayoutId: $this->type_of_layout_id,
             latitude: $this->latitude,
             longitude: $this->longitude,
             complexName: $this->getComplexName(),

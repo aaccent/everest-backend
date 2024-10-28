@@ -596,5 +596,18 @@ class ObjectRepository implements ObjectRepositoryContract
             currentPage: $page
         );
     }
+
+    public function getById(int $objectId): ObjectDto
+    {
+        $object = ObjectModel::query()
+            ->where('id', $objectId)
+            ->first();
+
+        if (is_null($object)) {
+            throw new ModelNotFoundException();
+        }
+
+        return $object->toDto();
+    }
 }
 
