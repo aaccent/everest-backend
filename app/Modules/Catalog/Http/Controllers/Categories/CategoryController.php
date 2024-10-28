@@ -248,7 +248,7 @@ class CategoryController extends Controller
      */
     #[OA\Post(
         path: '/api/v1/catalog/{typeObject}',
-        description: 'Получение объектов всех категорий кроме ЖК',
+        description: 'Получение объектов всех категорий и complexes',
         requestBody: new OA\RequestBody(
             content: new OA\JsonContent(
                 ref: "#/components/schemas/CatalogRequest",
