@@ -21,6 +21,7 @@ class ObjectDto
         public ?int           $userId,
         public ?string        $mainImagePath,
         public ?string        $publicationTime,
+        public ?int           $typeOfLayoutId = null,
         public ?array         $tags = null,
         public ?float         $latitude = null,
         public ?float         $longitude = null,
