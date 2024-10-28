@@ -34,6 +34,9 @@ Route::group([
 
     Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgress'])
         ->name('get-new-building-complex-detail');
+
+    Route::get('/{complexCode}/building-progress/date', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgressDate'])
+        ->name('get-new-building-complex-detail-date');
 });
 
 Route::group([

@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
@@ -28,6 +29,7 @@ use Illuminate\Support\Str;
  * @property string|null $name добавлено поле для вывода в typeObjects ЖК временно
  * @property string|null $min_area добавлено поле для вывода в typeObjects ЖК временно
  * @property ObjectTypeEnum $type_object
+ * @property string $category
  * @property string $description
  * @property string $price
  * @property string $seo_url
@@ -107,6 +109,8 @@ class ObjectModel extends Model
         'publication_time' => 'datetime'
     ];
 
+    protected static $additionalData;
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -152,12 +156,11 @@ class ObjectModel extends Model
         return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
             ->where('instance_type', $this->getMorphClass());
     }
-
     protected static function boot()
     {
         parent::boot();
 
-        parent::creating(function (ObjectModel $model) {
+        parent::created(function (ObjectModel $model) {
             //сделать проверку что есть is nul model то ничего не деалем
             $model->seo_url = Str::slug($model->title);
 
@@ -171,9 +174,10 @@ class ObjectModel extends Model
                         'instance_id' => $model->id,
                     ]);
             }
+
         });
 
-        parent::updating(function (ObjectModel $model) {
+        parent::updated(function (ObjectModel $model) {
             $model->seo_url = Str::slug($model->title);
 
             $customField = CustomField::query()->where('slug', 'price')->first();
@@ -195,10 +199,10 @@ class ObjectModel extends Model
         return new ObjectDto(
             id: $this->id,
             name: $this->title,
-            complexName: $this->getComplexName(),
             seoUrl: $this->seo_url,
             minArea: $this->min_area,
             typeObject: $this->type_object,
+            category: $this->categories->first()?->seo_url ?? '',
             description: $this->description,
             price: $this->price,
             priceDiscount: $this->price_discount,
@@ -206,8 +210,10 @@ class ObjectModel extends Model
             userId: $this->user_id,
             mainImagePath: $this->main_img_path,
             publicationTime: $this->publication_time,
+            typeOfLayoutId: $this->type_of_layout_id,
             latitude: $this->latitude,
             longitude: $this->longitude,
+            complexName: $this->getComplexName(),
         );
     }
 }

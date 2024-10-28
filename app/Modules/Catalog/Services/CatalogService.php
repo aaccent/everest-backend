@@ -8,6 +8,7 @@ use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\Object\GetNewBuildingComplexDetailObjectDto;
@@ -51,6 +52,8 @@ class CatalogService implements CatalogServiceContract
      * @param int $page
      * @param int $perPage
      * @param LocationObjectDto|null $locationObjectDto
+     * @param string|null $complexSeo
+     * @param int|null $typeOfLayoutId
      * @return LengthAwarePaginator
      */
     public function getObjectCatalog(
@@ -58,7 +61,9 @@ class CatalogService implements CatalogServiceContract
         bool                   $rent,
         int                    $page,
         int                    $perPage,
-        ?LocationObjectDto     $locationObjectDto = null
+        ?LocationObjectDto     $locationObjectDto = null,
+        ?string                $complexSeo = null,
+        ?int                   $typeOfLayoutId = null
     ): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getCategoriesIdByType(
@@ -92,7 +97,7 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId);
     }
 
     /**
@@ -100,16 +105,20 @@ class CatalogService implements CatalogServiceContract
      * @param SortFilterEnum $sortType
      * @param array|null $filter
      * @param LocationObjectDto|null $locationObjectDto
-     * @return array<CategoryWithSubCategoryDto>
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getCategoriesByPathNewBuildings(
         array              $pathParts,
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator
     {
-        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto);
+        return $this->catalogRepository->getCategoriesNewBuildingsOrComplex($pathParts, $sortType, $filter, $locationObjectDto, $page, $perPage);
     }
 
     /**
@@ -135,7 +144,7 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
-     * @param array $pathParts
+     * @param string $code
      * @return NewBuildingDetailDto
      */
     public function getNewBuildingComplex(string $code): NewBuildingDetailDto
@@ -219,6 +228,13 @@ class CatalogService implements CatalogServiceContract
         $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
 
         return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
+    }
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): GetNewBuildingComplexDetailBuildingProgressDateDto
+    {
+        $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
+
+        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgressDate($newBuilding->id);
     }
 }
 

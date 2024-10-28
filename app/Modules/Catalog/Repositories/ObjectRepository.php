@@ -3,13 +3,14 @@
 namespace App\Modules\Catalog\Repositories;
 
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailObjectsDto;
 use App\Modules\Catalog\Dto\Object\GetObjectsByNewBuildingIdByOrderDto;
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
-use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use Illuminate\Support\Facades\Log;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
@@ -37,12 +38,31 @@ class ObjectRepository implements ObjectRepositoryContract
 {
     /**
      * @param array<int> $ids
-     * @return array<ObjectDto>
+     * @param int $page
+     * @param int $perPage
+     * @param LocationObjectDto|null $locationObjectDto
+     * @param string|null $complexSeo
+     * @param int|null $typeOfLayoutId
+     * @return LengthAwarePaginator
      */
-    public function getByIds(array $ids, int $page, int $perPage, ?LocationObjectDto $locationObjectDto = null): LengthAwarePaginator
+    public function getByIds(
+        array              $ids,
+        int                $page,
+        int                $perPage,
+        ?LocationObjectDto $locationObjectDto = null,
+        ?string            $complexSeo = null,
+        ?int               $typeOfLayoutId = null): LengthAwarePaginator
     {
+        $newBuildingListTable = (new NewBuildingList())->getTable();
+        $objectTable = (new ObjectModel())->getTable();
+        $newBuildingTable = (new NewBuilding())->getTable();
+
         $query = ObjectModel::query()
-            ->whereIn('id', $ids)
+            ->select([
+                $objectTable.'.*',
+            ])
+            ->whereIn("$objectTable.id", $ids)
+            ->with(['categories'])
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -60,7 +80,16 @@ class ObjectRepository implements ObjectRepositoryContract
                 * sin(radians(latitude)))) < ?",
                         [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
                     );
+            })
+            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId, $objectTable) {
+                $query->where("$objectTable.type_of_layout_id", $typeOfLayoutId);
+            })
+            ->when($complexSeo, function ($query) use ($complexSeo, $newBuildingListTable, $newBuildingTable, $objectTable) {
+                $query->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+                    ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+                    ->where("$newBuildingTable.code", $complexSeo);
             });
+
 
         $objectsCount = $query->count();
 
@@ -70,10 +99,10 @@ class ObjectRepository implements ObjectRepositoryContract
             return new ObjectDto(
                 id: $objectModel->id,
                 name: $objectModel->title,
-                complexName: $objectModel->getComplexName(),
                 seoUrl: $objectModel->seo_url,
                 minArea: $objectModel->min_area,
                 typeObject: $objectModel->type_object,
+                category: $objectModel->categories->first()?->seo_url ?? '',
                 description: $objectModel->description,
                 price: $objectModel->price,
                 priceDiscount: $objectModel->price_discount,
@@ -89,6 +118,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 })->toArray(),
                 latitude: $objectModel->latitude,
                 longitude: $objectModel->longitude,
+                complexName: $objectModel->getComplexName(),
             );
         });
 
@@ -100,15 +130,15 @@ class ObjectRepository implements ObjectRepositoryContract
         );
     }
 
-    public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array
-    {
-        return ObjectModel::query()
-            ->whereIn('id', $objectIds)
-            ->orderBy('price', 'asc')
-            ->limit($limit)
-            ->get()
-            ->toArray();
-    }
+//    public function getObjectsWithMinPrice(array $objectIds, int $limit = 5): array
+//    {
+//        return ObjectModel::query()
+//            ->whereIn('id', $objectIds)
+//            ->orderBy('price', 'asc')
+//            ->limit($limit)
+//            ->get()
+//            ->toArray();
+//    }
 
     /**
      * @return array<ObjectDto>
@@ -151,6 +181,7 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $object = ObjectModel::query()
             ->where('seo_url', $code)
+            ->with(['categories'])
             ->first();
 
         return $object->toDto();
@@ -198,7 +229,11 @@ class ObjectRepository implements ObjectRepositoryContract
                                 $value = $customFieldValue->value;
 
                                 if (is_null($customFieldValue->value)) {
-                                    $value = $customFieldValue->answer->answer;
+                                    if (!is_null($customFieldValue->answer)) {
+                                        $value = $customFieldValue->answer->answer;
+                                    } else {
+                                        Log::warning("Объект answer отсутствует для значения кастомного поля с ID: {$customFieldValue->id}");
+                                    }
                                 }
 
                                 return [
@@ -258,10 +293,8 @@ class ObjectRepository implements ObjectRepositoryContract
     }
 
     /**
-     * @param string $newBuildingSeo
-     * @param FilterCustomFieldDto[] $filters
-     * @param bool $withType
-     * @return array
+     * @param GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto
+     * @return LengthAwarePaginator
      */
     public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator
     {
@@ -270,26 +303,26 @@ class ObjectRepository implements ObjectRepositoryContract
         $newBuildingTable = (new NewBuilding())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
+        $typeOfLayoutTable = (new TypeOfLayout())->getTable();
 
         $query = ObjectModel::query()
             ->whereIn("$objectTable.id", $getObjectsByNewBuildingIdByOrderDto->objectIds)
             ->select([
                 "$objectTable.*",
+                "$typeOfLayoutTable.layout_path as layout_path",
                 "square_cf_value.value as square_value",
                 "room_cf_answer.answer as room_value",
                 "floor_cf_value.value as floor_value",
                 "finish_type_cf_answer.answer as finish_type_value",
                 "price_cf_value.value as price_value",
-                "section_cf_value.value as section_value", // Add section
-                "flat_number_cf_value.value as flat_number_value", // Add flat_number
+                "section_cf_value.value as section_value",
+                "flat_number_cf_value.value as flat_number_value",
             ])
             ->distinct()
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
             ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
             ->where("$newBuildingTable.code", $getObjectsByNewBuildingIdByOrderDto->newBuildingSeo)
             ->where("$objectTable.house_number", $getObjectsByNewBuildingIdByOrderDto->houseNumber)
-
-            // Join for 'square' field
             ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -299,8 +332,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('square_cf.slug', '=', 'square');
                     });
             })
-
-            // Join for 'room' field
             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -311,8 +342,6 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
-
-            // Join for 'floor' field
             ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -322,8 +351,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('floor_cf.slug', '=', 'floor_flat');
                     });
             })
-
-            // Join for 'finish_type' field
             ->leftJoin($customFieldValueTable . ' as finish_type_cf_value', function ($join) use ($objectTable) {
                 $join->on('finish_type_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -334,8 +361,6 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as finish_type_cf_answer', 'finish_type_cf_answer.id', '=', 'finish_type_cf_value.custom_field_answer_id')
-
-            // Join for 'price' field
             ->leftJoin($customFieldValueTable . ' as price_cf_value', function ($join) use ($objectTable) {
                 $join->on('price_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -345,8 +370,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('price_cf.slug', '=', 'price');
                     });
             })
-
-            // Join for 'section' field
             ->leftJoin($customFieldValueTable . ' as section_cf_value', function ($join) use ($objectTable) {
                 $join->on('section_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -356,8 +379,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('section_cf.slug', '=', 'section');
                     });
             })
-
-            // Join for 'flat_number' field
             ->leftJoin($customFieldValueTable . ' as flat_number_cf_value', function ($join) use ($objectTable) {
                 $join->on('flat_number_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -366,7 +387,9 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->whereRaw('flat_number_cf.id = flat_number_cf_value.custom_field_id')
                             ->where('flat_number_cf.slug', '=', 'flat_number');
                     });
-            });
+            })
+            ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id");
+
         match ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
             ObjectSortEnum::FLAT_NUMBER => $query->orderBy("flat_number_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
             ObjectSortEnum::SECTION => $query->orderBy("section_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
@@ -381,19 +404,24 @@ class ObjectRepository implements ObjectRepositoryContract
         $count = $query->count();
 
         $result = $query
+            ->forPage($getObjectsByNewBuildingIdByOrderDto->page, $getObjectsByNewBuildingIdByOrderDto->perPage)
             ->get();
 
         $resultCollection = $result->map(function (ObjectModel $object) {
-            return [
-                'id' => $object->id,
-                'square' => $object->square_value,
-                'room' => $object->room_value,
-                'floor' => $object->floor_value,
-                'finishType' => $object->finish_type_value,
-                'price' => $object->price_value,
-                'section' => $object->section_value, // Include section
-                'flat_number' => $object->flat_number_value, // Include flat_number
-            ];
+            return new GetNewBuildingComplexDetailObjectsDto(
+                id: $object->id,
+                square:$object->square_value,
+                room: (int)$object->room_value,
+                seoUrl: $object->seo_url,
+                floor: $object->floor_value,
+                floors: 9,
+                finishType: $object->finish_type_value,
+                price: (float)$object->price_value,
+                section: $object->section_value,
+                flatNumber: $object->flat_number_value,
+                address: $object->address,
+                layoutUrl: !is_null($object->layout_path) ? Storage::disk('s3')->url($object->layout_path) : null,
+            );
         })->toArray();
 
         return new LengthAwarePaginator(
@@ -441,7 +469,9 @@ class ObjectRepository implements ObjectRepositoryContract
         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
 
         $query = ObjectModel::query()
-            ->whereNot("$objectTable.id", $objectIds)
+            ->when(!empty($objectIds), function ($query) use ($objectIds, $objectTable) {
+                $query->whereIn("$objectTable.id", $objectIds);
+            })
             ->select([
                 "$typeOfLayoutTable.id as type_of_layout_id",
                 "$typeOfLayoutTable.name as type_of_layout_name",
@@ -527,7 +557,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $resultCollection = $result->map(function ($object) {
             return new GroupBylLayoutTypeDto(
                 name: "$object->room_value комнатная $object->type_of_layout_name",
-                typeOfLayoutId: $object->type_of_layout_id,
+                id: $object->type_of_layout_id,
                 params: [
                     "$object->room_value комн",
                     "$object->square_value м²",
@@ -565,6 +595,19 @@ class ObjectRepository implements ObjectRepositoryContract
             perPage: $perPage,
             currentPage: $page
         );
+    }
+
+    public function getById(int $objectId): ObjectDto
+    {
+        $object = ObjectModel::query()
+            ->where('id', $objectId)
+            ->first();
+
+        if (is_null($object)) {
+            throw new ModelNotFoundException();
+        }
+
+        return $object->toDto();
     }
 }
 

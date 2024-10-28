@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Contracts;
 use App\Modules\Catalog\Dto\Category2Dto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
@@ -46,7 +47,9 @@ interface CatalogServiceContract
         bool                   $rent,
         int                    $page,
         int                    $perPage,
-        ?LocationObjectDto     $locationObjectDto = null
+        ?LocationObjectDto     $locationObjectDto = null,
+        ?string                $complexSeo = null,
+        ?int                   $typeOfLayoutId = null
     ): LengthAwarePaginator;
 
 //    /**
@@ -64,15 +67,24 @@ interface CatalogServiceContract
 //    ): LengthAwarePaginator;
 
     /**
-     * @param array $pathParts
-     * @return array
+     * Возвращает категории с использованием пагинации.
+     *
+     * @param array<string> $pathParts
+     * @param SortFilterEnum $sortType
+     * @param array|null $filter
+     * @param LocationObjectDto|null $locationObjectDto
+     * @param int $page
+     * @param int $perPage
+     * @return LengthAwarePaginator
      */
     public function getCategoriesByPathNewBuildings(
         array              $pathParts,
         SortFilterEnum     $sortType,
         ?array             $filter,
-        ?LocationObjectDto $locationObjectDto = null
-    ): array;
+        ?LocationObjectDto $locationObjectDto = null,
+        int                $page,
+        int                $perPage
+    ): LengthAwarePaginator;
 
     /**
      * @param array<string> $pathParts
@@ -85,14 +97,14 @@ interface CatalogServiceContract
     public function getCategoriesByObjectDealType(ObjectDealTypeEnum $dealTypeEnum): array;
 
     /**
-     * @param array $pathParts
-     * @return NewBuildingDto
+     * @param string $code
+     * @return NewBuildingDetailDto
      */
     public function getNewBuildingComplex(string $code): NewBuildingDetailDto;
 
     /**
      * @param $newBuildingId
-     * @return GroupedObjectDTO
+     * @return array
      */
     public function getObjectsByNewBuildingId($newBuildingId): array;
 
@@ -115,4 +127,6 @@ interface CatalogServiceContract
      * @return NewBuildingBuildingProgressDto[]
      */
     public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array;
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): GetNewBuildingComplexDetailBuildingProgressDateDto;
 }

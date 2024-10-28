@@ -3,10 +3,13 @@
 namespace App\Modules\Catalog\Helpers;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
+use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
+use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Repositories\ObjectRepository;
 use Illuminate\Support\Facades\Storage;
 
 class CatalogHelper
@@ -35,14 +38,31 @@ class CatalogHelper
             ->where('category_id', $categoryId)
             ->count();
     }
-    public static function getGalleryByObjectId(int $objectId, int $count): array
+    public static function getGalleryByObjectId(int $objectId): array
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
-        $images = $categoryRepository->getGalleryByObjectId($objectId, $count);
+        $typeOfLayoutRepository = app(TypeOfLayoutRepositoryContract::class);
+        $objectRepository = app(ObjectRepositoryContract::class);
+
+        $images = $categoryRepository->getGalleryByObjectId($objectId);
+        $object = $objectRepository->getById($objectId);
+
+        $layoutUrl = [];
+
+        if (!is_null($object->typeOfLayoutId)) {
+            $layoutPath = $typeOfLayoutRepository->getByIdImage($object->typeOfLayoutId);
+
+            if (!is_null($layoutPath)) {
+                $layoutUrl = [Storage::disk('s3')->url($layoutPath)];
+            }
+        }
+
+        $images = [...$layoutUrl, ...$images];
 
         if(is_null($images)) {
-            return ["images" =>null, "count" => 0];
+            return ["images" => null, "count" => 0];
         }
+
         $count = count($images);
 
         return ["images" => $images, "count"=>$count];

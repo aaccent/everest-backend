@@ -34,7 +34,7 @@ class GroupBylLayoutTypeResource extends JsonResource
 
         return [
             'name' => $this->name,
-            'typeOfLayoutId' => $this->typeOfLayoutId,
+            'typeOfLayoutId' => $this->id,
             'characteristics' => $this->params,
             'objectCount' => $this->count
         ];

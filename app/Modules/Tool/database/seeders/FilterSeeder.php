@@ -163,6 +163,10 @@ class FilterSeeder extends Seeder
                     ->pluck('id')
                     ->toArray();
 
+                if(empty($values)){
+                    continue;
+                }
+
                 CustomFieldValue::query()
                     ->create([
                         'custom_field_id' => $customField->id,
@@ -451,6 +455,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'км',
+            'slug' => 'city_distance',
         ]);
 
         $customField = CustomField::create([
@@ -503,7 +508,8 @@ class FilterSeeder extends Seeder
             'name' => 'Тип планировки',
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'layout'
         ]);
 
         CustomFieldAnswer::query()
@@ -575,7 +581,8 @@ class FilterSeeder extends Seeder
             'name' => 'Вид из окон',
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'window_view'
         ]);
 
         CustomFieldAnswer::query()
@@ -690,7 +697,8 @@ class FilterSeeder extends Seeder
             'name' => 'Тип отопления',
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'heating'
         ]);
 
         CustomFieldAnswer::query()
@@ -747,14 +755,16 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
 //            'value' => ['value' => ['min' => 1900, 'max' => 2024]],
             'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'built_year'
         ]);
 
         $customField = CustomField::create([
             'name' => 'Лифт',
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'elevator',
         ]);
 
         CustomFieldAnswer::query()
@@ -777,7 +787,8 @@ class FilterSeeder extends Seeder
             'name' => 'Тип газификации',
             'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'gas',
         ]);
 
         CustomFieldAnswer::query()
@@ -897,6 +908,239 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
             ]);
+
+
+        CustomField::create([
+            'name' => 'Количество комнат',
+            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'количество',
+            'slug' => 'rooms',
+        ]);
+
+        CustomField::create([
+            'name' => 'Жилая площадь',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'м²',
+            'slug' => 'area_living',
+        ]);
+
+        CustomField::create([
+            'name' => 'Площадь прихожей',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'м²',
+            'slug' => 'area_hallway',
+        ]);
+
+        CustomField::create([
+            'name' => 'Высота потолка',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'м',
+            'slug' => 'roof_height',
+        ]);
+
+        $customField =  CustomField::create([
+            'name' => 'Санузел',
+            'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'м',
+            'slug' => 'wc',
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => '1 раздельный', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => '2 раздельный', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'совместный', 'created_at' => $now, 'updated_at' => $now],
+            ]);
+
+
+        $customField =  CustomField::create([
+            'name' => 'Капитальный ремонт',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'overhaul'
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Капитальный', 'created_at' => $now, 'updated_at' => $now]
+            ]);
+
+
+        $customField =  CustomField::create([
+            'name' => 'Евроремонт',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'europlanning'
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Косметический', 'created_at' => $now, 'updated_at' => $now]
+            ]);
+
+        CustomField::create([
+            'name' => 'Кадастровый номер',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'cadastral_num',
+        ]);
+
+        CustomField::create([
+            'name' => 'Кадастровый номер',
+            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'cadastral_num_land',
+        ]);
+
+       CustomField::create([
+            'name' => 'Корпус',
+            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::COMPLEX,
+            'is_main' => false,
+            'slug' => 'corpus'
+        ]);
+
+        $customField = CustomField::create([
+            'name' => 'Тип дома',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::COMPLEX,
+            'is_main' => false,
+            'slug' => 'house_type'
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Панельный', 'created_at' => $now, 'updated_at' => $now]
+            ]);
+
+        CustomField::create([
+            'name' => 'Мусоропровод',
+            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'chute',
+        ]);
+
+        CustomField::create([
+            'name' => 'Площадь комнаты',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'м²',
+            'slug' => 'area_room',
+        ]);
+
+        CustomField::create([
+            'name' => 'Наличие электричества',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'has_electricity',
+        ]);
+
+        CustomField::create([
+            'name' => 'Электричество',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'electricity',
+        ]);
+
+        CustomField::create([
+            'name' => 'Мощность электричества',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'кВт',
+            'slug' => 'electricity_kw',
+        ]);
+
+
+        $customField = CustomField::create([
+            'name' => 'Вода',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'water',
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Индивидуальное', 'created_at' => $now, 'updated_at' => $now]
+            ]);
+
+        CustomField::create([
+            'name' => 'Площадь земельного участка',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'prefix' => 'м²',
+            'slug' => 'area_land',
+        ]);
+
+
+        $customField = CustomField::create([
+            'name' => 'Канализация',
+            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'sewerage',
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Локальное (септик)', 'created_at' => $now, 'updated_at' => $now]
+            ]);
+
+        CustomField::create([
+            'name' => 'Бассейн',
+            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'pool',
+        ]);
+
+        CustomField::create([
+            'name' => 'Сауна',
+            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'sauna',
+        ]);
 
     }
 }

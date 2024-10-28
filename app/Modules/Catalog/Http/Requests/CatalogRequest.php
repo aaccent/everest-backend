@@ -83,6 +83,16 @@ class CatalogRequest extends FormRequest
                     ),
                 ],
             ),
+            new OA\Property(
+                property: 'complexSeo (для этого роута /api/v1/catalog/new-building})',
+                description: 'код жк (для этого роута /api/v1/catalog/new-building)',
+                type: 'string',
+            ),
+            new OA\Property(
+                property: 'typeOfLayoutId',
+                description: 'id типа планировки',
+                type: 'integer',
+            ),
         ]
     )]
     public function rules(): array
@@ -104,6 +114,9 @@ class CatalogRequest extends FormRequest
             'location.center.latitude' => ['required_with:location'],
             'location.center.longitude' => ['required_with:location'],
             'location.radius' => ['required_with:location'],
+
+            'complexSeo' => ['sometimes', 'string'],
+            'typeOfLayoutId' => ['sometimes', 'integer'],
         ];
     }
 

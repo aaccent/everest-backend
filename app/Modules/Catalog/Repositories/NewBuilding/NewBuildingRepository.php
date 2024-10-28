@@ -3,24 +3,32 @@
 namespace App\Modules\Catalog\Repositories\NewBuilding;
 
 use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeToMainDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
+use App\Modules\Tool\Models\Tag\Tag;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Carbon\Carbon;
@@ -32,20 +40,18 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
      */
     public function getToMainPage(): array
     {
+        $newBuildingTable = (new NewBuilding)->getTable();
+
         return NewBuilding::query()
+            ->select([
+                "$newBuildingTable.*",
+            ])
             ->where('on_home_page', true)
             ->limit(5)
-            ->with(['objects' => function ($query) {
-                $query->with(['customFieldsValues' => function ($query) {
-                    $query->whereHas('customField', function ($q) {
-                        $q->where('slug', 'square');
-                    })->orderByRaw('CAST(value->>0 AS NUMERIC) ASC');
-                }]);
-            }])
             ->orderByDesc('id')
             ->get()
             ->map(function (NewBuilding $newBuilding) {
-                return new NewBuildingDto(
+                return new NewBuildingLayoutDto(
                     id: $newBuilding->id,
                     name: $newBuilding->name,
                     code: $newBuilding->code,
@@ -53,24 +59,66 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                     description: $newBuilding->description,
                     developer_logo: $newBuilding->developer_logo,
                     presentation_link: $newBuilding->presentation_link,
-                    objects: $newBuilding->objects->map(function (ObjectModel $object) {
-                        return new ObjectDto(
-                            id: $object->id,
-                            name: $object->title,
-                            seoUrl: $object->seo_url,
-                            minArea: $object->customFieldsValues?->first()->value,
-                            typeObject: $object->type_object,
-                            description: $object->description,
-                            price: $object->price,
-                            priceDiscount: $object->price_discount,
-                            h1: $object->h1,
-                            userId: $object->user_id,
-                            mainImagePath: $object->main_img_path,
-                            publicationTime: $object->publication_time,
-                            latitude: $object->latitude,
-                            longitude: $object->longitude,
-                            complexName: $object->getComplexName(),
-                        );
+                    objects: $newBuilding->objects->map(function (ObjectModel $object) use ($newBuilding) {
+                        $newBuildingListTable = (new NewBuildingList())->getTable();
+                        $objectTable = (new ObjectModel())->getTable();
+                        $newBuildingTable = (new NewBuilding())->getTable();
+                        $customFieldValueTable = (new CustomFieldValue())->getTable();
+                        $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
+                        $typeOfLayoutTable = (new TypeOfLayout())->getTable();
+
+                        $query = ObjectModel::query()
+                            ->select([
+                                "$typeOfLayoutTable.id as type_of_layout_id",
+
+                                "room_cf_answer.answer as room_value",
+                                "room_cf_answer.custom_field_id as room_value_custom_field_id",
+
+                                DB::raw("MIN(CAST(square_cf_value.value AS NUMERIC)) as object_square_value"),
+                                DB::raw("MIN($objectTable.price) as object_min_price"),
+                            ])
+                            ->where("$newBuildingTable.code", $newBuilding->code)
+                            ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
+                            ->join($newBuildingTable, "$newBuildingTable.id", '=', "$newBuildingListTable.new_building_id")
+                            ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id")
+                            ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
+                                $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
+                                    ->whereExists(function ($query) {
+                                        $query->select(DB::raw(1))
+                                            ->from('tool.custom_fields as room_cf')
+                                            ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
+                                            ->where('room_cf.slug', '=', 'room');
+                                    });
+                            })
+                            ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
+                            ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
+                                $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
+                                    ->whereExists(function ($query) {
+                                        $query->select(DB::raw(1))
+                                            ->from('tool.custom_fields as square_cf')
+                                            ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
+                                            ->where('square_cf.slug', '=', 'square');
+                                    });
+                            })
+                            ->groupBy([
+                                "$typeOfLayoutTable.id",
+                                "$typeOfLayoutTable.name",
+                                "$typeOfLayoutTable.layout_path",
+                                "room_cf_answer.answer",
+                                "room_cf_answer.custom_field_id",
+                            ])
+                        ->orderBy('object_square_value');
+
+                        $test = $query->get();
+
+                        return $test->map(function ($object) {
+                            return new GroupBylLayoutTypeToMainDto(
+                                id: $object->type_of_layout_id,
+                                name: "{$object->room_value} комнатная",
+                                minArea: $object->object_square_value,
+                                minPrice: $object->object_min_price,
+                            );
+                        })->toArray();
                     })->toArray(),
                     tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
                         return new TagDto(
@@ -79,7 +127,8 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         );
                     })->toArray(),
                     latitude: $newBuilding->latitude,
-                    longitude: $newBuilding->longitude
+                    longitude: $newBuilding->longitude,
+                    minPrice: $newBuilding->min_price
                 );
             })
             ->toArray();
@@ -242,7 +291,8 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                 address: $newBuilding->address,
                 description: $newBuilding->description,
                 developer_logo: $newBuilding->developer_logo,
-                presentation_link: $newBuilding->presentation_link
+                presentation_link: $newBuilding->presentation_link,
+                minPrice: $newBuilding->min_price,
             );
         })->toArray();
     }
@@ -318,7 +368,8 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         );
                     })->toArray(),
                     latitude: $newBuilding->latitude,
-                    longitude: $newBuilding->longitude
+                    longitude: $newBuilding->longitude,
+                    minPrice: $newBuilding->min_price,
                 );
             })
             ->toArray();
@@ -380,4 +431,18 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             })
             ->toArray();
     }
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): GetNewBuildingComplexDetailBuildingProgressDateDto
+    {
+        $result = NewBuildingBuildingProgress::query()
+            ->selectRaw("MIN(date) as min_date, MAX(date) as max_date")
+            ->where('new_building_id', $newBuildingId)
+            ->first();
+
+        return new GetNewBuildingComplexDetailBuildingProgressDateDto(
+            dateFrom: Carbon::parse($result->min_date),
+            dateTo: Carbon::parse($result->max_date),
+        );
+    }
+
 }
