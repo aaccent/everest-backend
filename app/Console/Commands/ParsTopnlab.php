@@ -219,7 +219,7 @@ class ParsTopnlab extends Command
                 'floors_flat' => $data['floors_flat'],
                 'rooms' => $data['rooms'],
                 'square' => $data['area_common'],
-                'area_room' => array_sum(explode('+', $data['area_room'])),
+                'area_room' => $data['area_room'] ? array_sum(explode('+', $data['area_room'])) : null,
                 'area_living' => $data['area_living'],
                 'area_hallway' => $data['area_hallway'],
                 'roof_height' => $data['roof_height'],
