@@ -185,6 +185,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
     {
         return CustomField::query()
             ->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
+            ->where('is_hidden', false)
             ->get()
             ->map(function (CustomField $customField) {
                 $values = null;
@@ -192,7 +193,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
                     $min = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
-                        ->selectRaw('MIN((value->>0)::INTEGER) as min_value')
+                        ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
                         ->value('min_value');
 
                     $max = CustomFieldValue::query()
