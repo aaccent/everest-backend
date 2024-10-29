@@ -89,8 +89,7 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                         ->value('max_value');
 
                     $values = [
-                        'min' => $min,
-                        'max' => $max
+                        $min, $max
                     ];
                 }
 
