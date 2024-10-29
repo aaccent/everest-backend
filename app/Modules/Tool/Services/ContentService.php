@@ -61,11 +61,11 @@ class ContentService implements ContentServiceContract
      * @param int $countryId
      * @return GetCountryWithCitiesDto
      */
-    public function getCity(int $countryId): GetCountryWithCitiesDto
+    public function getCity(int $countryId, bool $isOffice): GetCountryWithCitiesDto
     {
         $country = $this->countryRepository->getById($countryId);
 
-        $cites = $this->cityRepository->getByCountryId($countryId);
+        $cites = $this->cityRepository->getByCountryId($countryId, $isOffice);
 
         return new GetCountryWithCitiesDto(
             country: $country,

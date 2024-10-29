@@ -8,6 +8,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingMainPageRes
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Location\Http\Resources\CountryWithCitiesResource;
 use App\Modules\Tool\Contracts\Content\ContentServiceContract;
+use App\Modules\Tool\Http\Requests\GetCitiesRequest;
 use App\Modules\Tool\Http\Requests\NearbyNewBuildingRequest;
 use App\Modules\Tool\Http\Resources\BonusResource;
 use App\Modules\Tool\Http\Resources\DocumentResource;
@@ -92,9 +93,14 @@ class ContentController extends Controller
         return $this->successResponse(ObjectResource::collection($response));
     }
 
-    #[OA\Get(
+    #[OA\Post(
         path: '/api/v1/location/country/{countryId}',
         description: 'Получение городов',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetCitiesRequest",
+            )
+        ),
         tags: ['Location'],
         parameters: [
             new OA\Parameter(
@@ -127,9 +133,12 @@ class ContentController extends Controller
             ),
         ]
     )]
-    public function getCountry(int $countryId): JsonResponse
+    public function getCities(int $countryId, GetCitiesRequest $request): JsonResponse
     {
-        $response = $this->contentService->getCity($countryId);
+        $response = $this->contentService->getCity(
+            countryId: $countryId,
+            isOffice: $request->boolean('isOffice')
+        );
 
         return $this->successResponse(new CountryWithCitiesResource($response));
     }

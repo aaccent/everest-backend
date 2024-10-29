@@ -2,7 +2,11 @@
 
 namespace App\Modules\Location\Models\City;
 
+use App\Modules\Tool\database\factories\CityFactory;
+use App\Modules\Tool\Models\Contact\Contact;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  *
@@ -30,6 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class City extends Model
 {
+    use HasFactory;
     protected $table = 'location.cities';
 
     protected $fillable = [
@@ -39,4 +44,15 @@ class City extends Model
         'longitude',
         'country_id'
     ];
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class, 'city_id', 'id');
+    }
+
+    protected static function newFactory(): CityFactory
+    {
+        return CityFactory::new();
+    }
+
 }

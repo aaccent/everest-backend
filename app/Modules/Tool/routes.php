@@ -75,7 +75,7 @@ Route::group([
     'as' => 'location.',
     'middleware' => ['api'],
 ], function () {
-    Route::get('/country/{countryId}', [ContentController::class, 'getCountry'])
+    Route::post('/country/{countryId}', [ContentController::class, 'getCities'])
         ->name('get-cities');
 
 });
