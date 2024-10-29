@@ -389,55 +389,72 @@ class CategoryRepository implements CategoryRepositoryContract
 //    TODO: проверить правильно ли выводит
     private function getCategorieByDealType(ObjectDealTypeEnum $dealType): array
     {
-        $objectCategoryTable = (new ObjectCategory())->getTable();
-        $objectTable = (new ObjectModel())->getTable();
-        $categoryTable = (new Category())->getTable();
-        $typeTable = (new Type())->getTable();
 
-        return Type::query()
-            ->select([
-                "$typeTable.id as type_id",
-                "$typeTable.icon_url as type_icon_path",
-                "$typeTable.name as type_name",
-                "$typeTable.seo_url as type_seo_url",
-                "$typeTable.seo_description as type_seo_description",
-                "$typeTable.seo_keywords as type_seo_keywords",
-                "$typeTable.seo_url as type_seo_url",
-                "$categoryTable.*"
+        return Category::whereHas('objects', function ($objectsQuery) use ($dealType) {
+            $objectsQuery->where('deal_type', $dealType);
+        })->get()->map(function ($category) {
+            return new CategoryDto(
+                id: $category['id'],
+                iconPath: $category['icon_url'],
+                name: $category['name'],
+                code: $category['seo_url'],
+                seoTitle: $category['seo_title'] ?? null,
+                seoDescription: $category['seo_description'] ?? null,
+                typeId: $category['type_id'],
+                count: CatalogHelper::getCountCategories($category['id']),
+            );
+        })->toArray();
 
-            ])
-            ->join("$categoryTable", "$categoryTable.type_id", "$typeTable.id")
-            ->join("$objectCategoryTable", "$objectCategoryTable.category_id", "$categoryTable.id")
-            ->join("$objectTable", "$objectTable.id", "$objectCategoryTable.object_id")
-            ->where("$objectTable.deal_type", "=", $dealType)
-            ->distinct()
-            ->get()
-            ->groupBy("type_id")
-            ->map(function ($types) {
-                $type = $types->first();
-                /** @var Object $type */
-                return new TypeDto(
-                    id: $type->type_id,
-                    iconPath: $type->type_icon_path,
-                    name: $type->type_name,
-                    title: $type->type_seo_url,
-                    description: $type->type_seo_description,
-                    seoKeywords: $type->type_seo_keywords,
-                    seoUrl: $type->type_seo_url,
-                    categories: $types->map(function ($category) {
-                        return new CategoryDto(
-                            id: $category->id,
-                            iconPath: $category->icon_url,
-                            name: $category->name,
-                            code: $category->seo_url,
-                            seoTitle: $category->seo_title ?? null,
-                            seoDescription: $category->seo_description ?? null,
-                            typeId: ObjectTypeEnum::from($category->type_id),
-                            count: CatalogHelper::getCountCategories($category['id']),
-                        );
-                    })->toArray(),
-                );
-            })->toArray();
+
+//        $objectCategoryTable = (new ObjectCategory())->getTable();
+//        $objectTable = (new ObjectModel())->getTable();
+//        $categoryTable = (new Category())->getTable();
+//        $typeTable = (new Type())->getTable();
+//
+//        return Type::query()
+//            ->select([
+//                "$typeTable.id as type_id",
+//                "$typeTable.icon_url as type_icon_path",
+//                "$typeTable.name as type_name",
+//                "$typeTable.seo_url as type_seo_url",
+//                "$typeTable.seo_description as type_seo_description",
+//                "$typeTable.seo_keywords as type_seo_keywords",
+//                "$typeTable.seo_url as type_seo_url",
+//                "$categoryTable.*"
+//
+//            ])
+//            ->join("$categoryTable", "$categoryTable.type_id", "$typeTable.id")
+//            ->join("$objectCategoryTable", "$objectCategoryTable.category_id", "$categoryTable.id")
+//            ->join("$objectTable", "$objectTable.id", "$objectCategoryTable.object_id")
+//            ->where("$objectTable.deal_type", "=", $dealType)
+//            ->distinct()
+//            ->get()
+//            ->groupBy("type_id")
+//            ->map(function ($types) {
+//                $type = $types->first();
+//                /** @var Object $type */
+//                return new TypeDto(
+//                    id: $type->type_id,
+//                    iconPath: $type->type_icon_path,
+//                    name: $type->type_name,
+//                    title: $type->type_seo_url,
+//                    description: $type->type_seo_description,
+//                    seoKeywords: $type->type_seo_keywords,
+//                    seoUrl: $type->type_seo_url,
+//                    categories: $types->map(function ($category) {
+//                        return new CategoryDto(
+//                            id: $category->id,
+//                            iconPath: $category->icon_url,
+//                            name: $category->name,
+//                            code: $category->seo_url,
+//                            seoTitle: $category->seo_title ?? null,
+//                            seoDescription: $category->seo_description ?? null,
+//                            typeId: ObjectTypeEnum::from($category->type_id),
+//                            count: CatalogHelper::getCountCategories($category['id']),
+//                        );
+//                    })->toArray(),
+//                );
+//            })->toArray();
     }
 
     /**

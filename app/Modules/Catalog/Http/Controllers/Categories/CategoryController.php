@@ -23,6 +23,7 @@ use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
@@ -61,21 +62,21 @@ class CategoryController extends Controller
         path: '/api/v1/category/{category_type}',
         description: 'Получение всех категорий с их подкатегориями',
         tags: ['Catalog'],
-        parameters: [
-            new OA\Parameter(
-                name: 'category_type',
-                description: 'ссылка',
-                in: 'path',
-                required: false,
-                allowEmptyValue: true,
-                schema: new OA\Schema(
-                    type: 'string',
-                    default: null,
-                    enum: ['sale', 'rent', 'rent_one_day']
-                )
-
-            ),
-        ],
+//        parameters: [
+//            new OA\Parameter(
+//                name: 'category_type',
+//                description: 'ссылка',
+//                in: 'path',
+//                required: false,
+//                allowEmptyValue: true,
+//                schema: new OA\Schema(
+//                    type: 'string',
+//                    default: null,
+//                    enum: ['sale', 'rent', 'rent_one_day']
+//                )
+//
+//            ),
+//        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -100,11 +101,13 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getAllCategories(?ObjectDealTypeEnum $dealType = null): JsonResponse
+    public function getAllCategories(): JsonResponse
     {
-        $dealType = !is_null($dealType) ? $dealType : null;
+//        $dealType = !is_null($dealType) ? $dealType : null;
+//
+//        $objects = CategoryFactory::getCatalogMethod($dealType);
 
-        $objects = CategoryFactory::getCatalogMethod($dealType);
+        $objects = $this->catalogService->getAllCategories();
 
         return $this->successResponse(TypeResource::collection($objects));
     }
@@ -741,6 +744,56 @@ class CategoryController extends Controller
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgressDate($complexSeoUrl);
 
         return $this->successResponse(new GetNewBuildingComplexDetailBuildingProgressDateResource($response));
+    }
+
+    #[OA\Get(
+        path: '/api/v1/category/{category_type}',
+        description: 'Получение всех категорий по типу',
+        tags: ['Catalog'],
+        parameters: [
+            new OA\Parameter(
+                name: 'category_type',
+                description: 'ссылка',
+                in: 'path',
+                required: true,
+                allowEmptyValue: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null,
+                    enum: ['sale', 'rent']
+                )
+
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/CategoryResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Success'
+                        )
+                    ],
+                    type: 'object'
+                )
+            )
+        ]
+    )]
+    public function getCategoriesByType(ObjectDealTypeEnum $dealType): JsonResponse
+    {
+        $categories = $this->catalogService->getCategoriesByObjectDealType($dealType);
+
+        return $this->successResponse(CategoryResource::collection($categories));
     }
 
 }

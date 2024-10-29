@@ -44,8 +44,11 @@ Route::group([
     'as' => 'category.',
     'middleware' => ['api'],
 ], function () {
-    Route::get('{dealType?}', [CategoryController::class, 'getAllCategories'])
+    Route::get('/', [CategoryController::class, 'getAllCategories'])
         ->name('get-all-categories');
+
+    Route::get('{dealType}', [CategoryController::class, 'getCategoriesByType'])
+        ->name('get-all-categories-by-type');
 
 //    //получить все категории Каталога продажа + объекты
 //    Route::get('/{dealType}', [CategoryController::class, 'getCategoriesSale'])
