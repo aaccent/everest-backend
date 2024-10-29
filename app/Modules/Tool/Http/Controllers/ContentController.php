@@ -93,7 +93,7 @@ class ContentController extends Controller
         return $this->successResponse(ObjectResource::collection($response));
     }
 
-    #[OA\Get(
+    #[OA\Post(
         path: '/api/v1/location/country/{countryId}',
         description: 'Получение городов',
         requestBody: new OA\RequestBody(
