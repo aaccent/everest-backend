@@ -59,7 +59,7 @@ class CategoryController extends Controller
      * @throws BindingResolutionException
      */
     #[OA\Get(
-        path: '/api/v1/category/{category_type}',
+        path: '/api/v1/category',
         description: 'Получение всех категорий с их подкатегориями',
         tags: ['Catalog'],
 //        parameters: [
