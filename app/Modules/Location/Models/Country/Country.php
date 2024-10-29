@@ -2,6 +2,8 @@
 
 namespace App\Modules\Location\Models\Country;
 
+use App\Modules\Tool\database\factories\CountryFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -24,10 +26,17 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Country extends Model
 {
+    use HasFactory;
+
     protected $table = 'location.countries';
 
     protected $fillable = [
         'name',
         'slug'
     ];
+
+    protected static function newFactory(): CountryFactory
+    {
+        return CountryFactory::new();
+    }
 }
