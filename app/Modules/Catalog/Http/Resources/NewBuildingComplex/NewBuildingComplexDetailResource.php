@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Dto\NewBuilding\ObjectComplexDetailFirstResource;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
+use App\Modules\System\Helpers\S3Helper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -157,10 +158,10 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'text' => $this->complex->text,
                 'address' => $this->complex->address,
                 'seoUrl' => $this->complex->code,
-                'mainImg' => !is_null($this->complex->main_img) ? Storage::disk('s3')->url($this->complex->main_img) : null,
+                'mainImg' => S3Helper::getImage($this->complex->main_img),
                 'description' => $this->complex->description,
-                'developerLogo' => !is_null($this->complex->developerLogo) ? Storage::disk('s3')->url($this->complex->developerLogo) : null,
-                'presentationLink' => !is_null($this->complex->presentationLink) ? Storage::disk('s3')->url($this->complex->presentationLink) : null,
+                'developerLogo' => S3Helper::getImage($this->complex->developerLogo),
+                'presentationLink' => S3Helper::getImage($this->complex->presentationLink),
                 'characteristics' => is_array($this->characteristics) && isset($this->characteristics[0]) && is_array($this->characteristics[0])
                     ? $this->characteristics[0]
                     : $this->characteristics,

@@ -3,6 +3,7 @@
 namespace App\Modules\Tool\Models\DocumentationProject;
 
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\System\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -33,6 +34,6 @@ class DocumentationProject extends Model
      */
     public function getLinkUrlAttribute(): ?string
     {
-        return $this->link ? Storage::disk('s3')->url($this->link) : null;
+        return S3Helper::getImage($this->link);
     }
 }

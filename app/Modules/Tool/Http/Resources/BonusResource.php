@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
+use App\Modules\System\Helpers\S3Helper;
 use App\Modules\Tool\Dto\Bonus\BonusDTO;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +44,7 @@ class BonusResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'photoPath' => $this->photoPath ? Storage::disk('s3')->url($this->photoPath) : null,
+            'photoPath' => S3Helper::getImage($this->photoPath),
             'title' => $this->title,
             'text' => $this->text,
         ];

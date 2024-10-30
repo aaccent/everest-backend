@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
+use App\Modules\System\Helpers\S3Helper;
 use App\Modules\Tool\Dto\Banner\ServiceBannerDto;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -54,7 +55,7 @@ class ServiceBannerResource extends JsonResource
         return [
             'title' => $this->title,
             'text' => $this->text,
-            'image' => $this->image ? Storage::disk('s3')->url($this->image) : null,
+            'image' => S3Helper::getImage($this->image),
             'link' => $this->link,
             'tags' => $this->tags
         ];

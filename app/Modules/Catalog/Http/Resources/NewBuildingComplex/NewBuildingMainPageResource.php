@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
+use App\Modules\System\Helpers\S3Helper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -99,10 +100,10 @@ class NewBuildingMainPageResource extends JsonResource
             'tags' => $this->tags,
             'status' => now(),
             'seoUrl' => $this->code,
-            'mainImg' => !is_null($this->main_img) ? Storage::disk('s3')->url($this->main_img) : null,
+            'mainImg' => S3Helper::getImage($this->main_img),
             'description' => $this->description,
-            'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
-            'presentationLink' => !is_null($this->presentation_link) ? Storage::disk('s3')->url($this->presentation_link) : null,
+            'developerLogo' => S3Helper::getImage($this->developer_logo),
+            'presentationLink' => S3Helper::getImage($this->presentation_link),
             'objectsType' => $this->objects[0],
         ];
     }

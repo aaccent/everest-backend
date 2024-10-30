@@ -16,6 +16,7 @@ use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
+use App\Modules\System\Helpers\S3Helper;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\TagDto;
@@ -200,7 +201,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         'house_number' => $object->house_number,
                         'section' => $object->section,
                         'gallery' => $object->gallery->map(function ($image) {
-                            return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+                            return S3Helper::getImage($image->image_path);
                         })->toArray(),
                     ];
                 })->toArray()

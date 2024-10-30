@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Http\Resources\Type;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
+use App\Modules\System\Helpers\S3Helper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
@@ -64,7 +65,7 @@ class CategoryWithSubCategoriesResource extends JsonResource
             'description' => $this->description,
             'seoUrl' => $this->seoUrl,
             'type' => $this->type->getStringValue(),
-            'imageUrl' => !is_null($this->imagePath) ? Storage::disk('s3')->url($this->imagePath): null,
+            'imageUrl' => S3Helper::getImage($this->imagePath),
             'count' => CatalogHelper::getCountObjectByCategory($this->id),
             'subCategories' => CategoryResource::collection($this->subCategories),
         ];

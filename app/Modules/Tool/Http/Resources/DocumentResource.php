@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tool\Http\Resources;
 
+use App\Modules\System\Helpers\S3Helper;
 use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -53,7 +54,7 @@ class DocumentResource extends JsonResource
             'title' => $this->title,
             'size' => $this->size,
             'format' => $this->format,
-            'filePath' => $this->filePath ? Storage::disk('s3')->url($this->filePath) : null,
+            'filePath' => S3Helper::getImage($this->filePath),
         ];
     }
 }

@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\System\Helpers\S3Helper;
 use Illuminate\Support\Facades\Log;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
@@ -410,9 +411,8 @@ class ObjectRepository implements ObjectRepositoryContract
         $resultCollection = $result->map(function (ObjectModel $object) {
             return new GetNewBuildingComplexDetailObjectsDto(
                 id: $object->id,
-                square:$object->square_value,
+                square: $object->square_value,
                 room: (int)$object->room_value,
-                seoUrl: $object->seo_url,
                 floor: $object->floor_value,
                 floors: 9,
                 finishType: $object->finish_type_value,
@@ -420,7 +420,8 @@ class ObjectRepository implements ObjectRepositoryContract
                 section: $object->section_value,
                 flatNumber: $object->flat_number_value,
                 address: $object->address,
-                layoutUrl: !is_null($object->layout_path) ? Storage::disk('s3')->url($object->layout_path) : null,
+                layoutUrl: S3Helper::getImage($object->layout_path),
+                seoUrl: $object->seo_url,
             );
         })->toArray();
 
@@ -584,7 +585,7 @@ class ObjectRepository implements ObjectRepositoryContract
                     ]
                 ],
                 address: $object->object_address,
-                image: !is_null($object->type_of_layout_image_path) ? Storage::disk('s3')->url($object->type_of_layout_image_path) : null
+                image: S3Helper::getImage($object->type_of_layout_image_path)
 
             );
         })->toArray();

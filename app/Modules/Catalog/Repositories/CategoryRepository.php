@@ -22,6 +22,7 @@ use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Location\Dto\LocationObjectDto;
+use App\Modules\System\Helpers\S3Helper;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
@@ -545,7 +546,7 @@ class CategoryRepository implements CategoryRepositoryContract
                         'house_number' => $object->house_number,
                         'section' => $object->section,
                         'gallery' => $object->gallery->map(function ($image) {
-                            return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+                            return S3Helper::getImage($image->image_path);
                         })->toArray(),
                     ];
                 })->toArray()
@@ -560,7 +561,7 @@ class CategoryRepository implements CategoryRepositoryContract
             ->where('object_id', $objectId)
             ->pluck('image_path')
             ->map(function ($gallery) {
-                return !is_null($gallery) ? Storage::disk('s3')->url($gallery) : null;
+                return S3Helper::getImage($gallery);
             })
             ->toArray();
 
