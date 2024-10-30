@@ -63,21 +63,6 @@ class CategoryController extends Controller
         path: '/api/v1/category',
         description: 'Получение всех категорий с их подкатегориями',
         tags: ['Catalog'],
-//        parameters: [
-//            new OA\Parameter(
-//                name: 'category_type',
-//                description: 'ссылка',
-//                in: 'path',
-//                required: false,
-//                allowEmptyValue: true,
-//                schema: new OA\Schema(
-//                    type: 'string',
-//                    default: null,
-//                    enum: ['sale', 'rent', 'rent_one_day']
-//                )
-//
-//            ),
-//        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -104,10 +89,6 @@ class CategoryController extends Controller
     )]
     public function getAllCategories(): JsonResponse
     {
-//        $dealType = !is_null($dealType) ? $dealType : null;
-//
-//        $objects = CategoryFactory::getCatalogMethod($dealType);
-
         $objects = $this->catalogService->getAllCategories();
 
         return $this->successResponse(TypeResource::collection($objects));
