@@ -84,8 +84,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 ->value('max_value');
 
                             $values = [
-                                'min' => (float)$min,
-                                'max' => (float)$max
+                                (float)$min, (float)$max
                             ];
                         }
 
@@ -153,8 +152,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         ->value('max_value');
 
                     $values = [
-                        'min' => (float)$min,
-                        'max' => (float)$max
+                        (float)$min, (float)$max
                     ];
                 }
 
@@ -187,19 +185,45 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
     {
         return CustomField::query()
             ->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
+            ->where('is_hidden', false)
             ->get()
             ->map(function (CustomField $customField) {
-                $customFieldTemp = CustomFieldValueTemp::query()
-                    ->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
-                    ->where('custom_field_id', $customField->id)
-                    ->first();
+                $values = null;
+                //TODO: рефакторинг
+                if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
+                    $min = CustomFieldValue::query()
+                        ->where('custom_field_id', $customField->id)
+                        ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
+                        ->value('min_value');
 
-                $value = $customFieldTemp->value ?? null;
+                    $max = CustomFieldValue::query()
+                        ->where('custom_field_id', $customField->id)
+                        ->selectRaw('MAX((value->>0)::INTEGER) as max_value')
+                        ->value('max_value');
+
+                    $values = [
+                        $min, $max
+                    ];
+                }
+
+                if ($customField->field_type === CustomFieldTypeEnum::MULTILIST || $customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
+                    $ids = CustomFieldValue::query()
+                        ->where('custom_field_id', $customField->id)
+                        ->get()
+                        ->pluck('custom_field_answer_id')
+                        ->toArray();
+
+                    $values = CustomFieldAnswer::query()
+                        ->whereIn('id', $ids)
+                        ->get()
+                        ->pluck('answer')
+                        ->toArray();
+                }
 
                 return new CustomFieldFiltersDto(
                     id: $customField->id,
                     name: $customField->name,
-                    value: $value['value'] ?? null,
+                    value: $values,
                     fieldType: $customField->field_type,
                     prefix: $customField->prefix,
                 );
