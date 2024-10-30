@@ -797,6 +797,37 @@ class CategoryController extends Controller
         return $this->successResponse(CategoryResource::collection($categories));
     }
 
+    /**
+     * @return JsonResponse
+     */
+    #[OA\Post(
+        path: '/api/v1/catalog/rent_one_day',
+        description: 'Получение объектов которые типа посуточно',
+        tags: ['Catalog'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Success',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/ObjectResource'
+                            )
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Success'
+                        )
+                    ],
+                    type: 'object'
+                )
+            )
+        ]
+    )]
     public function getRentOneDayObjects(): JsonResponse
     {
         $objects = $this->catalogService->getRentOneDayObjects();

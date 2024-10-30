@@ -237,6 +237,9 @@ class CatalogService implements CatalogServiceContract
         return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgressDate($newBuilding->id);
     }
 
+    /**
+     * @return array
+     */
     public function getRentOneDayObjects(): array
     {
         $objects = $this->objectRepository->getRentOneDayObjects();
