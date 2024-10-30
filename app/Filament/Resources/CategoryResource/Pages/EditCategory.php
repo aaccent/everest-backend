@@ -21,4 +21,9 @@ class EditCategory extends EditRecord
     {
         return 'Редактировать ' . $this->record->name;
     }
+
+    public function getTitle(): string
+    {
+        return 'Редактировать категорию объекта';
+    }
 }
