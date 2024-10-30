@@ -5,6 +5,7 @@ namespace App\Modules\System\Helpers;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Image\Image;
 
 class S3Helper
 {
@@ -21,7 +22,10 @@ class S3Helper
         );
     }
 
-    public function uploadImage()
+    public function uploadImage(string $path)
     {
+        Image::load($path)
+            ->optimize()
+            ->save($path);
     }
 }
