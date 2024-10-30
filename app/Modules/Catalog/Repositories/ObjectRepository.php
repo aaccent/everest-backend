@@ -609,5 +609,20 @@ class ObjectRepository implements ObjectRepositoryContract
 
         return $object->toDto();
     }
+
+    /**
+     * @return array<ObjectDto>
+     */
+    public function getRentOneDayObjects(): array
+    {
+        return ObjectModel::query()
+            ->where('deal_type', 'rent')
+            ->where('short_term_rent', true)
+            ->get()
+            ->map(function (ObjectModel $objectModel) {
+                return $objectModel->toDto();
+            })
+            ->toArray();
+    }
 }
 

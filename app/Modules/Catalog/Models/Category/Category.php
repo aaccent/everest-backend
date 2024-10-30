@@ -5,10 +5,12 @@ namespace App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CatalogHelper;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
 use Kalnoy\Nestedset\NodeTrait;
 
@@ -118,6 +120,11 @@ class Category extends Model
     public function type(): BelongsTo
     {
         return $this->belongsTo(Type::class, 'type_id');
+    }
+
+    public function objects(): BelongsToMany
+    {
+        return $this->belongsToMany(ObjectModel::class, 'object_category', 'category_id', 'object_id');
     }
 
     public function toDto(): CategoryDto
