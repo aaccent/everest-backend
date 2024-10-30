@@ -12,13 +12,16 @@ class EditType extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [
-            Actions\DeleteAction::make(),
-        ];
+        return [];
     }
 
     public function getBreadcrumb(): string
     {
         return 'Редактировать тип';
+    }
+
+    public function getTitle(): string
+    {
+        return 'Редактировать иконку типа объекта';
     }
 }
