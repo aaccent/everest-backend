@@ -14,6 +14,9 @@ Route::group([
     Route::post('/complexes/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
         ->name('get-new-building-complex-detail');
 
+    Route::post('/rent_one_day', [CategoryController::class, 'getRentOneDayObjects'])
+        ->name('get-rent-one-day-objects');
+
     Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
         ->name('get-catalog');
 

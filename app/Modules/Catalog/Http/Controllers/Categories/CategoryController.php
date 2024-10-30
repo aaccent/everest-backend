@@ -32,6 +32,7 @@ use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexReso
 use App\Modules\Catalog\Http\Resources\Object\GetNewBuildingComplexDetailObjectsResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
+use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
@@ -794,6 +795,12 @@ class CategoryController extends Controller
         $categories = $this->catalogService->getCategoriesByObjectDealType($dealType);
 
         return $this->successResponse(CategoryResource::collection($categories));
+    }
+
+    public function getRentOneDayObjects(): JsonResponse
+    {
+        $objects = $this->catalogService->getRentOneDayObjects();
+        return $this->successResponse(ObjectResource::collection($objects));
     }
 
 }
