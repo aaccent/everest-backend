@@ -65,10 +65,15 @@ class CustomFieldResource extends Resource
 
                 Forms\Components\Select::make('custom_field_answer_id')
                     ->label('Значение ответа')
-                    ->relationship('answers')
+                    ->options(function (callable $get) {
+                        $customFieldId = $get('id');
+                        return CustomFieldAnswer::where('custom_field_id', $customFieldId)
+                            ->orderBy('id')
+                            ->pluck('answer', 'id')
+                            ->toArray();
+                    })
                     ->nullable()
                     ->placeholder('Выберите значение ответа'),
-
                 Forms\Components\Repeater::make('answers')
                     ->label('Значения')
                     ->schema([
