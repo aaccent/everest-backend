@@ -84,7 +84,7 @@ class CustomFieldResource extends Resource
                             ->label('Вариант ответа')
                             ->placeholder('Введите вариант ответа'),
                     ])
-                ->visible(fn ($get) => CustomFieldTypeEnum::from($get('field_type'))),
+                ->visible(fn ($get) => CustomFieldTypeEnum::from($get('field_type')->visibleAnswer())),
 
 
 
