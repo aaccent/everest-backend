@@ -26,4 +26,12 @@ enum CustomFieldTypeEnum: string implements HasLabel
             self::INLINE_MULTILIST => 'inline-multilist',
         };
     }
+
+    public function visibleAnswer(): bool
+    {
+        return match ($this) {
+            self::TEXT, self::MULTILIST, self::TOGGLE, self::RANGE => false,
+            self::LIST, self::INLINE_MULTILIST  => true,
+        };
+    }
 }
