@@ -15,6 +15,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class CustomFieldResource extends Resource
@@ -139,7 +140,7 @@ class CustomFieldResource extends Resource
 
             ])
             ->filters([
-                Toggle::make('is_main')->label('Основной'),
+                TernaryFilter::make('is_main')->label('Основной'),
                 SelectFilter::make('category_field_id')->label('ID категории')->multiple()->options([
                     CategoryFieldTypeEnum::getOptions()
                 ]),
