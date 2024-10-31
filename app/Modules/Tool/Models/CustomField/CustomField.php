@@ -35,6 +35,7 @@ class CustomField extends Model
         'field_type' => CustomFieldTypeEnum::class,
         'object_type' => ObjectTypeEnum::class,
         'instance_type' => CustomFieldInstanceEnum::class,
+        'is_main' => 'boolean',
     ];
 
     public function toDto(): CustomFieldDto

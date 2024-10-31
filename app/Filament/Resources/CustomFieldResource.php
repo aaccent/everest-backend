@@ -10,6 +10,7 @@ use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -138,14 +139,14 @@ class CustomFieldResource extends Resource
 
             ])
             ->filters([
-                Tables\Filters\Filter::make('is_main')->toggle(),
-                SelectFilter::make('category_field_id')->multiple()->options([
+                Toggle::make('is_main')->label('Основной'),
+                SelectFilter::make('category_field_id')->label('ID категории')->multiple()->options([
                     CategoryFieldTypeEnum::getOptions()
                 ]),
-                SelectFilter::make('field_type')->multiple()->options([
+                SelectFilter::make('field_type')->label('Тип поля')->multiple()->options([
                     CustomFieldTypeEnum::getOptions()
                 ]),
-                SelectFilter::make('instance_type')->multiple()->options([
+                SelectFilter::make('instance_type')->label('Тип экземпляра')->multiple()->options([
                     CustomFieldInstanceEnum::getOptions()
                 ]),
             ])
