@@ -14,4 +14,9 @@ class CreateCategory extends CreateRecord
     {
         return 'Создать категорию';
     }
+
+    public function getTitle(): string
+    {
+        return 'Создать категорию объекта';
+    }
 }

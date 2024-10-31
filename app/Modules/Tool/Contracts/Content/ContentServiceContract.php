@@ -31,7 +31,7 @@ interface ContentServiceContract
     /**
      * @return CityDto[]
      */
-    public function getCity(int $countryId): GetCountryWithCitiesDto;
+    public function getCity(int $countryId, bool $isOffice): GetCountryWithCitiesDto;
 
     /**
      * @return ServiceBannerDto

@@ -280,7 +280,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 address: $similarObject->address,
                 text: $similarObject->text,
                 publicationTime: $similarObject->publication_time,
-                priceForMeter: $similarObject->price_per_metre,
+                priceForMeter: $similarObject->price_per_metre ?? 1.2,
                 price: $similarObject->price,
                 tags: $similarObject->tags->map(function (ObjectTag $objectTag) {
                     return new TagDto(
@@ -608,6 +608,21 @@ class ObjectRepository implements ObjectRepositoryContract
         }
 
         return $object->toDto();
+    }
+
+    /**
+     * @return array<ObjectDto>
+     */
+    public function getRentOneDayObjects(): array
+    {
+        return ObjectModel::query()
+            ->where('deal_type', 'rent')
+            ->where('short_term_rent', true)
+            ->get()
+            ->map(function (ObjectModel $objectModel) {
+                return $objectModel->toDto();
+            })
+            ->toArray();
     }
 }
 

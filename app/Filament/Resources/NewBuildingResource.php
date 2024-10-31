@@ -177,21 +177,21 @@ class NewBuildingResource extends Resource
                         return $record->objects()->count();
                     })
                     ->sortable(),
-                Tables\Columns\TextColumn::make('customFieldsValues')
-                    ->label('Характеристики')
-                    ->getStateUsing(function ($record) {
-                        return $record->customFieldsValues
-                            ->filter(function ($customFieldValue) use ($record) {
-                                return $customFieldValue->instance_id === $record->id;
-                            })
-                            ->map(function ($customFieldValue) {
-                                $fieldName = $customFieldValue->customField->name ?? 'N/A';
-                                $answer = $customFieldValue->answer->answer ?? $customFieldValue->value;
-                                return "{$fieldName}: {$answer}";
-                            })
-                            ->implode(', ');
-                    })
-                    ->sortable(),
+//                Tables\Columns\TextColumn::make('customFieldsValues')
+//                    ->label('Характеристики')
+//                    ->getStateUsing(function ($record) {
+//                        return $record->customFieldsValues
+//                            ->filter(function ($customFieldValue) use ($record) {
+//                                return $customFieldValue->instance_id === $record->id;
+//                            })
+//                            ->map(function ($customFieldValue) {
+//                                $fieldName = $customFieldValue->customField->name ?? 'N/A';
+//                                $answer = $customFieldValue->answer->answer ?? $customFieldValue->value;
+//                                return "{$fieldName}: {$answer}";
+//                            })
+//                            ->implode(', ');
+//                    })
+//                    ->sortable(),
             ])
             ->filters([
                 //

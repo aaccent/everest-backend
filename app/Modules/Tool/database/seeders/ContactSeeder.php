@@ -21,8 +21,8 @@ class ContactSeeder extends Seeder
                 'work_week_day_to' => 'Пятница',
                 'work_time_from' => '9:00',
                 'work_time_to' => '18:00',
-                'longitude' => '53.726953',
-                'latitude' => '91.439683',
+                'longitude' => '91.439683',
+                'latitude' => '53.726953',
                 'city_id' => $cityId
             ],
 
@@ -34,8 +34,8 @@ class ContactSeeder extends Seeder
                 'work_week_day_to' => 'Пятница',
                 'work_time_from' => '9:00',
                 'work_time_to' => '18:00',
-                'longitude' => '53.741425',
-                'latitude' => '91.421852',
+                'longitude' => '91.421852',
+                'latitude' => '53.741425',
                 'city_id' => $cityId
             ],
         ];
