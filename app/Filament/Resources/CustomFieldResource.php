@@ -75,24 +75,14 @@ class CustomFieldResource extends Resource
 //                    })
 //                    ->nullable()
 //                    ->placeholder('Выберите значение ответа'),
+
                 Forms\Components\Repeater::make('answers')
-                    ->label('Ответы')
+                    ->label('Варианты ответов')
                     ->relationship('answers')
                     ->schema([
-                        Forms\Components\Select::make('custom_field_id')
-                            ->label('Характеристика')
-                            ->relationship('customField', 'name')
-                            ->required()
-                            ->afterStateUpdated(function ($set, $state) {
-
-                                $answers = CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
-                                $set('custom_field_answer_options', $answers);
-                            }),
-
-                        Forms\Components\Select::make('custom_field_answer_id')
-                            ->label('Ответ')
-                            ->options(fn ($get) => $get('custom_field_answer_options') ?? [])
-                            ->required(),
+                        Forms\Components\TextInput::make('custom_field_answer_text')
+                            ->label('Новый ответ')
+                            ->placeholder('Введите новый ответ'),
                     ]),
 
 
