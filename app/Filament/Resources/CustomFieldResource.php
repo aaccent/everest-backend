@@ -63,59 +63,82 @@ class CustomFieldResource extends Resource
                     ->label('Slug')
                     ->nullable(),
 
-                Forms\Components\Select::make('custom_field_answer_id')
-                    ->label('Значение ответа')
-                    ->options(function (callable $get) {
-                        $customFieldId = $get('id');
-                        return CustomFieldAnswer::where('custom_field_id', $customFieldId)
-                            ->orderBy('id')
-                            ->pluck('answer', 'id')
-                            ->toArray();
-                    })
-                    ->nullable()
-                    ->placeholder('Выберите значение ответа'),
+//                Forms\Components\Select::make('custom_field_answer_id')
+//                    ->multiple()
+//                    ->label('Значение ответа')
+//                    ->options(function (callable $get) {
+//                        $customFieldId = $get('id');
+//                        return CustomFieldAnswer::where('custom_field_id', $customFieldId)
+//                            ->orderBy('id')
+//                            ->pluck('answer', 'id')
+//                            ->toArray();
+//                    })
+//                    ->nullable()
+//                    ->placeholder('Выберите значение ответа'),
                 Forms\Components\Repeater::make('answers')
-                    ->label('Значения')
+                    ->label('Ответы')
+                    ->relationship('answers')
                     ->schema([
-                        Forms\Components\TextInput::make('answer')
-                            ->label('Значение')
+                        Forms\Components\Select::make('custom_field_id')
+                            ->label('Характеристика')
+                            ->relationship('customField', 'name')
+                            ->required()
+                            ->afterStateUpdated(function ($set, $state) {
+
+                                $answers = CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
+                                $set('custom_field_answer_options', $answers);
+                            }),
+
+                        Forms\Components\Select::make('custom_field_answer_id')
+                            ->label('Ответ')
+                            ->options(fn ($get) => $get('custom_field_answer_options') ?? [])
                             ->required(),
-                        Forms\Components\Hidden::make('id'),  // Добавляем скрытое поле для ID
-                    ])
-                    ->reorderableWithButtons()
-                    ->defaultItems(1)
-                    ->saveRelationshipsUsing(function ($component, $state, $record) {
-                        if (isset($state['deleted'])) {
-                            foreach ($state['deleted'] as $deletedId) {
-                                CustomFieldAnswer::where('id', $deletedId)->delete();
-                            }
-                        }
-                        foreach ($state as $item) {
-                            if (isset($item['id']) && $item['id']) {
-                                CustomFieldAnswer::where('id', $item['id'])
-                                    ->update(['answer' => $item['answer']]);
-                            } else {
-                                CustomFieldAnswer::create([
-                                    'custom_field_id' => $record->id,
-                                    'answer' => $item['answer'],
-                                ]);
-                            }
-                        }
-                    })
-                    ->default(function ($record) {
-                        if (!$record || !$record->id) {
-                            return [];
-                        }
-                        return CustomFieldAnswer::where('custom_field_id', $record->id)
-                            ->get()
-                            ->map(function ($answer) {
-                                return [
-                                    'answer' => $answer->answer,
-                                    'id' => $answer->id,
-                                ];
-                            })
-                            ->toArray();
-                    }),
+                    ]),
+
+
+
+//                Forms\Components\Repeater::make('answers')
+//                    ->label('Значения')
+//                    ->schema([
+//                        Forms\Components\TextInput::make('answer')
+//                            ->label('Значение')
+//                            ->required(),
+//                        Forms\Components\Hidden::make('id'),  // Добавляем скрытое поле для ID
+//                    ])
+//                    ->reorderableWithButtons()
+//                    ->defaultItems(1)
+//                    ->saveRelationshipsUsing(function ($component, $state, $record) {
+//                        if (isset($state['deleted'])) {
+//                            foreach ($state['deleted'] as $deletedId) {
+//                                CustomFieldAnswer::where('id', $deletedId)->delete();
+//                            }
+//                        }
+//                        foreach ($state as $item) {
+//                            if (isset($item['id']) && $item['id']) {
+//                                CustomFieldAnswer::where('id', $item['id'])
+//                                    ->update(['answer' => $item['answer']]);
+//                            } else {
+//                                CustomFieldAnswer::create([
+//                                    'custom_field_id' => $record->id,
+//                                    'answer' => $item['answer'],
+//                                ]);
+//                            }
+//                        }
+//                    })
+//                    ->default(function ($record) {
+//                        if (!$record || !$record->id) {
+//                            return [];
+//                        }
+//                        return CustomFieldAnswer::where('custom_field_id', $record->id)
+//                            ->get()
+//                            ->map(function ($answer) {
+//                                return [
+//                                    'answer' => $answer->answer,
+//                                    'id' => $answer->id,
+//                                ];
+//                            })
+//                            ->toArray();
+//                    }),
             ]);
     }
 
