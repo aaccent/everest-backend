@@ -35,30 +35,19 @@ class CustomFieldResource extends Resource
                 Forms\Components\Select::make('category_field_id')
                     ->label('ID категории поля')
                     ->options([
-                        CategoryFieldTypeEnum::MAIN->value => CategoryFieldTypeEnum::MAIN->getLabel(),
-                        CategoryFieldTypeEnum::FLAT->value => CategoryFieldTypeEnum::FLAT->getLabel(),
-                        CategoryFieldTypeEnum::PLOT->value => CategoryFieldTypeEnum::PLOT->getLabel(),
-                        CategoryFieldTypeEnum::HOUSE->value => CategoryFieldTypeEnum::HOUSE->getLabel(),
-                        CategoryFieldTypeEnum::COMMUNICATION->value => CategoryFieldTypeEnum::COMMUNICATION->getLabel(),
-                        CategoryFieldTypeEnum::YARD->value => CategoryFieldTypeEnum::YARD->getLabel(),
+                        CategoryFieldTypeEnum::getOptions()
                     ])
                     ->required(),
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options([
-                        CustomFieldTypeEnum::TEXT->value => CustomFieldTypeEnum::TEXT->getLabel(),
-                        CustomFieldTypeEnum::LIST->value => CustomFieldTypeEnum::LIST->getLabel(),
-                        CustomFieldTypeEnum::MULTILIST->value => CustomFieldTypeEnum::MULTILIST->getLabel(),
-                        CustomFieldTypeEnum::TOGGLE->value => CustomFieldTypeEnum::TOGGLE->getLabel(),
-                        CustomFieldTypeEnum::RANGE->value => CustomFieldTypeEnum::RANGE->getLabel(),
-                        CustomFieldTypeEnum::INLINE_MULTILIST->value => CustomFieldTypeEnum::INLINE_MULTILIST->getLabel(),
+                        CustomFieldTypeEnum::getOptions(),
                     ])
                     ->required(),
                 Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
                     ->options([
-                        CustomFieldInstanceEnum::OBJECT->value => CustomFieldInstanceEnum::OBJECT->getLabel(),
-                        CustomFieldInstanceEnum::COMPLEX->value => CustomFieldInstanceEnum::COMPLEX->getLabel(),
+                        CustomFieldInstanceEnum::getOptions(),
                     ])
                     ->required(),
                 Forms\Components\Toggle::make('is_main')
@@ -162,7 +151,7 @@ class CustomFieldResource extends Resource
                 SelectFilter::make('field_type')->multiple()->options([
                     CustomFieldTypeEnum::getOptions()
                 ]),
-                SelectFilter::make('field_type')->multiple()->options([
+                SelectFilter::make('instance_type')->multiple()->options([
                     CustomFieldInstanceEnum::getOptions()
                 ]),
             ])
