@@ -41,11 +41,11 @@ class CustomFieldResource extends Resource
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options(CustomFieldTypeEnum::getOptions())
-                    ->required(),
+                    ->disabled(),
                 Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
                     ->options(CustomFieldInstanceEnum::getOptions())
-                    ->required(),
+                    ->disabled(),
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')
                     ->default(false),
@@ -62,17 +62,13 @@ class CustomFieldResource extends Resource
                 Forms\Components\TextInput::make('slug')
                     ->label('Slug')
                     ->nullable(),
+
                 Forms\Components\Select::make('custom_field_answer_id')
                     ->label('Значение ответа')
-                    ->options(function (callable $get) {
-                        $customFieldId = $get('id');
-                        return CustomFieldAnswer::where('custom_field_id', $customFieldId)
-                            ->orderBy('id')
-                            ->pluck('answer', 'id')
-                            ->toArray();
-                    })
+                    ->relationship('answers')
                     ->nullable()
                     ->placeholder('Выберите значение ответа'),
+
                 Forms\Components\Repeater::make('answers')
                     ->label('Значения')
                     ->schema([
