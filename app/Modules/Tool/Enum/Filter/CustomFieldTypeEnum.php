@@ -30,8 +30,8 @@ enum CustomFieldTypeEnum: string implements HasLabel
     public function visibleAnswer(): bool
     {
         return match ($this) {
-            self::TEXT, self::MULTILIST, self::TOGGLE, self::RANGE => false,
-            self::LIST, self::INLINE_MULTILIST  => true,
+            self::TEXT, self::TOGGLE, self::RANGE => false,
+            self::LIST,self::MULTILIST, self::INLINE_MULTILIST  => true,
         };
     }
 }
