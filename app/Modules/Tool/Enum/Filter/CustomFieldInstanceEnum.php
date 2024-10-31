@@ -5,9 +5,10 @@ namespace App\Modules\Tool\Enum\Filter;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\System\Helpers\EnumTrait;
+use Filament\Support\Contracts\HasLabel;
 use Illuminate\Database\Eloquent\Builder;
 
-enum CustomFieldInstanceEnum: string
+enum CustomFieldInstanceEnum: string implements HasLabel
 {
     use EnumTrait;
     case OBJECT = 'object';

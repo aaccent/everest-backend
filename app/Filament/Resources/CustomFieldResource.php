@@ -34,21 +34,15 @@ class CustomFieldResource extends Resource
                     ->maxLength(255),
                 Forms\Components\Select::make('category_field_id')
                     ->label('ID категории поля')
-                    ->options([
-                        CategoryFieldTypeEnum::getOptions()
-                    ])
+                    ->options(CategoryFieldTypeEnum::class)
                     ->required(),
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
-                    ->options([
-                        CustomFieldTypeEnum::getOptions(),
-                    ])
+                    ->options(CustomFieldTypeEnum::getOptions())
                     ->required(),
                 Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
-                    ->options([
-                        CustomFieldInstanceEnum::getOptions(),
-                    ])
+                    ->options(CustomFieldInstanceEnum::getOptions())
                     ->required(),
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')

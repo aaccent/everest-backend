@@ -3,8 +3,9 @@
 namespace App\Modules\Tool\Enum\Filter;
 
 use App\Modules\System\Helpers\EnumTrait;
+use Filament\Support\Contracts\HasLabel;
 
-enum CustomFieldTypeEnum: string
+enum CustomFieldTypeEnum: string implements HasLabel
 {
     use EnumTrait;
     case TEXT = 'text';

@@ -3,8 +3,9 @@
 namespace App\Modules\Tool\Enum\Filter;
 
 use App\Modules\System\Helpers\EnumTrait;
+use Filament\Support\Contracts\HasLabel;
 
-enum CategoryFieldTypeEnum: string
+enum CategoryFieldTypeEnum: string implements HasLabel
 {
     use EnumTrait;
     case MAIN = 'main';
