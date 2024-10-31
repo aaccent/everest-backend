@@ -81,8 +81,7 @@ class CustomFieldResource extends Resource
                     ->relationship('answers')
                     ->schema([
                         Forms\Components\TextInput::make('answer')
-                            ->label('Новый ответ')
-                            ->placeholder('Введите новый ответ'),
+                            ->placeholder('Введите вариант ответа'),
                     ]),
 
 
