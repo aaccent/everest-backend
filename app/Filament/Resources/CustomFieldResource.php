@@ -81,9 +81,10 @@ class CustomFieldResource extends Resource
                     ->relationship('answers')
                     ->schema([
                         Forms\Components\TextInput::make('answer')
+                            ->label('Вариант ответа')
                             ->placeholder('Введите вариант ответа'),
                     ])
-                ->visible(fn ($field) => CustomFieldTypeEnum::from($field->field_type)),
+                ->visible(fn ($get) => CustomFieldTypeEnum::from($get('field_type'))),
 
 
 
