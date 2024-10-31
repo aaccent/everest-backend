@@ -2,8 +2,11 @@
 
 namespace App\Modules\Tool\Enum\Filter;
 
+use App\Modules\System\Helpers\EnumTrait;
+
 enum CustomFieldTypeEnum: string
 {
+    use EnumTrait;
     case TEXT = 'text';
     case LIST = 'list';
     case MULTILIST = 'multilist';

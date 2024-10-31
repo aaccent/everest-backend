@@ -2,8 +2,11 @@
 
 namespace App\Modules\Tool\Enum\Filter;
 
+use App\Modules\System\Helpers\EnumTrait;
+
 enum CategoryFieldTypeEnum: string
 {
+    use EnumTrait;
     case MAIN = 'main';
     case FLAT = 'flat';
     case PLOT = 'plot';

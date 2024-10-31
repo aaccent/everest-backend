@@ -13,6 +13,7 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class CustomFieldResource extends Resource
@@ -66,8 +67,8 @@ class CustomFieldResource extends Resource
                 Forms\Components\Select::make('prefix')
                     ->label('Префикс')
                     ->options([
-                        ''   => 'Без префикса',
-                        '₽'  => '₽',
+                        '' => 'Без префикса',
+                        '₽' => '₽',
                         'м²' => 'м²',
                         'км' => 'км',
                     ])
@@ -154,7 +155,16 @@ class CustomFieldResource extends Resource
 
             ])
             ->filters([
-                //
+                Tables\Filters\Filter::make('is_main')->toggle(),
+                SelectFilter::make('category_field_id')->multiple()->options([
+                    CategoryFieldTypeEnum::getOptions()
+                ]),
+                SelectFilter::make('field_type')->multiple()->options([
+                    CustomFieldTypeEnum::getOptions()
+                ]),
+                SelectFilter::make('field_type')->multiple()->options([
+                    CustomFieldInstanceEnum::getOptions()
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
