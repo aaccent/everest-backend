@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\NewBuildingObjectResource\Pages;
+//use App\Filament\Resources\NewBuildingObjectResource\Pages;
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
@@ -14,6 +14,9 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Tables\Actions\EditAction;
+use App\Modules\Account\Models\User;
+use App\Filament\Resources\ObjectModelResource\Pages;
 
 class ObjectModelResource extends Resource
 {
@@ -27,8 +30,6 @@ class ObjectModelResource extends Resource
     {
         return $form
             ->schema([
-
-
                 Forms\Components\Checkbox::make('use_new_building')
                     ->label('Использовать жилой комплекс')
                     ->default(false)
@@ -39,8 +40,14 @@ class ObjectModelResource extends Resource
                     ->nullable()
                     ->searchable()
                     ->disabled(fn($get) => !$get('use_new_building')),
+                Forms\Components\TextInput::make('title')
+                    ->label('Заголовок объекта')->required(),
                 Forms\Components\TextInput::make('name')
                     ->label('Имя объекта'),
+                Forms\Components\TextInput::make('address')
+                    ->label('Адрес объекта'),
+                Forms\Components\TextInput::make('house_number')
+                    ->label('Номер дома'),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('SEO объекта')
                     ->required(),
@@ -53,9 +60,12 @@ class ObjectModelResource extends Resource
                     ->label('Цена')
                     ->required()
                     ->numeric(),
-
+                Forms\Components\TextInput::make('price_per_metre')
+                    ->label('Цена за метр')
+                    ->numeric(),
                 Forms\Components\TextInput::make('price_discount')
-                    ->label('Цена со скидкой'),
+                    ->label('Цена со скидкой')
+                    ->numeric(),
 
                 Forms\Components\Select::make('type_object')
                     ->label('Тип объекта')
@@ -68,18 +78,23 @@ class ObjectModelResource extends Resource
                     ->options([
                         'sale' => 'Продажа',
                         'rent' => 'Аренда',
-                    ])
-                    ->required(),
-                FileUpload::make('galleries')
+                    ])->required(),
+                Forms\Components\Repeater::make('gallery')
                     ->label('Галерея')
-                    ->multiple()
-                    ->image()
-                    ->disk('public')
-                    ->directory('galleries')
-                    ->getUploadedFileNameForStorageUsing(function ($file) {
-                        return (string)str()->uuid() . '.' . $file->getClientOriginalExtension();
-                    })
-                    ->columns(2),
+                    ->relationship('gallery')
+                    ->schema([
+                        Forms\Components\FileUpload::make('image_path')
+                            ->label('Выбрать изображения')
+                            ->disk('public')
+                            ->directory('galleries')
+                            ->preserveFilenames()
+                            ->required(false), // Not required
+                    ])
+                    ->createItemButtonLabel('Добавить изображение')
+                    ->defaultItems(0)
+                    ->disableItemDeletion(false),
+
+
                 Forms\Components\Checkbox::make('on_home_page')
                     ->label('Показывать на главной странице'),
                 Forms\Components\TextInput::make('main_img_path')
@@ -88,6 +103,9 @@ class ObjectModelResource extends Resource
                     ->label('Категории')
                     ->relationship('categories', 'name')
                     ->required(),
+                Forms\Components\Select::make('user_id')
+                    ->label('Хозяин объекта')
+                    ->options(User::all()->pluck('name', 'id')),
                 Forms\Components\TextInput::make('latitude')
                     ->label('Широта'),
                 Forms\Components\TextInput::make('longitude')
@@ -100,13 +118,28 @@ class ObjectModelResource extends Resource
                             ->label('Характеристика')
                             ->relationship('customField', 'name')
                             ->required()
-                            ->afterStateUpdated(function ($state) {
-                                return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
+                            ->disabled(fn ($record) => $record !== null)
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, $set) {
+                                $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
+                                $set('has_answers', $hasAnswers);
+                                $set('changed', true);
                             }),
+
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
-                            ->required(),
+                            ->required()
+                            ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
+                            ->default(fn ($get) => $get('value'))
+                            ->reactive(), //
+
+
+                        Forms\Components\TextInput::make('value')
+                            ->label('Ответ')
+                            ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
+                            ->required(fn ($get) => !$get('has_answers'))
+                            ->default(fn ($get) => $get('value')),
                     ]),
             ]);
     }
@@ -180,9 +213,9 @@ class ObjectModelResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListNewBuildingObjects::route('/'),
-            'create' => Pages\CreateNewBuildingObject::route('/create'),
-            'edit' => Pages\EditNewBuildingObject::route('/{record}/edit'),
+            'index' => Pages\ListObjectModel::route('/'),
+            'create' => Pages\CreateObjectModel::route('/create'),
+            'edit' => Pages\EditObjectModel::route('/{record}/edit'),
         ];
     }
 }

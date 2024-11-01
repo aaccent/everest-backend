@@ -12,4 +12,9 @@ class ObjectGallery extends Model
         'image_path',
         'object_id'
     ];
+    public function object()
+    {
+        return $this->belongsTo(ObjectModel::class);
+    }
+
 }
