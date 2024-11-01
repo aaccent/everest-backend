@@ -40,11 +40,11 @@ class CreateCustomField extends CreateRecord
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options(CustomFieldTypeEnum::getOptions())
-                    ->disabled(),
+                    ->required(),
                 Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
                     ->options(CustomFieldInstanceEnum::getOptions())
-                    ->disabled(),
+                    ->required(),
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')
                     ->default(false),
