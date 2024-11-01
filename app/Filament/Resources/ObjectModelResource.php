@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources;
 
-//use App\Filament\Resources\NewBuildingObjectResource\Pages;
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\Object\ObjectModel;
@@ -132,7 +131,7 @@ class ObjectModelResource extends Resource
                             ->required()
                             ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
                             ->default(fn ($get) => $get('value'))
-                            ->reactive(), //
+                            ->reactive(),
 
 
                         Forms\Components\TextInput::make('value')
