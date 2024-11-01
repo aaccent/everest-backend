@@ -88,7 +88,7 @@ class ObjectModelResource extends Resource
                             ->disk('public')
                             ->directory('galleries')
                             ->preserveFilenames()
-                            ->required(false), // Not required
+                            ->required(false),
                     ])
                     ->createItemButtonLabel('Добавить изображение')
                     ->defaultItems(0)
