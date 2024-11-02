@@ -84,8 +84,8 @@ class ObjectModelResource extends Resource
                     ->schema([
                         Forms\Components\FileUpload::make('image_path')
                             ->label('Выбрать изображения')
-                            ->disk('public')
-                            ->directory('galleries')
+                            ->disk('s3')
+                            ->directory('images')
                             ->preserveFilenames()
                             ->required(false),
                     ])
