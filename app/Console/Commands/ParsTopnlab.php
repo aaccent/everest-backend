@@ -318,6 +318,8 @@ class ParsTopnlab extends Command
                         'image_path' => $relativePath,
                         'object_id' => $objectId,
                     ]);
+                    $localPath = storage_path('app/public/' . $fileName);
+                    \File::put($localPath, $content);
                 } else {
                     Log::error("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
                 }

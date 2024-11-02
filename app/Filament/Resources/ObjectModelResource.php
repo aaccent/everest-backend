@@ -176,16 +176,7 @@ class ObjectModelResource extends Resource
 //                    })
 //                    ->sortable()
 //                    ->searchable(),
-                Tables\Columns\ImageColumn::make('gallery.image_path')
-                    ->label('Галерея')
-                    ->getStateUsing(function ($record) {
 
-                        return $record->gallery->pluck('image_path')->toArray();
-                    })
-                    ->sortable()
-                    ->searchable()
-                    ->size(50)
-                    ->wrap(),
 
             ])
             ->filters([
