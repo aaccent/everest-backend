@@ -2,8 +2,12 @@
 
 namespace App\Modules\Tool\Enum\Filter;
 
-enum CustomFieldTypeEnum: string
+use App\Modules\System\Helpers\EnumTrait;
+use Filament\Support\Contracts\HasLabel;
+
+enum CustomFieldTypeEnum: string implements HasLabel
 {
+    use EnumTrait;
     case TEXT = 'text';
     case LIST = 'list';
     case MULTILIST = 'multilist';
@@ -20,6 +24,14 @@ enum CustomFieldTypeEnum: string
             self::TOGGLE => 'Переключатель',
             self::RANGE => 'range',
             self::INLINE_MULTILIST => 'inline-multilist',
+        };
+    }
+
+    public function visibleAnswer(): bool
+    {
+        return match ($this) {
+            self::TEXT, self::TOGGLE, self::RANGE => false,
+            self::LIST,self::MULTILIST, self::INLINE_MULTILIST  => true,
         };
     }
 }

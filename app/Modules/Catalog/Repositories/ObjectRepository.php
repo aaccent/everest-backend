@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use Illuminate\Support\Facades\Log;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
@@ -51,7 +52,10 @@ class ObjectRepository implements ObjectRepositoryContract
         int                $perPage,
         ?LocationObjectDto $locationObjectDto = null,
         ?string            $complexSeo = null,
-        ?int               $typeOfLayoutId = null): LengthAwarePaginator
+        ?int               $typeOfLayoutId = null,
+        ?ObjectTypeEnum    $objectType = null
+
+    ): LengthAwarePaginator
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
@@ -59,10 +63,13 @@ class ObjectRepository implements ObjectRepositoryContract
 
         $query = ObjectModel::query()
             ->select([
-                $objectTable.'.*',
+                $objectTable . '.*',
             ])
             ->whereIn("$objectTable.id", $ids)
             ->with(['categories'])
+            ->when(!is_null($objectType), function ($query) use($objectType){
+                $query->where('type_object', $objectType->value);
+            })
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -410,7 +417,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $resultCollection = $result->map(function (ObjectModel $object) {
             return new GetNewBuildingComplexDetailObjectsDto(
                 id: $object->id,
-                square:$object->square_value,
+                square: $object->square_value,
                 room: (int)$object->room_value,
                 seoUrl: $object->seo_url,
                 floor: $object->floor_value,

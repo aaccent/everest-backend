@@ -2,8 +2,12 @@
 
 namespace App\Modules\Tool\Enum\Filter;
 
-enum CategoryFieldTypeEnum: string
+use App\Modules\System\Helpers\EnumTrait;
+use Filament\Support\Contracts\HasLabel;
+
+enum CategoryFieldTypeEnum: string implements HasLabel
 {
+    use EnumTrait;
     case MAIN = 'main';
     case FLAT = 'flat';
     case PLOT = 'plot';
