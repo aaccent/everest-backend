@@ -97,7 +97,7 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId, $getObjectsToCatalogDto->objectType);
     }
 
     /**
