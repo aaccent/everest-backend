@@ -309,6 +309,7 @@ class ParsTopnlab extends Command
                     'Key' => $fileName,
                     'Body' => $content,
                     'ACL' => 'public-read',
+                    'ContentType' => 'image/png'
                 ]);
 
                 if ($result) {
@@ -318,6 +319,7 @@ class ParsTopnlab extends Command
                         'image_path' => $relativePath,
                         'object_id' => $objectId,
                     ]);
+
                 } else {
                     Log::error("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
                 }

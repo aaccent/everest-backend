@@ -84,8 +84,8 @@ class ObjectModelResource extends Resource
                     ->schema([
                         Forms\Components\FileUpload::make('image_path')
                             ->label('Выбрать изображения')
-                            ->disk('public')
-                            ->directory('galleries')
+                            ->disk('s3')
+                            ->directory('images')
                             ->preserveFilenames()
                             ->required(false),
                     ])
@@ -176,16 +176,7 @@ class ObjectModelResource extends Resource
 //                    })
 //                    ->sortable()
 //                    ->searchable(),
-                Tables\Columns\ImageColumn::make('gallery.image_path')
-                    ->label('Галерея')
-                    ->getStateUsing(function ($record) {
 
-                        return $record->gallery->pluck('image_path')->toArray();
-                    })
-                    ->sortable()
-                    ->searchable()
-                    ->size(50)
-                    ->wrap(),
 
             ])
             ->filters([
