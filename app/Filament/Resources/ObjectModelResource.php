@@ -141,8 +141,14 @@ class ObjectModelResource extends Resource
                             ->default(fn ($get) => $get('value'))
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
-                                if (!is_numeric($state)) {
-                                    $set('value',  '"' . $state . '"');
+                                if (is_null($state)) {
+                                    $set('value', null);
+                                }
+                                elseif (!is_numeric($state)) {
+                                    $set('value', '"' . $state . '"');
+                                }
+                                else {
+                                    $set('value', $state);
                                 }
                             }),
                     ]),
