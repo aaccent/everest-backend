@@ -390,7 +390,7 @@ class ParsTopnlab extends Command
                 pluck('id')->first();
 
                 if (!is_null($values[$slug]) || $customFieldAnswerId) {
-                    if (!is_numeric($values[$slug])) {
+                    if (is_string($values[$slug])) {
                         $values[$slug] =  '"' . $values[$slug] . '"';
                     }
                     CustomFieldValue::query()->updateOrCreate([
