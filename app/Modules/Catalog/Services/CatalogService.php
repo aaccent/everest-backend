@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
-use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
@@ -29,11 +29,11 @@ use Carbon\Carbon;
 class CatalogService implements CatalogServiceContract
 {
     public function __construct(
-        public CategoryRepositoryContract    $catalogRepository,
-        public ObjectRepositoryContract      $objectRepository,
-        public NewBuildingRepositoryContract $newBuildingRepository,
-        public FilterServiceContract         $filterService,
-        public TagRepositoryContract         $tagRepository,
+        public CategoryRepositoryContract $catalogRepository,
+        public ObjectRepositoryContract   $objectRepository,
+        public ComplexRepositoryContract  $newBuildingRepository,
+        public FilterServiceContract      $filterService,
+        public TagRepositoryContract      $tagRepository,
     )
     {
     }
@@ -75,29 +75,34 @@ class CatalogService implements CatalogServiceContract
             ids: $ids
         );
 
-        $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
-
         $objectIds = $this->filterService->getObjectWithFilter(
             filters: $getObjectsToCatalogDto->filters,
+            objectTypeEnum: $getObjectsToCatalogDto->objectType,
             sortType: $getObjectsToCatalogDto->sortType,
             rent: $rent
         )
             ->pluck('id')
             ->toArray();
 
-        $newBuildingObjectIds = [];
+        $newObjects = $objectIds;
 
-        foreach ($newBuildingsObject as $newBuildingId) {
-            $newBuildingObjectIds = array_merge(
-                $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
-            );
+        if ($getObjectsToCatalogDto->objectType === ObjectTypeEnum::NEW_BUILDING) {
+            $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
+
+            $newBuildingObjectIds = [];
+
+            foreach ($newBuildingsObject as $newBuildingId) {
+                $newBuildingObjectIds = array_merge(
+                    $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
+                );
+            }
+
+            $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
+
+            $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
         }
 
-        $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
-
-        $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
-
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId, $getObjectsToCatalogDto->objectType);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId);
     }
 
     /**
@@ -190,7 +195,8 @@ class CatalogService implements CatalogServiceContract
     public function getNewBuildingComplexDetailObjects(GetNewBuildingComplexDetailObjectDto $getNewBuildingComplexDetailObjectDto): LengthAwarePaginator
     {
         $objectIds = $this->filterService->getObjectWithFilter(
-            filters: $getNewBuildingComplexDetailObjectDto->filters
+            filters: $getNewBuildingComplexDetailObjectDto->filters,
+            objectTypeEnum: ObjectTypeEnum::NEW_BUILDING,
         );
 
         return $this->objectRepository->getObjectsByNewBuildingIdByOrder(

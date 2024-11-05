@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Modules\Tool\Models\CustomFieldValue;
+namespace App\Modules\Filter\Models\CustomFieldValue;
 
 use App\Modules\Catalog\Models\Object\ObjectModel;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldValue extends Model
 {
-    protected $table = 'tool.custom_field_values';
+    protected $table = 'field.custom_field_values';
 
     protected $fillable = [
         'id',

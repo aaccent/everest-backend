@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tool\Models\DocumentationProject;
 
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -25,7 +25,7 @@ class DocumentationProject extends Model
      */
     public function newBuilding(): BelongsTo
     {
-        return $this->belongsTo(NewBuilding::class);
+        return $this->belongsTo(Complex::class);
     }
 
     /**

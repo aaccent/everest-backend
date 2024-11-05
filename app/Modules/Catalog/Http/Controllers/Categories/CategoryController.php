@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
-use App\Modules\Catalog\Contracts\NewBuildingServiceContract;
+use App\Modules\Catalog\Contracts\ComplexServiceContract;
 use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
@@ -25,7 +25,7 @@ use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
-use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetComplexBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
@@ -45,9 +45,9 @@ use OpenApi\Attributes as OA;
 class CategoryController extends Controller
 {
     public function __construct(
-        public CatalogServiceContract     $catalogService,
-        public TypeServiceContract        $typeService,
-        public NewBuildingServiceContract $newBuildingService,
+        public CatalogServiceContract $catalogService,
+        public TypeServiceContract    $typeService,
+        public ComplexServiceContract $newBuildingService,
     )
     {
     }
@@ -570,7 +570,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
+    public function getComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
     {
         $response =  $this->catalogService->getNewBuildingComplexDetailObjects(
             new GetNewBuildingComplexDetailObjectDto(
@@ -623,7 +623,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): CustomPaginatorResource
+    public function getComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): CustomPaginatorResource
     {
         $paginator = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
@@ -675,7 +675,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
+    public function getComplexBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
     {
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress(
             complexSeoUrl: $complexSeoUrl,
@@ -721,11 +721,11 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): JsonResponse
+    public function getComplexBuildingProgressDate(string $complexSeoUrl): JsonResponse
     {
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgressDate($complexSeoUrl);
 
-        return $this->successResponse(new GetNewBuildingComplexDetailBuildingProgressDateResource($response));
+        return $this->successResponse(new GetComplexBuildingProgressDateResource($response));
     }
 
     #[OA\Get(

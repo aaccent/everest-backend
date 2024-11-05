@@ -4,7 +4,7 @@ namespace App\Modules\Tool\Services\Filter;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
@@ -60,12 +60,13 @@ class FilterService implements FilterServiceContract
      */
     public function getObjectWithFilter(
         ?array                  $filters,
+        ObjectTypeEnum          $objectTypeEnum,
         SortFilterEnum          $sortType = SortFilterEnum::DEFAULT,
         CustomFieldInstanceEnum $customFieldInstanceEnum = CustomFieldInstanceEnum::OBJECT,
         bool                    $rent = false,
     )
     {
-        return $this->filterRepository->getObjectsByFilter($filters, $sortType, $customFieldInstanceEnum, $rent);
+        return $this->filterRepository->getObjectsByFilter($filters,$objectTypeEnum, $sortType, $customFieldInstanceEnum, $rent);
 
     }
 

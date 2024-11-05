@@ -3,16 +3,16 @@
 namespace App\Modules\Tool\database\seeders;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldTypeObject\CustomFieldTypeObject;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -212,7 +212,7 @@ class FilterSeeder extends Seeder
             }
         }
 
-        $complexs = NewBuilding::query()->get();
+        $complexs = Complex::query()->get();
 
         $customFields = CustomField::query()->where('instance_type', CustomFieldInstanceEnum::COMPLEX)->whereIn('field_type', [CustomFieldTypeEnum::MULTILIST, CustomFieldTypeEnum::INLINE_MULTILIST])->get();
 

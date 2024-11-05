@@ -2,9 +2,9 @@
 
 namespace App\Modules\Tool\Models\CategoryFields;
 
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomFieldTypeObject\CustomFieldTypeObject;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;

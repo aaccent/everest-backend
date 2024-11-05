@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use OpenApi\Attributes as OA;
 
-class GetNewBuildingComplexDetailBuildingProgressDateResource extends JsonResource
+class GetComplexBuildingProgressDateResource extends JsonResource
 {
     #[OA\Schema(
         schema: 'GetNewBuildingComplexDetailBuildingProgressDateResource',

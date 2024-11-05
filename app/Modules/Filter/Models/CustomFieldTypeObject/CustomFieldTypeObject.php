@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Modules\Tool\Models\CustomFieldTypeObject;
+namespace App\Modules\Filter\Models\CustomFieldTypeObject;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldTypeObject extends Model
 {
-    protected $table = 'custom_fields_type_objects';
+    protected $table = 'field.custom_fields_type_objects';
 
     protected $fillable = [
         'id',

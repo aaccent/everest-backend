@@ -29,16 +29,16 @@ Route::group([
     'as' => 'complex.',
     'middleware' => ['api'],
 ], function () {
-    Route::post('/{complexCode}/objects', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
+    Route::post('/{complexCode}/objects', [CategoryController::class, 'getComplexDetailObjects'])
         ->name('get-new-building-complex-detail-objects');
 
-    Route::post('/{complexCode}/layouts', [CategoryController::class, 'getNewBuildingComplexDetailLayoutTypes'])
+    Route::post('/{complexCode}/layouts', [CategoryController::class, 'getComplexDetailLayoutTypes'])
         ->name('get-new-building-complex-layout-types');
 
-    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgress'])
+    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getComplexBuildingProgress'])
         ->name('get-new-building-complex-detail');
 
-    Route::get('/{complexCode}/building-progress/date', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgressDate'])
+    Route::get('/{complexCode}/building-progress/date', [CategoryController::class, 'getComplexBuildingProgressDate'])
         ->name('get-new-building-complex-detail-date');
 });
 
@@ -52,14 +52,6 @@ Route::group([
 
     Route::get('{dealType}', [CategoryController::class, 'getCategoriesByType'])
         ->name('get-all-categories-by-type');
-
-//    //получить все категории Каталога продажа + объекты
-//    Route::get('/{dealType}', [CategoryController::class, 'getCategoriesSale'])
-//        ->name('get-categories-sale');
-//
-//    //получить все категории Каталога аренда + объекты
-//    Route::get('/{dealType}', [CategoryController::class, 'getCategoriesRent'])
-//        ->name('get-categories-rent');
 });
 
 

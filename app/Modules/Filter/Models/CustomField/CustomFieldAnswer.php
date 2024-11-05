@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Modules\Tool\Models\CustomField;
+namespace App\Modules\Filter\Models\CustomField;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldAnswer extends Model
 {
-    protected $table = 'tool.custom_field_answers';
+    protected $table = 'field.custom_field_answers';
 
     protected $fillable = [
         'custom_field_id',

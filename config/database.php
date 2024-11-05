@@ -81,7 +81,8 @@ return [
                 'content',
                 'catalog',
                 'location',
-                'tool'
+                'tool',
+                'field'
             ],
             'sslmode' => 'prefer',
         ],

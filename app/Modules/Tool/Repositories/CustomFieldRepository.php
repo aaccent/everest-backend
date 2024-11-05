@@ -2,17 +2,16 @@
 
 namespace App\Modules\Tool\Repositories;
 
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
 use App\Modules\Tool\Dto\CustomField\CustomFieldFiltersDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use function Symfony\Component\String\s;
 
 class CustomFieldRepository implements CustomFieldRepositoryContract
 {

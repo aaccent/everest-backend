@@ -15,7 +15,7 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
@@ -209,7 +209,7 @@ class CategoryRepository implements CategoryRepositoryContract
             )->pluck('id')->toArray();
         }
 
-        $newBuildingsQuery = NewBuilding::query()
+        $newBuildingsQuery = Complex::query()
             ->when($ids, function (Builder $query) use ($ids) {
                 $query->whereIn('id', $ids);
             })
@@ -370,7 +370,7 @@ class CategoryRepository implements CategoryRepositoryContract
             ->where('category_id', $categoryId)
             ->count();
 
-        $newBuildingCount = NewBuilding::query()
+        $newBuildingCount = Complex::query()
             ->where('category_id', $categoryId)
             ->count();
 
@@ -474,7 +474,7 @@ class CategoryRepository implements CategoryRepositoryContract
      */
     public function getNewBuildingDetailByCode(string $code): NewBuildingDetailDto
     {
-        $newBuilding = NewBuilding::where('code', $code)->first();
+        $newBuilding = Complex::where('code', $code)->first();
 
         if (is_null($newBuilding)) {
             throw new NotFoundHttpException('New building not found.');
@@ -504,7 +504,7 @@ class CategoryRepository implements CategoryRepositoryContract
 
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto
     {
-        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+        $newBuilding = Complex::where('code', $pathParts)->first();
 
         if (is_null($newBuilding)) {
             throw new NotFoundHttpException('New building not found.');

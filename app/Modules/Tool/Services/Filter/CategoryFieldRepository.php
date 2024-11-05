@@ -5,21 +5,17 @@ namespace App\Modules\Tool\Services\Filter;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldTypeObject\CustomFieldTypeObject;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Contracts\Filter\CategoryFieldRepositoryContact;
 use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
 use App\Modules\Tool\Dto\CustomField\CustomFieldFiltersDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use App\Modules\Tool\Helpers\FilterHelper;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
-use App\Modules\Tool\Models\CustomFieldValueTemp;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
-use function Livewire\of;
 
 class CategoryFieldRepository implements CategoryFieldRepositoryContact
 {

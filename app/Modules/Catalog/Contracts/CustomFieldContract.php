@@ -2,7 +2,7 @@
 
 namespace App\Modules\Catalog\Contracts;
 
-interface ExampleContract
+interface CustomFieldContract
 {
 
 }

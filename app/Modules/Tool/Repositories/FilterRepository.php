@@ -3,16 +3,16 @@
 namespace App\Modules\Tool\Repositories;
 
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
 use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 class FilterRepository implements FilterRepositoryContract
 {
@@ -24,9 +24,9 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getObjectsByFilter(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, bool $rent = false)
+    public function getObjectsByFilter(?array $data, ObjectTypeEnum $objectTypeEnum, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, bool $rent = false)
     {
-        $compileQuery = $this->compileQuery($data, $sortType, $customFieldInstanceEnum, $rent);
+        $compileQuery = $this->compileQuery($data, $objectTypeEnum, $sortType, $customFieldInstanceEnum, $rent);
 
         return $compileQuery->get();
     }
@@ -35,9 +35,9 @@ class FilterRepository implements FilterRepositoryContract
      * @param FilterCustomFieldDto[] $data
      * @return Builder
      */
-    private function compileQuery(?array $data, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, $rent): Builder
+    private function compileQuery(?array $data, ObjectTypeEnum $objectTypeEnum, SortFilterEnum $sortType, CustomFieldInstanceEnum $customFieldInstanceEnum, $rent): Builder
     {
-        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum, $sortType, $rent);
+        $baseQuery = $this->getBaseQuery($customFieldInstanceEnum,$objectTypeEnum, $sortType, $rent);
         if (!is_null($data)) {
             foreach ($data as $customField) {
 
@@ -54,9 +54,9 @@ class FilterRepository implements FilterRepositoryContract
         return $baseQuery;
     }
 
-    private function getBaseQuery(CustomFieldInstanceEnum $customFieldInstanceEnum, SortFilterEnum $sortType, bool $rent): Builder
+    private function getBaseQuery(CustomFieldInstanceEnum $customFieldInstanceEnum, ObjectTypeEnum $objectTypeEnum, SortFilterEnum $sortType, bool $rent): Builder
     {
-        $baseQuery = $customFieldInstanceEnum->getModel()
+        $baseQuery = $customFieldInstanceEnum->getModel($objectTypeEnum)
             ->when($customFieldInstanceEnum === CustomFieldInstanceEnum::OBJECT && $rent, function (Builder $subQuery) use ($customFieldInstanceEnum) {
                 $subQuery->where('deal_type', ObjectDealTypeEnum::RENT);
             })

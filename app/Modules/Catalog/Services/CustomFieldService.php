@@ -2,10 +2,10 @@
 
 namespace App\Modules\Catalog\Services;
 
-use App\Modules\Catalog\Contracts\ExampleContract;
+use App\Modules\Catalog\Contracts\CustomFieldContract;
 use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
 
-class ExampleService implements ExampleContract
+class CustomFieldService implements CustomFieldContract
 {
     public function __construct(
         private CustomFieldRepositoryContract $customFieldRepository,

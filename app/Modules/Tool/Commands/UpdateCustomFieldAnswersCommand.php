@@ -4,15 +4,11 @@ namespace App\Modules\Tool\Commands;
 
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
-use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
-use App\Modules\Tool\Models\CustomFieldValueTemp;
-use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Builder;
 
 class UpdateCustomFieldAnswersCommand extends Command
 {
@@ -94,21 +90,6 @@ class UpdateCustomFieldAnswersCommand extends Command
 
         }
 
-        if ($main) {
-            $encodedAnswer = json_encode(['value' => [array_unique($main)]], JSON_UNESCAPED_UNICODE);
-
-            CustomFieldValueTemp::query()
-                ->updateOrCreate(
-                    [
-                        'custom_field_id' => $customField->id,
-                        'object_type' => $customFieldsTypeObject->type_id,
-                        'category_id' => null,
-                    ],
-                    [
-                        'value' => ['value' => array_unique($main)]
-                    ]);
-        }
-
         foreach ($customField->value['value'] as $value) {
             $answers = [];
             foreach (Category::query()->where('type_id', $customFieldsTypeObject->type_id)->get() as $category) {
@@ -134,20 +115,6 @@ class UpdateCustomFieldAnswersCommand extends Command
                     $answers[] = $value;
                 }
 
-            }
-            if ($answers) {
-
-                CustomFieldValueTemp::query()
-                    ->updateOrCreate(
-                        [
-                            'custom_field_id' => $customField->id,
-                            'object_type' => $customFieldsTypeObject->type_id,
-                            'category_id' => $category->id,
-                            'instance_type' => $instanceEnum
-                        ],
-                        [
-                            'value' => ['value' => array_unique($answers)],
-                        ]);
             }
         }
     }

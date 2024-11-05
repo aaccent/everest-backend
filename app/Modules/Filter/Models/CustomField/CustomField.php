@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Modules\Tool\Models\CustomField;
+namespace App\Modules\Filter\Models\CustomField;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
+use App\Modules\Filter\Models\CustomFieldTypeObject\CustomFieldTypeObject;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Dto\CustomField\CustomFieldDto;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use App\Modules\Tool\Models\CustomFieldTypeObject\CustomFieldTypeObject;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -28,7 +28,7 @@ class CustomField extends Model
         'is_rent',
     ];
 
-    protected $table = 'tool.custom_fields';
+    protected $table = 'field.custom_fields';
 
     protected $casts = [
         'category_field_id' => CategoryFieldTypeEnum::class,

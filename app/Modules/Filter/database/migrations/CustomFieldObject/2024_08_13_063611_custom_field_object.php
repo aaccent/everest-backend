@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('tool.custom_fields_type_objects', function (Blueprint $table) {
+        Schema::create('field.custom_fields_type_objects', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('type_id')
@@ -23,7 +23,7 @@ return new class extends Migration {
     public function down(): void
     {
         if (!app()->isProduction()) {
-            Schema::dropIfExists('tool.custom_fields_type_objects');
+            Schema::dropIfExists('field.custom_fields_type_objects');
         }
     }
 };

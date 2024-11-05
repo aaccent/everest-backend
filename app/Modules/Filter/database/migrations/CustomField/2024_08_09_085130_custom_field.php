@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('tool.custom_fields', function (Blueprint $table) {
+        Schema::create('field.custom_fields', function (Blueprint $table) {
             $table->id();
 
             $table->string('name');
@@ -44,7 +44,7 @@ return new class extends Migration {
     public function down(): void
     {
         if (!app()->isProduction()) {
-            Schema::dropIfExists('tool.category_fields');
+            Schema::dropIfExists('field.category_fields');
         }
     }
 };

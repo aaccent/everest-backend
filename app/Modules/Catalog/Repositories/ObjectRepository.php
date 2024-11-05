@@ -10,28 +10,26 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
-use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use Illuminate\Support\Facades\Log;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Dto\LocationObjectDto;
-use App\Modules\Tool\Dto\FilterCustomFieldDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 
@@ -53,13 +51,11 @@ class ObjectRepository implements ObjectRepositoryContract
         ?LocationObjectDto $locationObjectDto = null,
         ?string            $complexSeo = null,
         ?int               $typeOfLayoutId = null,
-        ?ObjectTypeEnum    $objectType = null
-
     ): LengthAwarePaginator
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
-        $newBuildingTable = (new NewBuilding())->getTable();
+        $newBuildingTable = (new Complex())->getTable();
 
         $query = ObjectModel::query()
             ->select([
@@ -67,9 +63,6 @@ class ObjectRepository implements ObjectRepositoryContract
             ])
             ->whereIn("$objectTable.id", $ids)
             ->with(['categories'])
-            ->when(!is_null($objectType), function ($query) use($objectType){
-                $query->where('type_object', $objectType->value);
-            })
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -307,7 +300,7 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
-        $newBuildingTable = (new NewBuilding())->getTable();
+        $newBuildingTable = (new Complex())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
@@ -448,7 +441,7 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
-        $newBuildingTable = (new NewBuilding())->getTable();
+        $newBuildingTable = (new Complex())->getTable();
 
         return ObjectModel::query()
             ->join($newBuildingListTable, "$newBuildingListTable.object_id", '=', "$objectTable.id")
@@ -469,7 +462,7 @@ class ObjectRepository implements ObjectRepositoryContract
     {
         $newBuildingListTable = (new NewBuildingList())->getTable();
         $objectTable = (new ObjectModel())->getTable();
-        $newBuildingTable = (new NewBuilding())->getTable();
+        $newBuildingTable = (new Complex())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
         $customField = (new CustomField())->getTable();
         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();

@@ -4,12 +4,10 @@ namespace App\Modules\Catalog\Models\NewBuilding;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
-use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectModel;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
-use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,24 +31,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $new_building_lists_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ObjectModel> $objects
  * @property-read int|null $objects_count
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding query()
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCategoryId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCodCategory($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereDeveloperLogo($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereMainImg($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereOnHomePage($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding wherePresentationLink($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NewBuilding whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereCodCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereDeveloperLogo($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereMainImg($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereOnHomePage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex wherePresentationLink($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Complex whereUpdatedAt($value)
  * @mixin \Eloquent
  */
-class NewBuilding extends Model
+class Complex extends Model
 {
     protected $table = 'catalog.new_buildings';
 

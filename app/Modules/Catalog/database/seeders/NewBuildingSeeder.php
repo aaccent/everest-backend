@@ -5,7 +5,7 @@ namespace App\Modules\Catalog\database\seeders;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingGallery;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -84,11 +84,11 @@ class NewBuildingSeeder extends Seeder
         ];
 
         foreach ($newBuildings as $buildingData) {
-            $building = NewBuilding::create($buildingData);
+            $building = Complex::create($buildingData);
             $this->createObjects($building, $buildingData['name'], $buildingData['latitude'], $buildingData['longitude']);
         }
 
-        $newBuildings = NewBuilding::query()->get();
+        $newBuildings = Complex::query()->get();
 
 
         $tagsId = [];
@@ -331,7 +331,7 @@ class NewBuildingSeeder extends Seeder
 
     private function setUpTypeOfLayotes()
     {
-        $newBuildings = NewBuilding::all();
+        $newBuildings = Complex::all();
 
         foreach ($newBuildings as $newBuilding) {
             TypeOfLayout::query()
@@ -359,7 +359,7 @@ class NewBuildingSeeder extends Seeder
 
     private function setUpObjectToTypeOfLayotes()
     {
-        $newBuildings = NewBuilding::all();
+        $newBuildings = Complex::all();
 
         foreach ($newBuildings as $newBuilding) {
             $typeOfLayout = TypeOfLayout::query()->where('new_building_id', $newBuilding->id)->get()->pluck('id')->toArray();
@@ -376,7 +376,7 @@ class NewBuildingSeeder extends Seeder
 
     private function setUpBlockConstruction()
     {
-        $newBuildings = NewBuilding::all();
+        $newBuildings = Complex::all();
 
         foreach ($newBuildings as $newBuilding) {
 

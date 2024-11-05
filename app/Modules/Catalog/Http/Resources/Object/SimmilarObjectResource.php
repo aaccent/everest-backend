@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Http\Resources\Object;
 
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
-use App\Modules\Catalog\Services\ExampleService;
+use App\Modules\Catalog\Services\CustomFieldService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
@@ -115,7 +115,7 @@ class SimmilarObjectResource extends JsonResource
     )]
     public function toArray(Request $request): array
     {
-        $customField = app(ExampleService::class);
+        $customField = app(CustomFieldService::class);
 
         /** @var SimmilarObjectDto $this */
         return [

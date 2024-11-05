@@ -7,7 +7,7 @@ use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Repositories\ObjectRepository;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +31,7 @@ class CatalogHelper
         $category = Category::query()->find($categoryId);
 
         if ($category->seo_url === 'complexes') {
-            return NewBuilding::query()->where('category_id', $categoryId)->count();
+            return Complex::query()->where('category_id', $categoryId)->count();
         }
 
         return ObjectCategory::query()

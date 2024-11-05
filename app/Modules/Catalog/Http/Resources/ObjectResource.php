@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Helpers\CatalogHelper;
-use App\Modules\Catalog\Services\ExampleService;
+use App\Modules\Catalog\Services\CustomFieldService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use OpenApi\Attributes as OA;
@@ -118,7 +118,7 @@ class ObjectResource extends JsonResource
     )]
     public function toArray($request): array
     {
-        $customField = app(ExampleService::class);
+        $customField = app(CustomFieldService::class);
         /** @var ObjectDto $this */
         return [
             'id' => $this->id,

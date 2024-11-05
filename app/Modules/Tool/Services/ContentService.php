@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tool\Services;
 
-use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
 
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 
@@ -24,11 +24,11 @@ use App\Modules\Tool\Repositories\BannerRepository;
 class ContentService implements ContentServiceContract
 {
     public function __construct(
-        public NewBuildingRepositoryContract $buildingRepository,
-        public ObjectRepositoryContract      $objectRepository,
-        public CityRepositoryContract        $cityRepository,
-        public CountryRepositoryContract     $countryRepository,
-        public BannerRepository $bannerRepository
+        public ComplexRepositoryContract $buildingRepository,
+        public ObjectRepositoryContract  $objectRepository,
+        public CityRepositoryContract    $cityRepository,
+        public CountryRepositoryContract $countryRepository,
+        public BannerRepository          $bannerRepository
     )
     {
     }

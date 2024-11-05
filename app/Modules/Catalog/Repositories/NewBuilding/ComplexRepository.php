@@ -2,50 +2,45 @@
 
 namespace App\Modules\Catalog\Repositories\NewBuilding;
 
-use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
-use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeToMainDto;
 use App\Modules\Catalog\Dto\ObjectDto;
-use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
-use App\Modules\Tool\Models\Tag\Tag;
-use Exception;
-use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Carbon\Carbon;
 
-class NewBuildingRepository implements NewBuildingRepositoryContract
+class ComplexRepository implements ComplexRepositoryContract
 {
     /**
      * @return array<NewBuildingDto>
      */
     public function getToMainPage(): array
     {
-        $newBuildingTable = (new NewBuilding)->getTable();
+        $newBuildingTable = (new Complex)->getTable();
 
-        return NewBuilding::query()
+        return Complex::query()
             ->select([
                 "$newBuildingTable.*",
             ])
@@ -53,7 +48,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->limit(5)
             ->orderByDesc('id')
             ->get()
-            ->map(function (NewBuilding $newBuilding) {
+            ->map(function (Complex $newBuilding) {
                 return new NewBuildingLayoutDto(
                     id: $newBuilding->id,
                     name: $newBuilding->name,
@@ -65,7 +60,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                     objects: $newBuilding->objects->map(function (ObjectModel $object) use ($newBuilding) {
                         $newBuildingListTable = (new NewBuildingList())->getTable();
                         $objectTable = (new ObjectModel())->getTable();
-                        $newBuildingTable = (new NewBuilding())->getTable();
+                        $newBuildingTable = (new Complex())->getTable();
                         $customFieldValueTable = (new CustomFieldValue())->getTable();
                         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
                         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
@@ -144,7 +139,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
 
     public function getById(int $newBuildingId): NewBuildingDto
     {
-        $newBuilding = NewBuilding::query()
+        $newBuilding = Complex::query()
             ->where('id', '=', $newBuildingId)
             ->first();
 
@@ -157,7 +152,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
 
     public function getByCode(string $code): NewBuildingDto
     {
-        $newBuilding = NewBuilding::query()
+        $newBuilding = Complex::query()
             ->where('code', '=', $code)
             ->first();
 
@@ -213,7 +208,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
 
     public function newBuildingsObjects(array $ids): array
     {
-        return NewBuilding::query()
+        return Complex::query()
             ->whereIn('category_id', $ids)
             ->get()
             ->pluck('id')
@@ -263,7 +258,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
     }
     public function getToBannerCatalogPage(): array
     {
-        $newBuildings = NewBuilding::query()
+        $newBuildings = Complex::query()
             ->where('on_home_page', true)
             ->limit(5)
             ->with(['objects.customFieldsValues' => function ($query) {
@@ -274,7 +269,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->orderByDesc('id')
             ->get();
 
-        return $newBuildings->map(function (NewBuilding $newBuilding) {
+        return $newBuildings->map(function (Complex $newBuilding) {
             return new NewBuildingBannerDto(
                 id: $newBuilding->id,
                 name: $newBuilding->name,
@@ -297,7 +292,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
      */
     public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array
     {
-        return NewBuilding::query()
+        return Complex::query()
             ->select('new_buildings.*')
             ->selectRaw("
     (6371 * acos(
@@ -325,7 +320,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             }])
             ->orderBy('distance')
             ->get()
-            ->map(function (NewBuilding $newBuilding) {
+            ->map(function (Complex $newBuilding) {
                 return new NewBuildingDto(
                     id: $newBuilding->id,
                     name: $newBuilding->name,
