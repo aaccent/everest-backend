@@ -146,7 +146,6 @@ class NewBuildingComplexDetailResource extends JsonResource
     public function toArray(Request $request): array
     {
         /** @var NewBuildingComplexDetailDTO $this */
-
         return [
             'breadcrumbs' => $this->breadcrumbs,
             'complex' => [
@@ -169,7 +168,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'longitude' => $this->complex->longitude,
                 'status' => $this->complex->status,
             ],
-            'gallery' => $this->gallery,
+            'gallery' => $this->complex->gallery,
 //            'objects' => ObjectComplexDetailResource::collection($this->objects),
             'houseNumbers' => $this->houseNumbers
         ];

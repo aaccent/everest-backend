@@ -496,6 +496,9 @@ class CategoryRepository implements CategoryRepositoryContract
             longitude: $newBuilding->longitude,
             minPrice: $newBuilding->objects->min('price'),
             status: $newBuilding->status,
+            gallery: $newBuilding->gallery->map(function ($image) {
+                return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+            })->toArray(),
         );
     }
 
@@ -565,6 +568,7 @@ class CategoryRepository implements CategoryRepositoryContract
             ->toArray();
 
     }
+
     public function getCountImagesWithoutFirsts(int $objectId, int $count): int
     {
         return ObjectGallery::query()

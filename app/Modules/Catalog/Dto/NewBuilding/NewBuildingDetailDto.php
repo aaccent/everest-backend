@@ -37,6 +37,7 @@ class NewBuildingDetailDto
         public string  $longitude,
         public ?float  $minPrice = null,
         public ?string $status = null,
+        public ?array   $gallery,
     )
     {
     }
