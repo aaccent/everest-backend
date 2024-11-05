@@ -242,33 +242,28 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                     });
             })
             ->get()
-            ->map(function (CategoryField $categoryField){
-                return [
-                    'name' => $categoryField->name,
-                    'value' => $categoryField->fields->flatMap(function (CustomField $customField) {
-                        return $customField->customFieldValues
-                            ->map(function (CustomFieldValue $customFieldValue) {
-                                $value = $customFieldValue->value;
+            ->flatMap(function (CategoryField $categoryField) {
+                return $categoryField->fields->flatMap(function (CustomField $customField) {
+                    return $customField->customFieldValues->map(function (CustomFieldValue $customFieldValue) {
+                        $value = $customFieldValue->value;
 
-                                if (is_null($customFieldValue->value)) {
-                                    if (!is_null($customFieldValue->answer)) {
-                                        $value = $customFieldValue->answer->answer;
-                                    } else {
-                                        Log::warning("Объект answer отсутствует для значения кастомного поля с ID: {$customFieldValue->id}");
-                                    }
-                                }
+                        if (is_null($value)) {
+                            if (!is_null($customFieldValue->answer)) {
+                                $value = $customFieldValue->answer->answer;
+                            } else {
+                                Log::warning("Объект answer отсутствует для значения кастомного поля с ID: {$customFieldValue->id}");
+                            }
+                        }
 
-                                return [
-                                    'id' => $customFieldValue->id,
-                                    'name' => $customFieldValue->customField?->name,
-                                    'value' => $value,
-                                ];
-                            });
-                    })->toArray(),
-                ];
-            })->toArray();
+                        return [
+                            'name' => $customFieldValue->customField?->name,
+                            'value' => $value,
+                        ];
+                    });
+                });
+            })
+            ->toArray();
     }
-
     public function getToBannerCatalogPage(): array
     {
         $newBuildings = NewBuilding::query()
