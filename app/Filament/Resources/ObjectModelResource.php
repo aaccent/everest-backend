@@ -138,7 +138,11 @@ class ObjectModelResource extends Resource
                             ->label('Ответ')
                             ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
                             ->required(fn ($get) => !$get('has_answers'))
-                            ->default(fn ($get) => $get('value')),
+                            ->default(fn ($get) => $get('value'))
+                            ->afterStateHydrated(function ($component, $state) {
+                                // Concatenate a custom string to the value after hydration
+                                $component->state(str_replace(['"', "'"], '', $state)); // This modifies the state
+                            })
                     ]),
             ]);
     }

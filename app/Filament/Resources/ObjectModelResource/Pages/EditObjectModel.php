@@ -33,6 +33,12 @@ class EditObjectModel extends EditRecord
 
     protected function beforeSave(): void
     {
+        foreach ($this->data['customFieldsValues'] as $key => $value){
+            if(!is_numeric($this->data['customFieldsValues'][$key]['value'])){
+                $this->data['customFieldsValues'][$key]['value'] = '"' . $this->data['customFieldsValues'][$key]['value'] . '"';
+            }
+        }
+
         $this->record->h1 = $this->record->title;
     }
 }
