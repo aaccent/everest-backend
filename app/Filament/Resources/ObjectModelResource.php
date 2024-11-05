@@ -138,7 +138,13 @@ class ObjectModelResource extends Resource
                             ->label('Ответ')
                             ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
                             ->required(fn ($get) => !$get('has_answers'))
-                            ->default(fn ($get) => $get('value')),
+                            ->default(fn ($get) => $get('value'))
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, $set) {
+                                if (!is_numeric($state)) {
+                                    $set('value',  '"' . $state . '"');
+                                }
+                            }),
                     ]),
             ]);
     }
