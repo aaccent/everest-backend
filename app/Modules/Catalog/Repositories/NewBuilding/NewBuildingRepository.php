@@ -245,7 +245,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             ->map(function (CategoryField $categoryField){
                 return [
                     'name' => $categoryField->name,
-                    'characteristics' => $categoryField->fields->flatMap(function (CustomField $customField) {
+                    'value' => $categoryField->fields->flatMap(function (CustomField $customField) {
                         return $customField->customFieldValues
                             ->map(function (CustomFieldValue $customFieldValue) {
                                 $value = $customFieldValue->value;
@@ -346,10 +346,10 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         return new ObjectDto(
                             id: $object->id,
                             name: $object->title,
-                            complexName: $object->getComplexName(),
                             seoUrl: $object->seo_url,
                             minArea: $object->customFieldsValues?->first()->value,
                             typeObject: $object->type_object,
+                            category: $objectModel->categories->first()?->seo_url ?? '',
                             description: $object->description,
                             price: $object->price,
                             priceDiscount: $object->price_discount,
