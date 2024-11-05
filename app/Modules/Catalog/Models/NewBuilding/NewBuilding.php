@@ -119,6 +119,11 @@ class NewBuilding extends Model
         return $this->hasMany(DocumentationProject::class);
     }
 
+    public function gallery(): HasMany
+    {
+        return $this->hasMany(NewBuildingGallery::class, 'new_building_id');
+    }
+
     public function toDto(): NewBuildingDto
     {
         return new NewBuildingDto(
@@ -150,6 +155,7 @@ class NewBuilding extends Model
             description: $this->description,
             developerLogo: $this->developer_logo,
             presentationLink: $this->presentation_link,
+            gallery: $this->gallery,
         );
     }
 }
