@@ -236,10 +236,7 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
             })
             ->withWhereHas('fields', function ($query) {
                 $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
-                    ->where('is_rent', false)
-                    ->withWhereHas('customFieldsTypeObjects', function ($query) {
-                        $query->where('type_id', ObjectTypeEnum::NEW_BUILDING->value);
-                    });
+                    ->where('is_rent', false);
             })
             ->get()
             ->flatMap(function (CategoryField $categoryField) {
