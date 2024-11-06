@@ -52,6 +52,10 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                     $value = $item . " " . "этаж";
                 }
 
+                if (is_null($item)) {
+                    $item = $customFieldValue->answer->answer;
+                }
+
                 if ($customFieldValue->customField->slug == 'room') {
                     if ($item == 'Студия') {
                         $value = $item;
