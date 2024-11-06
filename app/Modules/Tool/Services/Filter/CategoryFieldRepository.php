@@ -198,7 +198,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 
                     $max = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
-                        ->selectRaw('MAX((value->>0)::INTEGER) as max_value')
+                        ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
                         ->value('max_value');
 
                     $values = [
