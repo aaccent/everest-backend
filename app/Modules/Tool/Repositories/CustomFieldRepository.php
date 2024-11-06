@@ -42,10 +42,6 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             ->map(function (CustomFieldValue $customFieldValue) {
                 $item = $customFieldValue->value ?? null;
 
-                if (is_null($item)) {
-                    return null;
-                }
-
                 if ($customFieldValue->customField->slug === 'price') {
                     return null;
                 }
@@ -62,6 +58,10 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                     } else {
                         $value = $item . " " . "комн";
                     }
+                }
+
+                if (is_null($item)) {
+                    return null;
                 }
 
                 return [
