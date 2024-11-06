@@ -111,7 +111,7 @@ class NewBuilding extends Model
 
     public function customFieldsValues(): HasMany
     {
-        return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id');
+        return $this->hasMany(CustomFieldValue::class, 'instance_id', 'id')->complex();
     }
 
     public function documentationProjects()
