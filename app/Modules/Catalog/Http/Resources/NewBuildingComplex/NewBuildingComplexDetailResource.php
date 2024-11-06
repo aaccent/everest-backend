@@ -146,7 +146,6 @@ class NewBuildingComplexDetailResource extends JsonResource
     public function toArray(Request $request): array
     {
         /** @var NewBuildingComplexDetailDTO $this */
-
         return [
             'breadcrumbs' => $this->breadcrumbs,
             'complex' => [
@@ -161,15 +160,13 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'description' => $this->complex->description,
                 'developerLogo' => !is_null($this->complex->developerLogo) ? Storage::disk('s3')->url($this->complex->developerLogo) : null,
                 'presentationLink' => !is_null($this->complex->presentationLink) ? Storage::disk('s3')->url($this->complex->presentationLink) : null,
-                'characteristics' => is_array($this->characteristics) && isset($this->characteristics[0]) && is_array($this->characteristics[0])
-                    ? $this->characteristics[0]
-                    : $this->characteristics,
+                'characteristics' => $this->characteristics,
                 'minPrice' => $this->complex->minPrice,
                 'latitude' => $this->complex->latitude,
                 'longitude' => $this->complex->longitude,
                 'status' => $this->complex->status,
             ],
-            'gallery' => $this->gallery,
+            'gallery' => $this->complex->gallery,
 //            'objects' => ObjectComplexDetailResource::collection($this->objects),
             'houseNumbers' => $this->houseNumbers
         ];

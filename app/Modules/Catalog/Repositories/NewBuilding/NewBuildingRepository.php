@@ -11,6 +11,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeToMainDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
@@ -19,6 +20,7 @@ use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
 use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 use App\Modules\Tool\Dto\TagDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Models\CategoryFields\CategoryField;
 use App\Modules\Tool\Models\CustomField\CustomField;
 use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
@@ -29,6 +31,7 @@ use App\Modules\Tool\Models\Tag\Tag;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Carbon\Carbon;
@@ -227,48 +230,37 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
 
     public function getComplexCharacteristics(int $complexId): array
     {
-        return [
-            [
-                [
-                    'name' => 'Застройщик',
-                    'value' => 'Донстрой',
-                ],
-                [
-                    'name' => 'Класс объекта',
-                    'value' => 'Бизнес',
-                ],
-                [
-                    'name' => 'Срок сдачи',
-                    'value' => 'II кв. 2025 год',
-                ],
-                [
-                    'name' => 'Корпусов',
-                    'value' => 2,
-                ],
-                [
-                    'name' => 'Этажность',
-                    'value' => 24,
-                ],
-                [
-                    'name' => 'Кол-во квартир',
-                    'value' => 223,
-                ],
-                [
-                    'name' => 'Площадь квартир',
-                    'value' => '23.41 - 75.67 м²',
-                ],
-                [
-                    'name' => 'Материал стен',
-                    'value' => 'Кирпич',
-                ],
-                [
-                    'name' => 'Кол-во машино-мест',
-                    'value' => 321,
-                ],
-            ],
-        ];
-    }
+        return CategoryField::query()
+            ->withWhereHas('fields.customFieldValues', function ($query) use ($complexId) {
+                $query->where('instance_id', $complexId);
+            })
+            ->withWhereHas('fields', function ($query) {
+                $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
+                    ->where('is_rent', false);
+            })
+            ->get()
+            ->flatMap(function (CategoryField $categoryField) {
+                return $categoryField->fields->flatMap(function (CustomField $customField) {
+                    return $customField->customFieldValues->map(function (CustomFieldValue $customFieldValue) {
+                        $value = $customFieldValue->value;
 
+                        if (is_null($value)) {
+                            if (!is_null($customFieldValue->answer)) {
+                                $value = $customFieldValue->answer->answer;
+                            } else {
+                                Log::warning("Объект answer отсутствует для значения кастомного поля с ID: {$customFieldValue->id}");
+                            }
+                        }
+
+                        return [
+                            'name' => $customFieldValue->customField?->name,
+                            'value' => $value,
+                        ];
+                    });
+                });
+            })
+            ->toArray();
+    }
     public function getToBannerCatalogPage(): array
     {
         $newBuildings = NewBuilding::query()
@@ -346,10 +338,10 @@ class NewBuildingRepository implements NewBuildingRepositoryContract
                         return new ObjectDto(
                             id: $object->id,
                             name: $object->title,
-                            complexName: $object->getComplexName(),
                             seoUrl: $object->seo_url,
                             minArea: $object->customFieldsValues?->first()->value,
                             typeObject: $object->type_object,
+                            category: $objectModel->categories->first()?->seo_url ?? '',
                             description: $object->description,
                             price: $object->price,
                             priceDiscount: $object->price_discount,

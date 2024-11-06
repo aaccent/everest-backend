@@ -138,7 +138,7 @@ class ObjectResource extends JsonResource
             'completionDate' => Carbon::now()->format('Y-m-d H:i:s'),
             'publicationTime' => $this->publicationTime,
             'tags' => $this->tags,
-            'characteristics' => $customField->getShortCharacterisation($this->id),
+            'characteristics' => $customField->getShortCharacterisation($this->id),// костыль
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];

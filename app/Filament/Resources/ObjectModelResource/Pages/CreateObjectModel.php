@@ -29,4 +29,15 @@ class CreateObjectModel extends CreateRecord
         ]);
     }
 
+    protected function beforeCreate(): void
+    {
+        foreach ($this->data['customFieldsValues'] as $key => $value){
+            if(!is_numeric($this->data['customFieldsValues'][$key]['value'])){
+                if(!is_numeric($this->data['customFieldsValues'][$key]['value'])){
+                    $this->data['customFieldsValues'][$key]['value'] = '"' . $this->data['customFieldsValues'][$key]['value'] . '"';
+                }
+            }
+        }
+    }
+
 }

@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingBuildingProgress;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingGallery;
 use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
@@ -89,6 +90,7 @@ class NewBuildingSeeder extends Seeder
 
         $newBuildings = NewBuilding::query()->get();
 
+
         $tagsId = [];
         for ($i = 1; $i < 10; $i++) {
             $title = Str::random(5);
@@ -103,6 +105,13 @@ class NewBuildingSeeder extends Seeder
                     'instance_id' => $newBuilding->id,
                     'instance_type' => $newBuilding->getMorphClass()
                 ]);
+
+            NewBuildingGallery::insert([
+                [
+                    'image_path' => "/images/new_building-" . $newBuilding->id . '-1.jpg',
+                    'new_building_id' => $newBuilding->id
+                ],
+            ]);
         }
 
         $this->setUpTypeOfLayotes();

@@ -40,7 +40,7 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             })
             ->get()
             ->map(function (CustomFieldValue $customFieldValue) {
-                $item = $customFieldValue->answer->answer ?? null;
+                $item = $customFieldValue->value ?? null;
 
                 if ($customFieldValue->customField->slug === 'price') {
                     return null;
@@ -52,12 +52,20 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                     $value = $item . " " . "этаж";
                 }
 
+                if (is_null($item)) {
+                    $item = $customFieldValue->answer->answer;
+                }
+
                 if ($customFieldValue->customField->slug == 'room') {
                     if ($item == 'Студия') {
                         $value = $item;
                     } else {
                         $value = $item . " " . "комн";
                     }
+                }
+
+                if (is_null($item)) {
+                    return null;
                 }
 
                 return [
@@ -80,12 +88,12 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                 if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
                     $min = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
-                        ->selectRaw('MIN((value->>0)::INTEGER) as min_value')
+                        ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
                         ->value('min_value');
 
                     $max = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
-                        ->selectRaw('MAX((value->>0)::INTEGER) as max_value')
+                        ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
                         ->value('max_value');
 
                     $values = [
