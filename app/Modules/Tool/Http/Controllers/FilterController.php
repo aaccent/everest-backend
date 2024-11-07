@@ -76,7 +76,7 @@ class FilterController extends Controller
         ));
 
         $response = new FilterDto(
-            filters: $this->filterService->getFilters($type, $pathParts),
+            filters: $this->filterService->getFilters($type, $pathParts, $request->get('complexId', null)),
             sorts: SortFilterEnum::cases(),
         );
 
@@ -170,10 +170,7 @@ class FilterController extends Controller
             sorts: SortFilterEnum::cases(),
         );
 
-        return $this->successResponse([
-            'filters' => CustomFieldResource::collection($response->filters),
-            'sorts' => SortResource::collection($response->sorts),
-        ]);
+        return $this->successResponse(new FilterResource($response));
     }
 
     #[OA\Get(

@@ -132,11 +132,7 @@ class CategoryRepository implements CategoryRepositoryContract
         int                $perPage
     ): LengthAwarePaginator
     {
-        if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
-            return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
-        }
-
-        return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts); // Этот метод пока оставляем без изменений
+        return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
     }
 
     /**
