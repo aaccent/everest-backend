@@ -4,15 +4,20 @@ namespace App\Modules\Tool\Helpers;
 
 use Illuminate\Support\Facades\Storage;
 
-class S3FileToDownload
+class S3Helper
 {
     /**
      * @param string $filename
-     * @param string $filePath
-     * @return string
+     * @param mixed $filePath
+     * @return string|null
      */
-    public static  function generatePresignedUrl(string $filename, string $filePath): string
+    public static function generateUrl(string $filename, mixed $filePath): string|null
     {
+
+        if(!$filePath) {
+            return null;
+        }
+
         $disk = Storage::disk('s3');
 
         $filePath = $filePath;

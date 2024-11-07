@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
-use App\Modules\Tool\Helpers\S3FileToDownload;
+use App\Modules\Tool\Helpers\S3Helper;
 
 class DocumentResource extends JsonResource
 {
@@ -54,7 +54,7 @@ class DocumentResource extends JsonResource
             'title' => $this->title,
             'size' => $this->size,
             'format' => $this->format,
-            'filePath' => $this->filePath ? S3FileToDownload::generatePresignedUrl( $this->title, $this->filePath) : null,
+            'filePath' => $this->filePath ? S3Helper::generateUrl( $this->title, $this->filePath) : null,
         ];
     }
 }
