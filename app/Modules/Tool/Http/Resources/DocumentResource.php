@@ -54,7 +54,7 @@ class DocumentResource extends JsonResource
             'title' => $this->title,
             'size' => $this->size,
             'format' => $this->format,
-            'filePath' => $this->filePath ? S3Helper::generateUrl( $this->title, $this->filePath) : null,
+            'filePath' =>  S3Helper::generateUrl( $this->title, $this->filePath),
         ];
     }
 }
