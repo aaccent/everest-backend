@@ -42,7 +42,7 @@ class CategoryResource extends Resource
                     ->maxSize(1024)
                     ->required()
                     ->rules([
-                        'dimensions:max_width=100,max_height=100',  // Exact dimensions of 76x76
+                        'dimensions:max_width=100,max_height=100',
                     ]),
                 Forms\Components\Select::make('type_id')
                     ->label('Тип')
