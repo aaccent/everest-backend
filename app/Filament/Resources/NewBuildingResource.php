@@ -67,7 +67,6 @@ class NewBuildingResource extends Resource
                     ->directory('documents')
                     ->disk('s3')
                     ->visibility('public')
-                    ->required()
                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                     ->preserveFilenames()
                     ->maxSize(1024 * 5)

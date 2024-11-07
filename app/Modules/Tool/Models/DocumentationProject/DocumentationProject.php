@@ -15,7 +15,7 @@ class DocumentationProject extends Model
         'title',
         'size',
         'format',
-        'link',
+        'file_path',
         'is_visible',
         'new_building_id',
     ];
