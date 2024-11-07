@@ -25,7 +25,7 @@ class S3Helper
             $filePath,
             now()->addMinutes(15),
             [
-                'ResponseContentDisposition' => 'attachment; filename="' . $filename . '"',
+                'ResponseContentDisposition' => 'attachment; filename="' . $filename . '.pdf"',
                 'ResponseCacheControl' => 'no-cache',
             ]
         );
