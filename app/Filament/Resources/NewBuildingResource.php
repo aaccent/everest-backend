@@ -51,7 +51,7 @@ class NewBuildingResource extends Resource
                     ->nullable(),
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес')
-                    ->nullable(),
+                    ->nullable()
                     ->rules(['required']),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
@@ -60,7 +60,6 @@ class NewBuildingResource extends Resource
                     ->required()
                     ->directory('images')
                     ->visibility('public')
-//                    ->visibility('public')
                     ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
                     ->maxSize(1024)
@@ -236,7 +235,27 @@ class NewBuildingResource extends Resource
                     ]),
                 Forms\Components\Fieldset::make('Ход строительства ЖК')
                     ->schema([
-
+                        Forms\Components\Repeater::make('buildingProgress')
+                            ->label('Ход строительства')
+                            ->relationship('buildingProgress')
+                            ->schema([
+                                Forms\Components\FileUpload::make('image_path')
+                                    ->label('Изображение')
+                                    ->disk('s3')
+                                    ->directory('progress-images')
+                                    ->preserveFilenames()
+                                    ->required()
+                                    ->image()
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->maxSize(2048),
+                                Forms\Components\DatePicker::make('date')
+                                    ->label('Дата')
+                                    ->required()
+                                    ->format('Y-m-d'),
+                            ])
+                            ->addActionLabel('Добавить изображение')
+                            ->defaultItems(0)
+                            ->columns(1),
                     ]),
             ]);
     }

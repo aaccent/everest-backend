@@ -119,6 +119,11 @@ class NewBuilding extends Model
         return $this->hasMany(DocumentationProject::class);
     }
 
+    public function buildingProgress(): HasMany
+    {
+        return $this->hasMany(NewBuildingBuildingProgress::class, 'new_building_id');
+    }
+
     public function gallery(): HasMany
     {
         return $this->hasMany(NewBuildingGallery::class, 'new_building_id');
