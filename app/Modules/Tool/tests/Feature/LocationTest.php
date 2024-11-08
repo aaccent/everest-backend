@@ -19,10 +19,6 @@ class LocationTest extends TestCase
     {
         parent::setUp();
 
-
-        parent::setUp();
-
-        // Create test data
         $this->country = Country::factory()->create();
         $this->city = City::factory()->create(['country_id' => $this->country->id]);
         $this->contact = Contact::factory()->create(['city_id' => $this->city->id]);
@@ -30,11 +26,7 @@ class LocationTest extends TestCase
 
     public function testGetCitiesWithIsOffice(): void
     {
-
-
-
         $this->withExceptionHandling();
-
 
         $response = $this->postJson(route('location.get-cities', [
             'countryId' => $this->country->id,
@@ -65,7 +57,6 @@ class LocationTest extends TestCase
     public function testIfCountryDoesNotExist(): void
     {
         $this->withExceptionHandling();
-
 
         $countryId = $this->country->id + 1;
 
