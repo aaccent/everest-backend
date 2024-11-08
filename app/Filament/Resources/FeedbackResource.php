@@ -33,17 +33,17 @@ class FeedbackResource extends Resource
                 TextInput::make('name')
                     ->label('Обращение')
                     ->disabled()
-                    ->required(),
+                    ->rules(['required']),
 
                 TextInput::make('phone')
                     ->label('Телефон')
                     ->disabled()
-                    ->required(),
+                    ->rules(['required']),
 
                 TextInput::make('time')
-                    ->label('время')
+                    ->label('Время')
                     ->disabled()
-                    ->required(),
+                    ->rules(['required']),
 
                 DateTimePicker::make('created_at')
                     ->disabled()
@@ -57,11 +57,14 @@ class FeedbackResource extends Resource
             ->columns([
                 TextColumn::make('name')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->label('Обращение'),
 
-                TextColumn::make('phone'),
+                TextColumn::make('phone')
+                    ->label('Телефон'),
 
-                TextColumn::make('time'),
+                TextColumn::make('time')
+                    ->label('Время'),
             ])
             ->filters([
                 //

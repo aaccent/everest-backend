@@ -31,20 +31,20 @@ class CreateCustomField extends CreateRecord
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\Select::make('category_field_id')
-                    ->label('ID категории поля')
+                    ->label('ID категории')
                     ->options(CategoryFieldTypeEnum::class)
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options(CustomFieldTypeEnum::getOptions())
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
                     ->options(CustomFieldInstanceEnum::getOptions())
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')
                     ->default(false),
@@ -59,7 +59,7 @@ class CreateCustomField extends CreateRecord
                     ->nullable()
                     ->placeholder('Выберите префикс'),
                 Forms\Components\TextInput::make('slug')
-                    ->label('Slug')
+                    ->label('Слаг')
                     ->nullable(),
 
             ]);
