@@ -254,11 +254,13 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
                     $min = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
+                        ->whereRaw("value->>0 ~ '^[0-9.]+$'")
                         ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
                         ->value('min_value');
 
                     $max = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
+                        ->whereRaw("value->>0 ~ '^[0-9.]+$'")
                         ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
                         ->value('max_value');
 
