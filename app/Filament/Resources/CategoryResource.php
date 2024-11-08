@@ -37,7 +37,13 @@ class CategoryResource extends Resource
                     ->disk('s3')
                     ->visibility('publico')
                     ->directory('images')
-                    ->required(),
+                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->required()
+                    ->rules([
+                        'dimensions:max_width=100,max_height=100',
+                    ]),
                 Forms\Components\Select::make('type_id')
                     ->label('Тип')
 
