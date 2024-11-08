@@ -490,8 +490,9 @@ class CategoryRepository implements CategoryRepositoryContract
             presentationLink: $newBuilding->presentation_link,
             latitude: $newBuilding->latitude,
             longitude: $newBuilding->longitude,
-            minPrice: $newBuilding->objects->min('price'),
+            minPrice: $newBuilding->min_price,
             status: $newBuilding->status,
+            genPlanImg: $newBuilding->gen_plan_img,
             gallery: $newBuilding->gallery->map(function ($image) {
                 return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
             })->toArray(),
