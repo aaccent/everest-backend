@@ -132,11 +132,7 @@ class CategoryRepository implements CategoryRepositoryContract
         int                $perPage
     ): LengthAwarePaginator
     {
-        if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
-            return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
-        }
-
-        return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts); // Этот метод пока оставляем без изменений
+        return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
     }
 
     /**
@@ -494,8 +490,9 @@ class CategoryRepository implements CategoryRepositoryContract
             presentationLink: $newBuilding->presentation_link,
             latitude: $newBuilding->latitude,
             longitude: $newBuilding->longitude,
-            minPrice: $newBuilding->objects->min('price'),
+            minPrice: $newBuilding->min_price,
             status: $newBuilding->status,
+            genPlanImg: $newBuilding->gen_plan_img,
             gallery: $newBuilding->gallery->map(function ($image) {
                 return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
             })->toArray(),

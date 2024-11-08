@@ -6,7 +6,6 @@ use App\Filament\Resources\GalleryRelationManagerResource\RelationManagers\Galle
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
 use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingGallery;
 use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -30,21 +29,20 @@ class NewBuildingResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\TextInput::make('code')
                     ->label('Код')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('cod_category')
-                    ->label('Код категории')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
                     ->directory('images')
                     ->image()
-                    ->required(),
+                    ->helperText('Небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->rules(['required']),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
                     ->required(),
@@ -54,6 +52,7 @@ class NewBuildingResource extends Resource
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес')
                     ->nullable(),
+                    ->rules(['required']),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
@@ -61,6 +60,15 @@ class NewBuildingResource extends Resource
                     ->required()
                     ->directory('images')
                     ->visibility('public')
+//                    ->visibility('public')
+                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->rules([
+                        'dimensions:max_width=100,max_height=100 ',
+                    ])->validationMessages([
+                        'dimensions' => 'Размер изображения не должен превышать 100x100.',
+                    ])
                     ->image(),
                 Forms\Components\FileUpload::make('presentation_link')
                     ->label('Загрузить файл презентации')

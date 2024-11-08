@@ -99,6 +99,10 @@ class NewBuildingComplexDetailResource extends JsonResource
                         description: 'Статус жилого комплекса (например, в продаже, продан и т.д.)',
                         type: 'string'
                     ),
+                    new OA\Property(
+                        property: 'genPlanImg',
+                        description: 'Изображение генплана проекта',
+                        type: 'string'),
                 ],
                 type: 'object'
             ),
@@ -165,6 +169,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'latitude' => $this->complex->latitude,
                 'longitude' => $this->complex->longitude,
                 'status' => $this->complex->status,
+                'genPlanImg' => !is_null($this->complex->genPlanImg) ? Storage::disk('s3')->url($this->complex->genPlanImg) : null,
             ],
             'gallery' => $this->complex->gallery,
 //            'objects' => ObjectComplexDetailResource::collection($this->objects),
