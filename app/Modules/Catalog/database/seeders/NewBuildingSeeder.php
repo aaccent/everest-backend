@@ -51,6 +51,7 @@ class NewBuildingSeeder extends Seeder
                 'latitude' => 53.740627,
                 'longitude' => 91.442516,
                 'status' => Carbon::now()->addYear(2)->toDateTimeString(),
+                'gen_plan_img' => '/images/genplan1.jpg'
 
             ],
             [
@@ -66,6 +67,7 @@ class NewBuildingSeeder extends Seeder
                 'latitude' => 53.738177,
                 'longitude' => 91.415366,
                 'status' => Carbon::now()->addYear(1)->toDateTimeString(),
+                'gen_plan_img' => '/images/genplan2.jpg'
             ],
             [
                 'name' => 'ЖК ТЕСТОВЫЙ ТРИ',
@@ -80,6 +82,7 @@ class NewBuildingSeeder extends Seeder
                 'latitude' => 53.740002,
                 'longitude' => 91.410534,
                 'status' => Carbon::now()->addYear(3)->toDateTimeString(),
+                'gen_plan_img' => '/images/genplan3.jpg'
             ]
         ];
 

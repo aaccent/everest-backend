@@ -24,8 +24,8 @@ class TagResource extends Resource
         return $form
             ->schema([
                 TextInput::make('name')
-                    ->label('тэг')
-                    ->required(),
+                    ->label('Тэг')
+                    ->rules(['required']),
             ]);
     }
 

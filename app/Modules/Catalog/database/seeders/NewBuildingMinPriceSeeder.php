@@ -11,7 +11,11 @@ class NewBuildingMinPriceSeeder extends Seeder
 {
     public function run(): void
     {
-        $minPrice = ObjectModel::has('newBuildings')->min('price');
-        NewBuilding::query()->update(['min_price' => $minPrice]);
+        $newBuildings = NewBuilding::all();
+        foreach ($newBuildings as $newBuilding){
+            $minPrice = $newBuilding->objects->min('price');
+            $newBuilding->min_price = $minPrice;
+            $newBuilding->save();
+        }
     }
 }
