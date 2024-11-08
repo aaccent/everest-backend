@@ -27,23 +27,25 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
+    public function getCustomFieldByObjectType(?ObjectTypeEnum $objectTypeEnum, ?int $complexId, ?string $categoryPath = null, CustomFieldInstanceEnum $instanceType = CustomFieldInstanceEnum::OBJECT): array
     {
         return CategoryField::query()
-            ->with(['customFieldsTypeObjects' => function ($query) use ($objectTypeEnum) {
-                $query->where('type_id', $objectTypeEnum->value)
-                    ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
-                    ->where('is_hidden', false);
-            }])
-            ->whereHas('customFieldsTypeObjects', function (Builder $query) use ($objectTypeEnum) {
-                $query->where('type_id', $objectTypeEnum->value);
+            ->when(!is_null($objectTypeEnum), function ($query) use ($objectTypeEnum, $instanceType) {
+                $query->with(['customFieldsTypeObjects' => function ($query) use ($instanceType, $objectTypeEnum) {
+                    $query->where('type_id', $objectTypeEnum->value)
+                        ->where('instance_type', $instanceType)
+                        ->where('is_hidden', false);
+                }])
+                    ->whereHas('customFieldsTypeObjects', function (Builder $query) use ($objectTypeEnum) {
+                        $query->where('type_id', $objectTypeEnum->value);
+                    });
             })
             ->get()
-            ->map(function (CategoryField $categoryField) use ($categoryPath, $objectTypeEnum) {
+            ->map(function (CategoryField $categoryField) use ($instanceType, $categoryPath, $objectTypeEnum, $complexId) {
                 return new CategoryFieldDto(
                     id: $categoryField->id,
                     name: $categoryField->name,
-                    filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) use ($categoryPath, $objectTypeEnum) {
+                    filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) use ($instanceType, $categoryPath, $objectTypeEnum, $complexId) {
                         $categoryId = null;
 
                         if (!is_null($categoryPath)) {
@@ -57,7 +59,17 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 
                         if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::RANGE) {
                             $objectIdsQuery = CustomFieldValue::query()
+                                ->whereHas('customField', function (Builder $query) use ($instanceType) {
+                                    $query->where('instance_type', $instanceType);
+                                })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->when(!is_null($complexId), function ($query) use ($complexId) {
+                                    $query->withWhereHas('object', function ($query) use ($complexId) {
+                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
+                                            $query->where('new_building_id', $complexId);
+                                        });
+                                    });
+                                })
                                 ->pluck('instance_id');
 
                             if ($categoryId) {
@@ -73,12 +85,32 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 
                             $min = CustomFieldValue::query()
                                 ->whereIn('instance_id', $objectIds)
+                                ->whereHas('customField', function (Builder $query) use ($instanceType) {
+                                    $query->where('instance_type', $instanceType);
+                                })
+                                ->when(!is_null($complexId), function ($query) use ($complexId) {
+                                    $query->withWhereHas('object', function ($query) use ($complexId) {
+                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
+                                            $query->where('new_building_id', $complexId);
+                                        });
+                                    });
+                                })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
                                 ->value('min_value');
 
                             $max = CustomFieldValue::query()
                                 ->whereIn('instance_id', $objectIds)
+                                ->whereHas('customField', function (Builder $query) use ($instanceType) {
+                                    $query->where('instance_type', $instanceType);
+                                })
+                                ->when(!is_null($complexId), function ($query) use ($complexId) {
+                                    $query->withWhereHas('object', function ($query) use ($complexId) {
+                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
+                                            $query->where('new_building_id', $complexId);
+                                        });
+                                    });
+                                })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
                                 ->value('max_value');
@@ -91,11 +123,28 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::MULTILIST || $customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
                             $objectIdsQuery = CustomFieldValue::query()
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->whereHas('customField', function (Builder $query) use ($instanceType) {
+                                    $query->where('instance_type', $instanceType);
+                                })
+                                ->when(!is_null($complexId), function ($query) use ($complexId) {
+                                    $query->withWhereHas('object', function ($query) use ($complexId) {
+                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
+                                            $query->where('new_building_id', $complexId);
+                                        });
+                                    });
+                                })
                                 ->pluck('instance_id');
 
                             if ($categoryId) {
                                 $objectIds = ObjectModel::query()
                                     ->whereIn('id', $objectIdsQuery)
+                                    ->when(!is_null($complexId), function ($query) use ($complexId) {
+                                        $query->withWhereHas('object', function ($query) use ($complexId) {
+                                            $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
+                                                $query->where('id', $complexId);
+                                            });
+                                        });
+                                    })
                                     ->whereHas('objectCategories', function (Builder $query) use ($categoryId) {
                                         $query->where('category_id', $categoryId);
                                     })
@@ -107,6 +156,17 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 
                             $values = CustomFieldAnswer::query()
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->when(!is_null($complexId), function ($query) use ($complexId) {
+                                    $query->withWhereHas('customField', function ($query) use ($complexId) {
+                                        $query->withWhereHas('customFieldValues', function ($query) use ($complexId) {
+                                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                                                $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
+                                                    $query->where('new_building_id', $complexId);
+                                                });
+                                            });
+                                        });
+                                    });
+                                })
                                 ->get()
                                 ->pluck('answer')
                                 ->toArray();
@@ -181,11 +241,12 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
             ->toArray();
     }
 
-    public function getComplexFilters(): array
+    public function getComplexFiltersMain(): array
     {
         return CustomField::query()
             ->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
             ->where('is_hidden', false)
+            ->where('is_main', true)
             ->get()
             ->map(function (CustomField $customField) {
                 $values = null;
@@ -232,4 +293,82 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
             })->toArray();
     }
 
+    public function getCustomFieldByComplex(): array
+    {
+        return CategoryField::query()
+            ->withWhereHas('fields', function ($query) {
+                $query->where('is_hidden', false)
+                    ->where('instance_type', CustomFieldInstanceEnum::COMPLEX);
+            })
+            ->get()
+            ->map(function (CategoryField $categoryField) {
+                return new CategoryFieldDto(
+                    id: $categoryField->id,
+                    name: $categoryField->name,
+                    filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) {
+                        $values = null;
+
+                        if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::RANGE) {
+                            $objectIdsQuery = CustomFieldValue::query()
+                                ->whereHas('customField', function (Builder $query) {
+                                    $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX);
+                                })
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->pluck('instance_id');
+
+
+                            $objectIds = $objectIdsQuery;
+
+                            $min = CustomFieldValue::query()
+                                ->whereIn('instance_id', $objectIds)
+                                ->whereHas('customField', function (Builder $query) {
+                                    $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX);
+                                })
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
+                                ->value('min_value');
+
+                            $max = CustomFieldValue::query()
+                                ->whereIn('instance_id', $objectIds)
+                                ->whereHas('customField', function (Builder $query) {
+                                    $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX);
+                                })
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
+                                ->value('max_value');
+
+                            $values = [
+                                (float)$min, (float)$max
+                            ];
+                        }
+
+                        if ($customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::MULTILIST || $customFieldTypeObject->customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
+                            $objectIdsQuery = CustomFieldValue::query()
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->whereHas('customField', function (Builder $query) {
+                                    $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX);
+                                })
+                                ->pluck('instance_id');
+
+                            $objectIds = $objectIdsQuery->toArray();
+
+                            $values = CustomFieldAnswer::query()
+                                ->where('custom_field_id', $customFieldTypeObject->customField->id)
+                                ->get()
+                                ->pluck('answer')
+                                ->toArray();
+                        }
+
+                        return new CustomFieldFiltersDto(
+                            id: $customFieldTypeObject->customField->id,
+                            name: $customFieldTypeObject->customField->name,
+                            value: $values,
+                            fieldType: $customFieldTypeObject->customField->field_type,
+                            prefix: $customFieldTypeObject->customField->prefix,
+                        );
+
+                    })->toArray()
+                );
+            })->toArray();
+    }
 }
