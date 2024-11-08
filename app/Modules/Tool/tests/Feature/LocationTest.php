@@ -7,23 +7,37 @@ use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
 use App\Modules\Tool\Models\Contact\Contact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class LocationTest extends TestCase
 {
-    use RefreshDatabase;  // Ensures a fresh database state before each test
+    use DatabaseTransactions;
+
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+
+        parent::setUp();
+
+        // Create test data
+        $this->country = Country::factory()->create();
+        $this->city = City::factory()->create(['country_id' => $this->country->id]);
+        $this->contact = Contact::factory()->create(['city_id' => $this->city->id]);
+    }
 
     public function testGetCitiesWithIsOffice(): void
     {
+
+
+
         $this->withExceptionHandling();
 
-        $country = Country::factory()->create();
-        $city = City::factory()->create(['country_id' => $country->id]);
-
-        Contact::factory()->create(['city_id' => $city->id]);
 
         $response = $this->postJson(route('location.get-cities', [
-            'countryId' => $country->id,
+            'countryId' => $this->country->id,
         ]), [
             'isOffice' => true,
         ]);
@@ -31,28 +45,29 @@ class LocationTest extends TestCase
         $response->assertOk();
         $response->assertJson([
             'data' => [
-                'id' => $country->id,
-                'name' => $country->name,
-                'slug' => $country->slug,
+                'id' => $this->country->id,
+                'name' => $this->country->name,
+                'slug' => $this->country->slug,
                 'cities' => [
                     [
-                        'id' => $city->id,
-                        'name' => $city->name,
-                        'latitude' => $city->latitude,
-                        'longitude' => $city->longitude,
+                        'id' =>  $this->city->id,
+                        'name' =>  $this->city->name,
+                        'latitude' =>  $this->city->latitude,
+                        'longitude' =>  $this->city->longitude,
                     ]
                 ]
             ],
             'message' => 'Успех',
         ]);
+
     }
 
     public function testIfCountryDoesNotExist(): void
     {
         $this->withExceptionHandling();
 
-        $country = Country::factory()->create();
-        $countryId = $country->id + 1; // Country ID that doesn't exist
+
+        $countryId = $this->country->id + 1;
 
         $response = $this->postJson(route('location.get-cities', [
             'countryId' => $countryId,
@@ -62,14 +77,12 @@ class LocationTest extends TestCase
 
         $response->assertStatus(500);
     }
+
     public function testIfCountryDoesNotHaveCities(): void
     {
         $this->withExceptionHandling();
 
-        $country = Country::factory()->create();
-        $countryId = $country->id + 1;
-        $city = City::factory()->create(['country_id' =>$country->id]);
-        Contact::factory()->create(['city_id' => $city->id]);
+        $countryId =  $this->country->id + 1;
 
         $response = $this->postJson(route('location.get-cities', [
             'countryId' => $countryId,
