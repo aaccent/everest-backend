@@ -30,7 +30,7 @@ class LocationTest extends TestCase
         $response = $this->postJson(route('location.get-cities', [
             'countryId' => $country->id,
         ]), [
-            'isOffice' => false,
+            'isOffice' => true,
         ]);
 
         $expectedJson = [
