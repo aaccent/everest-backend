@@ -32,12 +32,12 @@ class CustomFieldResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\Select::make('category_field_id')
                     ->label('ID категории поля')
                     ->options(CategoryFieldTypeEnum::class)
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options(CustomFieldTypeEnum::getOptions())
@@ -86,7 +86,7 @@ class CustomFieldResource extends Resource
                     ])
                 ->visible(fn ($get) => CustomFieldTypeEnum::from($get('field_type'))->visibleAnswer()),
 
- 
+
 
 //                Forms\Components\Repeater::make('answers')
 //                    ->label('Значения')

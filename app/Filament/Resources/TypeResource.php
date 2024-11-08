@@ -30,6 +30,15 @@ class TypeResource extends Resource
                     ->directory('images')
                     ->label('Загрузка иконки')
                     ->visibility('publico')
+                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->rules([
+                        'dimensions:max_width=100,max_height=100 ',
+                    ])->validationMessages([
+                        'required' => 'Пожалуйста, загрузите файл.',
+                        'dimensions' => 'Размер изображения не должен превышать 100x100.',
+                    ])
             ]);
     }
 
@@ -40,9 +49,9 @@ class TypeResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->label('Название'),
                 Tables\Columns\TextColumn::make('seo_title')
-                    ->label('СЕО'),
+                    ->label('Сэо'),
                 Tables\Columns\TextColumn::make('seo_url')
-                    ->label('СЕО URL'),
+                    ->label('Сэо адрес'),
                 Tables\Columns\ImageColumn::make('icon_url')
                     ->label('Иконка')
                     ->disk('s3')

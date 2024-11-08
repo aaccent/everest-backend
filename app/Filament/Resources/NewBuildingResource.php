@@ -30,26 +30,37 @@ class NewBuildingResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\TextInput::make('code')
                     ->label('Код')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
                     ->directory('images')
                     ->image()
-                    ->required(),
+                    ->helperText('Небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->rules(['required']),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
 //                    ->disk('s3')
                     ->directory('images')
 //                    ->visibility('public')
+                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->rules([
+                        'dimensions:max_width=100,max_height=100 ',
+                    ])->validationMessages([
+                        'dimensions' => 'Размер изображения не должен превышать 100x100.',
+                    ])
                     ->image(),
                 Forms\Components\TextInput::make('presentation_link')
                     ->label('Ссылка на презентацию')
@@ -71,14 +82,14 @@ class NewBuildingResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name')
-                            ->required()
+                            ->rules(['required'])
                             ->afterStateUpdated(function ($state) {
                                 return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
                             }),
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
-                            ->required(),
+                            ->rules(['required']),
                     ]),
                 Forms\Components\Repeater::make('documentationProjects')
                     ->label('Документация')
@@ -87,7 +98,7 @@ class NewBuildingResource extends Resource
                         Forms\Components\FileUpload::make('link')
                             ->label('Документ')
                             ->directory('documentation_projects')
-                            ->required()
+                            ->rules(['required'])
                             ->acceptedFileTypes(['application/pdf'])
                             ->preserveFilenames()
                             ->getUploadedFileNameForStorageUsing(function ($file) {
@@ -111,7 +122,7 @@ class NewBuildingResource extends Resource
 
                         Forms\Components\TextInput::make('title')
                             ->label('Заголовок документации')
-                            ->required(),
+                            ->rules(['required']),
                     ])
                     ->createItemButtonLabel('Добавить документ'),
 
