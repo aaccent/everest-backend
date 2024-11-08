@@ -169,7 +169,7 @@ class NewBuildingComplexDetailResource extends JsonResource
                 'latitude' => $this->complex->latitude,
                 'longitude' => $this->complex->longitude,
                 'status' => $this->complex->status,
-                'genPlanImg' => $this->complex->genPlanImg,
+                'genPlanImg' => !is_null($this->complex->genPlanImg) ? Storage::disk('s3')->url($this->complex->genPlanImg) : null,
             ],
             'gallery' => $this->complex->gallery,
 //            'objects' => ObjectComplexDetailResource::collection($this->objects),
