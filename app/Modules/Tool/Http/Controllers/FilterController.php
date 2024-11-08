@@ -174,8 +174,8 @@ class FilterController extends Controller
     }
 
     #[OA\Get(
-        path: '/api/v1/filter/complex/detail',
-        description: 'Получение списка логов для объектов на странице жк.',
+        path: '/api/v1/filter/complex/main',
+        description: 'Получение быстрых фильтров жк.',
         tags: ['Filter'],
         responses: [
             new OA\Response(
