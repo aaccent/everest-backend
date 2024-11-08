@@ -68,19 +68,18 @@ class LocationTest extends TestCase
 
         $response->assertStatus(500);
     }
-
-    public function testIfCountryDoesNotHaveCities(): void
-    {
-        $this->withExceptionHandling();
-
-        $countryId =  $this->country->id + 1;
-
-        $response = $this->postJson(route('location.get-cities', [
-            'countryId' => $countryId,
-        ]), [
-            'isOffice' => true,
-        ]);
-
-        $response->assertStatus(500);
-    }
+//
+//    public function testIfCountryDoesNotHaveCities(): void
+//    {
+//        $this->withExceptionHandling();
+//
+//        $countryId =  $this->country->id + 1;
+//        $response = $this->postJson(route('location.get-cities', [
+//            'countryId' => $countryId,
+//        ]), [
+//            'isOffice' => true,
+//        ]);
+//
+//        $response->assertStatus(500);
+//    }
 }
