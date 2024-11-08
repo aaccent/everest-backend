@@ -52,26 +52,5 @@ class LocationTest extends TestCase
 
         $response->assertOk();
         $response->assertJson($expectedJson);
-
-//        $response->assertOk();
-//
-//        $response->assertJsonStructure([
-//            'data' => [
-//                'id',
-//                'name',
-//                'slug',
-//                'cities' => [
-//                    '*' => [
-//                        'id',
-//                        'name',
-//                        'latitude',
-//                        'longitude'
-//                    ]
-//                ]
-//            ],
-//            'message'
-//        ]);
-//
-//        $this->assertEmpty($response->json('data')['cities']);
     }
 }
