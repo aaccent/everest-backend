@@ -59,7 +59,7 @@ Route::group([
     Route::get('/complex', [FilterController::class, 'getComplexFilters'])
         ->name('get-complex-filters');
 
-    Route::get('/complex/detail', [FilterController::class, 'getComplexDetailFilters'])
+    Route::get('/complex/main', [FilterController::class, 'getComplexDetailFilters'])
         ->name('get-complex-details-filters');
 
     Route::get('/{objectType}', [FilterController::class, 'getFilters'])

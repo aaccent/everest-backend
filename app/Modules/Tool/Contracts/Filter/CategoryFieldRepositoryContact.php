@@ -4,6 +4,7 @@ namespace App\Modules\Tool\Contracts\Filter;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Tool\Dto\CustomField\CategoryFieldDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 
 interface CategoryFieldRepositoryContact
 {
@@ -11,7 +12,11 @@ interface CategoryFieldRepositoryContact
      * @param ObjectTypeEnum $objectTypeEnum
      * @return CategoryFieldDto[]
      */
-    public function getCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array;
+    public function getCustomFieldByObjectType(?ObjectTypeEnum $objectTypeEnum, ?int $complexId, ?string $categoryPath = null, CustomFieldInstanceEnum $instanceType = CustomFieldInstanceEnum::OBJECT): array;
 
     public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array;
+
+    public function getCustomFieldByComplex(): array;
+
+    public function getComplexFiltersMain(): array;
 }
