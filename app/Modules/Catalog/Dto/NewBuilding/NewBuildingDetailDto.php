@@ -36,6 +36,8 @@ class NewBuildingDetailDto
         public string  $latitude,
         public string  $longitude,
         public ?float  $minPrice = null,
+        public ?float  $minArea = null,
+        public ?float  $maxArea = null,
         public ?string $status = null,
         public ?string $genPlanImg = null,
         public ?array   $gallery,

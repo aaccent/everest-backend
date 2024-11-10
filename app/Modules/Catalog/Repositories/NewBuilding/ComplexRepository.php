@@ -1,0 +1,426 @@
+<?php
+
+namespace App\Modules\Catalog\Repositories\NewBuilding;
+
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
+use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
+use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeToMainDto;
+use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\NewBuilding\ComplexBuildingProgress;
+use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
+use App\Modules\Filter\Models\CategoryFields\CategoryField;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Tool\Dto\Banner\NewBuildingBannerDto;
+use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
+use App\Modules\Tool\Dto\TagDto;
+use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Helpers\S3Helper;
+use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
+use App\Modules\Tool\Models\Tag\ObjectTag;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+class ComplexRepository implements ComplexRepositoryContract
+{
+    /**
+     * @return array<NewBuildingDto>
+     */
+    public function getToMainPage(): array
+    {
+        $newBuildingTable = (new Complex)->getTable();
+
+        return Complex::query()
+            ->select([
+                "$newBuildingTable.*",
+            ])
+            ->where('on_home_page', true)
+            ->limit(5)
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Complex $newBuilding) {
+                return new NewBuildingLayoutDto(
+                    id: $newBuilding->id,
+                    name: $newBuilding->name,
+                    code: $newBuilding->code,
+                    main_img: $newBuilding->main_img,
+                    description: $newBuilding->description,
+                    developer_logo: $newBuilding->developer_logo,
+                    presentation_link: $newBuilding->presentation_link,
+                    objects: $newBuilding->objects->map(function (ObjectModel $object) use ($newBuilding) {
+                        $objectTable = (new ObjectModel())->getTable();
+                        $customFieldValueTable = (new CustomFieldValue())->getTable();
+                        $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
+                        $typeOfLayoutTable = (new TypeOfLayout())->getTable();
+
+                        $query = ObjectModel::query()
+                            ->select([
+                                "$typeOfLayoutTable.id as type_of_layout_id",
+
+                                "room_cf_answer.answer as room_value",
+                                "room_cf_answer.custom_field_id as room_value_custom_field_id",
+
+                                DB::raw("MIN(CAST(square_cf_value.value AS NUMERIC)) as object_square_value"),
+                                DB::raw("MIN($objectTable.price) as object_min_price"),
+                            ])
+                            ->where("$objectTable.complex_id", $newBuilding->id)
+                            ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id")
+                            ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
+                                $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
+                                    ->whereExists(function ($query) {
+                                        $query->select(DB::raw(1))
+                                            ->from('tool.custom_fields as room_cf')
+                                            ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
+                                            ->where('room_cf.slug', '=', 'room');
+                                    });
+                            })
+                            ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
+                            ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
+                                $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
+                                    ->whereExists(function ($query) {
+                                        $query->select(DB::raw(1))
+                                            ->from('tool.custom_fields as square_cf')
+                                            ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
+                                            ->where('square_cf.slug', '=', 'square');
+                                    });
+                            })
+                            ->groupBy([
+                                "$typeOfLayoutTable.id",
+                                "$typeOfLayoutTable.name",
+                                "$typeOfLayoutTable.layout_path",
+                                "room_cf_answer.answer",
+                                "room_cf_answer.custom_field_id",
+                            ])
+                        ->orderBy('object_square_value');
+
+                        $test = $query->get();
+
+                        return $test->map(function ($object) {
+                            return new GroupBylLayoutTypeToMainDto(
+                                id: $object->type_of_layout_id,
+                                name: "{$object->room_value} комнатная",
+                                minArea: $object->object_square_value,
+                                minPrice: $object->object_min_price,
+                            );
+                        })->toArray();
+                    })->toArray(),
+                    tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
+                        return new TagDto(
+                            id: $objectTag->tag->id,
+                            name: $objectTag->tag->name,
+                        );
+                    })->toArray(),
+                    latitude: $newBuilding->latitude,
+                    longitude: $newBuilding->longitude,
+                    minPrice: $newBuilding->min_price
+                );
+            })
+            ->toArray();
+    }
+
+    public function getById(int $newBuildingId): NewBuildingDto
+    {
+        $newBuilding = Complex::query()
+            ->where('id', '=', $newBuildingId)
+            ->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $newBuilding->toDto();
+    }
+
+    public function getByCode(string $code): NewBuildingDto
+    {
+        $newBuilding = Complex::query()
+            ->where('code', '=', $code)
+            ->first();
+
+        if (is_null($newBuilding)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $newBuilding->toDto();
+    }
+
+    /**
+     * Get objects by new building ID
+     *
+     * @param int $newBuildingId
+     * @return array
+     */
+    public function getObjectsByNewBuildingId(int $newBuildingId): array
+    {
+        $objects = ObjectModel::query()
+            ->where('complex_id', $newBuildingId)
+            ->with('gallery')
+            ->get();
+
+        $groupedByHouseNumber = $objects->groupBy('house_number');
+
+        return $groupedByHouseNumber->map(function ($group) {
+            return new GroupedObjectDto(
+                objects: $group->map(function ($object) {
+                    return [
+                        'id' => $object->id,
+                        'title' => $object->title,
+                        'h1' => $object->h1,
+                        'seoUrl' => $object->seo_url,
+                        'name' => $object->name,
+                        'min_area' => $object->min_area,
+                        'description' => $object->description,
+                        'price' => $object->price,
+                        'price_discount' => $object->price_discount,
+                        'type_object' => $object->type_object,
+                        'main_img_path' => $object->main_img_path,
+                        'deal_type' => $object->deal_type,
+                        'house_number' => $object->house_number,
+                        'section' => $object->section,
+                        'gallery' => $object->gallery->map(function ($image) {
+                            return S3Helper::getUrl($image->image_path);
+                        })->toArray(),
+                    ];
+                })->toArray()
+            );
+        })->toArray();
+    }
+
+    public function newBuildingsObjects(array $ids): array
+    {
+        return Complex::query()
+            ->whereIn('category_id', $ids)
+            ->get()
+            ->pluck('id')
+            ->toArray();
+    }
+
+    public function getNewBuildingObjectIds(int $newBuildingId): array
+    {
+        return NewBuildingList::query()
+            ->where('new_building_id', $newBuildingId)
+            ->pluck('object_id')
+            ->toArray();
+    }
+
+    public function getComplexCharacteristics(int $complexId): array
+    {
+        return CategoryField::query()
+            ->withWhereHas('fields.customFieldValues', function ($query) use ($complexId) {
+                $query->where('instance_id', $complexId);
+            })
+            ->withWhereHas('fields', function ($query) {
+                $query->where('instance_type', CustomFieldInstanceEnum::COMPLEX)
+                    ->where('is_rent', false);
+            })
+            ->get()
+            ->flatMap(function (CategoryField $categoryField) {
+                return $categoryField->fields->flatMap(function (CustomField $customField) {
+                    return $customField->customFieldValues->map(function (CustomFieldValue $customFieldValue) {
+                        $value = $customFieldValue->value;
+
+                        if (is_null($value)) {
+                            if (!is_null($customFieldValue->answer)) {
+                                $value = $customFieldValue->answer->answer;
+                            } else {
+                                Log::warning("Объект answer отсутствует для значения кастомного поля с ID: {$customFieldValue->id}");
+                            }
+                        }
+
+                        return [
+                            'name' => $customFieldValue->customField?->name,
+                            'value' => $value,
+                        ];
+                    });
+                });
+            })
+            ->toArray();
+    }
+    public function getToBannerCatalogPage(): array
+    {
+        $newBuildings = Complex::query()
+            ->where('on_home_page', true)
+            ->limit(5)
+            ->with(['objects.customFieldsValues' => function ($query) {
+                $query->whereHas('customField', function ($q) {
+                    $q->where('slug', 'square');
+                })->orderBy('value');
+            }])
+            ->orderByDesc('id')
+            ->get();
+
+        return $newBuildings->map(function (Complex $newBuilding) {
+            return new NewBuildingBannerDto(
+                id: $newBuilding->id,
+                name: $newBuilding->name,
+                code: $newBuilding->code,
+                main_img: $newBuilding->main_img,
+                address: $newBuilding->address,
+                description: $newBuilding->description,
+                developer_logo: $newBuilding->developer_logo,
+                presentation_link: $newBuilding->presentation_link,
+                minPrice: $newBuilding->min_price,
+            );
+        })->toArray();
+    }
+
+    /**
+     * @param float $latitude
+     * @param float $longitude
+     * @param int $radius
+     * @return array|NewBuildingDto[]
+     */
+    public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array
+    {
+        return Complex::query()
+            ->select('new_buildings.*')
+            ->selectRaw("
+    (6371 * acos(
+        cos(radians(?)) *
+        cos(radians(latitude)) *
+        cos(radians(longitude) - radians(?)) +
+        sin(radians(?)) *
+        sin(radians(latitude))
+    )) AS distance", [$latitude, $longitude, $latitude])
+            ->whereRaw("
+    (6371 * acos(
+        cos(radians(?)) *
+        cos(radians(latitude)) *
+        cos(radians(longitude) - radians(?)) +
+        sin(radians(?)) *
+        sin(radians(latitude))
+    )) < ?", [$latitude, $longitude, $latitude, $radius])
+            ->whereRaw('latitude != ? AND longitude != ?', [$latitude, $longitude])
+            ->with(['objects' => function ($query) {
+                $query->with(['customFieldsValues' => function ($query) {
+                    $query->whereHas('customField', function ($q) {
+                        $q->where('slug', 'square');
+                    })->orderByRaw('CAST(value->>0 AS NUMERIC) ASC');
+                }]);
+            }])
+            ->orderBy('distance')
+            ->get()
+            ->map(function (Complex $newBuilding) {
+                return new NewBuildingDto(
+                    id: $newBuilding->id,
+                    name: $newBuilding->name,
+                    code: $newBuilding->code,
+                    main_img: $newBuilding->main_img,
+                    description: $newBuilding->description,
+                    developer_logo: $newBuilding->developer_logo,
+                    presentation_link: $newBuilding->presentation_link,
+                    objects: $newBuilding->objects->map(function (ObjectModel $object) {
+                        return new ObjectDto(
+                            id: $object->id,
+                            name: $object->title,
+                            seoUrl: $object->seo_url,
+                            minArea: $object->customFieldsValues?->first()->value,
+                            typeObject: $object->type_object,
+                            category: $objectModel->categories->first()?->seo_url ?? '',
+                            description: $object->description,
+                            price: $object->price,
+                            priceDiscount: $object->price_discount,
+                            h1: $object->h1,
+                            userId: $object->user_id,
+                            mainImagePath: $object->main_img_path,
+                            publicationTime: $object->publication_time,
+                            latitude: $object->latitude,
+                            longitude: $object->longitude,
+                        );
+                    })->toArray(),
+                    tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
+                        return new TagDto(
+                            id: $objectTag->tag->id,
+                            name: $objectTag->tag->name,
+                        );
+                    })->toArray(),
+                    latitude: $newBuilding->latitude,
+                    longitude: $newBuilding->longitude,
+                    minPrice: $newBuilding->min_price,
+                );
+            })
+            ->toArray();
+    }
+
+    /**
+     * Fetch documents by new building code.
+     *
+     * @param string $complexCode
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByComplexCode(string $complexCode): array
+    {
+        $newBuilding = $this->getByCode($complexCode);
+
+        return $this->getDocumentsByNewBuildingId($newBuilding->id);
+    }
+
+    /**
+     * Fetch documents by New Building ID
+     *
+     * @param int $newBuildingId
+     * @return array<DocumentDto>
+     */
+    public function getDocumentsByNewBuildingId(int $newBuildingId): array
+    {
+        $documents = DocumentationProject::query()
+            ->where('new_building_id', $newBuildingId)
+            ->get();
+
+        return $documents->map(function ($document) {
+            return new DocumentDto(
+                id: $document->id,
+                title: $document->title,
+                size: $document->size,
+                format: $document->format,
+                filePath: $document->file_path
+            );
+        })->toArray();
+    }
+
+    /**
+     * @param int $newBuildingId
+     * @param Carbon $dateFrom
+     * @param Carbon $dateTo
+     * @return NewBuildingBuildingProgressDto[]
+     */
+    public function getNewBuildingComplexDetailBuildingProgress(int $newBuildingId, Carbon $dateFrom, Carbon $dateTo): array
+    {
+        return ComplexBuildingProgress::query()
+            ->where('new_building_id', $newBuildingId)
+            ->whereBetween('date', [$dateFrom, $dateTo])
+            ->get()
+            ->map(function (ComplexBuildingProgress $buildingBuildingProgress) {
+                return new NewBuildingBuildingProgressDto(
+                    imagePath: $buildingBuildingProgress->image_path,
+                    date: $buildingBuildingProgress->date,
+                );
+            })
+            ->toArray();
+    }
+
+    public function getNewBuildingComplexDetailBuildingProgressDate(int $newBuildingId): GetNewBuildingComplexDetailBuildingProgressDateDto
+    {
+        $result = ComplexBuildingProgress::query()
+            ->selectRaw("MIN(date) as min_date, MAX(date) as max_date")
+            ->where('new_building_id', $newBuildingId)
+            ->first();
+
+        return new GetNewBuildingComplexDetailBuildingProgressDateDto(
+            dateFrom: Carbon::parse($result->min_date),
+            dateTo: Carbon::parse($result->max_date),
+        );
+    }
+
+}

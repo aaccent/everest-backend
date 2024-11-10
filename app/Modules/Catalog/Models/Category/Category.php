@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -143,6 +144,6 @@ class Category extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        return $this->icon_url ? Storage::disk('s3')->url($this->icon_url) : null;
+        return S3Helper::getUrl($this->icon_url);
     }
 }

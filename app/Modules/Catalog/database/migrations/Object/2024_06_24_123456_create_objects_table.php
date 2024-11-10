@@ -16,6 +16,11 @@ return new class extends Migration
 
             $table->integer('external_id')->unique()->nullable();
 
+            $table->foreignId('complex_id')
+                ->nullable()
+                ->constrained('catalog.new_buildings')
+                ->nullOnDelete();
+
             $table->string('title');
 
             $table->string('h1')

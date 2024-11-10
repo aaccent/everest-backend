@@ -3,19 +3,18 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Filament\Resources\ObjectModelResource\Pages;
+use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Models\NewBuilding\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Tables\Actions\EditAction;
-use App\Modules\Account\Models\User;
-use App\Filament\Resources\ObjectModelResource\Pages;
 
 class ObjectModelResource extends Resource
 {
@@ -35,7 +34,7 @@ class ObjectModelResource extends Resource
                     ->reactive(),
                 Forms\Components\Select::make('new_building_id')
                     ->label('Жилой Комплекс')
-                    ->options(NewBuilding::all()->pluck('name', 'id'))
+                    ->options(Complex::all()->pluck('name', 'id'))
                     ->nullable()
                     ->searchable()
                     ->disabled(fn($get) => !$get('use_new_building')),

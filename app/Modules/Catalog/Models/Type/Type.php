@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Models\Type;
 
 use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Models\Category\Category;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
@@ -124,6 +125,6 @@ class Type extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        return $this->icon_url ? Storage::disk('s3')->url($this->icon_url) : null;
+        return S3Helper::getUrl($this->icon_url);
     }
 }

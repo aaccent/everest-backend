@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $object_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Modules\Catalog\Models\NewBuilding\NewBuilding $newBuilding
+ * @property-read \App\Modules\Catalog\Models\NewBuilding\Complex $newBuilding
  * @property-read ObjectModel $object
  * @method static \Illuminate\Database\Eloquent\Builder|NewBuildingList newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|NewBuildingList newQuery()
@@ -37,7 +37,7 @@ class NewBuildingList extends Model
 
     public function newBuilding(): BelongsTo
     {
-        return $this->belongsTo(NewBuilding::class, 'new_building_id');
+        return $this->belongsTo(Complex::class, 'new_building_id');
     }
 
     public function object(): BelongsTo

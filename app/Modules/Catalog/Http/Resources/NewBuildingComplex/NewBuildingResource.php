@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -92,10 +93,10 @@ class NewBuildingResource extends JsonResource
             'tags' => $this->tags,
             'status' => $this->status,
             'seoUrl' => $this->code,
-            'mainImg' => !is_null($this->main_img) ? Storage::disk('s3')->url($this->main_img) : null,
+            'mainImg' => S3Helper::getUrl($this->main_img),
             'description' => $this->description,
-            'developerLogo' => !is_null($this->developer_logo) ? Storage::disk('s3')->url($this->developer_logo) : null,
-            'presentationLink' => !is_null($this->presentation_link) ? Storage::disk('s3')->url($this->presentation_link) : null,
+            'developerLogo' => S3Helper::getUrl($this->developer_logo),
+            'presentationLink' => S3Helper::getUrl($this->presentation_link),
             'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,

@@ -7,7 +7,7 @@ use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingsDto;
-use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
@@ -115,10 +115,10 @@ interface CatalogServiceContract
     public function getNewBuildingComplexDetailObjects(GetNewBuildingComplexDetailObjectDto $getNewBuildingComplexDetailObjectDto): LengthAwarePaginator;
 
     /**
-     * @param string $newBuildingSeoUrl
+     * @param string $complexSeoUrl
      * @return array
      */
-    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
+    public function getComplexDetailObjectsHouseNumbers(string $complexSeoUrl): array;
 
     /**
      * @param string $complexSeoUrl
