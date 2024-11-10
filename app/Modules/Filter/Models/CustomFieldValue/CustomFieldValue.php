@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldValue extends Model
 {
-    protected $table = 'tool.custom_field_values';
+    protected $table = 'filter.custom_field_values';
 
     protected $fillable = [
         'id',

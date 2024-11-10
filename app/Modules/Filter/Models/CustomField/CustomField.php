@@ -28,7 +28,7 @@ class CustomField extends Model
         'is_rent',
     ];
 
-    protected $table = 'tool.custom_fields';
+    protected $table = 'filter.custom_fields';
 
     protected $casts = [
         'category_field_id' => CategoryFieldTypeEnum::class,

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CustomFieldTypeObject extends Model
 {
-    protected $table = 'custom_fields_type_objects';
+    protected $table = 'filter.custom_fields_type_objects';
 
     protected $fillable = [
         'id',

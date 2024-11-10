@@ -27,7 +27,7 @@ class CategoryField extends Model
         'id' => CategoryFieldTypeEnum::class
     ];
 
-    protected $table = 'tool.category_fields';
+    protected $table = 'filter.category_fields';
 
 
     public function fields(): HasMany
