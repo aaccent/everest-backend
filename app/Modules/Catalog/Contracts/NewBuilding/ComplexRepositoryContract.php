@@ -5,7 +5,7 @@ namespace App\Modules\Catalog\Contracts\NewBuilding;
 use App\Modules\Catalog\Dto\NewBuilding\GetNewBuildingComplexDetailBuildingProgressDateDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use Carbon\Carbon;
 use App\Modules\Tool\Dto\DocumentDto\DocumentDto;
 

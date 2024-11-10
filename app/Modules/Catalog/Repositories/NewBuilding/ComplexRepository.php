@@ -10,9 +10,8 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingLayoutDto;
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeToMainDto;
 use App\Modules\Catalog\Dto\ObjectDto;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
-use App\Modules\Catalog\Models\NewBuilding\ComplexBuildingProgress;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Catalog\Models\Complex\ComplexBuildingProgress;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Filter\Models\CategoryFields\CategoryField;
@@ -208,9 +207,9 @@ class ComplexRepository implements ComplexRepositoryContract
 
     public function getNewBuildingObjectIds(int $newBuildingId): array
     {
-        return NewBuildingList::query()
-            ->where('new_building_id', $newBuildingId)
-            ->pluck('object_id')
+        return Complex::query()
+            ->where('complex_id', $newBuildingId)
+            ->pluck('id')
             ->toArray();
     }
 

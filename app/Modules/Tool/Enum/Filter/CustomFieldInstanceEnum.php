@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tool\Enum\Filter;
 
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\System\Helpers\EnumTrait;
 use Filament\Support\Contracts\HasLabel;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Catalog\Models\NewBuilding;
+namespace App\Modules\Catalog\Models\Complex;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;

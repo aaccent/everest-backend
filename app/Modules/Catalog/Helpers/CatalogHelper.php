@@ -7,7 +7,7 @@ use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Repositories\ObjectRepository;
 use App\Modules\Tool\Helpers\S3Helper;

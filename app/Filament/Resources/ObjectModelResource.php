@@ -5,7 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
 use App\Filament\Resources\ObjectModelResource\Pages;
 use App\Modules\Account\Models\User;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;

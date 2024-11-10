@@ -61,9 +61,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->when(!is_null($complexId), function ($query) use ($complexId) {
                                     $query->withWhereHas('object', function ($query) use ($complexId) {
-                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
-                                            $query->where('new_building_id', $complexId);
-                                        });
+                                        $query->where('complex_id', $complexId);
                                     });
                                 })
                                 ->pluck('instance_id');
@@ -86,9 +84,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->when(!is_null($complexId), function ($query) use ($complexId) {
                                     $query->withWhereHas('object', function ($query) use ($complexId) {
-                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
-                                            $query->where('new_building_id', $complexId);
-                                        });
+                                        $query->where('complex_id', $complexId);
                                     });
                                 })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
@@ -102,9 +98,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->when(!is_null($complexId), function ($query) use ($complexId) {
                                     $query->withWhereHas('object', function ($query) use ($complexId) {
-                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
-                                            $query->where('new_building_id', $complexId);
-                                        });
+                                        $query->where('complex_id', $complexId);
                                     });
                                 })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
@@ -124,9 +118,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->when(!is_null($complexId), function ($query) use ($complexId) {
                                     $query->withWhereHas('object', function ($query) use ($complexId) {
-                                        $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
-                                            $query->where('new_building_id', $complexId);
-                                        });
+                                        $query->where('complex_id', $complexId);
                                     });
                                 })
                                 ->pluck('instance_id');
@@ -136,9 +128,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                     ->whereIn('id', $objectIdsQuery)
                                     ->when(!is_null($complexId), function ($query) use ($complexId) {
                                         $query->withWhereHas('object', function ($query) use ($complexId) {
-                                            $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
-                                                $query->where('id', $complexId);
-                                            });
+                                            $query->where('complex_id', $complexId);
                                         });
                                     })
                                     ->whereHas('objectCategories', function (Builder $query) use ($categoryId) {
@@ -156,9 +146,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                     $query->withWhereHas('customField', function ($query) use ($complexId) {
                                         $query->withWhereHas('customFieldValues', function ($query) use ($complexId) {
                                             $query->withWhereHas('object', function ($query) use ($complexId) {
-                                                $query->withWhereHas('newBuildingLists', function ($query) use ($complexId) {
-                                                    $query->where('new_building_id', $complexId);
-                                                });
+                                                $query->where('complex_id', $complexId);
                                             });
                                         });
                                     });

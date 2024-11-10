@@ -7,8 +7,8 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Catalog\Models\Complex\NewBuildingList;
 use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
@@ -123,11 +123,6 @@ class ObjectModel extends Model
     public function gallery(): HasMany
     {
         return $this->hasMany(ObjectGallery::class, 'object_id');
-    }
-
-    public function newBuildingLists(): HasMany
-    {
-        return $this->hasMany(NewBuildingList::class, 'object_id');
     }
 
     public function newBuildings(): BelongsToMany

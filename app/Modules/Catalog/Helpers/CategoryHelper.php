@@ -4,8 +4,7 @@ namespace App\Modules\Catalog\Helpers;
 
 
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 
 class CategoryHelper
@@ -22,7 +21,7 @@ class CategoryHelper
 
    public static function getCategoryByNewBuilding(int $newBuildingId): ?string
    {
-        $object = NewBuildingList::where('object_id', $newBuildingId)->first();
+        $object = Complex::where('complex_id', $newBuildingId)->first();
         if(is_null($object)) {
             return self::getCategoryByObjectId($newBuildingId);
         }

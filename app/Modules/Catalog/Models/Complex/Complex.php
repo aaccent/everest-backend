@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Catalog\Models\NewBuilding;
+namespace App\Modules\Catalog\Models\Complex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $on_home_page
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Catalog\Models\NewBuilding\NewBuildingList> $newBuildingLists
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Modules\Catalog\Models\Complex\NewBuildingList> $newBuildingLists
  * @property-read int|null $new_building_lists_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ObjectModel> $objects
  * @property-read int|null $objects_count

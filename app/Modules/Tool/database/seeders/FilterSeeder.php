@@ -3,7 +3,7 @@
 namespace App\Modules\Tool\database\seeders;
 
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Filter\Models\CategoryFields\CategoryField;
 use App\Modules\Filter\Models\CustomField\CustomField;

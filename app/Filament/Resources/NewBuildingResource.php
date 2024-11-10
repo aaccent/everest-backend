@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Models\Tag\Tag;
 use Filament\Forms;

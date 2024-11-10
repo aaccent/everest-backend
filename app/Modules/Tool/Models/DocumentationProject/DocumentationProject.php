@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tool\Models\DocumentationProject;
 
-use App\Modules\Catalog\Models\NewBuilding\Complex;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
