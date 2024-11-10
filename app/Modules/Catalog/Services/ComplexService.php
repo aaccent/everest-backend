@@ -12,7 +12,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class ComplexService implements ComplexServiceContract
 {
     public function __construct(
-        private ComplexRepositoryContract      $newBuildingRepository,
+        private ComplexRepositoryContract      $complexRepository,
         private TypeOfLayoutRepositoryContract $typeOfLayoutRepository,
         private ObjectRepositoryContract       $objectRepository,
         private FilterServiceContract          $filterService,
@@ -23,7 +23,7 @@ class ComplexService implements ComplexServiceContract
 
     public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page, ?array $filters): LengthAwarePaginator
     {
-        $complex = $this->newBuildingRepository->getById($complexSeo);
+        $complex = $this->complexRepository->getByCode($complexSeo);
 
         $objectIds = $this->filterService->getObjectWithFilter(
             filters: $filters
