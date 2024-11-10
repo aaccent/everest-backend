@@ -11,7 +11,7 @@ return new class extends Migration {
             $table->id();
 
             $table->foreignId('custom_field_id')
-                ->constrained('tool.custom_fields')
+                ->constrained('filter.custom_fields')
                 ->cascadeOnDelete();
 
             $table->string('answer')

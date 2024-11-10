@@ -12,11 +12,11 @@ return new class extends Migration {
 
             $table->foreignId('custom_field_answer_id')
                 ->nullable()
-                ->constrained('tool.custom_field_answers')
+                ->constrained('filter.custom_field_answers')
                 ->cascadeOnDelete();
 
             $table->foreignId('custom_field_id')
-                ->constrained('tool.custom_fields')
+                ->constrained('filter.custom_fields')
                 ->cascadeOnDelete();
 
             $table->jsonb('value')

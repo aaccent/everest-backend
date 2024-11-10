@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->string('category_field_id');
             $table->foreign('category_field_id')
                 ->references('id')
-                ->on('tool.category_fields');
+                ->on('filter.category_fields');
 
             $table->string('field_type');
 

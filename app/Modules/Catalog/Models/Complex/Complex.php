@@ -50,7 +50,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Complex extends Model
 {
-    protected $table = 'catalog.new_buildings';
+    protected $table = 'catalog.complexes';
 
     protected $fillable = [
         'name',

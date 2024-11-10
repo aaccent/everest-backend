@@ -327,7 +327,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as square_cf')
+                            ->from('filter.custom_fields as square_cf')
                             ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
                             ->where('square_cf.slug', '=', 'square');
                     });
@@ -336,7 +336,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as room_cf')
+                            ->from('filter.custom_fields as room_cf')
                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
                             ->where('room_cf.slug', '=', 'room');
                     });
@@ -346,7 +346,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as floor_cf')
+                            ->from('filter.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
                             ->where('floor_cf.slug', '=', 'floor_flat');
                     });
@@ -355,7 +355,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('finish_type_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as finish_type_cf')
+                            ->from('filter.custom_fields as finish_type_cf')
                             ->whereRaw('finish_type_cf.id = finish_type_cf_value.custom_field_id')
                             ->where('finish_type_cf.slug', '=', 'finish_type');
                     });
@@ -365,7 +365,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('price_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as price_cf')
+                            ->from('filter.custom_fields as price_cf')
                             ->whereRaw('price_cf.id = price_cf_value.custom_field_id')
                             ->where('price_cf.slug', '=', 'price');
                     });
@@ -374,7 +374,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('section_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as section_cf')
+                            ->from('filter.custom_fields as section_cf')
                             ->whereRaw('section_cf.id = section_cf_value.custom_field_id')
                             ->where('section_cf.slug', '=', 'section');
                     });
@@ -383,7 +383,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('flat_number_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as flat_number_cf')
+                            ->from('filter.custom_fields as flat_number_cf')
                             ->whereRaw('flat_number_cf.id = flat_number_cf_value.custom_field_id')
                             ->where('flat_number_cf.slug', '=', 'flat_number');
                     });
@@ -492,7 +492,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as floor_cf')
+                            ->from('filter.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
                             ->where('floor_cf.slug', '=', 'floor_flat');
                     });
@@ -501,7 +501,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as room_cf')
+                            ->from('filter.custom_fields as room_cf')
                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
                             ->where('room_cf.slug', '=', 'room');
                     });
@@ -511,7 +511,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as square_cf')
+                            ->from('filter.custom_fields as square_cf')
                             ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
                             ->where('square_cf.slug', '=', 'square');
                     });
@@ -520,7 +520,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 $join->on('square_kitchen_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
-                            ->from('tool.custom_fields as square_kitchen_cf')
+                            ->from('filter.custom_fields as square_kitchen_cf')
                             ->whereRaw('square_kitchen_cf.id = square_kitchen_cf_value.custom_field_id')
                             ->where('square_kitchen_cf.slug', '=', 'square_kitchen');
                     });

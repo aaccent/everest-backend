@@ -14,7 +14,7 @@ return new class extends Migration {
                 ->constrained("catalog.types");
 
             $table->foreignId('custom_field_id')
-                ->constrained("tool.custom_fields");
+                ->constrained("filter.custom_fields");
 
             $table->timestamps();
         });

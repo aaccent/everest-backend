@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('catalog.new_buildings', function (Blueprint $table) {
+        Schema::create('catalog.complexes', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('h1')
@@ -49,7 +49,7 @@ return new class extends Migration {
     public function down(): void
     {
         if (!app()->isProduction()) {
-            Schema::dropIfExists('catalog.new_buildings');
+            Schema::dropIfExists('catalog.complexes');
         }
     }
 };

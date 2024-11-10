@@ -21,7 +21,7 @@
                 $table->boolean('is_visible')->default(true);
                 $table->foreignId('new_building_id')
                 ->nullable()
-                    ->constrained('catalog.new_buildings')
+                    ->constrained('catalog.complexes')
                     ->onDelete('cascade');
             });
         }

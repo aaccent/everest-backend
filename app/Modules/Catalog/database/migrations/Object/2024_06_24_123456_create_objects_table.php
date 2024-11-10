@@ -18,7 +18,7 @@ return new class extends Migration
 
             $table->foreignId('complex_id')
                 ->nullable()
-                ->constrained('catalog.new_buildings')
+                ->constrained('catalog.complexes')
                 ->nullOnDelete();
 
             $table->string('title');

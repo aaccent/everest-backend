@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('catalog.new_buildings', function (Blueprint $table) {
+        Schema::table('catalog.complexes', function (Blueprint $table) {
             $table->string('gen_plan_img')->nullable()->comment('генплан проекта');
 
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('catalog.new_buildings', function (Blueprint $table) {
+        Schema::table('catalog.complexes', function (Blueprint $table) {
             $table->float('gen_plan_img', 10, 2);
         });
     }

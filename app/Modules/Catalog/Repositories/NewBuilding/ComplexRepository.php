@@ -79,7 +79,7 @@ class ComplexRepository implements ComplexRepositoryContract
                                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
                                     ->whereExists(function ($query) {
                                         $query->select(DB::raw(1))
-                                            ->from('tool.custom_fields as room_cf')
+                                            ->from('filter.custom_fields as room_cf')
                                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
                                             ->where('room_cf.slug', '=', 'room');
                                     });
@@ -89,7 +89,7 @@ class ComplexRepository implements ComplexRepositoryContract
                                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                                     ->whereExists(function ($query) {
                                         $query->select(DB::raw(1))
-                                            ->from('tool.custom_fields as square_cf')
+                                            ->from('filter.custom_fields as square_cf')
                                             ->whereRaw('square_cf.id = square_cf_value.custom_field_id')
                                             ->where('square_cf.slug', '=', 'square');
                                     });
