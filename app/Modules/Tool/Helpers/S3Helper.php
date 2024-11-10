@@ -35,6 +35,6 @@ class S3Helper
 
     public static function getUrl(?string $path): ?string
     {
-        return S3Helper::getUrl($path);
+        return is_null($path) ? null : Storage::disk('s3')->url($path);
     }
 }

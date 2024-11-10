@@ -85,6 +85,7 @@ class CatalogService implements CatalogServiceContract
 
         $newBuildingObjectIds = [];
 
+
         foreach ($newBuildingsObject as $newBuildingId) {
             $newBuildingObjectIds = array_merge(
                 $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
@@ -95,9 +96,14 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
-        $complex = $this->newBuildingRepository->getByCode($complexSeo);
+        if (!is_null($complexSeo)) {
+            $complex = $this->newBuildingRepository->getByCode($complexSeo);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complex->id, $typeOfLayoutId, $getObjectsToCatalogDto->objectType);
+            $complexId = $complex->id;
+        } else {
+            $complexId = null;
+        }
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexId, $typeOfLayoutId, $getObjectsToCatalogDto->objectType);
     }
 
     /**
