@@ -28,16 +28,16 @@ class ObjectModelResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Checkbox::make('use_new_building')
+                Forms\Components\Checkbox::make('use_cpmplex_id')
                     ->label('Использовать жилой комплекс')
                     ->default(false)
                     ->reactive(),
-                Forms\Components\Select::make('new_building_id')
-                    ->label('Жилой Комплекс')
+                Forms\Components\Select::make('complex_id')
+                ->label('Жилой Комплекс')
                     ->options(Complex::all()->pluck('name', 'id'))
                     ->nullable()
                     ->searchable()
-                    ->disabled(fn($get) => !$get('use_new_building')),
+                    ->disabled(fn($get) => !$get('use_cpmplex_id')),
                 Forms\Components\TextInput::make('title')
                     ->label('Заголовок объекта')->rules(['required']),
                 Forms\Components\TextInput::make('name')
