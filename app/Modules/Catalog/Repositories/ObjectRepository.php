@@ -52,7 +52,8 @@ class ObjectRepository implements ObjectRepositoryContract
         ?LocationObjectDto $locationObjectDto = null,
         ?int               $complexId = null,
         ?int               $typeOfLayoutId = null,
-        ?ObjectTypeEnum    $objectType = null
+        ?ObjectTypeEnum    $objectType = null,
+        ?bool              $isNewObjects = null
 
     ): LengthAwarePaginator
     {
@@ -90,8 +91,9 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->when($complexId, function ($query) use ($complexId, $objectTable) {
                 $query->where("$objectTable.complex_id", $complexId);
+            })->when($isNewObjects, function ($query){
+                $query->orderByDesc('created_at');
             });
-
 
         $objectsCount = $query->count();
 

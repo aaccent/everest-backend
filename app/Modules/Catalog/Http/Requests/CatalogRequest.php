@@ -30,9 +30,18 @@ class CatalogRequest extends FormRequest
             ),
             new OA\Property(
                 property: 'filter',
-                description: 'Фильтры в формате base64',
-                type: 'string',
-                example: 'W3siaWQiOjEwLCJ2YWx1ZSI6WyLQn9C+0YHRg9GC0L7Rh9C90L4iXX1d'
+                description: 'Фильтры',
+                type: 'array',
+                items: new OA\Items(
+                    properties: [
+                        new OA\Property(
+                            property: 'id',
+                        ),
+                        new OA\Property(
+                            property: 'value',
+                        ),
+                    ],
+                ),
             ),
             new OA\Property(
                 property: 'sort',
