@@ -175,9 +175,6 @@ class ObjectRepository implements ObjectRepositoryContract
             publicationTime: $object->publication_time,
             priceForMeter: $object->price,
             price: $object->price,
-            gallery: $object->gallery->map(function ($image) {
-                return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
-            })->toArray()
         );
     }
 

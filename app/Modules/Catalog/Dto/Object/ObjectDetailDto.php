@@ -17,7 +17,6 @@ class ObjectDetailDto
         public ?string $publicationTime,
         public float   $priceForMeter,
         public float   $price,
-        public array   $gallery,
 
     )
     {

@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\Object;
 
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -32,6 +33,12 @@ class ObjectPageResource extends JsonResource
                 property: 'description',
                 description: 'Описание объекта',
                 type: 'string',
+            ),
+            new OA\Property(
+                property: 'mainImagePath',
+                description: 'Изображение объекта',
+                type: 'string',
+                nullable: true,
             ),
             new OA\Property(
                 property: 'address',
@@ -74,6 +81,7 @@ class ObjectPageResource extends JsonResource
             'h1' => $this->h1,
             'name' => $this->name,
             'description' => $this->description,
+            'mainImagePath' => S3Helper::getUrl($this->mainImagePath),
             'address' => $this->address,
             'text' => $this->text,
             'publicationTime' => $this->publicationTime,
