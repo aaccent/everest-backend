@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Modules\Tool\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Tool\Observers\CustomFieldObserver;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;

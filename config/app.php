@@ -3,6 +3,7 @@
 use App\Modules\Account\AccountServiceProvider;
 use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Content\ContentServiceProvider;
+use App\Modules\Filter\FilterServiceProvider;
 use App\Modules\Logger\LoggerServiceProvider;
 use App\Modules\Notification\NotificationServiceProvider;
 use App\Modules\Location\LocationSystemProvider;
@@ -215,6 +216,7 @@ return [
         ToolServiceProvider::class,
         CatalogServiceProvider::class,
         LocationSystemProvider::class,
+        FilterServiceProvider::class,
     ],
 
     /*

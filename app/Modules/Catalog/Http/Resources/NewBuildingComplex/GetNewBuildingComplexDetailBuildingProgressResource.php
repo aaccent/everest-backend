@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingBuildingProgressDto;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
@@ -31,7 +32,7 @@ class GetNewBuildingComplexDetailBuildingProgressResource extends JsonResource
 
         return [
             'date' => $this->date,
-            'image' => !is_null($this->imagePath) ? Storage::disk('s3')->url($this->imagePath) : null,
+            'image' => S3Helper::getUrl($this->imagePath),
         ];
     }
 }
