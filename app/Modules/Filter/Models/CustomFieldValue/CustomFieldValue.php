@@ -24,6 +24,13 @@ class CustomFieldValue extends Model
 //        'instance_type' => CustomFieldInstanceEnum::class,
     ];
 
+    public function scopeComplex($query)
+    {
+        return $query->whereHas('customField', function ($query) {
+            $query->where('instance_type', 'complex');
+        });
+    }
+
     public function customField(): HasOne
     {
         return $this->hasOne(CustomField::class, 'id', 'custom_field_id');

@@ -16,7 +16,7 @@ class DocumentationProject extends Model
         'title',
         'size',
         'format',
-        'link',
+        'file_path',
         'is_visible',
         'new_building_id',
     ];
@@ -26,7 +26,7 @@ class DocumentationProject extends Model
      */
     public function newBuilding(): BelongsTo
     {
-        return $this->belongsTo(Complex::class);
+        return $this->belongsTo(Complex::class, 'new_building_id', 'id');
     }
 
     /**

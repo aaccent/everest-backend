@@ -125,14 +125,14 @@ class ObjectModel extends Model
         return $this->hasMany(ObjectGallery::class, 'object_id');
     }
 
-    public function newBuildings(): BelongsToMany
+    public function complex(): BelongsTo
     {
-        return $this->belongsToMany(Complex::class, 'catalog.new_building_list', 'object_id', 'new_building_id');
+        return $this->belongsTo(Complex::class, 'complex_id');
     }
 
     public function getComplexName(): ?string
     {
-        return $this->newBuildings->first()?->name;
+        return $this->complex?->name;
     }
 
     public function objectCategories(): HasMany
