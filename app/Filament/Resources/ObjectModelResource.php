@@ -32,10 +32,10 @@ class ObjectModelResource extends Resource
                     ->label('Использовать жилой комплекс')
                     ->default(false)
                     ->reactive(),
-                Forms\Components\Select::make('complex_id')  // Foreign key in the current model (e.g., Building)
+                Forms\Components\Select::make('complex_id')
                 ->label('Жилой Комплекс')
-                    ->options(Complex::all()->pluck('name', 'id'))  // Plucking the name and id from Complex model
-                    ->nullable()  // Allow null values
+                    ->options(Complex::all()->pluck('name', 'id'))
+                    ->nullable()
                     ->searchable()
                     ->disabled(fn($get) => !$get('use_cpmplex_id')),
                 Forms\Components\TextInput::make('title')
