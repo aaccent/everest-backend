@@ -7,7 +7,7 @@ use App\Modules\Catalog\Enums\ObjectSortEnum;
 class GetObjectsByNewBuildingIdByOrderDto
 {
     public function __construct(
-        public string          $newBuildingSeo,
+        public int             $complexId,
         public int             $houseNumber,
         public array           $objectIds,
         public int             $perPage,

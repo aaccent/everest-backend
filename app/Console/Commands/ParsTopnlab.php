@@ -9,12 +9,12 @@ use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use Aws\S3\S3Client;
 use Exception;
 use Illuminate\Console\Command;
@@ -23,7 +23,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use VXM\Async\AsyncFacade as Async;
 
 class ParsTopnlab extends Command
 {

@@ -7,9 +7,10 @@ use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Repositories\ObjectRepository;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Support\Facades\Storage;
 
 class CatalogHelper
@@ -31,7 +32,7 @@ class CatalogHelper
         $category = Category::query()->find($categoryId);
 
         if ($category->seo_url === 'complexes') {
-            return NewBuilding::query()->where('category_id', $categoryId)->count();
+            return Complex::query()->where('category_id', $categoryId)->count();
         }
 
         return ObjectCategory::query()
@@ -53,7 +54,7 @@ class CatalogHelper
             $layoutPath = $typeOfLayoutRepository->getByIdImage($object->typeOfLayoutId);
 
             if (!is_null($layoutPath)) {
-                $layoutUrl = [Storage::disk('s3')->url($layoutPath)];
+                $layoutUrl = [S3Helper::getUrl($layoutPath)];
             }
         }
 

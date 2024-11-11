@@ -4,15 +4,12 @@ namespace App\Modules\Tool\Commands;
 
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
-use App\Modules\Catalog\Models\Object\ObjectModel;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\CustomFieldValueTemp;
-use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Builder;
 
 class UpdateCustomFieldAnswersCommand extends Command
 {

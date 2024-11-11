@@ -3,7 +3,7 @@
 namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\Contracts\ExampleContract;
-use App\Modules\Tool\Contracts\CustomField\CustomFieldRepositoryContract;
+use App\Modules\Filter\Contracts\CustomField\CustomFieldRepositoryContract;
 
 class ExampleService implements ExampleContract
 {

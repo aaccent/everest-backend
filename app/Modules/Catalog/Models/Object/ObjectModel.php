@@ -7,12 +7,10 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
-use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\CustomFieldValue\CustomFieldValue;
+use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Catalog\Models\Complex\NewBuildingList;
+use App\Modules\Filter\Models\CustomField\CustomField;
+use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use App\Modules\Tool\Models\Tag\Tag;
 use Illuminate\Database\Eloquent\Model;
@@ -81,6 +79,7 @@ class ObjectModel extends Model
     protected $fillable = [
         'id',
         'external_id',
+        'complex_id',
         'h1',
         'title',
         'name',
@@ -126,14 +125,9 @@ class ObjectModel extends Model
         return $this->hasMany(ObjectGallery::class, 'object_id');
     }
 
-    public function newBuildingLists(): HasMany
-    {
-        return $this->hasMany(NewBuildingList::class, 'object_id');
-    }
-
     public function newBuildings(): BelongsToMany
     {
-        return $this->belongsToMany(NewBuilding::class, 'catalog.new_building_list', 'object_id', 'new_building_id');
+        return $this->belongsToMany(Complex::class, 'catalog.new_building_list', 'object_id', 'new_building_id');
     }
 
     public function getComplexName(): ?string

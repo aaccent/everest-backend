@@ -3,23 +3,13 @@
 namespace App\Filament\Resources\CustomFieldResource\Pages;
 
 use App\Filament\Resources\CustomFieldResource;
+use App\Filament\Resources\CustomFieldResource\RelationManagers;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use Filament\Actions;
+use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Pages\CreateRecord;
-use App\Filament\Resources\CustomFieldResource\Pages;
-use App\Filament\Resources\CustomFieldResource\RelationManagers;
-use App\Modules\Tool\Models\CustomField\CustomField;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use Filament\Forms;
-use Filament\Forms\Components\Toggle;
-use Filament\Resources\Resource;
-use Filament\Tables;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
-use Filament\Tables\Table;
 
 class CreateCustomField extends CreateRecord
 {

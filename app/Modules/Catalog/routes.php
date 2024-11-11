@@ -8,10 +8,10 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
-    Route::post('/complexes', [CategoryController::class, 'getNewBuildingComplexes'])
+    Route::post('/complexes', [CategoryController::class, 'getComplexes'])
         ->name('get-new-building-sub-category');
 
-    Route::post('/complexes/{complexCode}', [CategoryController::class, 'getNewBuildingComplexDetail'])
+    Route::post('/complexes/{complexCode}', [CategoryController::class, 'getComplexDetail'])
         ->name('get-new-building-complex-detail');
 
     Route::post('/rent_one_day', [CategoryController::class, 'getRentOneDayObjects'])
@@ -29,16 +29,16 @@ Route::group([
     'as' => 'complex.',
     'middleware' => ['api'],
 ], function () {
-    Route::post('/{complexCode}/objects', [CategoryController::class, 'getNewBuildingComplexDetailObjects'])
+    Route::post('/{complexCode}/objects', [CategoryController::class, 'getComplexDetailObjects'])
         ->name('get-new-building-complex-detail-objects');
 
-    Route::post('/{complexCode}/layouts', [CategoryController::class, 'getNewBuildingComplexDetailLayoutTypes'])
+    Route::post('/{complexCode}/layouts', [CategoryController::class, 'getComplexDetailLayoutTypes'])
         ->name('get-new-building-complex-layout-types');
 
-    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgress'])
+    Route::post('/{complexCode}/building-progress', [CategoryController::class, 'getComplexDetailBuildingProgress'])
         ->name('get-new-building-complex-detail');
 
-    Route::get('/{complexCode}/building-progress/date', [CategoryController::class, 'getNewBuildingComplexDetailBuildingProgressDate'])
+    Route::get('/{complexCode}/building-progress/date', [CategoryController::class, 'getComplexDetailBuildingProgressDate'])
         ->name('get-new-building-complex-detail-date');
 });
 
