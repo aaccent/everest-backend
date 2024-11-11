@@ -5,8 +5,8 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\GalleryRelationManagerResource\RelationManagers\GalleriesRelationManager;
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -41,8 +41,7 @@ class NewBuildingResource extends Resource
                     ->image()
                     ->helperText('Небольше 1MB')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
-                    ->maxSize(1024)
-                    ->rules(['required']),
+                    ->maxSize(1024),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
                     ->required(),
@@ -57,7 +56,6 @@ class NewBuildingResource extends Resource
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
                     ->disk('s3')
-                    ->required()
                     ->directory('images')
                     ->visibility('public')
                     ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
@@ -97,7 +95,7 @@ class NewBuildingResource extends Resource
                         }
                     }),
                 Forms\Components\TextInput::make('min_price')
-                    ->label('Минимальная цена')
+                    ->label('Минимальная цена на квартиру в этом ЖК')
                     ->numeric()
                     ->required()
                     ->step(0.01),
@@ -118,7 +116,6 @@ class NewBuildingResource extends Resource
                     ->default(false),
                 Forms\Components\DatePicker::make('status')
                     ->label('Статус')
-                    ->required()
                     ->format('Y-m-d'),
 
                 Forms\Components\Fieldset::make('Галерея проекта')

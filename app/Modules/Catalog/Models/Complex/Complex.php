@@ -66,7 +66,7 @@ class Complex extends Model
         'address',
         'title',
         'text',
-
+        'status',
         'latitude',
         'longitude',
         'min_price'
@@ -90,14 +90,9 @@ class Complex extends Model
         });
     }
 
-    public function newBuildingLists(): HasMany
+    public function objects(): HasMany
     {
-        return $this->hasMany(NewBuildingList::class, 'new_building_id');
-    }
-
-    public function objects(): BelongsToMany
-    {
-        return $this->belongsToMany(ObjectModel::class, 'catalog.new_building_list', 'new_building_id', 'object_id');
+        return $this->hasMany(ObjectModel::class, 'complex_id');
     }
 
 
@@ -114,12 +109,12 @@ class Complex extends Model
 
     public function documentationProjects()
     {
-        return $this->hasMany(DocumentationProject::class);
+        return $this->hasMany(DocumentationProject::class, 'new_building_id');
     }
 
     public function buildingProgress(): HasMany
     {
-        return $this->hasMany(NewBuildingBuildingProgress::class, 'new_building_id');
+        return $this->hasMany(ComplexBuildingProgress::class, 'new_building_id');
     }
 
     public function gallery(): HasMany
