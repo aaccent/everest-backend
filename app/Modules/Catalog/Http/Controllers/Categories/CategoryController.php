@@ -252,6 +252,16 @@ class CategoryController extends Controller
                     ]
                 ),
             ),
+            new OA\Parameter(
+                name: 'new-objects',
+                description: 'Получение новинок',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'boolean',
+                    example: true
+                ),
+            ),
         ],
         responses: [
             new OA\Response(
@@ -305,6 +315,7 @@ class CategoryController extends Controller
             ) : null,
             complexSeo: $request->get('complexSeo'),
             typeOfLayoutId: $request->integer('typeOfLayoutId', null),
+            isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ?  true : false,
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);
