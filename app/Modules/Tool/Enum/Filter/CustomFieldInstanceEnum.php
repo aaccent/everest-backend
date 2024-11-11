@@ -2,7 +2,7 @@
 
 namespace App\Modules\Tool\Enum\Filter;
 
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\System\Helpers\EnumTrait;
 use Filament\Support\Contracts\HasLabel;
@@ -22,11 +22,11 @@ enum CustomFieldInstanceEnum: string implements HasLabel
         };
     }
 
-    public function getModel(): Builder|ObjectModel|NewBuilding
+    public function getModel(): Builder|ObjectModel|Complex
     {
         return match ($this) {
             self::OBJECT => ObjectModel::query(),
-            self::COMPLEX => NewBuilding::query(),
+            self::COMPLEX => Complex::query(),
         };
     }
 }

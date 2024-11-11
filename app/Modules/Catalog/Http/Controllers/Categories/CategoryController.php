@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Http\Controllers\Categories;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
-use App\Modules\Catalog\Contracts\NewBuildingServiceContract;
+use App\Modules\Catalog\Contracts\ComplexServiceContract;
 use App\Modules\Catalog\Contracts\Type\TypeServiceContract;
 use App\Modules\Catalog\Dto\CatalogComplexesDto;
 use App\Modules\Catalog\Dto\CatalogDto;
@@ -15,7 +15,6 @@ use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingComplexDetailDTO;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Catalog\Factory\CategoryFactory;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
 use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexBuildingProgressRequest;
@@ -24,10 +23,9 @@ use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequ
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
-use App\Modules\Catalog\Http\Resources\getNewBuildingComplexDetailObjectsResourceCollection;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
-use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexDetailResource;
+use App\Modules\Catalog\Http\Resources\NewBuildingComplex\ComplexDetailResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\NewBuildingComplexResource;
 use App\Modules\Catalog\Http\Resources\Object\GetNewBuildingComplexDetailObjectsResource;
 use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
@@ -45,9 +43,9 @@ use OpenApi\Attributes as OA;
 class CategoryController extends Controller
 {
     public function __construct(
-        public CatalogServiceContract     $catalogService,
-        public TypeServiceContract        $typeService,
-        public NewBuildingServiceContract $newBuildingService,
+        public CatalogServiceContract $catalogService,
+        public TypeServiceContract    $typeService,
+        public ComplexServiceContract $newBuildingService,
     )
     {
     }
@@ -191,7 +189,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexes(CatalogRequest $request): JsonResponse
+    public function getComplexes(CatalogRequest $request): JsonResponse
     {
         $path = $request->get('chainUrl');
 
@@ -367,9 +365,8 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetail(string $complexCode): JsonResponse
+    public function getComplexDetail(string $complexCode): JsonResponse
     {
-
         $newBuilding = $this->catalogService->getNewBuildingComplex($complexCode);
 
         $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
@@ -378,7 +375,7 @@ class CategoryController extends Controller
 
         $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
 
-        $houseNumbers = $this->catalogService->getNewBuildingComplexDetailObjectsHouseNumbers($complexCode);
+        $houseNumbers = $this->catalogService->getComplexDetailObjectsHouseNumbers($complexCode);
 
         $data = new NewBuildingComplexDetailDTO(
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
@@ -394,7 +391,7 @@ class CategoryController extends Controller
             houseNumbers: $houseNumbers,
         );
 
-        return $this->successResponse(new NewBuildingComplexDetailResource($data));
+        return $this->successResponse(new ComplexDetailResource($data));
     }
 
     /**
@@ -570,7 +567,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
+    public function getComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
     {
         $response =  $this->catalogService->getNewBuildingComplexDetailObjects(
             new GetNewBuildingComplexDetailObjectDto(
@@ -623,7 +620,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): CustomPaginatorResource
+    public function getComplexDetailLayoutTypes(string $complexSeo, GetNewBuildingComplexDetailLayoutTypesRequest $request): CustomPaginatorResource
     {
         $paginator = $this->newBuildingService->getNewBuildingComplexDetailLayoutTypes(
             complexSeo: $complexSeo,
@@ -675,7 +672,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
+    public function getComplexDetailBuildingProgress(string $complexSeoUrl, GetComplexBuildingProgressRequest $request): JsonResponse
     {
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgress(
             complexSeoUrl: $complexSeoUrl,
@@ -721,7 +718,7 @@ class CategoryController extends Controller
             ),
         ]
     )]
-    public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): JsonResponse
+    public function getComplexDetailBuildingProgressDate(string $complexSeoUrl): JsonResponse
     {
         $response = $this->catalogService->getNewBuildingComplexDetailBuildingProgressDate($complexSeoUrl);
 

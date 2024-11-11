@@ -2,7 +2,8 @@
 
 namespace App\Modules\Tool\Models\DocumentationProject;
 
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -25,7 +26,7 @@ class DocumentationProject extends Model
      */
     public function newBuilding(): BelongsTo
     {
-        return $this->belongsTo(NewBuilding::class);
+        return $this->belongsTo(Complex::class);
     }
 
     /**
@@ -33,6 +34,6 @@ class DocumentationProject extends Model
      */
     public function getLinkUrlAttribute(): ?string
     {
-        return $this->link ? Storage::disk('s3')->url($this->link) : null;
+        return S3Helper::getUrl($this->link);
     }
 }

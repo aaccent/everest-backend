@@ -4,7 +4,7 @@ namespace App\Modules\Tool\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Filter\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Http\Requests\FilterRequest;

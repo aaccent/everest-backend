@@ -32,4 +32,9 @@ class S3Helper
 
         return $presignedUrl;
     }
+
+    public static function getUrl(?string $path): ?string
+    {
+        return is_null($path) ? null : Storage::disk('s3')->url($path);
+    }
 }

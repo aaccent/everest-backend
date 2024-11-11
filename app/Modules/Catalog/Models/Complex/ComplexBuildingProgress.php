@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Modules\Catalog\Models\Complex;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+
+class ComplexBuildingProgress extends Model
+{
+    protected $table = 'catalog.new_building_building_progress';
+
+    protected $fillable = [
+        'new_building_id',
+        'image_path',
+        'date'
+    ];
+
+    protected $casts = [
+        'date' => 'datetime'
+    ];
+}

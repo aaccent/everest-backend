@@ -20,12 +20,12 @@ interface ObjectRepositoryContract
      * @return LengthAwarePaginator
      */
     public function getByIds(
-        array $ids,
-        int $page,
-        int $perPage,
+        array              $ids,
+        int                $page,
+        int                $perPage,
         ?LocationObjectDto $locationObjectDto = null,
-        ?string $complexSeo = null,
-        ?int  $typeOfLayoutId = null
+        ?int            $complexId = null,
+        ?int               $typeOfLayoutId = null
     ): LengthAwarePaginator;
 
     /**
@@ -54,12 +54,12 @@ interface ObjectRepositoryContract
     public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator;
 
     /**
-     * @param string $newBuildingSeoUrl
+     * @param string $complexId
      * @return array
      */
-    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array;
+    public function getComplexDetailObjectsHouseNumbers(int $complexId): array;
 
-    public function getNewBuildingComplexDetailLayoutTypes(string $complexSeo, int $perPage, int $page, ?array $objectIds): LengthAwarePaginator;
+    public function getComplexDetailLayoutTypes(int $complexId, int $perPage, int $page, ?array $objectIds): LengthAwarePaginator;
 
     public function getById(int $objectId): ObjectDto;
 

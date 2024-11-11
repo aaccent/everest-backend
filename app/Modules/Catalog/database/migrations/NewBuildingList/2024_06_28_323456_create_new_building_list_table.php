@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->id();
 
             $table->foreignId('new_building_id')
-                ->constrained('catalog.new_buildings');
+                ->constrained('catalog.complexes');
 
             $table->foreignId('object_id')
                 ->constrained('catalog.objects');
