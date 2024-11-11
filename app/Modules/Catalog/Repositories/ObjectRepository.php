@@ -303,7 +303,6 @@ class ObjectRepository implements ObjectRepositoryContract
     public function getObjectsByNewBuildingIdByOrder(GetObjectsByNewBuildingIdByOrderDto $getObjectsByNewBuildingIdByOrderDto): LengthAwarePaginator
     {
         $objectTable = (new ObjectModel())->getTable();
-        $newBuildingTable = (new Complex())->getTable();
         $customFieldValueTable = (new CustomFieldValue())->getTable();
         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
         $typeOfLayoutTable = (new TypeOfLayout())->getTable();
@@ -323,7 +322,6 @@ class ObjectRepository implements ObjectRepositoryContract
             ])
             ->distinct()
             ->where('complex_id', $getObjectsByNewBuildingIdByOrderDto->complexId)
-            ->where("$newBuildingTable.code", $getObjectsByNewBuildingIdByOrderDto->complexId)
             ->where("$objectTable.house_number", $getObjectsByNewBuildingIdByOrderDto->houseNumber)
             ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
