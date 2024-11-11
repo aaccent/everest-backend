@@ -139,21 +139,4 @@ class Complex extends Model
 
         );
     }
-    public function toDetailDto(): NewBuildingDetailDto
-    {
-        return new NewBuildingDetailDto(
-            id: $this->id,
-            name: $this->name,
-            h1: $this->h1,
-            address: $this->address,
-            title: $this->title,
-            text: $this->text,
-            code: $this->code,
-            main_img: $this->main_img,
-            description: $this->description,
-            developerLogo: $this->developer_logo,
-            presentationLink: $this->presentation_link,
-            gallery: $this->gallery,
-        );
-    }
 }

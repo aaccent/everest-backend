@@ -173,8 +173,8 @@ class ComplexDetailResource extends JsonResource
                 'genPlanImg' => S3Helper::getUrl($this->complex->genPlanImg),
             ],
             'gallery' => $this->complex->gallery,
-//            'objects' => ObjectComplexDetailResource::collection($this->objects),
-            'houseNumbers' => $this->houseNumbers
+            'objectCount' => count($this->objects),
+            'houseNumbers' => $this->houseNumbers,
         ];
     }
 }

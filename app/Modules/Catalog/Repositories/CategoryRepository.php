@@ -466,7 +466,7 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param string $code
      * @return NewBuildingDetailDto
      */
-    public function getNewBuildingDetailByCode(string $code): NewBuildingDetailDto
+    public function getComplexDetailByCode(string $code): NewBuildingDetailDto
     {
         $newBuilding = Complex::where('code', $code)->first();
 
@@ -488,12 +488,12 @@ class CategoryRepository implements CategoryRepositoryContract
             presentationLink: $newBuilding->presentation_link,
             latitude: $newBuilding->latitude,
             longitude: $newBuilding->longitude,
-            minPrice: $newBuilding->min_price,
-            status: $newBuilding->status,
-            genPlanImg: $newBuilding->gen_plan_img,
             gallery: $newBuilding->gallery->map(function ($image) {
                 return S3Helper::getUrl($image->image_path);
             })->toArray(),
+            minPrice: $newBuilding->min_price,
+            status: $newBuilding->status,
+            genPlanImg: $newBuilding->gen_plan_img,
         );
     }
 
