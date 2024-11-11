@@ -169,7 +169,6 @@ class ObjectRepository implements ObjectRepositoryContract
             ->where('seo_url', $seoUrl)
             ->first();
 
-
         return new ObjectDetailDto(
             id: $object->id,
             h1: $object->h1,
@@ -181,6 +180,9 @@ class ObjectRepository implements ObjectRepositoryContract
             publicationTime: $object->publication_time,
             priceForMeter: $object->price,
             price: $object->price,
+            gallery: $object->gallery->map(function ($image) {
+                return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+            })->toArray()
         );
     }
 
