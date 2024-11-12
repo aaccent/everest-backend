@@ -150,6 +150,11 @@ class ObjectModel extends Model
         return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
             ->where('instance_type', $this->getMorphClass());
     }
+
+    public function complexes(): BelongsTo
+    {
+        return $this->belongsTo(Complex::class,  'complex_id');
+    }
     protected static function boot()
     {
         parent::boot();
