@@ -76,7 +76,6 @@ class LocationTest extends TestCase
         ];
 
         $response->assertOk();
-
         $response->assertJson($expectedJson);
     }
 

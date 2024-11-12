@@ -16,9 +16,7 @@ class CityRepository implements CityRepositoryContract
         return City::query()
             ->where('country_id', $countryId)
             ->when($isOffice, function ($query) use ($countryId) {
-                $query->whereHas('contacts', function ($query) use ($countryId) {
-                    $query->where('city_id', $countryId);
-                });
+                $query->whereHas('contacts');
             })
             ->get()
             ->map(function (City $country) {
