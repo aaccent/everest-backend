@@ -3,6 +3,7 @@
 namespace App\Modules\Tool\Models\Contact;
 
 use App\Modules\Location\Models\City\City;
+use App\Modules\Tool\database\factories\ContactFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,11 @@ class Contact extends Model
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class, 'city_id');
+    }
+
+    protected static function newFactory(): ContactFactory
+    {
+        return ContactFactory::new();
     }
 
 }
