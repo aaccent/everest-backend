@@ -3,7 +3,7 @@
 namespace App\Modules\Catalog\Helpers;
 
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
-use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\Type\TypeRepositoryContract;
 use App\Modules\Catalog\Dto\BreadcrumbDto;

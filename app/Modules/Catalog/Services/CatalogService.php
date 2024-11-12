@@ -4,7 +4,7 @@ namespace App\Modules\Catalog\Services;
 
 use App\Modules\Catalog\Contracts\CatalogServiceContract;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
-use App\Modules\Catalog\Contracts\NewBuilding\NewBuildingRepositoryContract;
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
 use App\Modules\Catalog\Dto\GetObjectsToCatalogDto;
@@ -17,23 +17,21 @@ use App\Modules\Catalog\Dto\ObjectDetailPageDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\BreadcrumbHelper;
+use App\Modules\Filter\Contracts\Filter\FilterServiceContract;
 use App\Modules\Location\Dto\LocationObjectDto;
-use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Contracts\Tag\TagRepositoryContract;
-use App\Modules\Tool\Dto\FilterDto;
-use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Carbon\Carbon;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CatalogService implements CatalogServiceContract
 {
     public function __construct(
-        public CategoryRepositoryContract    $catalogRepository,
-        public ObjectRepositoryContract      $objectRepository,
-        public NewBuildingRepositoryContract $newBuildingRepository,
-        public FilterServiceContract         $filterService,
-        public TagRepositoryContract         $tagRepository,
+        public CategoryRepositoryContract $catalogRepository,
+        public ObjectRepositoryContract   $objectRepository,
+        public ComplexRepositoryContract  $newBuildingRepository,
+        public FilterServiceContract      $filterService,
+        public TagRepositoryContract      $tagRepository,
     )
     {
     }
@@ -63,7 +61,8 @@ class CatalogService implements CatalogServiceContract
         int                    $perPage,
         ?LocationObjectDto     $locationObjectDto = null,
         ?string                $complexSeo = null,
-        ?int                   $typeOfLayoutId = null
+        ?int                   $typeOfLayoutId = null,
+        ?bool                   $isNewObjects = null
     ): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getCategoriesIdByType(
@@ -87,6 +86,7 @@ class CatalogService implements CatalogServiceContract
 
         $newBuildingObjectIds = [];
 
+
         foreach ($newBuildingsObject as $newBuildingId) {
             $newBuildingObjectIds = array_merge(
                 $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
@@ -97,7 +97,14 @@ class CatalogService implements CatalogServiceContract
 
         $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexSeo, $typeOfLayoutId, $getObjectsToCatalogDto->objectType);
+        if (!is_null($complexSeo)) {
+            $complex = $this->newBuildingRepository->getByCode($complexSeo);
+
+            $complexId = $complex->id;
+        } else {
+            $complexId = null;
+        }
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexId, $typeOfLayoutId, $getObjectsToCatalogDto->objectType, $isNewObjects);
     }
 
     /**
@@ -149,7 +156,7 @@ class CatalogService implements CatalogServiceContract
      */
     public function getNewBuildingComplex(string $code): NewBuildingDetailDto
     {
-        return $this->catalogRepository->getNewBuildingDetailByCode($code);
+        return $this->catalogRepository->getComplexDetailByCode($code);
     }
 
     /**
@@ -193,9 +200,11 @@ class CatalogService implements CatalogServiceContract
             filters: $getNewBuildingComplexDetailObjectDto->filters
         );
 
+        $complex = $this->newBuildingRepository->getByCode($getNewBuildingComplexDetailObjectDto->newBuildingSeoUrl);
+
         return $this->objectRepository->getObjectsByNewBuildingIdByOrder(
             new GetObjectsByNewBuildingIdByOrderDto(
-                newBuildingSeo: $getNewBuildingComplexDetailObjectDto->newBuildingSeoUrl,
+                complexId: $complex->id,
                 houseNumber: $getNewBuildingComplexDetailObjectDto->houseNumber,
                 objectIds: $objectIds->pluck('id')
                     ->toArray(),
@@ -209,12 +218,14 @@ class CatalogService implements CatalogServiceContract
     }
 
     /**
-     * @param string $newBuildingSeoUrl
+     * @param string $complexSeoUrl
      * @return array
      */
-    public function getNewBuildingComplexDetailObjectsHouseNumbers(string $newBuildingSeoUrl): array
+    public function getComplexDetailObjectsHouseNumbers(string $complexSeoUrl): array
     {
-        return $this->objectRepository->getNewBuildingComplexDetailObjectsHouseNumbers($newBuildingSeoUrl);
+        $complex = $this->newBuildingRepository->getByCode($complexSeoUrl);
+
+        return $this->objectRepository->getComplexDetailObjectsHouseNumbers($complex->id);
     }
 
     /**

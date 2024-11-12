@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('image_path');
             $table->foreignId('new_building_id')
-                  ->constrained('catalog.new_buildings')
+                  ->constrained('catalog.complexes')
                   ->cascadeOnDelete();
             $table->timestamps();
         });
