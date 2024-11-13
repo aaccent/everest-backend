@@ -24,25 +24,37 @@ class CategoryResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->required()
+                    ->label('Название')
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\TextInput::make('seo_title')
-                    ->required()
+                    ->label('Сэо заголовок')
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\TextInput::make('seo_url')
-                    ->required()
+                    ->label('Сэо адрес')
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('icon_url')
+                    ->label('Иконка')
                     ->image()
                     ->disk('s3')
                     ->visibility('publico')
                     ->directory('images')
-                    ->required(),
+                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->required()
+                    ->rules([
+                        'dimensions:max_width=100,max_height=100 ',
+                    ])->validationMessages([
+                        'required' => 'Пожалуйста, загрузите файл.',
+                        'dimensions' => 'Размер изображения не должен превышать 100x100.',
+                    ]),
                 Forms\Components\Select::make('type_id')
                     ->label('Тип')
-
                     ->relationship('type', 'name')
-                    ->required(),
+                    ->rules(['required']),
             ]);
     }
 
@@ -54,10 +66,10 @@ class CategoryResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')->label('Название'),
-                Tables\Columns\TextColumn::make('seo_title'),
-                Tables\Columns\TextColumn::make('seo_url'),
+                Tables\Columns\TextColumn::make('seo_title')->label('Сэо заголовок'),
+                Tables\Columns\TextColumn::make('seo_url')->label('Сэо адрес'),
                 Tables\Columns\ImageColumn::make('icon_url')
-                    ->label('Icon')
+                    ->label('Иконка')
                     ->disk('s3')
                     ->visibility('public')
                     ->getStateUsing(fn($record) => $record->imageUrl),

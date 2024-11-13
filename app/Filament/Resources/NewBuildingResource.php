@@ -2,27 +2,26 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\GalleryRelationManagerResource\RelationManagers\GalleriesRelationManager;
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
-use App\Modules\Tool\Models\Tag\Tag;
+use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Storage;
-use Livewire\Component;
+use Illuminate\Support\Facades\Log;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class NewBuildingResource extends Resource
 {
-    protected static ?string $model = NewBuilding::class;
+    protected static ?string $model = Complex::class;
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
     protected static ?string $navigationLabel = 'Жилые комплексы ';
     protected static ?string $modelLabel = 'Жилые комплексы ';
-    protected static ?string $navigationGroup = 'Объекты';
-
+    protected static ?string $navigationGroup = 'Жилые комплексы';
 
     public static function form(Form $form): Form
     {
@@ -30,123 +29,231 @@ class NewBuildingResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\TextInput::make('code')
                     ->label('Код')
-                    ->required()
+                    ->rules(['required'])
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
                     ->directory('images')
                     ->image()
-                    ->required(),
+                    ->helperText('Небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
                     ->required(),
+                Forms\Components\TextInput::make('h1')
+                    ->label('Заголовок H1')
+                    ->nullable(),
+                Forms\Components\TextInput::make('address')
+                    ->label('Адрес')
+                    ->nullable()
+                    ->rules(['required']),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
-//                    ->disk('s3')
+                    ->disk('s3')
                     ->directory('images')
-//                    ->visibility('public')
+                    ->visibility('public')
+                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->maxSize(1024)
+                    ->rules([
+                        'dimensions:max_width=100,max_height=100 ',
+                    ])->validationMessages([
+                        'dimensions' => 'Размер изображения не должен превышать 100x100.',
+                    ])
                     ->image(),
-                Forms\Components\TextInput::make('presentation_link')
-                    ->label('Ссылка на презентацию')
-                    ->nullable(),
+                Forms\Components\FileUpload::make('presentation_link')
+                    ->label('Загрузить файл презентации')
+                    ->directory('documents')
+                    ->disk('s3')
+                    ->visibility('public')
+                    ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                    ->preserveFilenames()
+                    ->maxSize(1024 * 5)
+                    ->reactive()
+                    ->afterStateUpdated(function ($state, callable $set) {
+                        if (is_string($state)) {
+                            $state = [$state];
+                        }
 
+                        if ($state instanceof TemporaryUploadedFile) {
+                            $filePath = $state->store('documents', 's3');
+                            if ($filePath) {
+                                $set('presentation_link', ['/' . $filePath]);
+                            } else {
+                                Log::error("Не удалось сохранить файл на S3.");
+                            }
+                        } elseif (is_array($state)) {
+                            $set('presentation_link', $state);
+                        } else {
+                            Log::error("Неверный формат состояния: ожидался массив или объект, получено:", ['state' => $state]);
+                        }
+                    }),
+                Forms\Components\TextInput::make('min_price')
+                    ->label('Минимальная цена на квартиру в этом ЖК')
+                    ->numeric()
+                    ->required()
+                    ->step(0.01),
+                Forms\Components\Fieldset::make('Координаты')
+                    ->schema([
+                        Forms\Components\TextInput::make('latitude')
+                            ->label('Широта')
+                            ->numeric()
+                            ->nullable(),
+
+                        Forms\Components\TextInput::make('longitude')
+                            ->label('Долгота')
+                            ->numeric()
+                            ->nullable(),
+                    ]),
                 Forms\Components\Toggle::make('on_home_page')
                     ->label('На главной странице')
                     ->default(false),
-                Forms\Components\Select::make('tags')
-                    ->label('Теги')
-                    ->multiple()
-                    ->relationship('tags', 'name')
-                    ->preload()
-                    ->options(Tag::all()->pluck('name', 'id')->toArray()),
+                Forms\Components\DatePicker::make('status')
+                    ->label('Статус')
+                    ->format('Y-m-d'),
+
+                Forms\Components\Fieldset::make('Галерея проекта')
+                    ->schema([
+                        Forms\Components\Repeater::make('gallery')
+                            ->label('Галерея изображений')
+                            ->relationship('gallery')
+                            ->schema([
+                                Forms\Components\FileUpload::make('image_path')
+                                    ->label('Выбрать изображение')
+                                    ->disk('s3')
+                                    ->directory('images')
+                                    ->preserveFilenames()
+                                    ->required(false)
+                                    ->image()
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->maxSize(2048),
+                            ])
+                            ->addActionLabel('Добавить изображение')
+                            ->defaultItems(0)
+                            ->deletable(false),
+                    ]),
+                Forms\Components\Fieldset::make('Характеристики ЖК')
+                    ->schema([
+                Forms\Components\Fieldset::make('Характеристики ЖК')
+                    ->schema([
                 Forms\Components\Repeater::make('customFieldsValues')
-                ->label('Характеристики')
+                    ->label('Характеристики')
                     ->relationship('customFieldsValues')
                     ->schema([
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
-                            ->relationship('customField', 'name')
+                            ->relationship('customField', 'name',)
                             ->required()
-                            ->afterStateUpdated(function ($state) {
-                                return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, $set) {
+                                $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
+                                $set('has_answers', $hasAnswers);
                             }),
+
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
-                            ->required(),
-                    ]),
-                Forms\Components\Repeater::make('documentationProjects')
-                    ->label('Документация')
-                    ->relationship('documentationProjects')
-                    ->schema([
-                        Forms\Components\FileUpload::make('link')
-                            ->label('Документ')
-                            ->directory('documentation_projects')
                             ->required()
-                            ->acceptedFileTypes(['application/pdf'])
-                            ->preserveFilenames()
-                            ->getUploadedFileNameForStorageUsing(function ($file) {
-                                return $file->getClientOriginalName();
-                            })
-                            ->afterStateUpdated(function (Component $liveware, $state, $set) {
-                                if ($state) {
-                                    $filePath = $state;
+                            ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
+                            ->reactive(),
 
-                                    $sizeInBytes = Storage::disk('s3')->size($filePath);
-                                    $sizeInKb = round($sizeInBytes / 1024, 2);
-                                    $set('size', $sizeInKb);
-
-                                    $extension = strtoupper(pathinfo($filePath, PATHINFO_EXTENSION));
-                                    $set('format', $extension);
-                                }
-                            }),
-
-                        Forms\Components\Hidden::make('size'),
-                        Forms\Components\Hidden::make('format')->default('PDF'),
-
-                        Forms\Components\TextInput::make('title')
-                            ->label('Заголовок документации')
-                            ->required(),
+                        Forms\Components\TextInput::make('value')
+                            ->label('Ответ')
+                            ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
+                            ->required(fn ($get) => !$get('has_answers')),
                     ])
-                    ->createItemButtonLabel('Добавить документ'),
+                    ->defaultItems(1)
+                    ->columns(1),
+                    ]),
+                    ]),
 
-// Скрываем поля для размера и формата
-                Forms\Components\Hidden::make('size'),
-                Forms\Components\Hidden::make('format')->default('PDF'),
-//                Forms\Components\Repeater::make('objects')
-//                    ->label('Объекты Жилого Комплекса')
-//                    ->relationship('objects')
-//                    ->schema([
-//                        Forms\Components\TextInput::make('title')
-//                            ->label('Заголовок'),
-//                        Forms\Components\TextInput::make('name')
-//                            ->label('Имя'),
-//                        Forms\Components\Repeater::make('custom_field_values')
-//                            ->label('Характеристики')
-//                            ->relationship('customFieldsValues')
-//                            ->schema([
-//                                Forms\Components\Select::make('custom_field_id')
-//                                    ->label('Характеристика')
-//                                    ->relationship('customField', 'name')
-//                                    ->required()
-//                                    ->afterStateUpdated(function ($state, callable $get) {
-//                                        return CustomFieldAnswer::where('custom_field_id', $state)->pluck('answer', 'id')->toArray();;
-//                                    }),
-//                                Forms\Components\Select::make('custom_field_answer_id')
-//                                    ->label('Ответ')
-//                                    ->relationship('answer', 'answer')
-//                                    ->required(),
-//                            ])
-//                            ->columns(2)
-//                            ->defaultItems(1),
-//                    ])
-//                    ->columns(2)
-//                    ->defaultItems(1),
+                Forms\Components\Fieldset::make('Докуметация ЖК')
+                    ->schema([
+                        Forms\Components\Repeater::make('documentationProjects')
+                            ->label('Документация')
+                            ->relationship('documentationProjects')
+                            ->schema([
+                                Forms\Components\TextInput::make('title')
+                                    ->label('Название документа')
+                                    ->required(),
+                                Forms\Components\FileUpload::make('file_path')
+                                    ->label('Файл документа')
+                                    ->directory('documents')
+                                    ->disk('s3')
+                                    ->visibility('public')
+                                    ->required()
+                                    ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+                                    ->preserveFilenames()
+                                    ->maxSize(1024 * 5)
+                                    ->reactive()
+                                    ->afterStateUpdated(function ($state, callable $set) {
+                                        if ($state instanceof TemporaryUploadedFile) {
+                                            $filePath = $state->store('documents', 's3');
+                                            if ($filePath) {
+                                                $set('file_path', ['/' . $filePath]);
+
+                                                $size = $state->getSize();
+                                                $format = $state->getClientOriginalExtension();
+
+                                                Log::info('Загружен файл:', [
+                                                    'size' => $size,
+                                                    'format' => $format
+                                                ]);
+
+                                                $set('size', $size);
+                                                $set('format', $format);
+                                            } else {
+                                                Log::error("Не удалось сохранить файл на S3.");
+                                            }
+                                        } elseif (is_array($state)) {
+                                            $set('file_path', $state);
+                                        } else {
+                                            Log::error("Неверный формат состояния: ожидался массив или объект, получено:", ['state' => $state]);
+                                        }
+                                    }),
+                                Forms\Components\TextInput::make('size')
+                                    ->label('Размер файла (байт)')
+                                    ->required(),
+                                Forms\Components\TextInput::make('format')
+                                    ->label('Формат файла')
+                                    ->required(),
+                                Forms\Components\Toggle::make('is_visible')
+                                    ->label('Показать документ')
+                                    ->default(true),
+                            ])
+                            ->defaultItems(1)
+                            ->columns(1),
+                    ]),
+                Forms\Components\Fieldset::make('Ход строительства ЖК')
+                    ->schema([
+                        Forms\Components\Repeater::make('buildingProgress')
+                            ->label('Ход строительства')
+                            ->relationship('buildingProgress')
+                            ->schema([
+                                Forms\Components\FileUpload::make('image_path')
+                                    ->label('Изображение')
+                                    ->disk('s3')
+                                    ->directory('progress-images')
+                                    ->preserveFilenames()
+                                    ->required()
+                                    ->image()
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->maxSize(2048),
+                                Forms\Components\DatePicker::make('date')
+                                    ->label('Дата')
+                                    ->required()
+                                    ->format('Y-m-d'),
+                            ])
+                            ->addActionLabel('Добавить изображение')
+                            ->defaultItems(0)
+                            ->columns(1),
+                    ]),
             ]);
     }
 
@@ -155,11 +262,11 @@ class NewBuildingResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Название')
+                    ->label('Название ЖК')
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Код')
+                    ->label('Текстовый Код')
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('cod_category')
@@ -169,7 +276,7 @@ class NewBuildingResource extends Resource
                     ->label('Главное изображение')
                     ->size(100),
                 Tables\Columns\IconColumn::make('on_home_page')
-                    ->label('На главной')
+                    ->label('На главной ')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('objects_count')
                     ->label('Количество квартир')
@@ -177,21 +284,6 @@ class NewBuildingResource extends Resource
                         return $record->objects()->count();
                     })
                     ->sortable(),
-//                Tables\Columns\TextColumn::make('customFieldsValues')
-//                    ->label('Характеристики')
-//                    ->getStateUsing(function ($record) {
-//                        return $record->customFieldsValues
-//                            ->filter(function ($customFieldValue) use ($record) {
-//                                return $customFieldValue->instance_id === $record->id;
-//                            })
-//                            ->map(function ($customFieldValue) {
-//                                $fieldName = $customFieldValue->customField->name ?? 'N/A';
-//                                $answer = $customFieldValue->answer->answer ?? $customFieldValue->value;
-//                                return "{$fieldName}: {$answer}";
-//                            })
-//                            ->implode(', ');
-//                    })
-//                    ->sortable(),
             ])
             ->filters([
                 //
@@ -209,7 +301,7 @@ class NewBuildingResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+
         ];
     }
 

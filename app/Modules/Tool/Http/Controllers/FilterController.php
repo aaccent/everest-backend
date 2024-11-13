@@ -4,7 +4,7 @@ namespace App\Modules\Tool\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
-use App\Modules\Tool\Contracts\Filter\FilterServiceContract;
+use App\Modules\Filter\Contracts\Filter\FilterServiceContract;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Http\Requests\FilterRequest;
@@ -76,7 +76,7 @@ class FilterController extends Controller
         ));
 
         $response = new FilterDto(
-            filters: $this->filterService->getFilters($type, $pathParts),
+            filters: $this->filterService->getFilters($type, $pathParts, $request->get('complexId', null)),
             sorts: SortFilterEnum::cases(),
         );
 
@@ -170,15 +170,12 @@ class FilterController extends Controller
             sorts: SortFilterEnum::cases(),
         );
 
-        return $this->successResponse([
-            'filters' => CustomFieldResource::collection($response->filters),
-            'sorts' => SortResource::collection($response->sorts),
-        ]);
+        return $this->successResponse(new FilterResource($response));
     }
 
     #[OA\Get(
-        path: '/api/v1/filter/complex/detail',
-        description: 'Получение списка логов для объектов на странице жк.',
+        path: '/api/v1/filter/complex/main',
+        description: 'Получение быстрых фильтров жк.',
         tags: ['Filter'],
         responses: [
             new OA\Response(

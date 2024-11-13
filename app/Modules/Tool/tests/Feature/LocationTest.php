@@ -2,8 +2,10 @@
 
 namespace App\Modules\Tool\tests\Feature;
 
+
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
+use App\Modules\Tool\Models\Contact\Contact;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -13,36 +15,83 @@ class LocationTest extends TestCase
 
     public function testGetCitiesWithIsOffice(): void
     {
+        $this->withExceptionHandling();
+
         $country = Country::factory()->create();
 
-        City::factory()->create([
+        $city = City::factory()->create([
             'country_id' => $country->id,
         ]);
 
-        $response = $this->get(route('location.get-cities', [
+        Contact::factory()->create([
+            'city_id' => $city->id,
+        ]);
+
+        $response = $this->postJson(route('location.get-cities', [
             'countryId' => $country->id,
-            'isOffice' => true
-        ]));
+        ]), [
+            'isOffice' => true,
+        ]);
 
-        $response->assertOk();
-
-        $response->assertJsonStructure([
+        $expectedJson = [
             'data' => [
-                'id',
-                'name',
-                'slug',
+                'id' =>  $country->id,
+                'name' => $country->name,
+                'slug' => $country->slug,
                 'cities' => [
-                    '*' => [
-                        'id',
-                        'name',
-                        'latitude',
-                        'longitude'
+                    [
+                        'id' =>  $city->id,
+                        'name' => $city->name,
+                        'latitude' => $city->latitude,
+                        'longitude' => $city->longitude,
                     ]
                 ]
             ],
-            'message'
+            'message' => 'Успех',
+        ];
+
+        $response->assertOk();
+        $response->assertJson($expectedJson);
+    }
+    public function testGetCitiesWhenCountryHasNoCities(): void
+    {
+        $this->withExceptionHandling();
+
+        $country = Country::factory()->create();
+
+        $response = $this->postJson(route('location.get-cities', [
+            'countryId' => $country->id,
+        ]), [
+            'isOffice' => true,
         ]);
 
-        $this->assertEmpty($response->json('data')['cities']);
+        $expectedJson = [
+            'data' => [
+                'id' =>  $country->id,
+                'name' => $country->name,
+                'slug' => $country->slug,
+                'cities' => [],
+            ],
+            'message' => 'Успех',
+        ];
+
+        $response->assertOk();
+        $response->assertJson($expectedJson);
+    }
+
+    public function testIfCountryDoesNotExist(): void
+    {
+        $this->withExceptionHandling();
+
+        $country = Country::factory()->create();
+        $countryId = $country->id + 1;
+
+        $response = $this->postJson(route('location.get-cities', [
+            'countryId' => $countryId,
+        ]), [
+            'isOffice' => true,
+        ]);
+
+        $response->assertStatus(500);
     }
 }

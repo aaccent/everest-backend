@@ -3,19 +3,18 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
+use App\Filament\Resources\ObjectModelResource\Pages;
+use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
-use App\Modules\Tool\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Tables\Actions\EditAction;
-use App\Modules\Account\Models\User;
-use App\Filament\Resources\ObjectModelResource\Pages;
 
 class ObjectModelResource extends Resource
 {
@@ -29,18 +28,18 @@ class ObjectModelResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Checkbox::make('use_new_building')
+                Forms\Components\Checkbox::make('use_cpmplex_id')
                     ->label('Использовать жилой комплекс')
                     ->default(false)
                     ->reactive(),
-                Forms\Components\Select::make('new_building_id')
-                    ->label('Жилой Комплекс')
-                    ->options(NewBuilding::all()->pluck('name', 'id'))
+                Forms\Components\Select::make('complex_id')
+                ->label('Жилой Комплекс')
+                    ->options(Complex::all()->pluck('name', 'id'))
                     ->nullable()
                     ->searchable()
-                    ->disabled(fn($get) => !$get('use_new_building')),
+                    ->disabled(fn($get) => !$get('use_cpmplex_id')),
                 Forms\Components\TextInput::make('title')
-                    ->label('Заголовок объекта')->required(),
+                    ->label('Заголовок объекта')->rules(['required']),
                 Forms\Components\TextInput::make('name')
                     ->label('Имя объекта'),
                 Forms\Components\TextInput::make('address')
@@ -48,16 +47,16 @@ class ObjectModelResource extends Resource
                 Forms\Components\TextInput::make('house_number')
                     ->label('Номер дома'),
                 Forms\Components\TextInput::make('seo_url')
-                    ->label('SEO объекта')
-                    ->required(),
+                    ->label('Сэо объекта')
+                    ->rules(['required']),
                 Forms\Components\TextInput::make('min_area')
                     ->label('Минимальная площадь'),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\TextInput::make('price')
                     ->label('Цена')
-                    ->required()
+                    ->rules(['required'])
                     ->numeric(),
                 Forms\Components\TextInput::make('price_per_metre')
                     ->label('Цена за метр')
@@ -69,7 +68,7 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('type_object')
                     ->label('Тип объекта')
                     ->options(Type::all()->pluck('name', 'id'))
-                    ->required()
+                    ->rules(['required'])
                     ->searchable()
                     ->default(2),
                 Forms\Components\Select::make('deal_type')
@@ -77,17 +76,22 @@ class ObjectModelResource extends Resource
                     ->options([
                         'sale' => 'Продажа',
                         'rent' => 'Аренда',
-                    ])->required(),
+                    ])->rules(['required']),
                 Forms\Components\Repeater::make('gallery')
                     ->label('Галерея')
                     ->relationship('gallery')
                     ->schema([
-                        Forms\Components\FileUpload::make('image_path')
+                        FileUpload::make('image_path')
                             ->label('Выбрать изображения')
                             ->disk('s3')
                             ->directory('images')
                             ->preserveFilenames()
-                            ->required(false),
+                            ->helperText('Небольше 1MB')
+                            ->maxSize(1024)
+                            ->required()
+                            ->validationMessages([
+                                'required' => 'Пожалуйста, загрузите файл.',
+                            ])
                     ])
                     ->createItemButtonLabel('Добавить изображение')
                     ->defaultItems(0)
@@ -101,7 +105,7 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('categories')
                     ->label('Категории')
                     ->relationship('categories', 'name')
-                    ->required(),
+                    ->rules(['required']),
                 Forms\Components\Select::make('user_id')
                     ->label('Хозяин объекта')
                     ->options(User::all()->pluck('name', 'id')),
@@ -116,7 +120,7 @@ class ObjectModelResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name')
-                            ->required()
+                            ->rules(['required'])
                             ->disabled(fn ($record) => $record !== null)
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
@@ -128,7 +132,7 @@ class ObjectModelResource extends Resource
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
-                            ->required()
+                            ->rules(['required'])
                             ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
                             ->default(fn ($get) => $get('value'))
                             ->reactive(),
@@ -137,11 +141,11 @@ class ObjectModelResource extends Resource
                         Forms\Components\TextInput::make('value')
                             ->label('Ответ')
                             ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
-                            ->required(fn ($get) => !$get('has_answers'))
+//                            ->required(fn ($get) => !$get('has_answers'))
+                            ->rules(['required'])
                             ->default(fn ($get) => $get('value'))
                             ->afterStateHydrated(function ($component, $state) {
-                                // Concatenate a custom string to the value after hydration
-                                $component->state(str_replace(['"', "'"], '', $state)); // This modifies the state
+                                $component->state(str_replace(['"', "'"], '', $state));
                             })
                     ]),
             ]);
@@ -151,10 +155,10 @@ class ObjectModelResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('newBuildings.name')
+                Tables\Columns\TextColumn::make('complexes.name')
                     ->label('Жилой Комплекс')
                     ->getStateUsing(function ($record) {
-                        return optional($record->newBuildings->first())->name;
+                        return $record->complexes ? $record->complexes->name : null;
                     })
                     ->sortable()
                     ->searchable(),

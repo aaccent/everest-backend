@@ -19,6 +19,6 @@ class EditNewBuilding extends EditRecord
 
     public function getBreadcrumb(): string
     {
-        return 'Редактировать ' . $this->record->name;
+        return 'Редактировать ';
     }
 }

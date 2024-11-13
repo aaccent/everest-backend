@@ -5,26 +5,24 @@ namespace App\Modules\Catalog\Repositories;
 use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
 use App\Modules\Catalog\Dto\CategoryWithSubCategoryDto;
-use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDTO;
+use App\Modules\Catalog\Dto\NewBuilding\GroupedObjectDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDetailDto;
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
-use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\Category\Category;
-use App\Modules\Catalog\Models\NewBuilding\NewBuilding;
-use App\Modules\Catalog\Models\NewBuilding\NewBuildingList;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
-use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Filter\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Location\Dto\LocationObjectDto;
-use App\Modules\Tool\Contracts\Filter\FilterRepositoryContract;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
+use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
@@ -132,11 +130,7 @@ class CategoryRepository implements CategoryRepositoryContract
         int                $perPage
     ): LengthAwarePaginator
     {
-        if (isset($pathParts[0]) && $pathParts[0] === 'complexes') {
-            return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
-        }
-
-        return $this->getCategoriesWithSubCategoriesNewBuilding($pathParts); // Этот метод пока оставляем без изменений
+        return $this->getComplexes($sortType, $filter, $locationObjectDto, $page, $perPage);
     }
 
     /**
@@ -209,7 +203,7 @@ class CategoryRepository implements CategoryRepositoryContract
             )->pluck('id')->toArray();
         }
 
-        $newBuildingsQuery = NewBuilding::query()
+        $newBuildingsQuery = Complex::query()
             ->when($ids, function (Builder $query) use ($ids) {
                 $query->whereIn('id', $ids);
             })
@@ -370,7 +364,7 @@ class CategoryRepository implements CategoryRepositoryContract
             ->where('category_id', $categoryId)
             ->count();
 
-        $newBuildingCount = NewBuilding::query()
+        $newBuildingCount = Complex::query()
             ->where('category_id', $categoryId)
             ->count();
 
@@ -472,9 +466,9 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param string $code
      * @return NewBuildingDetailDto
      */
-    public function getNewBuildingDetailByCode(string $code): NewBuildingDetailDto
+    public function getComplexDetailByCode(string $code): NewBuildingDetailDto
     {
-        $newBuilding = NewBuilding::where('code', $code)->first();
+        $newBuilding = Complex::where('code', $code)->first();
 
         if (is_null($newBuilding)) {
             throw new NotFoundHttpException('New building not found.');
@@ -494,17 +488,18 @@ class CategoryRepository implements CategoryRepositoryContract
             presentationLink: $newBuilding->presentation_link,
             latitude: $newBuilding->latitude,
             longitude: $newBuilding->longitude,
-            minPrice: $newBuilding->objects->min('price'),
-            status: $newBuilding->status,
             gallery: $newBuilding->gallery->map(function ($image) {
-                return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
+                return S3Helper::getUrl($image->image_path);
             })->toArray(),
+            minPrice: $newBuilding->min_price,
+            status: $newBuilding->status,
+            genPlanImg: $newBuilding->gen_plan_img,
         );
     }
 
     public function getNewBuildingByCode(array $pathParts): NewBuildingDto
     {
-        $newBuilding = NewBuilding::where('code', $pathParts)->first();
+        $newBuilding = Complex::where('code', $pathParts)->first();
 
         if (is_null($newBuilding)) {
             throw new NotFoundHttpException('New building not found.');
@@ -513,57 +508,13 @@ class CategoryRepository implements CategoryRepositoryContract
         return $newBuilding->toDto();
     }
 
-    /**
-     * Get objects by new building ID
-     *
-     * @param int $newBuildingId
-     * @return array
-     */
-    public function getObjectsByNewBuildingId(int $newBuildingId): array
-    {
-        $objects = NewBuildingList::query()
-            ->where('new_building_id', $newBuildingId)
-            ->with('object.gallery')
-            ->get()
-            ->pluck('object');
-
-        $groupedByHouseNumber = $objects->groupBy('house_number');
-
-        return $groupedByHouseNumber->map(function ($group) {
-            return new GroupedObjectDTO(
-                objects: $group->map(function ($object) {
-                    return [
-                        'id' => $object->id,
-                        'title' => $object->title,
-                        'h1' => $object->h1,
-                        'seoUrl' => $object->seo_url,
-                        'name' => $object->name,
-                        'min_area' => $object->min_area,
-                        'description' => $object->description,
-                        'price' => $object->price,
-                        'price_discount' => $object->price_discount,
-                        'type_object' => $object->type_object,
-                        'main_img_path' => $object->main_img_path,
-                        'deal_type' => $object->deal_type,
-                        'house_number' => $object->house_number,
-                        'section' => $object->section,
-                        'gallery' => $object->gallery->map(function ($image) {
-                            return !is_null($image->image_path) ? Storage::disk('s3')->url($image->image_path) : null;
-                        })->toArray(),
-                    ];
-                })->toArray()
-            );
-        })->toArray();
-
-    }
-
     public function getGalleryByObjectId(int $objectId): array
     {
         return ObjectGallery::query()
             ->where('object_id', $objectId)
             ->pluck('image_path')
             ->map(function ($gallery) {
-                return !is_null($gallery) ? Storage::disk('s3')->url($gallery) : null;
+                return S3Helper::getUrl($gallery);
             })
             ->toArray();
 

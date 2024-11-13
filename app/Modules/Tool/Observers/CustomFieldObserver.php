@@ -2,8 +2,8 @@
 
 namespace App\Modules\Tool\Observers;
 
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
-use App\Modules\Tool\Models\CustomField\CustomField;
 
 class CustomFieldObserver
 {

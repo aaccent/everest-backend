@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('new_buildings', function (Blueprint $table) {
+        Schema::table('catalog.complexes', function (Blueprint $table) {
             $table->decimal('min_price', 10, 2)->nullable();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('new_buildings', function (Blueprint $table) {
+        Schema::table('catalog.complexes', function (Blueprint $table) {
             $table->float('min_price', 10, 2)->after('status');
         });
     }
