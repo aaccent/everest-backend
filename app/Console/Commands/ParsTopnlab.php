@@ -23,7 +23,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 
 class ParsTopnlab extends Command
 {
@@ -55,7 +54,7 @@ class ParsTopnlab extends Command
             $response = $this->fetchIds();
             if ($response->successful()) {
                 $ids = $response->json();
-                foreach ($ids as $id) {
+                foreach ([42831107] as $id) {
                     $this->processId($id, $processedIds);
                 }
             } else {
@@ -223,19 +222,16 @@ class ParsTopnlab extends Command
             'area_living' => $data['area_living'],
             'area_hallway' => $data['area_hallway'],
             'roof_height' => $data['roof_height'],
-            'wc' => $data['wc'],
+            'bathroom' => $data['bathroom'],
             'heating' => $data['heating'],
             'window_view' => $data['window_view'],
             'cadastral_num' => $data['cadastral_num'],
-            'europlanning' => $data['europlanning'],
-            'overhaul' => $data['overhaul'],
             'layout' => $data['layout'],
-            'gas' => $data['gas_location'],
             'corpus' => $data['corpus'],
             'city_distance' => $data['city_distance'],
             'house_type' => $data['house_type'],
             'elevator' => $data['elevator'],
-            'chute' => $data['chute'],
+            'garbage_chute' => $data['garbage_chute'],
             'built_year' => $data['built_year'],
             'has_electricity' => $data['has_electricity'],
             'electricity' => $data['electricity'],
@@ -246,7 +242,10 @@ class ParsTopnlab extends Command
             'cadastral_num_land' => $data['cadastral_num_land'],
             'sauna' => $data['sauna'],
             'loggia' => $data['loggia_type'],
+            'loggia_area' => $data['loggia_area'],
             'furnish' => $data['furnish'],
+            'gaz' => $data['gaz'],
+            'house_serial' => $data['house_serial'],
         ];
 
         $object = ObjectModel::create([
@@ -378,10 +377,10 @@ class ParsTopnlab extends Command
                 [
                     'square_kitchen', 'floor', 'floors', 'floors_flat',
                     'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
-                    'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
-                    'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
-                    'house_type', 'elevator', 'chute', 'built_year', 'has_electricity', 'electricity',
-                    'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna', 'loggia', 'furnish'
+                    'roof_height', 'bathroom', 'heating', 'window_view', 'cadastral_num',
+                    'layout', 'corpus', 'city_distance', 'house_serial',
+                    'house_type', 'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
+                    'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna', 'loggia', 'loggia_area', 'furnish', 'gaz'
                 ])
             ->get()
             ->keyBy('slug');
