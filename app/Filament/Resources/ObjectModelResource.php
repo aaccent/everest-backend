@@ -155,10 +155,10 @@ class ObjectModelResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('newBuildings.name')
+                Tables\Columns\TextColumn::make('complexes.name')
                     ->label('Жилой Комплекс')
                     ->getStateUsing(function ($record) {
-                        return optional($record->newBuildings->first())->name;
+                        return $record->complexes ? $record->complexes->name : null;
                     })
                     ->sortable()
                     ->searchable(),
