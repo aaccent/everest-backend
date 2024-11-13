@@ -133,11 +133,18 @@ class ObjectModelResource extends Resource
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
                             ->rules(['required'])
-                            ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
+                            ->visible(fn ($get) => !is_null($get('custom_field_id')) && $get('has_answers'))
                             ->default(fn ($get) => $get('value'))
-                            ->reactive(),
-
-
+                            ->reactive()
+                            ->options(function ($get) {
+                                $customFieldId = $get('custom_field_id');
+                                if ($customFieldId) {
+                                    return CustomFieldAnswer::where('custom_field_id', $customFieldId)
+                                        ->pluck('answer', 'id')
+                                        ->toArray();
+                                }
+                                return [];
+                            }),
                         Forms\Components\TextInput::make('value')
                             ->label('Ответ')
                             ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
