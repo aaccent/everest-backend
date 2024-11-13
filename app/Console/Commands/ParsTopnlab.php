@@ -268,6 +268,7 @@ class ParsTopnlab extends Command
             'longitude' => $data['longitude'],
         ])->id;
 
+
         $this->insertCustomFieldValues($values, $object);
 
         return $object;
