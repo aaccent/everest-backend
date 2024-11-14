@@ -87,11 +87,6 @@ class FilterController extends Controller
     #[OA\Get(
         path: '/api/v1/filter/{objectType}/main',
         description: 'Получение основыных фильтров ',
-        requestBody: new OA\RequestBody(
-            content: new OA\JsonContent(
-                ref: "#/components/schemas/MainFilterRequest",
-            )
-        ),
         tags: ['Filter'],
         parameters: [
             new OA\Parameter(
@@ -107,6 +102,13 @@ class FilterController extends Controller
                         'plot',
                         'commercial'
                     ],
+                )
+            ),
+            new OA\Parameter(
+                name: 'complexId',
+                in: 'query',
+                schema: new OA\Schema(
+                    type: 'integer',
                 )
             ),
         ],
