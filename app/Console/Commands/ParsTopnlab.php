@@ -15,6 +15,7 @@ use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
+use App\Modules\Tool\Helpers\S3Helper;
 use Aws\S3\S3Client;
 use Exception;
 use Illuminate\Console\Command;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ParsTopnlab extends Command
@@ -49,7 +51,7 @@ class ParsTopnlab extends Command
         $processedIds = [];
 
         try {
-            $this->initializeDatabase();
+//            $this->initializeDatabase();
 
             $response = $this->fetchIds();
             if ($response->successful()) {
@@ -139,7 +141,7 @@ class ParsTopnlab extends Command
         if ($detailsResponse->successful()) {
             $details = $detailsResponse->json();
             foreach ($details as $id => $data) {
-                if (isset($data['in_ad']) && $data['in_ad'] === true) {
+                if (true) {
                     $this->info("Processing object ID: $id");
                     $this->processObject($data, $processedIds);
                 } else {
@@ -170,18 +172,18 @@ class ParsTopnlab extends Command
 
     private function processObject($data, &$processedIds)
     {
-        DB::beginTransaction();
+//        DB::beginTransaction();
         try {
-            $existingObject = ObjectModel::where('external_id', $data['id'])->first();
-            if ($existingObject) {
-                $this->info("Object with external_id {$data['id']} already exists. Skipping...");
-                return;
-            }
-            $userId = $this->updateOrInsertUser($data['user']);
-            $objectId = $this->insertObject($data, $userId);
-            $this->insertPhotos($data['photos'], $objectId);
-            $this->updateOrInsertCity($data);
-            $this->insertObjectCategory($data, $objectId);
+//            $existingObject = ObjectModel::where('external_id', $data['id'])->first();
+//            if ($existingObject) {
+//                $this->info("Object with external_id {$data['id']} already exists. Skipping...");
+//                return;
+//            }
+//            $userId = $this->updateOrInsertUser($data['user']);
+//            $objectId = $this->insertObject($data, $userId);
+            $this->insertPhotos($data['photos'], 1);
+//            $this->updateOrInsertCity($data);
+//            $this->insertObjectCategory($data, $objectId);
 
             $processedIds[] = $objectId;
 
@@ -189,7 +191,7 @@ class ParsTopnlab extends Command
 
             return $objectId;
         } catch (Exception $exception) {
-            DB::rollBack();
+//            DB::rollBack();
 
             $this->error($exception->getMessage());
         }
@@ -302,6 +304,12 @@ class ParsTopnlab extends Command
                 if ($response->failed()) {
                     continue;
                 }
+
+                Storage::disk('public')->put($relativePath, file_get_contents($photoUrl));
+
+                S3Helper::uploadFile(storage_path($fileName));
+                dd();
+
                 $content = $response->body();
                 $result = $s3Client->putObject([
                     'Bucket' => env('AWS_BUCKET'),

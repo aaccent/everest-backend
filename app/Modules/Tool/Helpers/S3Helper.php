@@ -3,6 +3,9 @@
 namespace App\Modules\Tool\Helpers;
 
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\ImageManager;
+use Spatie\Image\Image;
+use Spatie\Image\Manipulations;
 
 class S3Helper
 {
@@ -14,7 +17,7 @@ class S3Helper
     public static function generateUrl(string $filename, mixed $filePath): string|null
     {
 
-        if(!$filePath) {
+        if (!$filePath) {
             return null;
         }
 
@@ -36,5 +39,14 @@ class S3Helper
     public static function getUrl(?string $path): ?string
     {
         return is_null($path) ? null : Storage::disk('s3')->url($path);
+    }
+
+    public static function uploadFile(string $path)
+    {
+        $img = Image::load($path)->optimize();
+
+        $img->save(($path));
+
+        dd(2);
     }
 }

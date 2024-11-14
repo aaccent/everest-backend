@@ -20,6 +20,8 @@
         "react/event-loop": "^1.5",
         "react/promise": "^3.2",
         "spatie/async": "^1.6",
+        "spatie/image": "^2.2",
+        "spatie/image-optimizer": "^1.8",
         "vxm/laravel-async": "^5.0"
     },
     "require-dev": {
