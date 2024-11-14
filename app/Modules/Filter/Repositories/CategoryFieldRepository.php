@@ -213,13 +213,13 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 if ($customField->field_type === CustomFieldTypeEnum::MULTILIST || $customField->field_type === CustomFieldTypeEnum::INLINE_MULTILIST) {
                     $ids = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
-                        ->get()
-                        ->pluck('custom_field_answer_id')
                         ->when(!is_null($complexId), function ($query) use ($complexId) {
                             $query->whereHas('object', function ($query) use ($complexId) {
                                 $query->where('complex_id', $complexId);
                             });
                         })
+                        ->get()
+                        ->pluck('custom_field_answer_id')
                         ->toArray();
 
                     $values = CustomFieldAnswer::query()
