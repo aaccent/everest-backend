@@ -161,7 +161,15 @@ class NewBuildingResource extends Resource
                             ->relationship('answer', 'answer')
                             ->required()
                             ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
-                            ->reactive(),
+                            ->options(function ($get) {
+                                $customFieldId = $get('custom_field_id');
+                                if ($customFieldId) {
+                                    return CustomFieldAnswer::where('custom_field_id', $customFieldId)
+                                        ->pluck('answer', 'id')
+                                        ->toArray();
+                                }
+                                return [];
+                            }),
 
                         Forms\Components\TextInput::make('value')
                             ->label('Ответ')
