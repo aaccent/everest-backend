@@ -189,7 +189,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         ->where('custom_field_id', $customField->id)
                         ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
                         ->when(!is_null($complexId), function ($query) use ($complexId) {
-                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                            $query->whereHas('object', function ($query) use ($complexId) {
                                 $query->where('complex_id', $complexId);
                             });
                         })
@@ -199,7 +199,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         ->where('custom_field_id', $customField->id)
                         ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
                         ->when(!is_null($complexId), function ($query) use ($complexId) {
-                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                            $query->whereHas('object', function ($query) use ($complexId) {
                                 $query->where('complex_id', $complexId);
                             });
                         })
@@ -216,7 +216,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         ->get()
                         ->pluck('custom_field_answer_id')
                         ->when(!is_null($complexId), function ($query) use ($complexId) {
-                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                            $query->whereHas('object', function ($query) use ($complexId) {
                                 $query->where('complex_id', $complexId);
                             });
                         })
