@@ -5,6 +5,7 @@ namespace App\Modules\Tool\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Filter\Contracts\Filter\FilterServiceContract;
+use App\Modules\Filter\Http\Requests\MainFilterRequest;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Http\Requests\FilterRequest;
@@ -86,6 +87,11 @@ class FilterController extends Controller
     #[OA\Get(
         path: '/api/v1/filter/{objectType}/main',
         description: 'Получение основыных фильтров ',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/MainFilterRequest",
+            )
+        ),
         tags: ['Filter'],
         parameters: [
             new OA\Parameter(
@@ -124,12 +130,12 @@ class FilterController extends Controller
             ),
         ]
     )]
-    public function getMainFilters(string $objectTypeEnum)
+    public function getMainFilters(string $objectTypeEnum, MainFilterRequest $request)
     {
         $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
 
         $response = new FilterDto(
-            filters: $this->filterService->getMainFilters($type),
+            filters: $this->filterService->getMainFilters($type, $request->integer('complexId', null)),
             sorts: SortFilterEnum::cases(),
         );
 

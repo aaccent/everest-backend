@@ -170,7 +170,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
     }
 
 
-    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?string $categoryPath = null): array
+    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?int $complexId = null): array
     {
         return CustomField::query()
             ->where('is_main', true)
@@ -180,7 +180,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                 $query->where('type_id', $objectTypeEnum->value);
             }])
             ->get()
-            ->map(function (CustomField $customField) use ($objectTypeEnum, $categoryPath) {
+            ->map(function (CustomField $customField) use ($objectTypeEnum, $complexId) {
 //                вынести
                 $values = null;
 
@@ -188,11 +188,21 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     $min = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
                         ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
+                        ->when(!is_null($complexId), function ($query) use ($complexId) {
+                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                                $query->where('complex_id', $complexId);
+                            });
+                        })
                         ->value('min_value');
 
                     $max = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
                         ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
+                        ->when(!is_null($complexId), function ($query) use ($complexId) {
+                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                                $query->where('complex_id', $complexId);
+                            });
+                        })
                         ->value('max_value');
 
                     $values = [
@@ -205,6 +215,11 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                         ->where('custom_field_id', $customField->id)
                         ->get()
                         ->pluck('custom_field_answer_id')
+                        ->when(!is_null($complexId), function ($query) use ($complexId) {
+                            $query->withWhereHas('object', function ($query) use ($complexId) {
+                                $query->where('complex_id', $complexId);
+                            });
+                        })
                         ->toArray();
 
                     $values = CustomFieldAnswer::query()

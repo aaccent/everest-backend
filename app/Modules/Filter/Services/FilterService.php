@@ -31,9 +31,9 @@ class FilterService implements FilterServiceContract
         return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum,$complexId, $categoryPath[0]);
     }
 
-    public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array
+    public function getMainFilters(ObjectTypeEnum $objectTypeEnum, ?int $complexId = null): array
     {
-        return $this->categoryFieldRepository->getMainCustomFieldByObjectType($objectTypeEnum);
+        return $this->categoryFieldRepository->getMainCustomFieldByObjectType($objectTypeEnum, $complexId);
     }
 
 
