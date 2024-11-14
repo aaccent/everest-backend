@@ -134,38 +134,41 @@ class ParsTopnlab extends Command
         $this->info("Fetching details for ID: $id");
 
         $detailsResponse = $this->fetchDetails($id);
-
-
-        if ($detailsResponse->successful()) {
-            $details = $detailsResponse->json();
-            foreach ($details as $id => $data) {
-                if (isset($data['in_ad']) && $data['in_ad'] === true) {
-                    $this->info("Processing object ID: $id");
-                    $this->processObject($data, $processedIds);
-                } else {
-                    $this->info("Object ID $id is not in ad and will be skipped.");
+        if($detailsResponse != null){
+            if ($detailsResponse->successful()) {
+                $details = $detailsResponse->json();
+                foreach ($details as $id => $data) {
+                    if (isset($data['in_ad']) && $data['in_ad'] === true) {
+                        $this->info("Processing object ID: $id");
+                        $this->processObject($data, $processedIds);
+                    } else {
+                        $this->info("Object ID $id is not in ad and will be skipped.");
+                    }
                 }
             }
-        }
 
-        if ($detailsResponse->serverError()) {
-            $this->error('Status Code: ' . $detailsResponse->status());
-            $this->error('Failed to fetch details for ID: ' . $id);
+            if ($detailsResponse->serverError()) {
+                $this->error('Status Code: ' . $detailsResponse->status());
+                $this->error('Failed to fetch details for ID: ' . $id);
+            }
         }
-
     }
 
     private function fetchDetails($id)
     {
-        return Http::retry(3, 500)
-            ->timeout(60)
-            ->withOptions([
-                'verify' => storage_path('cacert.pem'),
-            ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
-                'id' => $id,
-                'key' => 'b1da8104e15922ef460b19732e1f',
-                'type' => 'realty',
-            ]);
+        try {
+            return Http::retry(3, 500)
+                ->timeout(60)
+                ->withOptions([
+                    'verify' => storage_path('cacert.pem'),
+                ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
+                    'id' => $id,
+                    'key' => 'b1da8104e15922ef460b19732e1f',
+                    'type' => 'realty',
+                ]);
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            return null;
+        }
     }
 
     private function processObject($data, &$processedIds)
@@ -242,7 +245,7 @@ class ParsTopnlab extends Command
             'cadastral_num_land' => $data['cadastral_num_land'],
             'sauna' => $data['sauna'],
             'loggia' => $data['loggia_type'],
-            'loggia_area' => $data['loggia_area'],
+            'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+',$data['loggia_area'])))) : null,
             'furnish' => $data['furnish'],
             'gaz' => $data['gaz'],
             'house_serial' => $data['house_serial'],
@@ -388,19 +391,21 @@ class ParsTopnlab extends Command
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
                 $answerNumber = $values[$slug];
-                if (is_array($answerNumber)){
+                if (is_array($answerNumber)) {
                     $answerNumber = json_encode($answerNumber);
                 }
 
-                $customFieldAnswerId = CustomFieldAnswer::
-                where('custom_field_id', $customField->id)
-                ->where('number_of_answer', $answerNumber)
-                ->pluck('id')->first();
-
-                if(is_null($customFieldAnswerId)){
+                $customFieldAnswerId = null;
+                if(!$customField->answers->isEmpty()){
                     $customFieldAnswerId = CustomFieldAnswer::
                     where('custom_field_id', $customField->id)
-                    ->pluck('id')->first();
+                        ->where('number_of_answer', $answerNumber)
+                        ->pluck('id')->first();
+                }
+                if (is_null($customFieldAnswerId)) {
+                    $customFieldAnswerId = CustomFieldAnswer::
+                    where('custom_field_id', $customField->id)
+                        ->pluck('id')->first();
                 }
 
                 if (!is_null($values[$slug]) || $customFieldAnswerId) {
@@ -417,5 +422,4 @@ class ParsTopnlab extends Command
             }
         }
     }
-
 }
