@@ -134,38 +134,41 @@ class ParsTopnlab extends Command
         $this->info("Fetching details for ID: $id");
 
         $detailsResponse = $this->fetchDetails($id);
-
-
-        if ($detailsResponse->successful()) {
-            $details = $detailsResponse->json();
-            foreach ($details as $id => $data) {
-                if (isset($data['in_ad']) && $data['in_ad'] === true) {
-                    $this->info("Processing object ID: $id");
-                    $this->processObject($data, $processedIds);
-                } else {
-                    $this->info("Object ID $id is not in ad and will be skipped.");
+        if($detailsResponse != null){
+            if ($detailsResponse->successful()) {
+                $details = $detailsResponse->json();
+                foreach ($details as $id => $data) {
+                    if (isset($data['in_ad']) && $data['in_ad'] === true) {
+                        $this->info("Processing object ID: $id");
+                        $this->processObject($data, $processedIds);
+                    } else {
+                        $this->info("Object ID $id is not in ad and will be skipped.");
+                    }
                 }
             }
-        }
 
-        if ($detailsResponse->serverError()) {
-            $this->error('Status Code: ' . $detailsResponse->status());
-            $this->error('Failed to fetch details for ID: ' . $id);
+            if ($detailsResponse->serverError()) {
+                $this->error('Status Code: ' . $detailsResponse->status());
+                $this->error('Failed to fetch details for ID: ' . $id);
+            }
         }
-
     }
 
     private function fetchDetails($id)
     {
-        return Http::retry(3, 500)
-            ->timeout(60)
-            ->withOptions([
-                'verify' => storage_path('cacert.pem'),
-            ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
-                'id' => $id,
-                'key' => 'b1da8104e15922ef460b19732e1f',
-                'type' => 'realty',
-            ]);
+        try {
+            return Http::retry(3, 500)
+                ->timeout(60)
+                ->withOptions([
+                    'verify' => storage_path('cacert.pem'),
+                ])->get('https://agencies-p.topnlab.ru/public/get-entities', [
+                    'id' => $id,
+                    'key' => 'b1da8104e15922ef460b19732e1f',
+                    'type' => 'realty',
+                ]);
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            return null;
+        }
     }
 
     private function processObject($data, &$processedIds)
@@ -212,39 +215,41 @@ class ParsTopnlab extends Command
     private function insertObject($data, $userId)
     {
         $values = [
-                'floor' => $data['floor'],
-                'square_kitchen' => $data['area_kitchen'],
-                'floors' => $data['floors'],
-                'floors_flat' => $data['floors_flat'],
-                'rooms' => $data['rooms'],
-                'square' => $data['area_common'],
-                'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
-                'area_living' => $data['area_living'],
-                'area_hallway' => $data['area_hallway'],
-                'roof_height' => $data['roof_height'],
-                'wc' => $data['wc'],
-                'heating' => $data['heating'],
-                'window_view' => $data['window_view'],
-                'cadastral_num' => $data['cadastral_num'],
-                'europlanning' => $data['europlanning'],
-                'overhaul' => $data['overhaul'],
-                'layout' => $data['layout'],
-                'gas' => $data['gas_location'],
-                'corpus' => $data['corpus'],
-                'city_distance' => $data['city_distance'],
-                'house_type' => $data['house_type'],
-                'elevator' => $data['elevator'],
-                'chute' => $data['chute'],
-                'built_year' => $data['built_year'],
-                'has_electricity' => $data['has_electricity'],
-                'electricity' => $data['electricity'],
-                'water' => $data['water'],
-                'area_land' => $data['area_land'],
-                'sewerage' => $data['sewerage'],
-                'pool' => $data['pool'],
-                'cadastral_num_land' => $data['cadastral_num_land'],
-                'sauna' => $data['sauna'],
-            ];
+            'floor' => $data['floor'],
+            'square_kitchen' => $data['area_kitchen'],
+            'floors' => $data['floors'],
+            'floors_flat' => $data['floors_flat'],
+            'rooms' => $data['rooms'],
+            'square' => $data['area_common'],
+            'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
+            'area_living' => $data['area_living'],
+            'area_hallway' => $data['area_hallway'],
+            'roof_height' => $data['roof_height'],
+            'bathroom' => $data['bathroom'],
+            'heating' => $data['heating'],
+            'window_view' => $data['window_view'],
+            'cadastral_num' => $data['cadastral_num'],
+            'layout' => $data['layout'],
+            'corpus' => $data['corpus'],
+            'city_distance' => $data['city_distance'],
+            'building_type' => $data['building_type'],
+            'elevator' => $data['elevator'],
+            'garbage_chute' => $data['garbage_chute'],
+            'built_year' => $data['built_year'],
+            'has_electricity' => $data['has_electricity'],
+            'electricity' => $data['electricity'],
+            'water' => $data['water'],
+            'area_land' => $data['area_land'],
+            'sewerage' => $data['sewerage'],
+            'pool' => $data['pool'],
+            'cadastral_num_land' => $data['cadastral_num_land'],
+            'sauna' => $data['sauna'],
+            'loggia' => $data['loggia_type'],
+            'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+',$data['loggia_area'])))) : null,
+            'furnish' => $data['furnish'],
+            'gaz' => $data['gaz'],
+            'house_serial' => $data['house_serial'],
+        ];
 
         $object = ObjectModel::create([
             'external_id' => $data['id'],
@@ -375,22 +380,37 @@ class ParsTopnlab extends Command
                 [
                     'square_kitchen', 'floor', 'floors', 'floors_flat',
                     'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
-                    'roof_height', 'wc', 'heating', 'window_view', 'cadastral_num',
-                    'layout', 'europlanning', 'overhaul', 'gas', 'corpus', 'city_distance',
-                    'house_type', 'elevator', 'chute', 'built_year', 'has_electricity', 'electricity',
-                    'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna'
+                    'roof_height', 'bathroom', 'heating', 'window_view', 'cadastral_num',
+                    'layout', 'corpus', 'city_distance', 'house_serial',
+                    'building_type', 'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
+                    'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna', 'loggia', 'loggia_area', 'furnish', 'gaz'
                 ])
             ->get()
             ->keyBy('slug');
+
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
-                $customFieldAnswerId = CustomFieldAnswer::
-                where('custom_field_id', $customField->id)->
-                pluck('id')->first();
+                $answerNumber = $values[$slug];
+                if (is_array($answerNumber)) {
+                    $answerNumber = json_encode($answerNumber);
+                }
+
+                $customFieldAnswerId = null;
+                if(!$customField->answers->isEmpty()){
+                    $customFieldAnswerId = CustomFieldAnswer::
+                    where('custom_field_id', $customField->id)
+                        ->where('number_of_answer', $answerNumber)
+                        ->pluck('id')->first();
+                }
+                if (is_null($customFieldAnswerId)) {
+                    $customFieldAnswerId = CustomFieldAnswer::
+                    where('custom_field_id', $customField->id)
+                        ->pluck('id')->first();
+                }
 
                 if (!is_null($values[$slug]) || $customFieldAnswerId) {
                     if (is_string($values[$slug])) {
-                        $values[$slug] =  '"' . $values[$slug] . '"';
+                        $values[$slug] = '"' . $values[$slug] . '"';
                     }
                     CustomFieldValue::query()->updateOrCreate([
                         'custom_field_answer_id' => $customFieldAnswerId,
@@ -402,5 +422,4 @@ class ParsTopnlab extends Command
             }
         }
     }
-
 }

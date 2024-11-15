@@ -14,7 +14,7 @@ interface CategoryFieldRepositoryContact
      */
     public function getCustomFieldByObjectType(?ObjectTypeEnum $objectTypeEnum, ?int $complexId, ?string $categoryPath = null, CustomFieldInstanceEnum $instanceType = CustomFieldInstanceEnum::OBJECT): array;
 
-    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum): array;
+    public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?int $complexId = null): array;
 
     public function getCustomFieldByComplex(): array;
 

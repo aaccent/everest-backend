@@ -5,6 +5,7 @@ namespace App\Modules\Tool\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Filter\Contracts\Filter\FilterServiceContract;
+use App\Modules\Filter\Http\Requests\MainFilterRequest;
 use App\Modules\Tool\Dto\FilterDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Http\Requests\FilterRequest;
@@ -103,6 +104,13 @@ class FilterController extends Controller
                     ],
                 )
             ),
+            new OA\Parameter(
+                name: 'complexId',
+                in: 'query',
+                schema: new OA\Schema(
+                    type: 'integer',
+                )
+            ),
         ],
         responses: [
             new OA\Response(
@@ -124,12 +132,12 @@ class FilterController extends Controller
             ),
         ]
     )]
-    public function getMainFilters(string $objectTypeEnum)
+    public function getMainFilters(string $objectTypeEnum, MainFilterRequest $request)
     {
         $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
 
         $response = new FilterDto(
-            filters: $this->filterService->getMainFilters($type),
+            filters: $this->filterService->getMainFilters($type, $request->get('complexId')),
             sorts: SortFilterEnum::cases(),
         );
 
