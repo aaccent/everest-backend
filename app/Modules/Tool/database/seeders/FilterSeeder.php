@@ -1135,7 +1135,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
             'is_main' => false,
-            'slug' => 'house_type'
+            'slug' => 'building_type'
         ]);
 
         CustomFieldAnswer::query()
