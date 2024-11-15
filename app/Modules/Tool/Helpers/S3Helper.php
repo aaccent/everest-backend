@@ -23,13 +23,12 @@ class S3Helper
         $filePath = $filePath;
         $presignedUrl = $disk->temporaryUrl(
             $filePath,
-            now()->addMinutes(15),
+            now()->addMinutes(30),
             [
                 'ResponseContentDisposition' => 'attachment; filename="' . $filename . '.pdf"',
                 'ResponseCacheControl' => 'no-cache',
             ]
         );
-
         return $presignedUrl;
     }
 
