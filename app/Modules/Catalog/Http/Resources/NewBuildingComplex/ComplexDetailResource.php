@@ -164,7 +164,7 @@ class ComplexDetailResource extends JsonResource
                 'mainImg' => S3Helper::getUrl($this->complex->main_img),
                 'description' => $this->complex->description,
                 'developerLogo' => S3Helper::getUrl($this->complex->developerLogo),
-                'presentationLink' => S3Helper::getUrl($this->complex->presentationLink),
+                'presentationLink' => S3Helper::generateUrl($this->complex->name, $this->complex->presentationLink),
                 'characteristics' => $this->characteristics,
                 'minPrice' => $this->complex->minPrice,
                 'latitude' => $this->complex->latitude,
