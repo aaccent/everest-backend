@@ -57,5 +57,13 @@ class TypeSeeder extends Seeder
             'seo_url' => ObjectTypeEnum::RENT->getStringValue(),
             'icon_url' => '/images/rent.png'
         ]);
+
+        Type::create([
+            'id' => ObjectTypeEnum::GARAGE->value,
+            'name' => 'Гараж',
+            'seo_title' => 'Гараж',
+            'seo_url' => ObjectTypeEnum::GARAGE->getStringValue(),
+            'icon_url' => '/images/garage.png'
+        ]);
     }
 }

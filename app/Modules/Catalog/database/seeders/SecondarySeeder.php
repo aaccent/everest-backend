@@ -112,6 +112,20 @@ class SecondarySeeder extends Seeder
                 'type_id' => ObjectTypeEnum::PLOT->value,
                 'icon_url' => '/images/Rectangle 1909.png',
             ],
+            [
+                'name' => 'Бокс в гаражном кооперативе',
+                'seo_title' => 'Бокс в гаражном кооперативе',
+                'seo_url' => 'garage',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Отдельно стоящий гараж',
+                'seo_title' => 'Отдельно стоящий гараж',
+                'seo_url' => 'garage',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
 
         ];
 
