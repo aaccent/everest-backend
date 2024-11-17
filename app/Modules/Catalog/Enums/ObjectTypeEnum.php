@@ -12,6 +12,7 @@ enum ObjectTypeEnum: int
     case PLOT = 4;
     case COMMERCIAL = 5;
     case RENT = 6;
+    case GARAGE = 7;
 
     public function getStringValue(): string
     {
@@ -22,6 +23,7 @@ enum ObjectTypeEnum: int
             self::PLOT => 'plot',
             self::COMMERCIAL => 'commercial',
             self::RENT => 'rent',
+            self::GARAGE => 'garage',
         };
     }
 
@@ -34,6 +36,7 @@ enum ObjectTypeEnum: int
             self::PLOT->getStringValue() => self::PLOT,
             self::COMMERCIAL->getStringValue() => self::COMMERCIAL,
             self::RENT->getStringValue() => self::RENT,
+            self::GARAGE->getStringValue() => self::GARAGE,
             default => throw new Exception('Unexpected match value'),
         };
     }

@@ -96,7 +96,7 @@ class ParsTopnlab extends Command
             'kvartira' => ['Квартира', 2],
             'room' => ['Комната', 2],
             'commerce' => ['Коммерция', 2],
-            'house' => ['Загородный дом', 2],
+//            'house' => ['Загородный дом', 2],
             'land' => ['Участок', 2],
             'garage' => ['Машиноместо/гараж', 2],
             'apartment' => ['Аппартаменты', 2],
@@ -232,7 +232,7 @@ class ParsTopnlab extends Command
             'layout' => $data['layout'],
             'corpus' => $data['corpus'],
             'city_distance' => $data['city_distance'],
-            'house_type' => $data['house_type'],
+            'building_type' => $data['building_type'],
             'elevator' => $data['elevator'],
             'garbage_chute' => $data['garbage_chute'],
             'built_year' => $data['built_year'],
@@ -358,9 +358,13 @@ class ParsTopnlab extends Command
 
     private function insertObjectCategory($data, $objectId)
     {
-        $categoryId = isset($data['is_new_house'])
-            ? Category::where('seo_url', $data['realty_type'])->first()->id
-            : Category::where('seo_url', 'kvartira')->first()->id;
+        if($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage'){
+            $categoryId = Category::where('seo_url', $data['realty_type'])->inRandomOrder()->value('id');
+        }else{
+            $categoryId = isset($data['is_new_house'])
+                ? Category::where('seo_url', $data['realty_type'])->first()->id
+                : Category::where('seo_url', 'kvartira')->first()->id;
+        }
 
         ObjectCategory::create([
             'object_id' => $objectId,
@@ -382,7 +386,7 @@ class ParsTopnlab extends Command
                     'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
                     'roof_height', 'bathroom', 'heating', 'window_view', 'cadastral_num',
                     'layout', 'corpus', 'city_distance', 'house_serial',
-                    'house_type', 'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
+                    'building_type', 'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
                     'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna', 'loggia', 'loggia_area', 'furnish', 'gaz'
                 ])
             ->get()

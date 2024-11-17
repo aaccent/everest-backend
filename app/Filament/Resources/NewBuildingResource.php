@@ -74,6 +74,7 @@ class NewBuildingResource extends Resource
                     ->visibility('public')
                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                     ->preserveFilenames()
+                    ->helperText('Небольше 5MB')
                     ->maxSize(1024 * 5)
                     ->reactive()
                     ->afterStateUpdated(function ($state, callable $set) {
@@ -131,7 +132,8 @@ class NewBuildingResource extends Resource
                                     ->preserveFilenames()
                                     ->required(false)
                                     ->image()
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->helperText('Небольше 2MB')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
                                     ->maxSize(2048),
                             ])
                             ->addActionLabel('Добавить изображение')
@@ -198,6 +200,7 @@ class NewBuildingResource extends Resource
                                     ->required()
                                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                                     ->preserveFilenames()
+                                    ->helperText('Небольше 5MB')
                                     ->maxSize(1024 * 5)
                                     ->reactive()
                                     ->afterStateUpdated(function ($state, callable $set) {
@@ -252,6 +255,7 @@ class NewBuildingResource extends Resource
                                     ->required()
                                     ->image()
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->helperText('Небольше 2MB')
                                     ->maxSize(2048),
                                 Forms\Components\DatePicker::make('date')
                                     ->label('Дата')
