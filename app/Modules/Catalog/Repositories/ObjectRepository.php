@@ -391,13 +391,13 @@ class ObjectRepository implements ObjectRepositoryContract
             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id");
 
         match ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
-            ObjectSortEnum::FLAT_NUMBER => $query->orderBy("flat_number_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
-            ObjectSortEnum::SECTION => $query->orderBy("section_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
-            ObjectSortEnum::PRICE => $query->orderBy("price_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::FLAT_NUMBER => $query->orderByRaw("CAST(flat_number_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
+            ObjectSortEnum::SECTION => $query->orderByRaw("CAST(section_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
+            ObjectSortEnum::PRICE => $query->orderByRaw("CAST(price_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
             ObjectSortEnum::ROOM => $query->orderBy("room_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy),
-            ObjectSortEnum::FLOOR => $query->orderBy("floor_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::FLOOR => $query->orderByRaw("CAST(floor_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
             ObjectSortEnum::FINISH_TYPE => $query->orderBy("finish_type_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy),
-            ObjectSortEnum::SQUARE => $query->orderBy("square_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::SQUARE => $query->orderByRaw("CAST(square_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
             default => $query->orderBy("$objectTable.id", $getObjectsByNewBuildingIdByOrderDto->orderBy),
         };
 
