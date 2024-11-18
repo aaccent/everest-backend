@@ -312,12 +312,12 @@ class FilterSeeder extends Seeder
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Студия','created_at' => $now,'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => '1', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => '2', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => '3', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => '4+', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Свободная планировка', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => 'Студия','created_at' => $now,'updated_at' => $now , 'number_of_answer' => 10],
+                ['custom_field_id' => $customField->id, 'answer' => '1', 'created_at' => $now, 'updated_at' => $now , 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => '2', 'created_at' => $now, 'updated_at' => $now , 'number_of_answer' => 2],
+                ['custom_field_id' => $customField->id, 'answer' => '3', 'created_at' => $now, 'updated_at' => $now , 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => '4+', 'created_at' => $now, 'updated_at' => $now , 'number_of_answer' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Свободная планировка', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 99]
             ]);
 
         CustomField::create([

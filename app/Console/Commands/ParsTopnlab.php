@@ -375,6 +375,7 @@ class ParsTopnlab extends Command
                 if (is_array($answerNumber)) {
                     $answerNumber = json_encode($answerNumber);
                 }
+
                 $customFieldAnswerId = null;
                 if (!$customField->answers->isEmpty()) {
                     $customFieldAnswerId = CustomFieldAnswer::
@@ -406,18 +407,19 @@ class ParsTopnlab extends Command
     private function getRooms($rooms)
     {
         $roomMapping = [
-            10 => 'Студия',
+            10 => 10,
             20 => 1,
             30 => 2,
             40 => 3,
             50 => 4,
-            60 => 5,
-            70 => 6,
-            80 => 7,
-            90 => 8,
+            60 => 4,
+            70 => 4,
+            80 => 4,
+            90 => 4,
+            99 => 99
         ];
 
-        return $roomMapping[$rooms] ?? 'Свободная планировка';
+        return $roomMapping[$rooms] ?? null;
     }
 
     private function prepareObjectValues($data, $rooms)
@@ -427,7 +429,6 @@ class ParsTopnlab extends Command
             'square_kitchen' => $data['area_kitchen'],
             'floors' => $data['floors'],
             'floors_flat' => $data['floors_flat'],
-            'rooms' => $rooms,
             'square' => $data['area_common'],
             'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
             'area_living' => $data['area_living'],
@@ -460,6 +461,10 @@ class ParsTopnlab extends Command
 
         if ($data['realty_type'] == 'house' || $data['realty_type'] =='flat') {
             $values['furnish'] = $data['furnish'];
+        }
+
+        if (!is_null($rooms)){
+            $values['rooms'] = $rooms;
         }
 
         return $values;
