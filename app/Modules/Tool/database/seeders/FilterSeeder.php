@@ -307,21 +307,17 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::INLINE_MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => true,
-            'slug' => 'room'
+            'slug' => 'rooms'
         ]);
 
         CustomFieldAnswer::query()
             ->insert([
-                [
-                    'custom_field_id' => $customField->id,
-                    'answer' => 'Студия',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ],
+                ['custom_field_id' => $customField->id, 'answer' => 'Студия','created_at' => $now,'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => '1', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => '2', 'created_at' => $now, 'updated_at' => $now],
                 ['custom_field_id' => $customField->id, 'answer' => '3', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => '4+', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => '4+', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'Свободная планировка', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
         CustomField::create([
@@ -534,11 +530,24 @@ class FilterSeeder extends Seeder
             'slug' => 'finish_type'
         ]);
 
+//        CustomFieldAnswer::query()
+//            ->insert([
+//                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
+//            ]);
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'Косметический ремонт', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Евроремонт', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
+                ['custom_field_id' => $customField->id, 'answer' => 'Без ремонта', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
+                ['custom_field_id' => $customField->id, 'answer' => 'Дизайнерский', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Ремонт от застройщика', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 5],
+                ['custom_field_id' => $customField->id, 'answer' => 'Без отделки', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 9],
+                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 6],
+                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 8],
             ]);
 
         CustomField::create([
@@ -761,19 +770,19 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Печь+камин', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 9],
             ]);
 
-        $customField = CustomField::create([
-            'name' => 'Тип водоснабжения',
-            'category_field_id' => CategoryFieldTypeEnum::PLOT,
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
-        ]);
-
-        CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Колодец', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Скважина', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now]
-            ]);
+//        $customField = CustomField::create([
+//            'name' => 'Тип водоснабжения',
+//            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+//            'field_type' => CustomFieldTypeEnum::MULTILIST,
+//            'instance_type' => CustomFieldInstanceEnum::OBJECT
+//        ]);
+//
+//        CustomFieldAnswer::query()
+//            ->insert([
+//                ['custom_field_id' => $customField->id, 'answer' => 'Колодец', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Скважина', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now]
+//            ]);
 
         $customField = CustomField::create([
             'name' => 'Застройщик',
@@ -793,12 +802,37 @@ class FilterSeeder extends Seeder
             'name' => 'Тип постройки',
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'building_type'
         ]);
+
+//        CustomFieldAnswer::query()
+//            ->insert([
+//                ['custom_field_id' => $customField->id, 'answer' => 'Квадрат', 'created_at' => $now, 'updated_at' => $now]
+//            ]);
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Квадрат', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => 'Кирпичный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => 'Панельный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Брус', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 22],
+                ['custom_field_id' => $customField->id, 'answer' => 'Пенобетон', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 25],
+                ['custom_field_id' => $customField->id, 'answer' => 'Блоки', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 24],
+                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
+                ['custom_field_id' => $customField->id, 'answer' => 'Блочный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Монолитный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
+                ['custom_field_id' => $customField->id, 'answer' => 'Каркасный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 16],
+                ['custom_field_id' => $customField->id, 'answer' => 'Газобетон', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 28],
+                ['custom_field_id' => $customField->id, 'answer' => 'Деревянный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 17],
+                ['custom_field_id' => $customField->id, 'answer' => 'Кирпично-монолитный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 19],
+                ['custom_field_id' => $customField->id, 'answer' => 'Шлакобетон', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 26],
+                ['custom_field_id' => $customField->id, 'answer' => 'Металл', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 23],
+                ['custom_field_id' => $customField->id, 'answer' => 'Бревенчатый', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 30],
+                ['custom_field_id' => $customField->id, 'answer' => 'Старый фонд', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 10],
+                ['custom_field_id' => $customField->id, 'answer' => 'Сталинский', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 12],
+                ['custom_field_id' => $customField->id, 'answer' => 'Щитовой', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 6],
+
             ]);
 
         CustomField::create([
@@ -841,32 +875,15 @@ class FilterSeeder extends Seeder
             'slug' => 'floors',
         ]);
 
-//        $customField = CustomField::create([
-//            'name' => 'Тип газификации',
-//            'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
-//            'field_type' => CustomFieldTypeEnum::MULTILIST,
-//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-//            'slug' => 'gas',
-//        ]);
-//
-//        CustomFieldAnswer::query()
-//            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Газ', 'created_at' => $now, 'updated_at' => $now],
-//            ]);
-        $customField = CustomField::create([
+       CustomField::create([
             'name' => 'Газ',
             'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'gaz',
         ]);
 
-        CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 0],
-                ['custom_field_id' => $customField->id, 'answer' => 'Есть', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-            ]);
+
 
         $customField = CustomField::create([
             'name' => 'Тип канализации',
@@ -877,8 +894,12 @@ class FilterSeeder extends Seeder
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Центральная', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Септик', 'created_at' => $now, 'updated_at' => $now]
+//                ['custom_field_id' => $customField->id, 'answer' => 'Центральная', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Септик', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
+                ['custom_field_id' => $customField->id, 'answer' => 'Локальное (септик)', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Городская', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => 'Поселковая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
             ]);
 
         $customField = CustomField::create([
@@ -894,34 +915,24 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Автономное', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
-//        $customField = CustomField::create([
-//            'name' => 'Тип отопления',
-//            'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
-//            'field_type' => CustomFieldTypeEnum::MULTILIST,
-//            'instance_type' => CustomFieldInstanceEnum::OBJECT
-//        ]);
-//
-//        CustomFieldAnswer::query()
-//            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Газовое', 'created_at' => $now, 'updated_at' => $now],
-//                ['custom_field_id' => $customField->id, 'answer' => 'Электрическое', 'created_at' => $now, 'updated_at' => $now],
-//                ['custom_field_id' => $customField->id, 'answer' => 'Твердотопливное', 'created_at' => $now, 'updated_at' => $now],
-//                ['custom_field_id' => $customField->id, 'answer' => 'Печное', 'created_at' => $now, 'updated_at' => $now],
-//                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now]
-//            ]);
-
         $customField = CustomField::create([
             'name' => 'Тип водоснабжения',
             'category_field_id' => CategoryFieldTypeEnum::COMMUNICATION,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'water'
         ]);
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Колодец', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Скважина', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now]
+//                ['custom_field_id' => $customField->id, 'answer' => 'Колодец', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Скважина', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
+                ['custom_field_id' => $customField->id, 'answer' => 'Индивидуальное', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Летний водопровод', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Городское', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => 'Поселковое', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
             ]);
 
         $customField = CustomField::create([
@@ -982,15 +993,15 @@ class FilterSeeder extends Seeder
             ]);
 
 
-        CustomField::create([
-            'name' => 'Количество комнат',
-            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
-            'prefix' => 'количество',
-            'slug' => 'rooms',
-        ]);
+//        CustomField::create([
+//            'name' => 'Количество комнат',
+//            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
+//            'field_type' => CustomFieldTypeEnum::RANGE,
+//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+//            'is_main' => false,
+//            'prefix' => 'количество',
+//            'slug' => 'rooms',
+//        ]);
 
         CustomField::create([
             'name' => 'Жилая площадь',
@@ -1050,58 +1061,6 @@ class FilterSeeder extends Seeder
             ]);
 
 
-//        $customField =  CustomField::create([
-//            'name' => 'Капитальный ремонт',
-//            'category_field_id' => CategoryFieldTypeEnum::FLAT,
-//            'field_type' => CustomFieldTypeEnum::MULTILIST,
-//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-//            'is_main' => false,
-//            'slug' => 'overhaul'
-//        ]);
-//
-//        CustomFieldAnswer::query()
-//            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Капитальный', 'created_at' => $now, 'updated_at' => $now]
-//            ]);
-//
-//
-//        $customField =  CustomField::create([
-//            'name' => 'Евроремонт',
-//            'category_field_id' => CategoryFieldTypeEnum::FLAT,
-//            'field_type' => CustomFieldTypeEnum::MULTILIST,
-//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-//            'is_main' => false,
-//            'slug' => 'europlanning'
-//        ]);
-//
-//        CustomFieldAnswer::query()
-//            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Косметический', 'created_at' => $now, 'updated_at' => $now]
-//            ]);
-
-        $customField =  CustomField::create([
-            'name' => 'Ремонт',
-            'category_field_id' => CategoryFieldTypeEnum::FLAT,
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
-            'slug' => 'furnish'
-        ]);
-
-       CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Косметический ремонт', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 4],
-                ['custom_field_id' => $customField->id, 'answer' => 'Евроремонт', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
-                ['custom_field_id' => $customField->id, 'answer' => 'Без ремонта', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-                ['custom_field_id' => $customField->id, 'answer' => 'Дизайнерский', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
-                ['custom_field_id' => $customField->id, 'answer' => 'Ремонт от застройщика', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 5],
-                ['custom_field_id' => $customField->id, 'answer' => 'Без отделки', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 9],
-                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 7],
-                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 6],
-                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 8],
-            ]);
-
         CustomField::create([
             'name' => 'Кадастровый номер',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
@@ -1112,7 +1071,7 @@ class FilterSeeder extends Seeder
         ]);
 
         CustomField::create([
-            'name' => 'Кадастровый номер',
+            'name' => 'Кадастровый номер участка',
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
@@ -1123,46 +1082,16 @@ class FilterSeeder extends Seeder
        CustomField::create([
             'name' => 'Корпус',
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
-            'field_type' => CustomFieldTypeEnum::RANGE,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
             'is_main' => false,
             'slug' => 'corpus'
         ]);
 
-        $customField = CustomField::create([
-            'name' => 'Тип дома',
-            'category_field_id' => CategoryFieldTypeEnum::MAIN,
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::COMPLEX,
-            'is_main' => false,
-            'slug' => 'building_type'
-        ]);
 
-        CustomFieldAnswer::query()
-            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Панельный', 'created_at' => $now, 'updated_at' => $now]
-                ['custom_field_id' => $customField->id, 'answer' => 'Кирпичный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => 'Панельный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
-                ['custom_field_id' => $customField->id, 'answer' => 'Брус', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 22],
-                ['custom_field_id' => $customField->id, 'answer' => 'Пенобетон', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 25],
-                ['custom_field_id' => $customField->id, 'answer' => 'Блоки', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 24],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-                ['custom_field_id' => $customField->id, 'answer' => 'Блочный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 7],
-                ['custom_field_id' => $customField->id, 'answer' => 'Монолитный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
-                ['custom_field_id' => $customField->id, 'answer' => 'Каркасный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 16],
-                ['custom_field_id' => $customField->id, 'answer' => 'Газобетон', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 28],
-                ['custom_field_id' => $customField->id, 'answer' => 'Деревянный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 17],
-                ['custom_field_id' => $customField->id, 'answer' => 'Кирпично-монолитный', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 19],
-                ['custom_field_id' => $customField->id, 'answer' => 'Шлакобетон', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 26],
-                ['custom_field_id' => $customField->id, 'answer' => 'Металл', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 23],
-                ['custom_field_id' => $customField->id, 'answer' => 'Бревенчатый', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 30],
-                ['custom_field_id' => $customField->id, 'answer' => 'Старый фонд', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 10],
-                ['custom_field_id' => $customField->id, 'answer' => 'Сталинский', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 12],
-                ['custom_field_id' => $customField->id, 'answer' => 'Щитовой', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 6],
 
-            ]);
 
-        $customField = CustomField::create([
+       CustomField::create([
             'name' => 'Мусоропровод',
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
             'field_type' => CustomFieldTypeEnum::TOGGLE,
@@ -1170,13 +1099,6 @@ class FilterSeeder extends Seeder
             'slug' => 'garbage_chute',
         ]);
 
-        CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-                ['custom_field_id' => $customField->id, 'answer' => 'Есть', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => true],
-                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => false],
-
-            ]);
 
         CustomField::create([
             'name' => 'Площадь комнаты',
@@ -1216,27 +1138,6 @@ class FilterSeeder extends Seeder
             'slug' => 'electricity_kw',
         ]);
 
-
-        $customField = CustomField::create([
-            'name' => 'Вода',
-            'category_field_id' => CategoryFieldTypeEnum::FLAT,
-            'field_type' => CustomFieldTypeEnum::TOGGLE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
-            'slug' => 'water',
-        ]);
-
-        CustomFieldAnswer::query()
-            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Индивидуальное', 'created_at' => $now, 'updated_at' => $now]
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-                ['custom_field_id' => $customField->id, 'answer' => 'Индивидуальное', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
-                ['custom_field_id' => $customField->id, 'answer' => 'Летний водопровод', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 4],
-                ['custom_field_id' => $customField->id, 'answer' => 'Городское', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => 'Поселковое', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
-
-            ]);
-
         CustomField::create([
             'name' => 'Площадь земельного участка',
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
@@ -1248,26 +1149,7 @@ class FilterSeeder extends Seeder
         ]);
 
 
-        $customField = CustomField::create([
-            'name' => 'Канализация',
-            'category_field_id' => CategoryFieldTypeEnum::FLAT,
-            'field_type' => CustomFieldTypeEnum::TOGGLE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
-            'slug' => 'sewerage',
-        ]);
-
-        CustomFieldAnswer::query()
-            ->insert([
-//                ['custom_field_id' => $customField->id, 'answer' => 'Локальное (септик)', 'created_at' => $now, 'updated_at' => $now]
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-                ['custom_field_id' => $customField->id, 'answer' => 'Локальное (септик)', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
-                ['custom_field_id' => $customField->id, 'answer' => 'Городская', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => 'Поселковая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
-
-            ]);
-
-        $customField = CustomField::create([
+        CustomField::create([
             'name' => 'Бассейн',
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::TOGGLE,
@@ -1276,16 +1158,8 @@ class FilterSeeder extends Seeder
             'slug' => 'pool',
         ]);
 
-        CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => 'Есть', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2]
 
-            ]);
-
-
-        $customField =  CustomField::create([
+        CustomField::create([
             'name' => 'Сауна',
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::TOGGLE,
@@ -1293,14 +1167,6 @@ class FilterSeeder extends Seeder
             'is_main' => false,
             'slug' => 'sauna',
         ]);
-
-      CustomFieldAnswer::query()
-            ->insert([
-               ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
-               ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
-               ['custom_field_id' => $customField->id, 'answer' => 'Есть', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2]
-
-            ]);
 
         CustomField::create([
             'name' => 'Серийный номер дома',

@@ -214,12 +214,41 @@ class ParsTopnlab extends Command
 
     private function insertObject($data, $userId)
     {
+        $rooms = 0;
+
+        if($data['rooms'] == 20){
+            $rooms = 1;
+        }elseif ($data['rooms'] == 30){
+            $rooms = 2;
+        }elseif ($data['rooms'] == 40){
+            $rooms = 3;
+        }elseif ($data['rooms'] == 50){
+            $rooms = 4;
+        }elseif ($data['rooms'] == 60){
+            $rooms = 5;
+        }elseif ($data['rooms'] == 70){
+            $rooms = 6;
+        }elseif ($data['rooms'] == 80){
+            $rooms = 7;
+        }elseif ($data['rooms'] == 90){
+            $rooms = 8;
+        }else{
+            if($data['rooms'] == 10){
+                $rooms = 'Студия';
+            }else{
+                $rooms = 'Свободная планировка';
+            }
+        }
+
+
+
+
         $values = [
             'floor' => $data['floor'],
             'square_kitchen' => $data['area_kitchen'],
             'floors' => $data['floors'],
             'floors_flat' => $data['floors_flat'],
-            'rooms' => $data['rooms'],
+            'rooms' => $rooms,
             'square' => $data['area_common'],
             'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
             'area_living' => $data['area_living'],
