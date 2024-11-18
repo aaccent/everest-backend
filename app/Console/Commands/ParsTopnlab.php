@@ -215,41 +215,7 @@ class ParsTopnlab extends Command
     {
         $rooms = $this->getRooms($data['rooms']);
 
-        $values = [
-            'floor' => $data['floor'],
-            'square_kitchen' => $data['area_kitchen'],
-            'floors' => $data['floors'],
-            'floors_flat' => $data['floors_flat'],
-            'rooms' => $rooms,
-            'square' => $data['area_common'],
-            'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
-            'area_living' => $data['area_living'],
-            'area_hallway' => $data['area_hallway'],
-            'roof_height' => $data['roof_height'],
-            'bathroom' => $data['bathroom'],
-            'heating' => $data['heating'],
-            'window_view' => $data['window_view'],
-            'cadastral_num' => $data['cadastral_num'],
-            'layout' => $data['layout'],
-            'corpus' => $data['corpus'],
-            'city_distance' => $data['city_distance'],
-            'building_type' => $data['building_type'],
-            'elevator' => $data['elevator'],
-            'garbage_chute' => $data['garbage_chute'],
-            'built_year' => $data['built_year'],
-            'has_electricity' => $data['has_electricity'],
-            'electricity' => $data['electricity'],
-            'water' => $data['water'],
-            'area_land' => $data['area_land'],
-            'sewerage' => $data['sewerage'],
-            'pool' => $data['pool'],
-            'cadastral_num_land' => $data['cadastral_num_land'],
-            'sauna' => $data['sauna'],
-            'loggia' => $data['loggia_type'],
-            'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+', $data['loggia_area'])))) : null,
-            'gaz' => $data['gaz'],
-            'house_serial' => $data['house_serial'],
-        ];
+        $values = $this->prepareObjectValues($data, $rooms);
 
 
         if ($data['realty_type'] == 'house' || $data['realty_type'] =='flat') {
@@ -457,5 +423,50 @@ class ParsTopnlab extends Command
         ];
 
         return $roomMapping[$rooms] ?? 'Свободная планировка';
+    }
+
+    private function prepareObjectValues($data, $rooms)
+    {
+        $values = [
+            'floor' => $data['floor'],
+            'square_kitchen' => $data['area_kitchen'],
+            'floors' => $data['floors'],
+            'floors_flat' => $data['floors_flat'],
+            'rooms' => $rooms,
+            'square' => $data['area_common'],
+            'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
+            'area_living' => $data['area_living'],
+            'area_hallway' => $data['area_hallway'],
+            'roof_height' => $data['roof_height'],
+            'bathroom' => $data['bathroom'],
+            'heating' => $data['heating'],
+            'window_view' => $data['window_view'],
+            'cadastral_num' => $data['cadastral_num'],
+            'layout' => $data['layout'],
+            'corpus' => $data['corpus'],
+            'city_distance' => $data['city_distance'],
+            'building_type' => $data['building_type'],
+            'elevator' => $data['elevator'],
+            'garbage_chute' => $data['garbage_chute'],
+            'built_year' => $data['built_year'],
+            'has_electricity' => $data['has_electricity'],
+            'electricity' => $data['electricity'],
+            'water' => $data['water'],
+            'area_land' => $data['area_land'],
+            'sewerage' => $data['sewerage'],
+            'pool' => $data['pool'],
+            'cadastral_num_land' => $data['cadastral_num_land'],
+            'sauna' => $data['sauna'],
+            'loggia' => $data['loggia_type'],
+            'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+', $data['loggia_area'])))) : null,
+            'gaz' => $data['gaz'],
+            'house_serial' => $data['house_serial'],
+        ];
+
+        if ($data['realty_type'] == 'house' || $data['realty_type'] =='flat') {
+            $values['furnish'] = $data['furnish'];
+        }
+
+        return $values;
     }
 }
