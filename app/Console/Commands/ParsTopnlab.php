@@ -134,7 +134,7 @@ class ParsTopnlab extends Command
         $this->info("Fetching details for ID: $id");
 
         $detailsResponse = $this->fetchDetails($id);
-        if($detailsResponse != null){
+        if ($detailsResponse != null) {
             if ($detailsResponse->successful()) {
                 $details = $detailsResponse->json();
                 foreach ($details as $id => $data) {
@@ -216,31 +216,29 @@ class ParsTopnlab extends Command
     {
         $rooms = 0;
 
-        if($data['rooms'] == 20){
+        if ($data['rooms'] == 20) {
             $rooms = 1;
-        }elseif ($data['rooms'] == 30){
+        } elseif ($data['rooms'] == 30) {
             $rooms = 2;
-        }elseif ($data['rooms'] == 40){
+        } elseif ($data['rooms'] == 40) {
             $rooms = 3;
-        }elseif ($data['rooms'] == 50){
+        } elseif ($data['rooms'] == 50) {
             $rooms = 4;
-        }elseif ($data['rooms'] == 60){
+        } elseif ($data['rooms'] == 60) {
             $rooms = 5;
-        }elseif ($data['rooms'] == 70){
+        } elseif ($data['rooms'] == 70) {
             $rooms = 6;
-        }elseif ($data['rooms'] == 80){
+        } elseif ($data['rooms'] == 80) {
             $rooms = 7;
-        }elseif ($data['rooms'] == 90){
+        } elseif ($data['rooms'] == 90) {
             $rooms = 8;
-        }else{
-            if($data['rooms'] == 10){
+        } else {
+            if ($data['rooms'] == 10) {
                 $rooms = 'Студия';
-            }else{
+            } else {
                 $rooms = 'Свободная планировка';
             }
         }
-
-
 
 
         $values = [
@@ -274,11 +272,15 @@ class ParsTopnlab extends Command
             'cadastral_num_land' => $data['cadastral_num_land'],
             'sauna' => $data['sauna'],
             'loggia' => $data['loggia_type'],
-            'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+',$data['loggia_area'])))) : null,
-            'furnish' => $data['furnish'],
+            'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+', $data['loggia_area'])))) : null,
             'gaz' => $data['gaz'],
             'house_serial' => $data['house_serial'],
         ];
+
+
+        if ($data['realty_type'] == 'house' || $data['realty_type'] =='flat') {
+            $values['furnish'] = $data['furnish'];
+        }
 
         $object = ObjectModel::create([
             'external_id' => $data['id'],
@@ -302,7 +304,7 @@ class ParsTopnlab extends Command
             'longitude' => $data['longitude'],
         ])->id;
 
-        $this->insertCustomFieldValues($values, $object);
+        $this->insertCustomFieldValues($values, $object, $data['realty_type']);
 
         return $object;
     }
@@ -387,9 +389,9 @@ class ParsTopnlab extends Command
 
     private function insertObjectCategory($data, $objectId)
     {
-        if($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage'){
+        if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
             $categoryId = Category::where('seo_url', $data['realty_type'])->inRandomOrder()->value('id');
-        }else{
+        } else {
             $categoryId = isset($data['is_new_house'])
                 ? Category::where('seo_url', $data['realty_type'])->first()->id
                 : Category::where('seo_url', 'kvartira')->first()->id;
@@ -406,20 +408,31 @@ class ParsTopnlab extends Command
         return Country::where('slug', 'russia')->first()->id;
     }
 
-    private function insertCustomFieldValues($values, $objectId)
+    private function insertCustomFieldValues($values, $objectId, $realty_type)
     {
         $customFields = CustomField::query()
-            ->whereIn('slug',
-                [
-                    'square_kitchen', 'floor', 'floors', 'floors_flat',
-                    'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
-                    'roof_height', 'bathroom', 'heating', 'window_view', 'cadastral_num',
-                    'layout', 'corpus', 'city_distance', 'house_serial',
-                    'building_type', 'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
-                    'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna', 'loggia', 'loggia_area', 'furnish', 'gaz'
-                ])
+            ->whereIn('slug', [
+                'square_kitchen', 'floor', 'floors', 'floors_flat',
+                'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
+                'roof_height', 'bathroom', 'heating', 'window_view', 'cadastral_num',
+                'layout', 'corpus', 'city_distance', 'house_serial', 'building_type',
+                'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
+                'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna',
+                'loggia', 'loggia_area', 'gaz',
+            ])
             ->get()
             ->keyBy('slug');
+
+        if ($realty_type == 'flat' || $realty_type == 'house') {
+            $loggiaField = CustomField::where('slug', 'furnish')
+                ->when($realty_type == 'flat', function ($query) {
+                    $query->where('category_field_id', 'flat');
+                }, function ($query) {
+                    $query->where('category_field_id', 'house');
+                })
+                ->first();
+            $customFields->put('furnish', $loggiaField);
+        }
 
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
@@ -427,9 +440,8 @@ class ParsTopnlab extends Command
                 if (is_array($answerNumber)) {
                     $answerNumber = json_encode($answerNumber);
                 }
-
                 $customFieldAnswerId = null;
-                if(!$customField->answers->isEmpty()){
+                if (!$customField->answers->isEmpty()) {
                     $customFieldAnswerId = CustomFieldAnswer::
                     where('custom_field_id', $customField->id)
                         ->where('number_of_answer', $answerNumber)

@@ -527,7 +527,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::FLAT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'finish_type'
+            'slug' => 'furnish'
         ]);
 
 //        CustomFieldAnswer::query()
@@ -982,26 +982,30 @@ class FilterSeeder extends Seeder
             'name' => 'Тип отделки',
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'furnish'
         ]);
+
+//        CustomFieldAnswer::query()
+//            ->insert([
+//                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
+//                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
+//            ]);
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Предчистовая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now],
+                ['custom_field_id' => $customField->id, 'answer' => 'Косметический ремонт', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Евроремонт', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
+                ['custom_field_id' => $customField->id, 'answer' => 'Без ремонта', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => null],
+                ['custom_field_id' => $customField->id, 'answer' => 'Дизайнерский', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Ремонт от застройщика', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 5],
+                ['custom_field_id' => $customField->id, 'answer' => 'Без отделки', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 9],
+                ['custom_field_id' => $customField->id, 'answer' => 'Чистовая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Черновая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 6],
+                ['custom_field_id' => $customField->id, 'answer' => 'Под ключ', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 8],
             ]);
-
-
-//        CustomField::create([
-//            'name' => 'Количество комнат',
-//            'category_field_id' => CategoryFieldTypeEnum::HOUSE,
-//            'field_type' => CustomFieldTypeEnum::RANGE,
-//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-//            'is_main' => false,
-//            'prefix' => 'количество',
-//            'slug' => 'rooms',
-//        ]);
 
         CustomField::create([
             'name' => 'Жилая площадь',
