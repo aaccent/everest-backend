@@ -217,11 +217,6 @@ class ParsTopnlab extends Command
 
         $values = $this->prepareObjectValues($data, $rooms);
 
-
-        if ($data['realty_type'] == 'house' || $data['realty_type'] =='flat') {
-            $values['furnish'] = $data['furnish'];
-        }
-
         $object = ObjectModel::create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
