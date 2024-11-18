@@ -211,35 +211,9 @@ class ParsTopnlab extends Command
 
         return $user->id;
     }
-
     private function insertObject($data, $userId)
     {
-        $rooms = 0;
-
-        if ($data['rooms'] == 20) {
-            $rooms = 1;
-        } elseif ($data['rooms'] == 30) {
-            $rooms = 2;
-        } elseif ($data['rooms'] == 40) {
-            $rooms = 3;
-        } elseif ($data['rooms'] == 50) {
-            $rooms = 4;
-        } elseif ($data['rooms'] == 60) {
-            $rooms = 5;
-        } elseif ($data['rooms'] == 70) {
-            $rooms = 6;
-        } elseif ($data['rooms'] == 80) {
-            $rooms = 7;
-        } elseif ($data['rooms'] == 90) {
-            $rooms = 8;
-        } else {
-            if ($data['rooms'] == 10) {
-                $rooms = 'Студия';
-            } else {
-                $rooms = 'Свободная планировка';
-            }
-        }
-
+        $rooms = $this->getRooms($data['rooms']);
 
         $values = [
             'floor' => $data['floor'],
@@ -466,5 +440,22 @@ class ParsTopnlab extends Command
                 }
             }
         }
+    }
+
+    private function getRooms($rooms)
+    {
+        $roomMapping = [
+            10 => 'Студия',
+            20 => 1,
+            30 => 2,
+            40 => 3,
+            50 => 4,
+            60 => 5,
+            70 => 6,
+            80 => 7,
+            90 => 8,
+        ];
+
+        return $roomMapping[$rooms] ?? 'Свободная планировка';
     }
 }
