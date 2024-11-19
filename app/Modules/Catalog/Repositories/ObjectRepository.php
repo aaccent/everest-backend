@@ -262,8 +262,8 @@ class ObjectRepository implements ObjectRepositoryContract
             throw  new ModelNotFoundException;
         }
 
-        $minValue = $object->$typeSimilar - ($object->$typeSimilar * $rangePercentage);
-        $maxValue = $object->$typeSimilar + ($object->$typeSimilar * $rangePercentage);
+        $minValue = $typeSimilar - ($typeSimilar * $rangePercentage);
+        $maxValue = $typeSimilar + ($typeSimilar * $rangePercentage);
         $similarObjects = ObjectModel::query()
             ->where('id', '!=', $object->id)
             ->whereBetween($typeSimilar, [$minValue, $maxValue])
