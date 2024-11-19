@@ -353,7 +353,7 @@ class ParsTopnlab extends Command
                 'layout', 'corpus', 'city_distance', 'house_serial', 'building_type',
                 'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
                 'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna',
-                'loggia', 'loggia_area', 'gaz',
+                'loggia', 'loggia_area', 'gaz', 'parking', 'rent'
             ])
             ->get()
             ->keyBy('slug');
@@ -465,6 +465,14 @@ class ParsTopnlab extends Command
 
         if (!is_null($rooms)){
             $values['rooms'] = $rooms;
+        }
+
+        if (!is_null($data['rent'])){
+            $values['rent'] = $data['rent'];
+        }
+
+        if (!is_null($data['parking'])){
+            $values['parking'] = $data['parking'];
         }
 
         return $values;
