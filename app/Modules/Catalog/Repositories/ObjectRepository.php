@@ -32,6 +32,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
 
 
 class ObjectRepository implements ObjectRepositoryContract
@@ -255,15 +256,23 @@ class ObjectRepository implements ObjectRepositoryContract
     public function getObjectsBySimilar(string $objectSeo, string $typeSimilar): array
     {
         $rangePercentage = 0.1;
+
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
             ->first();
+
         if (is_null($object)) {
-            throw  new ModelNotFoundException;
+            throw new ModelNotFoundException;
         }
 
-        $minValue = $typeSimilar->$typeSimilar - ($typeSimilar * $rangePercentage);
-        $maxValue = $typeSimilar->$typeSimilar + ($typeSimilar * $rangePercentage);
+        if (!property_exists($object, $typeSimilar)) {
+            throw new InvalidArgumentException("Invalid field: $typeSimilar");
+        }
+
+        $fieldValue = $object->$typeSimilar;
+        $minValue = $fieldValue - ($fieldValue * $rangePercentage);
+        $maxValue = $fieldValue + ($fieldValue * $rangePercentage);
+
         $similarObjects = ObjectModel::query()
             ->where('id', '!=', $object->id)
             ->whereBetween($typeSimilar, [$minValue, $maxValue])
