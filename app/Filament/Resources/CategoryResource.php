@@ -25,15 +25,15 @@ class CategoryResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('seo_title')
                     ->label('Сэо заголовок')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо адрес')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('icon_url')
                     ->label('Иконка')
@@ -54,7 +54,7 @@ class CategoryResource extends Resource
                 Forms\Components\Select::make('type_id')
                     ->label('Тип')
                     ->relationship('type', 'name')
-                    ->rules(['required']),
+                    ->required(),
             ]);
     }
 
