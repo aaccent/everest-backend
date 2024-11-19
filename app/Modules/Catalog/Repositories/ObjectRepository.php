@@ -265,11 +265,6 @@ class ObjectRepository implements ObjectRepositoryContract
             throw new ModelNotFoundException;
         }
 
-        if (!property_exists($object, $typeSimilar)) {
-            throw new InvalidArgumentException("Invalid field: $typeSimilar");
-        }
-
-
         $fieldValue = 1;
 
         if ($typeSimilar === 'min_area') {
