@@ -460,12 +460,15 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_rent' => true,
+            'slug' => 'rent'
         ]);
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Посуточно', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'На долгий срок', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => 'Посуточно', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => 'До 6 месяцев', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 2],
+                ['custom_field_id' => $customField->id, 'answer' => 'Долгосрочная основа', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+
             ]);
 
         CustomField::create([
@@ -939,13 +942,17 @@ class FilterSeeder extends Seeder
             'name' => 'Парковка',
             'category_field_id' => CategoryFieldTypeEnum::YARD,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'parking'
         ]);
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Открытая', 'created_at' => $now, 'updated_at' => $now],
-                ['custom_field_id' => $customField->id, 'answer' => 'Крытая', 'created_at' => $now, 'updated_at' => $now]
+                ['custom_field_id' => $customField->id, 'answer' => 'Наземная', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => 'Открытая', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Во дворе', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'number_of_answer' => 7],
+
             ]);
 
         $customField = CustomField::create([
