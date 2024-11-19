@@ -21,20 +21,20 @@ class CreateCustomField extends CreateRecord
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\Select::make('category_field_id')
                     ->label('ID категории')
                     ->options(CategoryFieldTypeEnum::class)
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options(CustomFieldTypeEnum::getOptions())
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\Select::make('instance_type')
                     ->label('Тип экземпляра')
                     ->options(CustomFieldInstanceEnum::getOptions())
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')
                     ->default(false),

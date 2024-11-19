@@ -33,17 +33,17 @@ class FeedbackResource extends Resource
                 TextInput::make('name')
                     ->label('Обращение')
                     ->disabled()
-                    ->rules(['required']),
+                    ->required(),
 
                 TextInput::make('phone')
                     ->label('Телефон')
                     ->disabled()
-                    ->rules(['required']),
+                    ->required(),
 
                 TextInput::make('time')
                     ->label('Время')
                     ->disabled()
-                    ->rules(['required']),
+                    ->required(),
 
                 DateTimePicker::make('created_at')
                     ->disabled()

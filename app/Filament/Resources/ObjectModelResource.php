@@ -39,7 +39,7 @@ class ObjectModelResource extends Resource
                     ->searchable()
                     ->disabled(fn($get) => !$get('use_cpmplex_id')),
                 Forms\Components\TextInput::make('title')
-                    ->label('Заголовок объекта')->rules(['required']),
+                    ->label('Заголовок объекта')->required(),
                 Forms\Components\TextInput::make('name')
                     ->label('Имя объекта'),
                 Forms\Components\TextInput::make('address')
@@ -48,15 +48,16 @@ class ObjectModelResource extends Resource
                     ->label('Номер дома'),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо объекта')
-                    ->rules(['required']),
+                    ->required()
+                ,
                 Forms\Components\TextInput::make('min_area')
                     ->label('Минимальная площадь'),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\TextInput::make('price')
                     ->label('Цена')
-                    ->rules(['required'])
+                    ->required()
                     ->numeric(),
                 Forms\Components\TextInput::make('price_per_metre')
                     ->label('Цена за метр')
@@ -68,7 +69,7 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('type_object')
                     ->label('Тип объекта')
                     ->options(Type::all()->pluck('name', 'id'))
-                    ->rules(['required'])
+                    ->required()
                     ->searchable()
                     ->default(2),
                 Forms\Components\Select::make('deal_type')
@@ -76,7 +77,7 @@ class ObjectModelResource extends Resource
                     ->options([
                         'sale' => 'Продажа',
                         'rent' => 'Аренда',
-                    ])->rules(['required']),
+                    ])->required(),
                 Forms\Components\Repeater::make('gallery')
                     ->label('Галерея')
                     ->relationship('gallery')
@@ -105,7 +106,7 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('categories')
                     ->label('Категории')
                     ->relationship('categories', 'name')
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\Select::make('user_id')
                     ->label('Хозяин объекта')
                     ->options(User::all()->pluck('name', 'id')),
@@ -120,7 +121,7 @@ class ObjectModelResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name')
-                            ->rules(['required'])
+                            ->required()
                             ->disabled(fn ($record) => $record !== null)
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
@@ -132,7 +133,7 @@ class ObjectModelResource extends Resource
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
-                            ->rules(['required'])
+                            ->required()
                             ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
                             ->default(fn ($get) => $get('value'))
                             ->reactive()
@@ -149,7 +150,7 @@ class ObjectModelResource extends Resource
                             ->label('Ответ')
                             ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
 //                            ->required(fn ($get) => !$get('has_answers'))
-                            ->rules(['required'])
+                            ->required()
                             ->default(fn ($get) => $get('value'))
                             ->afterStateHydrated(function ($component, $state) {
                                 $component->state(str_replace(['"', "'"], '', $state));

@@ -29,11 +29,11 @@ class NewBuildingResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('code')
                     ->label('Код')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
@@ -51,7 +51,7 @@ class NewBuildingResource extends Resource
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес')
                     ->nullable()
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])

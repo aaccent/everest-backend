@@ -25,7 +25,7 @@ class TagResource extends Resource
             ->schema([
                 TextInput::make('name')
                     ->label('Тэг')
-                    ->rules(['required']),
+                    ->required(),
             ]);
     }
 
