@@ -6,6 +6,7 @@ use App\Filament\Resources\GalleryRelationManagerResource\RelationManagers\Galle
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
 use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -151,6 +152,11 @@ class NewBuildingResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name',)
+                            ->options(function () {
+                                return CustomField::where('instance_type', 'complex')
+                                    ->pluck('name', 'id')
+                                    ->toArray();
+                            })
                             ->required()
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
