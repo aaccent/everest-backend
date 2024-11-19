@@ -41,8 +41,14 @@ class CategoryResource extends Resource
                     ->disk('s3')
                     ->visibility('publico')
                     ->directory('images')
-                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->helperText('Допустимые форматы: JPEG, PNG, WebP, TIFF, SVG. Максимальный размер файла — 1MB.')
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp',
+                        'image/tiff',
+                        'image/svg+xml'
+                    ])
                     ->maxSize(1024)
                     ->required()
                     ->rules([
