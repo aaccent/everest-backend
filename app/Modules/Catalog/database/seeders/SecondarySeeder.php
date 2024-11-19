@@ -431,7 +431,7 @@ class SecondarySeeder extends Seeder
 
 
         foreach ($categories as $categoryData) {
-            Category::create($categoryData);
+            Category::query()->createOrUpdate($categoryData);
         }
 
         $kvartiuaCatery = Category::query()

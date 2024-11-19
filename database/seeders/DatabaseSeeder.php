@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Modules\Catalog\database\seeders\CategorySeeder;
 use App\Modules\Catalog\database\seeders\NewBuildingSeeder;
 use App\Modules\Catalog\database\seeders\SecondarySeeder;
 use App\Modules\Catalog\database\seeders\TypeSeeder;
@@ -30,7 +31,17 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             TypeSeeder::class,
             NewBuildingSeeder::class,
-            SecondarySeeder::class,
+        ]);
+        if (app()->environment() == 'dev') {
+            $this->call([
+                SecondarySeeder::class
+            ]);
+        } else {
+            $this->call([
+                CategorySeeder::class
+            ]);
+        }
+        $this->call([
             FilterSeeder::class,
             ServiceBannerSeeder::class,
             BonusSeeder::class,
@@ -41,11 +52,5 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-        // \App\Models\User::factory(10)->create();
-
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
     }
 }
