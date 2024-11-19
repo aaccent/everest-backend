@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Dto\NewBuilding;
 
 use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use Carbon\Carbon;
 
 class NewBuildingLayoutDto
 {
@@ -29,6 +30,7 @@ class NewBuildingLayoutDto
         public ?string $developer_logo,
         public string  $presentation_link,
         public array   $objects,
+        public Carbon  $status,
         public ?array  $tags = null,
         public ?float  $latitude = null,
         public ?float  $longitude = null,
