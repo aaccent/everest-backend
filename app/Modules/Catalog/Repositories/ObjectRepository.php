@@ -269,7 +269,14 @@ class ObjectRepository implements ObjectRepositoryContract
             throw new InvalidArgumentException("Invalid field: $typeSimilar");
         }
 
-        $fieldValue = $object->$typeSimilar;
+
+        $fieldValue = 1;
+
+        if ($typeSimilar === 'min_area') {
+            $fieldValue = (float)$object->min_area;
+        } else if($typeSimilar === 'price') {
+            $fieldValue = (float)$object->price;
+        }
         $minValue = $fieldValue - ($fieldValue * $rangePercentage);
         $maxValue = $fieldValue + ($fieldValue * $rangePercentage);
 
