@@ -104,7 +104,7 @@ class NewBuildingMainPageResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => S3Helper::getUrl($this->developer_logo),
             'presentationLink' => S3Helper::getUrl($this->presentation_link),
-            'objectsType' => $this->objects[0],
+            'objectsType' => isset($this->objects[0]) ? $this->objects[0] : null,
         ];
     }
 }
