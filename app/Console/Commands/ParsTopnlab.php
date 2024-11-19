@@ -359,14 +359,26 @@ class ParsTopnlab extends Command
             ->keyBy('slug');
 
         if ($realty_type == 'flat' || $realty_type == 'house') {
-            $loggiaField = CustomField::where('slug', 'furnish')
+            $furnishAnswer = CustomField::where('slug', 'furnish')
                 ->when($realty_type == 'flat', function ($query) {
                     $query->where('category_field_id', 'flat');
                 }, function ($query) {
                     $query->where('category_field_id', 'house');
                 })
                 ->first();
-            $customFields->put('furnish', $loggiaField);
+            $customFields->put('furnish', $furnishAnswer);
+        }
+
+
+        if(isset($values['road'])){
+            $roadAnswer = CustomField::where('slug', 'road')
+                ->when($realty_type == 'land', function ($query) {
+                    $query->where('category_field_id', 'plot');
+                }, function ($query) {
+                    $query->where('category_field_id', 'Yard');
+                })
+                ->first();
+            $customFields->put('furnish', $roadAnswer);
         }
 
         foreach ($customFields as $slug => $customField) {
@@ -473,6 +485,12 @@ class ParsTopnlab extends Command
 
         if (!is_null($data['parking'])){
             $values['parking'] = $data['parking'];
+        }
+
+
+
+        if (!is_null($data['road'])){
+            $values['road'] = $data['road'];
         }
 
         return $values;
