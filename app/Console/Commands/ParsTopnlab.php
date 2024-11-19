@@ -378,7 +378,7 @@ class ParsTopnlab extends Command
                     $query->where('category_field_id', 'Yard');
                 })
                 ->first();
-            $customFields->put('furnish', $roadAnswer);
+            $customFields->put('road', $roadAnswer);
         }
 
         foreach ($customFields as $slug => $customField) {
