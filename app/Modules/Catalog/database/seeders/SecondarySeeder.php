@@ -62,7 +62,70 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'penthouses',
                 'type_id' => ObjectTypeEnum::SECONDARY->value,
                 'icon_url' => '/images/Rectangle 1909 (8).png',
-            ]
+            ],
+            [
+                'name' => 'Дом',
+                'seo_title' => 'Дом',
+                'seo_url' => 'house',
+                'type_id' => ObjectTypeEnum::HOUSE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Дача',
+                'seo_title' => 'Дача',
+                'seo_url' => 'house',
+                'type_id' => ObjectTypeEnum::HOUSE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Дуплекс',
+                'seo_title' => 'Дуплекс',
+                'seo_url' => 'house',
+                'type_id' => ObjectTypeEnum::HOUSE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Коттедж',
+                'seo_title' => 'Коттедж',
+                'seo_url' => 'house',
+                'type_id' => ObjectTypeEnum::HOUSE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Таунхаус',
+                'seo_title' => 'Таунхаус',
+                'seo_url' => 'house',
+                'type_id' => ObjectTypeEnum::HOUSE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Под коммерцию',
+                'seo_title' => 'Под коммерцию',
+                'seo_url' => 'plot',
+                'type_id' => ObjectTypeEnum::PLOT->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Под частную застройку',
+                'seo_title' => 'Под частную застройку',
+                'seo_url' => 'plot',
+                'type_id' => ObjectTypeEnum::PLOT->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Бокс в гаражном кооперативе',
+                'seo_title' => 'Бокс в гаражном кооперативе',
+                'seo_url' => 'garage',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
+            [
+                'name' => 'Отдельно стоящий гараж',
+                'seo_title' => 'Отдельно стоящий гараж',
+                'seo_url' => 'garage',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+            ],
 
         ];
 
@@ -368,7 +431,7 @@ class SecondarySeeder extends Seeder
 
 
         foreach ($categories as $categoryData) {
-            Category::create($categoryData);
+            Category::query()->createOrUpdate($categoryData);
         }
 
         $kvartiuaCatery = Category::query()

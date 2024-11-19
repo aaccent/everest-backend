@@ -531,8 +531,8 @@ class CategoryController extends Controller
     public function getSimilar(GetSimilarRequest $request): JsonResponse
     {
         $similarObjects = $this->catalogService->getSimilarObjects(
-            objectSeoUrl: $request->get('objectUrl'),
-            type: $request->get('type')
+            objectSeoUrl: $request->string('objectUrl'),
+            type: $request->string('type')
         );
 
         return $this->successResponse(SimmilarObjectResource::collection($similarObjects));

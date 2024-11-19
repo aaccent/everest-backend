@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Helpers;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 
 class CategoryHelper
 {
@@ -19,13 +20,13 @@ class CategoryHelper
        return Category::where('id', $object->category_id)->first()->seo_url;
    }
 
-   public static function getCategoryByNewBuilding(int $newBuildingId): ?string
+   public static function getCategoryByNewBuilding(int $objectId): ?string
    {
-        $object = Complex::where('complex_id', $newBuildingId)->first();
+        $object = ObjectModel::where('id', $objectId)->first();
         if(is_null($object)) {
-            return self::getCategoryByObjectId($newBuildingId);
+            return self::getCategoryByObjectId($objectId);
         }
-        $newBuilding = Complex::where('id', $object->new_building_id)->first();
+        $newBuilding = Complex::where('id', $object->complex_id)->first();
         return Category::where('id', $newBuilding->category_id)->first()->seo_url;
    }
 }

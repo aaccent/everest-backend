@@ -6,6 +6,7 @@ use App\Filament\Resources\GalleryRelationManagerResource\RelationManagers\Galle
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
 use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -29,11 +30,11 @@ class NewBuildingResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('code')
                     ->label('Код')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
@@ -51,7 +52,7 @@ class NewBuildingResource extends Resource
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес')
                     ->nullable()
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
@@ -74,6 +75,7 @@ class NewBuildingResource extends Resource
                     ->visibility('public')
                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                     ->preserveFilenames()
+                    ->helperText('Небольше 5MB')
                     ->maxSize(1024 * 5)
                     ->reactive()
                     ->afterStateUpdated(function ($state, callable $set) {
@@ -131,7 +133,8 @@ class NewBuildingResource extends Resource
                                     ->preserveFilenames()
                                     ->required(false)
                                     ->image()
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->helperText('Небольше 2MB')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
                                     ->maxSize(2048),
                             ])
                             ->addActionLabel('Добавить изображение')
@@ -149,6 +152,11 @@ class NewBuildingResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name',)
+                            ->options(function () {
+                                return CustomField::where('instance_type', 'complex')
+                                    ->pluck('name', 'id')
+                                    ->toArray();
+                            })
                             ->required()
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
@@ -198,6 +206,7 @@ class NewBuildingResource extends Resource
                                     ->required()
                                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
                                     ->preserveFilenames()
+                                    ->helperText('Небольше 5MB')
                                     ->maxSize(1024 * 5)
                                     ->reactive()
                                     ->afterStateUpdated(function ($state, callable $set) {
@@ -252,6 +261,7 @@ class NewBuildingResource extends Resource
                                     ->required()
                                     ->image()
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->helperText('Небольше 2MB')
                                     ->maxSize(2048),
                                 Forms\Components\DatePicker::make('date')
                                     ->label('Дата')
