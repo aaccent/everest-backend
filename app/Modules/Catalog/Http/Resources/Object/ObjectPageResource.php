@@ -40,6 +40,11 @@ class ObjectPageResource extends JsonResource
                 nullable: true,
             ),
             new OA\Property(
+                property: 'houseNumber',
+                description: 'номер дома',
+                type: 'integer',
+            ),
+            new OA\Property(
                 property: 'text',
                 description: 'Текстовое описание',
                 type: 'string',
@@ -75,6 +80,7 @@ class ObjectPageResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'address' => $this->address,
+            'houseNumber' => $this->houseNumber,
             'text' => $this->text,
             'publicationTime' => $this->publicationTime,
             'priceForMeter' => $this->priceForMeter,
