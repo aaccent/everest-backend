@@ -315,7 +315,7 @@ class CategoryController extends Controller
             ) : null,
             complexSeo: $request->get('complexSeo'),
             typeOfLayoutId: $request->integer('typeOfLayoutId', null),
-            isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ?  true : false,
+            isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ? true : false,
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);
@@ -344,7 +344,7 @@ class CategoryController extends Controller
     #[OA\Post(
         path: '/api/v1/catalog/complexes/{complexCode}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -531,8 +531,8 @@ class CategoryController extends Controller
     public function getSimilar(GetSimilarRequest $request): JsonResponse
     {
         $similarObjects = $this->catalogService->getSimilarObjects(
-            objectSeoUrl: $request->get('objectUrl'),
-            type: $request->get('type')
+            objectSeoUrl: $request->string('objectUrl'),
+            type: $request->string('type')
         );
 
         return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
@@ -546,7 +546,7 @@ class CategoryController extends Controller
                 ref: "#/components/schemas/GetComplexObjectsRequest",
             )
         ),
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -580,13 +580,13 @@ class CategoryController extends Controller
     )]
     public function getComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
     {
-        $response =  $this->catalogService->getNewBuildingComplexDetailObjects(
+        $response = $this->catalogService->getNewBuildingComplexDetailObjects(
             new GetNewBuildingComplexDetailObjectDto(
                 newBuildingSeoUrl: $complexSeoUrl,
                 houseNumber: $request->integer('houseNumber'),
                 perPage: $request->integer('perPage', 10),
                 page: $request->integer('page', 1),
-                objectSortEnum: $request->enum(ObjectSortEnum::class, 'orderByWord'),
+                objectSortEnum: $request->enum('orderByWord', ObjectSortEnum::class),
                 orderBy: $request->string('orderBy', 'asc'),
                 filters: $request->toFilterDto(),
             )
@@ -609,7 +609,7 @@ class CategoryController extends Controller
                 ref: "#/components/schemas/GetNewBuildingComplexDetailLayoutTypesRequest",
             )
         ),
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -651,7 +651,7 @@ class CategoryController extends Controller
                 ref: "#/components/schemas/GetComplexBuildingProgressRequest",
             )
         ),
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -697,7 +697,7 @@ class CategoryController extends Controller
     #[OA\Get(
         path: '/api/v1/catalog/complexes/{complexCode}/building-progress/date',
         description: 'Получение хода строительства',
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',

@@ -30,8 +30,14 @@ class TypeResource extends Resource
                     ->directory('images')
                     ->label('Загрузка иконки')
                     ->visibility('publico')
-                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->helperText('Допустимые форматы: JPEG, PNG, WebP, TIFF, SVG. Максимальный размер файла — 1MB.')
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp',
+                        'image/tiff',
+                        'image/svg+xml'
+                    ])
                     ->maxSize(1024)
                     ->rules([
                         'dimensions:max_width=100,max_height=100 ',

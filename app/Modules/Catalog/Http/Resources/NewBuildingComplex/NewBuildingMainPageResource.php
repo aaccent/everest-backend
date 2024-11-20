@@ -98,13 +98,13 @@ class NewBuildingMainPageResource extends JsonResource
             'name' => $this->name,
             'minPrice' => $this->minPrice,
             'tags' => $this->tags,
-            'status' => now(),
+            'status' => $this->status,
             'seoUrl' => $this->code,
             'mainImg' => S3Helper::getUrl($this->main_img),
             'description' => $this->description,
             'developerLogo' => S3Helper::getUrl($this->developer_logo),
             'presentationLink' => S3Helper::getUrl($this->presentation_link),
-            'objectsType' => $this->objects[0],
+            'objectsType' => isset($this->objects[0]) ? $this->objects[0] : null,
         ];
     }
 }

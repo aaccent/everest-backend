@@ -96,6 +96,7 @@ class NewBuildingBannerResource extends JsonResource
             'name' => $this->name,
             'minPrice' => $this->minPrice,
             'address' => $this->address?? 'ул. Тестовая, д.5',
+            'status' => $this->status,
             'tags' => [
                 [
                     'id' => 1,
@@ -106,7 +107,6 @@ class NewBuildingBannerResource extends JsonResource
                     'name' => '🔥 tag 2 test'
                 ]
             ],
-            'status' => now(),
             'seoUrl' => $this->code,
             'mainImg' => S3Helper::getUrl($this->main_img),
             'description' => $this->description,
