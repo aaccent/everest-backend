@@ -120,7 +120,7 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $categoryData) {
-            Category::query()->createOrUpdate($categoryData);
+            Category::query()->updateOrCreate($categoryData);
         }
 
         Category::query()

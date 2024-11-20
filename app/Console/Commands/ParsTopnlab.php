@@ -48,7 +48,7 @@ class ParsTopnlab extends Command
 
     public function handle()
     {
-        $excludedValuesForSlugs = ['furnish', 'road', 'price'];
+        $excludedValuesForSlugs = ['furnish', 'road', 'price', 'water', 'sewerage', 'heating'];
         $allCases = CustomFieldSlugEnum::cases();
         $this->slugs = array_map(function($case) {
             return $case->value;
@@ -375,7 +375,6 @@ class ParsTopnlab extends Command
             $customFields->put('furnish', $furnishAnswer);
         }
 
-
         if(isset($values['road'])){
             $roadAnswer = CustomField::where('slug', CustomFieldSlugEnum::ROAD->value)
                 ->when($realty_type == 'land', function ($query) {
@@ -386,6 +385,10 @@ class ParsTopnlab extends Command
                 ->first();
             $customFields->put('road', $roadAnswer);
         }
+
+        $customFields->put('water', $this->getCustomField(CustomFieldSlugEnum::WATER->value, $realty_type));
+        $customFields->put('sewerage', $this->getCustomField(CustomFieldSlugEnum::SAWERAGE->value, $realty_type));
+        $customFields->put('heating', $this->getCustomField(CustomFieldSlugEnum::HEATING->value, $realty_type));
 
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
@@ -446,7 +449,7 @@ class ParsTopnlab extends Command
             'floor' => $data['floor'],
             'square_kitchen' => $data['area_kitchen'],
             'floors' => $data['floors'],
-            'floors_flat' => $data['floors_flat'],
+            'floor_flat' => $data['floors_flat'],
             'square' => $data['area_common'],
             'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
             'area_living' => $data['area_living'],
@@ -493,5 +496,15 @@ class ParsTopnlab extends Command
         }
 
         return $values;
+    }
+
+    function getCustomField($slug, $realty_type) {
+        return CustomField::where('slug', $slug)
+            ->when($realty_type == 'land', function ($query) {
+                $query->where('category_field_id', CategoryFieldTypeEnum::PLOT->value);
+            }, function ($query) {
+                $query->where('category_field_id', CategoryFieldTypeEnum::COMMUNICATION->value);
+            })
+            ->first();
     }
 }

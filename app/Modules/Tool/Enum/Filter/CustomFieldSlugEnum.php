@@ -50,6 +50,7 @@ enum CustomFieldSlugEnum: string implements HasLabel
     case POOL = 'pool';
     case SAUNA = 'sauna';
     case HOUSE_SERIAL = 'house_serial';
+    case SAWERAGE = 'sewerage';
 
 
     public function getLabel(): string
@@ -94,6 +95,7 @@ enum CustomFieldSlugEnum: string implements HasLabel
           self::POOL => 'Бассейн',
           self::SAUNA => 'Сауна',
           self::HOUSE_SERIAL => 'Серийный номер дома',
+          self::SAWERAGE => 'Тип канализации',
         };
     }
 }
