@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-USE App\Modules\Tool\Enum\Filter\SlugFieldInstanceEnum;
+USE App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
 
 class ParsTopnlab extends Command
 {
@@ -49,7 +49,7 @@ class ParsTopnlab extends Command
     public function handle()
     {
         $excludedValuesForSlugs = ['furnish', 'road', 'price'];
-        $allCases = SlugFieldInstanceEnum::cases();
+        $allCases = CustomFieldSlugEnum::cases();
         $this->slugs = array_map(function($case) {
             return $case->value;
         }, array_filter($allCases, function($case) use ($excludedValuesForSlugs) {
@@ -364,23 +364,24 @@ class ParsTopnlab extends Command
             ->keyBy('slug');
 
         if ($realty_type == 'flat' || $realty_type == 'house') {
-            $furnishAnswer = CustomField::where('slug', SlugFieldInstanceEnum::FURNISH)
+            $furnishAnswer = CustomField::where('slug', CustomFieldSlugEnum::FURNISH->value)
                 ->when($realty_type == 'flat', function ($query) {
-                    $query->where('category_field_id', CategoryFieldTypeEnum::FLAT);
+                    $query->where('category_field_id', CategoryFieldTypeEnum::FLAT->value);
                 }, function ($query) {
-                    $query->where('category_field_id', CategoryFieldTypeEnum::HOUSE);
+                    $query->where('category_field_id', CategoryFieldTypeEnum::HOUSE->value);
                 })
                 ->first();
+
             $customFields->put('furnish', $furnishAnswer);
         }
 
 
         if(isset($values['road'])){
-            $roadAnswer = CustomField::where('slug', SlugFieldInstanceEnum::ROAD)
+            $roadAnswer = CustomField::where('slug', CustomFieldSlugEnum::ROAD->value)
                 ->when($realty_type == 'land', function ($query) {
-                    $query->where('category_field_id', CategoryFieldTypeEnum::PLOT);
+                    $query->where('category_field_id', CategoryFieldTypeEnum::PLOT->value);
                 }, function ($query) {
-                    $query->where('category_field_id', CategoryFieldTypeEnum::YARD);
+                    $query->where('category_field_id', CategoryFieldTypeEnum::YARD->value);
                 })
                 ->first();
             $customFields->put('road', $roadAnswer);

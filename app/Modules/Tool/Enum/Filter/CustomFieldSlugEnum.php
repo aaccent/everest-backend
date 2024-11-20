@@ -8,7 +8,7 @@ use App\Modules\System\Helpers\EnumTrait;
 use Filament\Support\Contracts\HasLabel;
 use Illuminate\Database\Eloquent\Builder;
 
-enum SlugFieldInstanceEnum: string implements HasLabel
+enum CustomFieldSlugEnum: string implements HasLabel
 {
     use EnumTrait;
     case PRICE = 'price';
