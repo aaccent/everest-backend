@@ -213,6 +213,7 @@ class ObjectModel extends Model
             latitude: $this->latitude,
             longitude: $this->longitude,
             complexName: $this->getComplexName(),
+            address: $this->address,
         );
     }
 }
