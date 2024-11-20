@@ -246,7 +246,8 @@ class CategoryRepository implements CategoryRepositoryContract
                     userId: null,
                     mainImagePath: $object->main_img_path,
                     publicationTime: $object->publication_time,
-                    complexName: null
+                    complexName: null,
+                    address: $object->address
                 );
             })->toArray();
 
