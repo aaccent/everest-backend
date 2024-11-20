@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\DocumentationProject\DocumentationProject;
 use App\Modules\Tool\Models\Tag\ObjectTag;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -70,6 +71,10 @@ class Complex extends Model
         'latitude',
         'longitude',
         'min_price'
+    ];
+
+    protected $casts = [
+        'status' => 'datetime',
     ];
 
     protected static function booted(): void

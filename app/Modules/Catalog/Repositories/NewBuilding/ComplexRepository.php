@@ -48,16 +48,16 @@ class ComplexRepository implements ComplexRepositoryContract
             ->limit(5)
             ->orderByDesc('id')
             ->get()
-            ->map(function (Complex $newBuilding) {
+            ->map(function (Complex $complex) {
                 return new NewBuildingLayoutDto(
-                    id: $newBuilding->id,
-                    name: $newBuilding->name,
-                    code: $newBuilding->code,
-                    main_img: $newBuilding->main_img,
-                    description: $newBuilding->description,
-                    developer_logo: $newBuilding->developer_logo,
-                    presentation_link: $newBuilding->presentation_link,
-                    objects: $newBuilding->objects->map(function (ObjectModel $object) use ($newBuilding) {
+                    id: $complex->id,
+                    name: $complex->name,
+                    code: $complex->code,
+                    main_img: $complex->main_img,
+                    description: $complex->description,
+                    developer_logo: $complex->developer_logo,
+                    presentation_link: $complex->presentation_link,
+                    objects: $complex->objects->map(function (ObjectModel $object) use ($complex) {
                         $objectTable = (new ObjectModel())->getTable();
                         $customFieldValueTable = (new CustomFieldValue())->getTable();
                         $customFieldAnswerTable = (new CustomFieldAnswer())->getTable();
@@ -73,7 +73,7 @@ class ComplexRepository implements ComplexRepositoryContract
                                 DB::raw("MIN(CAST(square_cf_value.value AS NUMERIC)) as object_square_value"),
                                 DB::raw("MIN($objectTable.price) as object_min_price"),
                             ])
-                            ->where("$objectTable.complex_id", $newBuilding->id)
+                            ->where("$objectTable.complex_id", $complex->id)
                             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id")
                             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
                                 $join->on('room_cf_value.instance_id', '=', "$objectTable.id")
@@ -101,7 +101,7 @@ class ComplexRepository implements ComplexRepositoryContract
                                 "room_cf_answer.answer",
                                 "room_cf_answer.custom_field_id",
                             ])
-                        ->orderBy('object_square_value');
+                            ->orderBy('object_square_value');
 
                         $test = $query->get();
 
@@ -114,15 +114,16 @@ class ComplexRepository implements ComplexRepositoryContract
                             );
                         })->toArray();
                     })->toArray(),
-                    tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {
+                    status: $complex->status,
+                    tags: $complex->tags->map(function (ObjectTag $objectTag) {
                         return new TagDto(
                             id: $objectTag->tag->id,
                             name: $objectTag->tag->name,
                         );
                     })->toArray(),
-                    latitude: $newBuilding->latitude,
-                    longitude: $newBuilding->longitude,
-                    minPrice: $newBuilding->min_price
+                    latitude: $complex->latitude,
+                    longitude: $complex->longitude,
+                    minPrice: $complex->min_price
                 );
             })
             ->toArray();
@@ -246,6 +247,7 @@ class ComplexRepository implements ComplexRepositoryContract
             })
             ->toArray();
     }
+
     public function getToBannerCatalogPage(): array
     {
         $newBuildings = Complex::query()
@@ -259,17 +261,18 @@ class ComplexRepository implements ComplexRepositoryContract
             ->orderByDesc('id')
             ->get();
 
-        return $newBuildings->map(function (Complex $newBuilding) {
+        return $newBuildings->map(function (Complex $complex) {
             return new NewBuildingBannerDto(
-                id: $newBuilding->id,
-                name: $newBuilding->name,
-                code: $newBuilding->code,
-                main_img: $newBuilding->main_img,
-                address: $newBuilding->address,
-                description: $newBuilding->description,
-                developer_logo: $newBuilding->developer_logo,
-                presentation_link: $newBuilding->presentation_link,
-                minPrice: $newBuilding->min_price,
+                id: $complex->id,
+                name: $complex->name,
+                code: $complex->code,
+                status: $complex->status,
+                main_img: $complex->main_img,
+                address: $complex->address,
+                description: $complex->description,
+                developer_logo: $complex->developer_logo,
+                presentation_link: $complex->presentation_link,
+                minPrice: $complex->min_price,
             );
         })->toArray();
     }
