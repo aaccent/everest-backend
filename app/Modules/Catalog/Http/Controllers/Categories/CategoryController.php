@@ -294,9 +294,23 @@ class CategoryController extends Controller
             characters: '/'
         ));
 
-        $breadcrumbType = $objectType === ObjectTypeEnum::NEW_BUILDING
-            ? ObjectTypeEnum::NEW_BUILDING
-            : ObjectTypeEnum::SECONDARY;
+        if($objectType === ObjectTypeEnum::GARAGE){
+            $breadcrumbType = ObjectTypeEnum::GARAGE;
+        }elseif ($objectType === ObjectTypeEnum::HOUSE){
+            $breadcrumbType = ObjectTypeEnum::HOUSE;
+        }elseif ($objectType === ObjectTypeEnum::PLOT){
+            $breadcrumbType = ObjectTypeEnum::PLOT;
+        }elseif ($objectType === ObjectTypeEnum::COMMERCIAL){
+            $breadcrumbType = ObjectTypeEnum::COMMERCIAL;
+        }elseif ($objectType === ObjectTypeEnum::RENT){
+            $breadcrumbType = ObjectTypeEnum::RENT;
+        }else{
+            $breadcrumbType = $objectType === ObjectTypeEnum::NEW_BUILDING
+                ? ObjectTypeEnum::NEW_BUILDING
+                : ObjectTypeEnum::SECONDARY;
+        }
+
+
 
         $objects = $this->catalogService->getObjectCatalog(
             getObjectsToCatalogDto: new GetObjectsToCatalogDto(
