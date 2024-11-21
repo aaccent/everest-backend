@@ -401,7 +401,7 @@ class ParsTopnlab extends Command
                 if (!$customField->answers->isEmpty()) {
                     $customFieldAnswerId = CustomFieldAnswer::
                     where('custom_field_id', $customField->id)
-                        ->where('number_of_answer', $answerNumber)
+                        ->where('external_answer_id', $answerNumber)
                         ->pluck('id')->first();
                 }
                 if (is_null($customFieldAnswerId)) {
@@ -455,31 +455,20 @@ class ParsTopnlab extends Command
             'area_living' => $data['area_living'],
             'area_hallway' => $data['area_hallway'],
             'roof_height' => $data['roof_height'],
-            'bathroom' => $data['bathroom'],
-            'heating' => $data['heating'],
-            'window_view' => $data['window_view'],
             'cadastral_num' => $data['cadastral_num'],
-            'layout' => $data['layout'],
             'corpus' => $data['corpus'],
             'city_distance' => $data['city_distance'],
-            'building_type' => $data['building_type'],
-            'elevator' => $data['elevator'],
             'garbage_chute' => $data['garbage_chute'],
             'built_year' => $data['built_year'],
             'has_electricity' => $data['has_electricity'],
             'electricity' => $data['electricity'],
-            'water' => $data['water'],
             'area_land' => $data['area_land'],
-            'sewerage' => $data['sewerage'],
             'pool' => $data['pool'],
             'cadastral_num_land' => $data['cadastral_num_land'],
             'sauna' => $data['sauna'],
-            'loggia' => $data['loggia_type'],
             'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+', $data['loggia_area'])))) : null,
             'gaz' => $data['gaz'],
             'house_serial' => $data['house_serial'],
-            'rent' => $data['rent'],
-            'parking' => $data['parking'],
             'flat_number' => $data['flat'],
         ];
 
@@ -491,8 +480,13 @@ class ParsTopnlab extends Command
             $values['rooms'] = $rooms;
         }
 
-        if (!is_null($data['road'])){
-            $values['road'] = $data['road'];
+        $fields = ['road', 'rent', 'layout', 'furnish', 'loggia_type', 'window_view', 'sewerage',
+                   'heating', 'water', 'building_type', 'elevator', 'parking', 'bathroom'];
+
+        foreach ($fields as $field) {
+            if (!is_null($data[$field])) {
+                $values[$field] = $data[$field];
+            }
         }
 
         return $values;

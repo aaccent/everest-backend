@@ -8,6 +8,7 @@ use App\Modules\Account\Models\User;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
@@ -33,7 +34,7 @@ class ObjectModelResource extends Resource
                     ->default(false)
                     ->reactive(),
                 Forms\Components\Select::make('complex_id')
-                ->label('Жилой Комплекс')
+                    ->label('Жилой Комплекс')
                     ->options(Complex::all()->pluck('name', 'id'))
                     ->nullable()
                     ->searchable()
@@ -71,7 +72,33 @@ class ObjectModelResource extends Resource
                     ->options(Type::all()->pluck('name', 'id'))
                     ->required()
                     ->searchable()
-                    ->default(2),
+                    ->default(2)
+                    ->reactive()
+                    ->afterStateUpdated(function ($state, $set) {
+                        $type = Type::find($state);
+                        if ($type['seo_url'] == 'new-building') {
+                            $characteristics = CustomField::where('instance_type', 'complex')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        } elseif ($type['seo_url'] == 'house') {
+                            $characteristics = CustomField::where('category_field_id', 'house')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        } elseif ($type['seo_url'] == 'plot') {
+                            $characteristics = CustomField::where('category_field_id', 'plot')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        } else {
+                            $characteristics = CustomField::
+                            where('category_field_id', '!=', 'plot')
+                                ->where('category_field_id', '!=', 'house')
+                                ->where('instance_type', '!=', 'complex')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        }
+
+                        $set('characteristics', $characteristics);
+                    }),
                 Forms\Components\Select::make('deal_type')
                     ->label('Тип сделки')
                     ->options([
@@ -121,8 +148,17 @@ class ObjectModelResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name')
+                            ->options(function ($get) {
+                                return $get('../../characteristics') ??
+                                    CustomField::
+                                    where('category_field_id', '!=', 'plot')
+                                        ->where('category_field_id', '!=', 'house')
+                                        ->where('instance_type', '!=', 'complex')
+                                        ->pluck('name', 'id')
+                                        ->toArray();;
+                            })
                             ->required()
-                            ->disabled(fn ($record) => $record !== null)
+                            ->disabled(fn($record) => $record !== null)
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
                                 $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
@@ -134,8 +170,8 @@ class ObjectModelResource extends Resource
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
                             ->required()
-                            ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
-                            ->default(fn ($get) => $get('value'))
+                            ->visible(fn($get) => !is_null($get('custom_field_answer_id')) || $get('has_answers'))
+                            ->default(fn($get) => $get('value'))
                             ->reactive()
                             ->options(function ($get) {
                                 $customFieldId = $get('custom_field_id');
@@ -148,10 +184,10 @@ class ObjectModelResource extends Resource
                             }),
                         Forms\Components\TextInput::make('value')
                             ->label('Ответ')
-                            ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
+                            ->visible(fn($get) => is_null($get('custom_field_answer_id')) && !$get('has_answers'))
 //                            ->required(fn ($get) => !$get('has_answers'))
                             ->required()
-                            ->default(fn ($get) => $get('value'))
+                            ->default(fn($get) => $get('value'))
                             ->afterStateHydrated(function ($component, $state) {
                                 $component->state(str_replace(['"', "'"], '', $state));
                             })
