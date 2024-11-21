@@ -12,6 +12,7 @@ use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
 
 class CustomFieldRepository implements CustomFieldRepositoryContract
 {
@@ -41,13 +42,13 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             ->map(function (CustomFieldValue $customFieldValue) {
                 $item = $customFieldValue->value ?? null;
 
-                if ($customFieldValue->customField->slug === 'price') {
+                if ($customFieldValue->customField->slug === CustomFieldSlugEnum::PRICE->value) {
                     return null;
                 }
 
                 $value = $item . " " . $customFieldValue->customField->prefix;
 
-                if ($customFieldValue->customField->slug == 'floor_flat') {
+                if ($customFieldValue->customField->slug == CustomFieldSlugEnum::FLOOR_FLAT->value) {
                     $value = $item . " " . "этаж";
                 }
 
@@ -55,10 +56,12 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                     $item = $customFieldValue->answer->answer;
                 }
 
-                if ($customFieldValue->customField->slug == 'room') {
-                    if ($item == 'Студия') {
+
+                if ($customFieldValue->customField->slug == CustomFieldSlugEnum::ROOMS->value) {
+                    if ($item == 'Студия' || $item == 'Свободная планировка') {
                         $value = $item;
-                    } else {
+                    }
+                    else {
                         $value = $item . " " . "комн";
                     }
                 }
