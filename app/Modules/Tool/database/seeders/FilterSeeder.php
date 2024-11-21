@@ -518,7 +518,6 @@ class FilterSeeder extends Seeder
 //                ['custom_field_id' => $customField->id, 'answer' => '3 ком', 'created_at' => $now, 'updated_at' => $now],
 //                ['custom_field_id' => $customField->id, 'answer' => '4 ком', 'created_at' => $now, 'updated_at' => $now],
 //                ['custom_field_id' => $customField->id, 'answer' => '5 ком+', 'created_at' => $now, 'updated_at' => $now]
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Смежно-изолированная', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
                 ['custom_field_id' => $customField->id, 'answer' => 'Изолированная', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
                 ['custom_field_id' => $customField->id, 'answer' => 'Смежная', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
@@ -544,7 +543,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Косметический ремонт', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 4],
                 ['custom_field_id' => $customField->id, 'answer' => 'Евроремонт', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
                 ['custom_field_id' => $customField->id, 'answer' => 'Без ремонта', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Дизайнерский', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Ремонт от застройщика', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 5],
                 ['custom_field_id' => $customField->id, 'answer' => 'Без отделки', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
@@ -640,7 +638,6 @@ class FilterSeeder extends Seeder
 //                ['custom_field_id' => $customField->id, 'answer' => 'Вид на школу', 'created_at' => $now, 'updated_at' => $now],
 //                ['custom_field_id' => $customField->id, 'answer' => 'Вид на город', 'created_at' => $now, 'updated_at' => $now],
 //                ['custom_field_id' => $customField->id, 'answer' => 'Вид на парк', 'created_at' => $now, 'updated_at' => $now]
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Во двор и на улицу', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Во двор', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
                 ['custom_field_id' => $customField->id, 'answer' => 'На улицу', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
@@ -730,7 +727,6 @@ class FilterSeeder extends Seeder
 
         CustomFieldAnswer::query()
             ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Локальное (септик)', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Городская', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
                 ['custom_field_id' => $customField->id, 'answer' => 'Поселковая', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
@@ -844,7 +840,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Брус', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 22],
                 ['custom_field_id' => $customField->id, 'answer' => 'Пенобетон', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 25],
                 ['custom_field_id' => $customField->id, 'answer' => 'Блоки', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 24],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Блочный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 7],
                 ['custom_field_id' => $customField->id, 'answer' => 'Монолитный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
                 ['custom_field_id' => $customField->id, 'answer' => 'Каркасный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 16],
@@ -922,7 +917,6 @@ class FilterSeeder extends Seeder
             ->insert([
 //                ['custom_field_id' => $customField->id, 'answer' => 'Центральная', 'created_at' => $now, 'updated_at' => $now],
 //                ['custom_field_id' => $customField->id, 'answer' => 'Септик', 'created_at' => $now, 'updated_at' => $now]
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Локальное (септик)', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Городская', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
                 ['custom_field_id' => $customField->id, 'answer' => 'Поселковая', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
@@ -1024,7 +1018,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Косметический ремонт', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 4],
                 ['custom_field_id' => $customField->id, 'answer' => 'Евроремонт', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
                 ['custom_field_id' => $customField->id, 'answer' => 'Без ремонта', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
                 ['custom_field_id' => $customField->id, 'answer' => 'Дизайнерский', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Ремонт от застройщика', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 5],
                 ['custom_field_id' => $customField->id, 'answer' => 'Без отделки', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
@@ -1082,8 +1075,7 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => '1 совмещенный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([1])],
                 ['custom_field_id' => $customField->id, 'answer' => '2 раздельных', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([2,2])],
                 ['custom_field_id' => $customField->id, 'answer' => '3 раздельных', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([2,2,2])],
-                ['custom_field_id' => $customField->id, 'answer' => '-', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([0])],
-                ['custom_field_id' => $customField->id, 'answer' => '--', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => null],
+                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([0])],
                 ['custom_field_id' => $customField->id, 'answer' => 'Во дворе', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([3])],
                 ['custom_field_id' => $customField->id, 'answer' => '1 совмещенный 1 раздельный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([2,1])],
                 ['custom_field_id' => $customField->id, 'answer' => '1 раздельный 1 совмещенный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => json_encode([1,2])],
