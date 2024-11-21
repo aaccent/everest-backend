@@ -58,9 +58,10 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
 
 
                 if ($customFieldValue->customField->slug == CustomFieldSlugEnum::ROOMS->value) {
-                    if ($item == 'Студия') {
+                    if ($item == 'Студия' || $item == 'Свободная планировка') {
                         $value = $item;
-                    } else {
+                    }
+                    else {
                         $value = $item . " " . "комн";
                     }
                 }
