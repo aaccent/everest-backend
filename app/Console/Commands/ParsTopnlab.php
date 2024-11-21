@@ -401,7 +401,7 @@ class ParsTopnlab extends Command
                 if (!$customField->answers->isEmpty()) {
                     $customFieldAnswerId = CustomFieldAnswer::
                     where('custom_field_id', $customField->id)
-                        ->where('number_of_answer', $answerNumber)
+                        ->where('external_answer_id', $answerNumber)
                         ->pluck('id')->first();
                 }
                 if (is_null($customFieldAnswerId)) {
