@@ -55,7 +55,8 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
                     $item = $customFieldValue->answer->answer;
                 }
 
-                if ($customFieldValue->customField->slug == 'room') {
+
+                if ($customFieldValue->customField->slug == 'rooms') {
                     if ($item == 'Студия') {
                         $value = $item;
                     } else {
