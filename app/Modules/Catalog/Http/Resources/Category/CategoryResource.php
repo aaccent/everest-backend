@@ -18,6 +18,7 @@ class CategoryResource extends JsonResource
             new OA\Property(property: 'imageUrl', type: 'string'),
             new OA\Property(property: 'name', type: 'string'),
             new OA\Property(property: 'seoUrl', type: 'string'),
+            new OA\Property( property: 'type',type: 'string'),
             new OA\Property(property: 'count', type: 'integer'),
         ],
         type: 'object'
