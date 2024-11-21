@@ -787,8 +787,13 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Post(
-        path: '/api/v1/catalog/rent_one_day',
+        path: '/api/v1/catalog/rent-one-day',
         description: 'Получение объектов которые типа посуточно',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/CatalogRequest",
+            )
+        ),
         tags: ['Catalog'],
         responses: [
             new OA\Response(
@@ -814,10 +819,26 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getRentOneDayObjects(): JsonResponse
+    public function getRentOneDayObjects(CatalogRequest $request): JsonResponse
     {
-        $objects = $this->catalogService->getRentOneDayObjects();
-        return $this->successResponse(ObjectResource::collection($objects));
+        $objects = $this->catalogService->getRentOneDayObjects(
+            filters: $request->toFilterDto(),
+            sortType: $request->enum('sort', SortFilterEnum::class),
+            page: $request->integer('page'),
+            perPage: $request->integer('perPage')
+        );
+
+        $data = new CatalogDto(
+            type: $typeDto,
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($breadcrumbType, $pathParts),
+            objectList: $objects->items(),
+            total: $objects->total(),
+            page: $objects->currentPage(),
+            perPage: $objects->perPage(),
+            categories: $categories,
+        );
+
+        return $this->successResponse(new CatalogResource($data));
     }
 
 }

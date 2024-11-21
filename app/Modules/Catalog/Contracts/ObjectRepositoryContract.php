@@ -63,5 +63,5 @@ interface ObjectRepositoryContract
 
     public function getById(int $objectId): ObjectDto;
 
-    public function getRentOneDayObjects(): array;
+    public function getRentOneDayObjects(array $objectIds, int $page, int $perPage): LengthAwarePaginator;
 }

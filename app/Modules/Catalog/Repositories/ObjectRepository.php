@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
@@ -613,18 +614,31 @@ class ObjectRepository implements ObjectRepositoryContract
     }
 
     /**
+     * @param array $objectIds
      * @return array<ObjectDto>
      */
-    public function getRentOneDayObjects(): array
+    public function getRentOneDayObjects(array $objectIds, int $page, int $perPage): LengthAwarePaginator
     {
-        return ObjectModel::query()
-            ->where('deal_type', 'rent')
-            ->where('short_term_rent', true)
+        $query =  ObjectModel::query()
+            ->whereIn('id', $objectIds)
+            ->where('deal_type', ObjectDealTypeEnum::RENT)
+            ->where('short_term_rent', true);
+
+        $objectsCount = $query->count();
+
+        $map = $query->forPage($page, $perPage)
             ->get()
             ->map(function (ObjectModel $objectModel) {
                 return $objectModel->toDto();
             })
             ->toArray();
+
+        return new LengthAwarePaginator(
+            items: $map,
+            total: $objectsCount,
+            perPage: $perPage,
+            currentPage: $page
+        );
     }
 }
 

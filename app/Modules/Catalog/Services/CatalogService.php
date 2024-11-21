@@ -251,11 +251,14 @@ class CatalogService implements CatalogServiceContract
     /**
      * @return array
      */
-    public function getRentOneDayObjects(): array
+    public function getRentOneDayObjects(array $filters, SortFilterEnum $sortType, int $page, int $perPage): LengthAwarePaginator
     {
-        $objects = $this->objectRepository->getRentOneDayObjects();
+        $objectIds = $this->filterService->getObjectWithFilter(
+            filters: $filters,
+            sortType: $sortType,
+        );
 
-        return $objects;
+        return $this->objectRepository->getRentOneDayObjects($objectIds, $page, $perPage);
     }
 }
 

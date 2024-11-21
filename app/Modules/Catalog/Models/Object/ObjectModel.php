@@ -35,7 +35,7 @@ use Illuminate\Support\Str;
  * @property int|null $user_id
  * @property string|null $main_img_path
  * @property bool $on_home_page
- * @property string $deal_type аренда/продажа
+ * @property ObjectDealTypeEnum $deal_type аренда/продажа
  * @property bool $short_term_rent признак сдачи посуточно
  * @property string|null $publication_time
  * @property \Illuminate\Support\Carbon|null $created_at

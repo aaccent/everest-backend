@@ -130,5 +130,5 @@ interface CatalogServiceContract
 
     public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): GetNewBuildingComplexDetailBuildingProgressDateDto;
 
-    public function getRentOneDayObjects(): array;
+    public function getRentOneDayObjects(array $filters, SortFilterEnum $sortType, int $page, int $perPage): LengthAwarePaginator;
 }
