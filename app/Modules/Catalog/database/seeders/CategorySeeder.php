@@ -63,7 +63,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Дача',
                 'seo_title' => 'Дача',
-                'seo_url' => 'countryHouse',
+                'seo_url' => 'country-house',
                 'type_id' => ObjectTypeEnum::HOUSE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
             ],
