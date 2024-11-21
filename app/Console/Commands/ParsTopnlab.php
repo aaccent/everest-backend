@@ -103,19 +103,19 @@ class ParsTopnlab extends Command
         }
 
         $realtyTypeMap = [
-            'flat' => ['Квартира', 1],
-            'penthouses' => ['Пентхаус', 1],
+            'flat' => ['Квартиры', 1],
+            'penthouses' => ['Пентхаусы', 1],
             'complexes' => ['Жилые комплексы', 1],
-            'kvartira' => ['Квартира', 2],
-            'room' => ['Комната', 2],
+            'kvartira' => ['Квартиры', 2],
+            'room' => ['Комнатаы', 2],
             'commerce' => ['Коммерция', 2],
 //            'house' => ['Загородный дом', 2],
-            'land' => ['Участок', 2],
-            'garage' => ['Машиноместо/гараж', 2],
-            'apartment' => ['Аппартаменты', 2],
-            'small-house' => ['Малосемейка', 2],
-            'dormitory' => ['Общежитие', 2],
-            'penthouses' => ['Пентхаус', 2],
+//            'land' => ['Участок', 2],
+//            'garage' => ['Машиноместо/гараж', 2],
+//            'apartment' => ['Аппартаменты', 2],
+//            'small-house' => ['Малосемейка', 2],
+//            'dormitory' => ['Общежитие', 2],
+//            'penthouses' => ['Пентхаус', 2],
         ];
 
         foreach ($realtyTypeMap as $key => $value) {
