@@ -339,6 +339,7 @@ class ComplexRepository implements ComplexRepositoryContract
                             publicationTime: $object->publication_time,
                             latitude: $object->latitude,
                             longitude: $object->longitude,
+                            address: $object->address
                         );
                     })->toArray(),
                     tags: $newBuilding->tags->map(function (ObjectTag $objectTag) {

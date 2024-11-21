@@ -124,6 +124,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 latitude: $objectModel->latitude,
                 longitude: $objectModel->longitude,
                 complexName: $objectModel->getComplexName(),
+                address: $objectModel->address,
             );
         });
 
@@ -175,6 +176,7 @@ class ObjectRepository implements ObjectRepositoryContract
             description: $object->description,
             mainImagePath: $object->main_img_path,
             address: $object->address,
+            houseNumber: $object->house_number,
             text: $object->text,
             publicationTime: $object->publication_time,
             priceForMeter: $object->price,

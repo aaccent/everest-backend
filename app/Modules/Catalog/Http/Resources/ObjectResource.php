@@ -119,7 +119,7 @@ class ObjectResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'complexName' => $this->complexName,
-            'address' => null,
+            'address' => $this->address,
             'seoUrl' => $this->seoUrl,
             'minArea' => $this->minArea,
             'typeObject' => $this->typeObject->getStringValue(),

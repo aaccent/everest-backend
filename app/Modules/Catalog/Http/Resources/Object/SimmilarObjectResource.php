@@ -122,7 +122,7 @@ class SimmilarObjectResource extends JsonResource
             'id' => $this->id,
             'h1' => $this->h1,
             'name' => $this->name,
-            'address' => null,
+            'address' => $this->address,
             'seoUrl' => $this->seoUrl,
             'typeObject' => $this->type,
             'category' => $this->category,
