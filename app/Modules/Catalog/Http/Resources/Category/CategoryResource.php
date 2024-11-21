@@ -30,6 +30,7 @@ class CategoryResource extends JsonResource
             'imageUrl' => S3Helper::getUrl($this->iconPath),
             'name' => $this->name,
             'seoUrl' => $this->code,
+            'type' => $this->typeId->getStringValue(),
             'count' => CatalogHelper::getCountObjectByCategory($this->id)
         ];
     }
