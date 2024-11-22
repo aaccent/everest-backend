@@ -162,7 +162,9 @@ class NewBuildingResource extends Resource
                             ->afterStateUpdated(function ($state, $set) {
                                 $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
                                 $set('has_answers', $hasAnswers);
-                            }),
+                            })->distinct()->validationMessages([
+                                'distinct' => 'Не выберайте одинаковы значения.',
+                            ]),
 
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
