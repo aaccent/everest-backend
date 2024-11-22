@@ -1162,7 +1162,7 @@ class FilterSeeder extends Seeder
 
         CustomField::create([
             'name' => 'Площадь земельного участка',
-            'category_field_id' => CategoryFieldTypeEnum::FLAT,
+            'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,

@@ -293,10 +293,7 @@ class CategoryController extends Controller
             string: $path,
             characters: '/'
         ));
-
-        $breadcrumbType = $objectType === ObjectTypeEnum::NEW_BUILDING
-            ? ObjectTypeEnum::NEW_BUILDING
-            : ObjectTypeEnum::SECONDARY;
+        $breadcrumbType = $objectType;
 
         $objects = $this->catalogService->getObjectCatalog(
             getObjectsToCatalogDto: new GetObjectsToCatalogDto(

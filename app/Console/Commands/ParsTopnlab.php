@@ -103,19 +103,19 @@ class ParsTopnlab extends Command
         }
 
         $realtyTypeMap = [
-            'flat' => ['Квартира', 1],
-            'penthouses' => ['Пентхаус', 1],
+            'flat' => ['Квартиры', 1],
+            'penthouses' => ['Пентхаусы', 1],
             'complexes' => ['Жилые комплексы', 1],
-            'kvartira' => ['Квартира', 2],
-            'room' => ['Комната', 2],
+            'kvartira' => ['Квартиры', 2],
+            'room' => ['Комнатаы', 2],
             'commerce' => ['Коммерция', 2],
 //            'house' => ['Загородный дом', 2],
-            'land' => ['Участок', 2],
-            'garage' => ['Машиноместо/гараж', 2],
-            'apartment' => ['Аппартаменты', 2],
-            'small-house' => ['Малосемейка', 2],
-            'dormitory' => ['Общежитие', 2],
-            'penthouses' => ['Пентхаус', 2],
+//            'land' => ['Участок', 2],
+//            'garage' => ['Машиноместо/гараж', 2],
+//            'apartment' => ['Аппартаменты', 2],
+//            'small-house' => ['Малосемейка', 2],
+//            'dormitory' => ['Общежитие', 2],
+//            'penthouses' => ['Пентхаус', 2],
         ];
 
         foreach ($realtyTypeMap as $key => $value) {
@@ -338,7 +338,10 @@ class ParsTopnlab extends Command
     private function insertObjectCategory($data, $objectId)
     {
         if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
-            $categoryId = Category::where('seo_url', $data['realty_type'])->inRandomOrder()->value('id');
+            $realty_type = $data['realty_type'] == 'land' ? 'plot' : $data['realty_type'];
+            $categoryId = Category::whereHas('type', function ($typeQuery) use ($realty_type){
+                $typeQuery->where('seo_url',  $realty_type);
+            })->inRandomOrder()->value('id');
         } else {
             $categoryId = isset($data['is_new_house'])
                 ? Category::where('seo_url', $data['realty_type'])->first()->id
