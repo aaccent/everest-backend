@@ -230,6 +230,17 @@ class ParsTopnlab extends Command
 
         $values = $this->prepareObjectValues($data, $rooms);
 
+        $objectType = 0;
+        if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
+            $objectType = match ($data['realty_type']) {
+                'house' => ObjectTypeEnum::HOUSE->value,
+                'garage' => ObjectTypeEnum::GARAGE->value,
+                'land' => ObjectTypeEnum::PLOT->value,
+            };
+        }else{
+            $objectType = $data['is_new_house'] === true ? ObjectTypeEnum::NEW_BUILDING->value : ObjectTypeEnum::SECONDARY->value;
+        }
+
         $object = ObjectModel::create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
@@ -239,7 +250,7 @@ class ParsTopnlab extends Command
             'seo_url' => Str::slug(($data['ad_title'] ?? 'Новое здание') . ' ' . $data['id']),
             'name' => ($data['ad_title'] ?? "Новое здание") . ' ' . $data['id'],
             'min_area' => $data['area_common'],
-            'type_object' => $data['is_new_house'] === true ? ObjectTypeEnum::NEW_BUILDING->value : ObjectTypeEnum::SECONDARY->value,
+            'type_object' => $objectType,
             'price' => $data['price'],
             'price_per_metre' => $data['price_per_meter'],
             'user_id' => $userId,
