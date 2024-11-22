@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\Storage;
 
 class CatalogHelper
 {
-    public static function getCountCategories(int $categoryId): int
+    public static function getCountCategories(int $categoryId, mixed $dealType = null): int
     {
         $categoryRepository = app(CategoryRepositoryContract::class);
-        $count = $categoryRepository->getCountObjectByCategory($categoryId);
+        $count = $categoryRepository->getCountObjectByCategory($categoryId, $dealType);
         return $count;
     }
 
