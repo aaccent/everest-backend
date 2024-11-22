@@ -165,7 +165,7 @@ class ObjectModelResource extends Resource
                                 $set('has_answers', $hasAnswers);
                                 $set('changed', true);
                             })->distinct()->validationMessages([
-                                'distinct' => 'Не выберайте одинаковы значения.',
+                                'distinct' => 'Не выбирайте одинаковые значения.',
                             ]),
 
                         Forms\Components\Select::make('custom_field_answer_id')
