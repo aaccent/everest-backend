@@ -263,6 +263,20 @@ class CategoryController extends Controller
                     example: true
                 ),
             ),
+            new OA\Parameter(
+                name: 'dealType',
+                description: 'Аренда или покупка ',
+                in: 'path',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null,
+                    enum: [
+                        'rent',
+                        'sale',
+                    ]
+                ),
+            ),
         ],
         responses: [
             new OA\Response(
@@ -314,6 +328,7 @@ class CategoryController extends Controller
             complexSeo: $request->get('complexSeo'),
             typeOfLayoutId: $request->integer('typeOfLayoutId', null),
             isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ? true : false,
+            dealType: $request->query('dealType')
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);

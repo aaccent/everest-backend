@@ -7,6 +7,7 @@ use App\Modules\Catalog\Dto\Object\GroupBylLayoutTypeDto;
 use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Location\Dto\LocationObjectDto;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -14,9 +15,15 @@ use Illuminate\Pagination\LengthAwarePaginator;
 interface ObjectRepositoryContract
 {
     /**
-     * @param array<int> $ids
+     * @param array $ids
      * @param int $page
      * @param int $perPage
+     * @param LocationObjectDto|null $locationObjectDto
+     * @param int|null $complexId
+     * @param int|null $typeOfLayoutId
+     * @param ObjectTypeEnum|null $objectType
+     * @param bool|null $isNewObjects
+     * @param string|null $dealType
      * @return LengthAwarePaginator
      */
     public function getByIds(
@@ -25,7 +32,10 @@ interface ObjectRepositoryContract
         int                $perPage,
         ?LocationObjectDto $locationObjectDto = null,
         ?int            $complexId = null,
-        ?int               $typeOfLayoutId = null
+        ?int               $typeOfLayoutId = null,
+        ?ObjectTypeEnum    $objectType = null,
+        ?bool              $isNewObjects = null,
+        ?string            $dealType = null,
     ): LengthAwarePaginator;
 
     /**

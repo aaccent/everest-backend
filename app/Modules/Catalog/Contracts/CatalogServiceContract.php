@@ -40,6 +40,10 @@ interface CatalogServiceContract
      * @param int $page
      * @param int $perPage
      * @param LocationObjectDto|null $locationObjectDto
+     * @param string|null $complexSeo
+     * @param int|null $typeOfLayoutId
+     * @param bool|null $isNewObjects
+     * @param string|null $dealType
      * @return LengthAwarePaginator
      */
     public function getObjectCatalog(
@@ -49,7 +53,9 @@ interface CatalogServiceContract
         int                    $perPage,
         ?LocationObjectDto     $locationObjectDto = null,
         ?string                $complexSeo = null,
-        ?int                   $typeOfLayoutId = null
+        ?int                   $typeOfLayoutId = null,
+        ?bool                  $isNewObjects = null,
+        ?string                $dealType = null
     ): LengthAwarePaginator;
 
 //    /**
