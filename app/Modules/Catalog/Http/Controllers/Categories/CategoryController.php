@@ -265,8 +265,8 @@ class CategoryController extends Controller
             ),
             new OA\Parameter(
                 name: 'dealType',
-                description: 'Аренда или покупка ',
-                in: 'path',
+                description: 'Аренда или покупка',
+                in: 'query',
                 required: false,
                 schema: new OA\Schema(
                     type: 'string',
