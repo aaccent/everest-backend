@@ -22,6 +22,7 @@ use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\Category\CategoryRentSaleResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
@@ -262,6 +263,20 @@ class CategoryController extends Controller
                     example: true
                 ),
             ),
+            new OA\Parameter(
+                name: 'dealType',
+                description: 'Аренда или покупка',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null,
+                    enum: [
+                        'rent',
+                        'sale',
+                    ]
+                ),
+            ),
         ],
         responses: [
             new OA\Response(
@@ -313,6 +328,7 @@ class CategoryController extends Controller
             complexSeo: $request->get('complexSeo'),
             typeOfLayoutId: $request->integer('typeOfLayoutId', null),
             isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ? true : false,
+            dealType: $request->query('dealType')
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);
@@ -780,7 +796,7 @@ class CategoryController extends Controller
     {
         $categories = $this->catalogService->getCategoriesByObjectDealType($dealType);
 
-        return $this->successResponse(CategoryResource::collection($categories));
+        return $this->successResponse(CategoryRentSaleResource::collection($categories));
     }
 
     /**

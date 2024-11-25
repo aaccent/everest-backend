@@ -164,7 +164,9 @@ class ObjectModelResource extends Resource
                                 $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
                                 $set('has_answers', $hasAnswers);
                                 $set('changed', true);
-                            }),
+                            })->distinct()->validationMessages([
+                                'distinct' => 'Не выбирайте одинаковые значения.',
+                            ]),
 
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')

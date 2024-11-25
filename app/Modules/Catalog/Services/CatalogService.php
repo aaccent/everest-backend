@@ -52,6 +52,8 @@ class CatalogService implements CatalogServiceContract
      * @param LocationObjectDto|null $locationObjectDto
      * @param string|null $complexSeo
      * @param int|null $typeOfLayoutId
+     * @param bool|null $isNewObjects
+     * @param string|null $dealType
      * @return LengthAwarePaginator
      */
     public function getObjectCatalog(
@@ -62,7 +64,8 @@ class CatalogService implements CatalogServiceContract
         ?LocationObjectDto     $locationObjectDto = null,
         ?string                $complexSeo = null,
         ?int                   $typeOfLayoutId = null,
-        ?bool                   $isNewObjects = null
+        ?bool                  $isNewObjects = null,
+        ?string                $dealType = null
     ): LengthAwarePaginator
     {
         $ids = $this->catalogRepository->getCategoriesIdByType(
@@ -104,7 +107,7 @@ class CatalogService implements CatalogServiceContract
         } else {
             $complexId = null;
         }
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexId, $typeOfLayoutId, $getObjectsToCatalogDto->objectType, $isNewObjects);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexId, $typeOfLayoutId, $getObjectsToCatalogDto->objectType, $isNewObjects, $dealType);
     }
 
     /**
