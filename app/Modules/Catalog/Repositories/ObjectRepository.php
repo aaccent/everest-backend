@@ -38,12 +38,15 @@ use InvalidArgumentException;
 class ObjectRepository implements ObjectRepositoryContract
 {
     /**
-     * @param array<int> $ids
+     * @param array $ids
      * @param int $page
      * @param int $perPage
      * @param LocationObjectDto|null $locationObjectDto
-     * @param string|null $complexId
+     * @param int|null $complexId
      * @param int|null $typeOfLayoutId
+     * @param ObjectTypeEnum|null $objectType
+     * @param bool|null $isNewObjects
+     * @param string|null $dealType
      * @return LengthAwarePaginator
      */
     public function getByIds(
@@ -54,7 +57,8 @@ class ObjectRepository implements ObjectRepositoryContract
         ?int               $complexId = null,
         ?int               $typeOfLayoutId = null,
         ?ObjectTypeEnum    $objectType = null,
-        ?bool              $isNewObjects = null
+        ?bool              $isNewObjects = null,
+        ?string            $dealType = null,
 
     ): LengthAwarePaginator
     {
@@ -68,6 +72,13 @@ class ObjectRepository implements ObjectRepositoryContract
             ->with(['categories'])
             ->when(!is_null($objectType), function ($query) use ($objectType) {
                 $query->where('type_object', $objectType->value);
+            })
+            ->when(!is_null($dealType), function ($query) use ($dealType){
+                $query->when($dealType == 'rent', function ($dealTypeQuery){
+                    $dealTypeQuery->where('deal_type', 'rent');
+                }, function ($dealTypeQuery){
+                    $dealTypeQuery->where('deal_type', 'sale');
+                });
             })
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
