@@ -14,7 +14,7 @@ class ObjectDetailDto
         public ?string $mainImagePath,
         public ?string $address,
         public ?string $houseNumber,
-        public ?string $text,
+        public ?string $seoDescription,
         public ?string $publicationTime,
         public float   $priceForMeter,
         public float   $price
