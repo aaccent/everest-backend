@@ -80,7 +80,6 @@ class ObjectRepository implements ObjectRepositoryContract
                     $dealTypeQuery->where('deal_type', 'sale');
                 });
             })
-            ->when(!is_null($objectType))
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
