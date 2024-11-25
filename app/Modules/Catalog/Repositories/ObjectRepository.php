@@ -188,7 +188,7 @@ class ObjectRepository implements ObjectRepositoryContract
             mainImagePath: $object->main_img_path,
             address: $object->address,
             houseNumber: $object->house_number,
-            text: $object->text,
+            seoDescription: $object->seo_description,
             publicationTime: $object->publication_time,
             priceForMeter: $object->price,
             price: $object->price,
