@@ -256,6 +256,7 @@ class ParsTopnlab extends Command
             'user_id' => $userId,
 //            'main_img_path' => $data['photos'][0]['medium_hash'] ?? null,
             'deal_type' => $data['action'],
+            'short_term_rent' => $data['can_rent_day'] ? true : false,
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
             'house_number' => $data['house'],
@@ -493,6 +494,7 @@ class ParsTopnlab extends Command
         if (!is_null($rooms)){
             $values['rooms'] = $rooms;
         }
+
 
         $fields = ['road', 'rent', 'layout', 'furnish', 'loggia_type', 'window_view', 'sewerage',
                    'heating', 'water', 'building_type', 'elevator', 'parking', 'bathroom'];
