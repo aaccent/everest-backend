@@ -276,7 +276,7 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategories(array $pathParts, ObjectTypeEnum $objectType): array
+    public function getCategories(array $pathParts, ObjectTypeEnum $objectType, null|string $dealType): array
     {
         return Category::query()
             ->where('type_id', $objectType->value)
@@ -289,7 +289,7 @@ class CategoryRepository implements CategoryRepositoryContract
             })
             ->get()
             /** @phpstan-ignore-next-line */
-            ->map(function (Category $category) {
+            ->map(function (Category $category)  use ($dealType){
 
                 return new CategoryWithSubCategoryDto(
 
@@ -303,7 +303,7 @@ class CategoryRepository implements CategoryRepositoryContract
                     subCategories: $category->children->map(function (Category $category) {
                         return $category->toDto();
                     })->toArray(),
-                    count: CatalogHelper::getCountCategories($category['id'])
+                    count: CatalogHelper::getCountCategories($category['id'], $dealType)
                 );
             })
             ->toArray();
