@@ -14,6 +14,7 @@ enum CategoryFieldTypeEnum: string implements HasLabel
     case HOUSE = 'house';
     case COMMUNICATION = 'communications';
     case YARD = 'Yard';
+    case GARAGE = 'garage';
 
     public function getLabel(): string
     {
@@ -24,6 +25,7 @@ enum CategoryFieldTypeEnum: string implements HasLabel
             self::HOUSE => 'Дом',
             self::COMMUNICATION => 'Коммуникации',
             self::YARD => 'Двор',
+            self::GARAGE => 'Гараж',
         };
     }
 }

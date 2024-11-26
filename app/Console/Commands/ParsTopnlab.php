@@ -405,6 +405,19 @@ class ParsTopnlab extends Command
         $customFields->put('sewerage', $this->getCustomField(CustomFieldSlugEnum::SAWERAGE->value, $realty_type));
         $customFields->put('heating', $this->getCustomField(CustomFieldSlugEnum::HEATING->value, $realty_type));
 
+
+        if ($realty_type == 'garage'){
+            $customFields->put('square', $this->getCustomFieldGarage(CustomFieldSlugEnum::SQUARE->value));
+            $customFields->put('floors', $this->getCustomFieldGarage(CustomFieldSlugEnum::FLOORS->value));
+            $customFields->put('floor_flat', $this->getCustomFieldGarage(CustomFieldSlugEnum::FLOOR_FLAT->value));
+            $customFields->put('heating', $this->getCustomFieldGarage(CustomFieldSlugEnum::HEATING->value));
+            $customFields->put('flat_number', $this->getCustomFieldGarage(CustomFieldSlugEnum::FLAT_NUMBER->value));
+            $customFields->put('electricity', $this->getCustomFieldGarage(CustomFieldSlugEnum::ELECTRICITY->value));
+            $customFields->put('wall_material', $this->getCustomFieldGarage(CustomFieldSlugEnum::WALL_MATERIAL->value));
+        }
+
+
+
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
                 $answerNumber = $values[$slug];
@@ -460,6 +473,8 @@ class ParsTopnlab extends Command
 
     private function prepareObjectValues($data, $rooms)
     {
+
+
         $values = [
             'floor' => $data['floor'],
             'square_kitchen' => $data['area_kitchen'],
@@ -497,7 +512,7 @@ class ParsTopnlab extends Command
 
 
         $fields = ['road', 'rent', 'layout', 'furnish', 'loggia_type', 'window_view', 'sewerage',
-                   'heating', 'water', 'building_type', 'elevator', 'parking', 'bathroom'];
+                   'heating', 'water', 'building_type', 'elevator', 'parking', 'bathroom', 'wall_material'];
 
         foreach ($fields as $field) {
             if (!is_null($data[$field])) {
@@ -514,7 +529,12 @@ class ParsTopnlab extends Command
                 $query->where('category_field_id', CategoryFieldTypeEnum::PLOT->value);
             }, function ($query) {
                 $query->where('category_field_id', CategoryFieldTypeEnum::COMMUNICATION->value);
-            })
+            })->first();
+    }
+
+    function getCustomFieldGarage($slug) {
+        return CustomField::where('slug', $slug)
+            ->where('category_field_id', CategoryFieldTypeEnum::GARAGE->value)
             ->first();
     }
 }
