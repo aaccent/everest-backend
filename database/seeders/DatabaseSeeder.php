@@ -36,10 +36,6 @@ class DatabaseSeeder extends Seeder
             $this->call([
                 SecondarySeeder::class
             ]);
-        } else {
-            $this->call([
-                CategorySeeder::class
-            ]);
         }
         $this->call([
             FilterSeeder::class,
