@@ -311,6 +311,7 @@ class CategoryController extends Controller
             characters: '/'
         ));
         $breadcrumbType = $objectType;
+        $dealType = $request->query('dealType');
 
         $objects = $this->catalogService->getObjectCatalog(
             getObjectsToCatalogDto: new GetObjectsToCatalogDto(
@@ -330,10 +331,11 @@ class CategoryController extends Controller
             complexSeo: $request->get('complexSeo'),
             typeOfLayoutId: $request->integer('typeOfLayoutId', null),
             isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ? true : false,
-            dealType: $request->query('dealType')
+            dealType: $dealType
         );
 
-        $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);
+
+        $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType, $dealType);
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 

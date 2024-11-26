@@ -8,14 +8,14 @@ Route::group([
     'as' => 'catalog.',
     'middleware' => ['api'],
 ], function () {
+    Route::post('/rent-one-day', [CategoryController::class, 'getRentOneDayObjects'])
+        ->name('get-rent-one-day-objects');
+
     Route::post('/complexes', [CategoryController::class, 'getComplexes'])
         ->name('get-new-building-sub-category');
 
     Route::post('/complexes/{complexCode}', [CategoryController::class, 'getComplexDetail'])
         ->name('get-new-building-complex-detail');
-
-    Route::get('/rent-one-day', [CategoryController::class, 'getRentOneDayObjects'])
-        ->name('get-rent-one-day-objects');
 
     Route::post('/{typeObject}', [CategoryController::class, 'getCatalog'])
         ->name('get-catalog');

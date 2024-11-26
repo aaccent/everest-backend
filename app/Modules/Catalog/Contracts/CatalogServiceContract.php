@@ -96,7 +96,7 @@ interface CatalogServiceContract
      * @param array<string> $pathParts
      * @return array<CategoryWithSubCategoryDto>
      */
-    public function getCategoriesByPath(array $pathParts, ObjectTypeEnum $objectType): array;
+    public function getCategoriesByPath(array $pathParts, ObjectTypeEnum $objectType, null|string $dealType): array;
 
     public function getCategoryCatalogRentOneDay(): array;
 
