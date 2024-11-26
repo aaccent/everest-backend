@@ -792,8 +792,13 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Post(
-        path: '/api/v1/catalog/rent_one_day',
+        path: '/api/v1/catalog/rent-one-day',
         description: 'Получение объектов которые типа посуточно',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetRentOneDayObjectsRequest",
+            )
+        ),
         tags: ['Catalog'],
         responses: [
             new OA\Response(
