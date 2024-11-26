@@ -20,10 +20,12 @@ use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexBuildingProgressRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequest;
+use App\Modules\Catalog\Http\Requests\GetRentOneDayObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryRentSaleResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
+use App\Modules\Catalog\Http\Resources\GetRentOneDayObjectsResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\ComplexDetailResource;
@@ -803,8 +805,13 @@ class CategoryController extends Controller
      * @return JsonResponse
      */
     #[OA\Post(
-        path: '/api/v1/catalog/rent_one_day',
+        path: '/api/v1/catalog/rent-one-day',
         description: 'Получение объектов которые типа посуточно',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                ref: "#/components/schemas/GetRentOneDayObjectsRequest",
+            )
+        ),
         tags: ['Catalog'],
         responses: [
             new OA\Response(
@@ -816,7 +823,7 @@ class CategoryController extends Controller
                             property: 'data',
                             type: 'array',
                             items: new OA\Items(
-                                ref: '#/components/schemas/ObjectResource'
+                                ref: '#/components/schemas/GetRentOneDayObjectsResource'
                             )
                         ),
                         new OA\Property(
@@ -830,10 +837,16 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getRentOneDayObjects(): JsonResponse
+    public function getRentOneDayObjects(GetRentOneDayObjectsRequest $request): JsonResponse
     {
-        $objects = $this->catalogService->getRentOneDayObjects();
-        return $this->successResponse(ObjectResource::collection($objects));
+        $objects = $this->catalogService->getRentOneDayObjects(
+            perPage: $request->integer('perPage', 32),
+            page: $request->integer('page', 1),
+            sortType: $request->enum('sort', SortFilterEnum::class),
+            filters: $request->toFilterDto()
+        );
+
+        return $this->successResponse(new GetRentOneDayObjectsResource($objects));
     }
 
 }
