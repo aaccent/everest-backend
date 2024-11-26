@@ -24,6 +24,7 @@ class CategoryWithSubCategoryDto
         public ObjectTypeEnum $type,
         public ?string        $imagePath,
         public array          $subCategories,
+        public int            $count
     )
     {
     }

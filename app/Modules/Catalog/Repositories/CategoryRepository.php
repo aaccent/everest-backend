@@ -165,6 +165,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 subCategories: $category->children->map(function (Category $category) {
                     return $category->toDto();
                 })->toArray(),
+                count: CatalogHelper::getCountCategories($category['id'])
             );
         })->toArray();
     }
@@ -289,7 +290,9 @@ class CategoryRepository implements CategoryRepositoryContract
             ->get()
             /** @phpstan-ignore-next-line */
             ->map(function (Category $category) {
+
                 return new CategoryWithSubCategoryDto(
+
                     id: $category->id,
                     name: $category->name,
                     description: $category->seo_description,
@@ -299,7 +302,8 @@ class CategoryRepository implements CategoryRepositoryContract
                     /** @phpstan-ignore-next-line */
                     subCategories: $category->children->map(function (Category $category) {
                         return $category->toDto();
-                    })->toArray()
+                    })->toArray(),
+                    count: CatalogHelper::getCountCategories($category['id'])
                 );
             })
             ->toArray();
