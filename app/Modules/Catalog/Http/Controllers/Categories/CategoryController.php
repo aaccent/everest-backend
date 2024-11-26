@@ -20,9 +20,11 @@ use App\Modules\Catalog\Http\Requests\CatalogRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexBuildingProgressRequest;
 use App\Modules\Catalog\Http\Requests\GetComplexObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequest;
+use App\Modules\Catalog\Http\Requests\GetRentOneDayObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
+use App\Modules\Catalog\Http\Resources\GetRentOneDayObjectsResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\ComplexDetailResource;
@@ -817,10 +819,16 @@ class CategoryController extends Controller
             )
         ]
     )]
-    public function getRentOneDayObjects(): JsonResponse
+    public function getRentOneDayObjects(GetRentOneDayObjectsRequest $request): JsonResponse
     {
-        $objects = $this->catalogService->getRentOneDayObjects();
-        return $this->successResponse(ObjectResource::collection($objects));
+        $objects = $this->catalogService->getRentOneDayObjects(
+            perPage: $request->integer('perPage', 32),
+            page: $request->integer('page', 1),
+            sortType: $request->enum('sort', SortFilterEnum::class),
+            filters: $request->toFilterDto()
+        );
+
+        return $this->successResponse(new GetRentOneDayObjectsResource($objects));
     }
 
 }

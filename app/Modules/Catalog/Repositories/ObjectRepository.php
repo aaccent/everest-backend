@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\Object\ObjectDetailDto;
 use App\Modules\Catalog\Dto\Object\ObjectGalleryDto;
 use App\Modules\Catalog\Dto\Object\SimmilarObjectDto;
 use App\Modules\Catalog\Dto\ObjectDto;
+use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
 use App\Modules\Catalog\Enums\ObjectSortEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CategoryHelper;
@@ -91,7 +92,7 @@ class ObjectRepository implements ObjectRepositoryContract
             })
             ->when($complexId, function ($query) use ($complexId, $objectTable) {
                 $query->where("$objectTable.complex_id", $complexId);
-            })->when($isNewObjects, function ($query){
+            })->when($isNewObjects, function ($query) {
                 $query->orderByDesc('created_at');
             });
 
@@ -602,16 +603,34 @@ class ObjectRepository implements ObjectRepositoryContract
     /**
      * @return array<ObjectDto>
      */
-    public function getRentOneDayObjects(): array
+    public function getRentOneDayObjects(
+        int    $perPage,
+        int    $page,
+        ?array $objectIds
+    ): LengthAwarePaginator
     {
-        return ObjectModel::query()
-            ->where('deal_type', 'rent')
-            ->where('short_term_rent', true)
-            ->get()
-            ->map(function (ObjectModel $objectModel) {
-                return $objectModel->toDto();
+        $query = ObjectModel::query()
+            ->when(!empty($objectIds), function ($query) use ($objectIds) {
+                $query->whereIn("id", $objectIds);
             })
+            ->where('deal_type', ObjectDealTypeEnum::RENT)
+            ->where('short_term_rent', true);
+
+        $count = $query->count();
+
+        $result = $query->forPage($page, $perPage)->get();
+
+        $resultCollection = $result->map(function (ObjectModel $objectModel) {
+            return $objectModel->toDto();
+        })
             ->toArray();
+
+        return new LengthAwarePaginator(
+            items: $resultCollection,
+            total: $count,
+            perPage: $perPage,
+            currentPage: $page
+        );
     }
 }
 
