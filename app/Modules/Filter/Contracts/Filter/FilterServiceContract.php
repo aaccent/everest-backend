@@ -33,4 +33,6 @@ interface FilterServiceContract
     public function getComplexFilters(): array;
 
     public function getComplexDetailFilters(): array;
+
+    public function getFilterBySlug(array $slugs): array;
 }

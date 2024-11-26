@@ -16,5 +16,7 @@ interface CustomFieldRepositoryContract
      * @return int[]
      */
     public function getComplexDetailFiltersIds(): array;
+
+    public function getFilterBySlug(array $slugs): array;
 }
 

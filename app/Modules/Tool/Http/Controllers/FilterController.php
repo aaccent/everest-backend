@@ -13,6 +13,7 @@ use App\Modules\Tool\Http\Resources\CustomFieldResource;
 use App\Modules\Tool\Http\Resources\FilterResource;
 use App\Modules\Tool\Http\Resources\SortResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class FilterController extends Controller
@@ -210,5 +211,49 @@ class FilterController extends Controller
         $response = $this->filterService->getComplexDetailFilters();
 
         return $this->successResponse(CustomFieldResource::collection($response));
+    }
+
+    #[OA\Get(
+        path: '/api/v1/filter/',
+        description: 'Получение фильтров по slugs ',
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+               properties: [
+                    new OA\Property(
+                        property: 'slugs',
+                        description: 'slugs',
+                        type: 'array'
+                    ),
+                ]
+            )
+        ),
+        tags: ['Filter'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Ok',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            ref: "#/components/schemas/FilterResource"
+                        ),
+                        new OA\Property(
+                            property: 'message',
+                            type: 'string',
+                            default: 'Успех'
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
+    public function getFilterBySlug(Request $request): JsonResponse
+    {
+        $response = $this->filterService->getFilterBySlug(
+            $request->get('slugs')
+        );
+
+        return $this->successResponse($response);
     }
 }

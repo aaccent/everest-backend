@@ -63,4 +63,11 @@ class FilterService implements FilterServiceContract
 
     }
 
+    public function getFilterBySlug(array $slugs): array
+    {
+        $slugs = $this->customFieldRepository->getFilterBySlug($slugs);
+
+        return $slugs;
+    }
+
 }

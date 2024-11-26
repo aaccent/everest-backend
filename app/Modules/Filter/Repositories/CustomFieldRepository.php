@@ -142,4 +142,17 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
             ->toArray();
     }
 
+    public function getFilterBySlug(array $slugs): array
+    {
+        return CustomField::query()
+            ->where('slug', $slugs)
+            ->get()
+            ->map(function (CustomField $customField) {
+                return [
+                  'id' => $customField->id,
+                  'slug' => $customField->slug,
+                ];
+            });
+    }
+
 }

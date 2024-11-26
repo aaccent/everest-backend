@@ -56,6 +56,9 @@ Route::group([
     'as' => 'filter.',
     'middleware' => ['api'],
 ], function () {
+    Route::get('/', [FilterController::class, 'getFilterBySlug'])
+        ->name('get-filter-by-slug');
+
     Route::get('/complex', [FilterController::class, 'getComplexFilters'])
         ->name('get-complex-filters');
 
