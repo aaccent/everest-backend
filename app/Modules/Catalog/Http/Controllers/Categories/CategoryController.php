@@ -805,7 +805,7 @@ class CategoryController extends Controller
                             property: 'data',
                             type: 'array',
                             items: new OA\Items(
-                                ref: '#/components/schemas/ObjectResource'
+                                ref: '#/components/schemas/GetRentOneDayObjectsResource'
                             )
                         ),
                         new OA\Property(
