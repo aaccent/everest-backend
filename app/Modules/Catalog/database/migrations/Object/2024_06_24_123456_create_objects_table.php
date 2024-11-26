@@ -59,7 +59,7 @@ return new class extends Migration
             $table->string('address')
                 ->nullable();
 
-            $table->text('text')
+            $table->text('seo_description')
                 ->nullable();
 
             $table->decimal('price', 10, 2)

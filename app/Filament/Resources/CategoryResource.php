@@ -25,15 +25,15 @@ class CategoryResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('seo_title')
                     ->label('Сэо заголовок')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо адрес')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('icon_url')
                     ->label('Иконка')
@@ -41,8 +41,14 @@ class CategoryResource extends Resource
                     ->disk('s3')
                     ->visibility('publico')
                     ->directory('images')
-                    ->helperText('Максимальный размер файла — 100 на 100 и небольше 1MB')
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->helperText('Допустимые форматы: JPEG, PNG, WebP, TIFF, SVG. Максимальный размер файла — 1MB.')
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp',
+                        'image/tiff',
+                        'image/svg+xml'
+                    ])
                     ->maxSize(1024)
                     ->required()
                     ->rules([
@@ -54,7 +60,7 @@ class CategoryResource extends Resource
                 Forms\Components\Select::make('type_id')
                     ->label('Тип')
                     ->relationship('type', 'name')
-                    ->rules(['required']),
+                    ->required(),
             ]);
     }
 

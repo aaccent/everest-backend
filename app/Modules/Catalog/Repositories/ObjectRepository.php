@@ -33,17 +33,21 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
 
 
 class ObjectRepository implements ObjectRepositoryContract
 {
     /**
-     * @param array<int> $ids
+     * @param array $ids
      * @param int $page
      * @param int $perPage
      * @param LocationObjectDto|null $locationObjectDto
-     * @param string|null $complexId
+     * @param int|null $complexId
      * @param int|null $typeOfLayoutId
+     * @param ObjectTypeEnum|null $objectType
+     * @param bool|null $isNewObjects
+     * @param string|null $dealType
      * @return LengthAwarePaginator
      */
     public function getByIds(
@@ -54,7 +58,8 @@ class ObjectRepository implements ObjectRepositoryContract
         ?int               $complexId = null,
         ?int               $typeOfLayoutId = null,
         ?ObjectTypeEnum    $objectType = null,
-        ?bool              $isNewObjects = null
+        ?bool              $isNewObjects = null,
+        ?string            $dealType = null,
 
     ): LengthAwarePaginator
     {
@@ -68,6 +73,13 @@ class ObjectRepository implements ObjectRepositoryContract
             ->with(['categories'])
             ->when(!is_null($objectType), function ($query) use ($objectType) {
                 $query->where('type_object', $objectType->value);
+            })
+            ->when(!is_null($dealType), function ($query) use ($dealType){
+                $query->when($dealType == 'rent', function ($dealTypeQuery){
+                    $dealTypeQuery->where('deal_type', 'rent');
+                }, function ($dealTypeQuery){
+                    $dealTypeQuery->where('deal_type', 'sale');
+                });
             })
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
@@ -124,6 +136,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 latitude: $objectModel->latitude,
                 longitude: $objectModel->longitude,
                 complexName: $objectModel->getComplexName(),
+                address: $objectModel->address,
             );
         });
 
@@ -175,7 +188,8 @@ class ObjectRepository implements ObjectRepositoryContract
             description: $object->description,
             mainImagePath: $object->main_img_path,
             address: $object->address,
-            text: $object->text,
+            houseNumber: $object->house_number,
+            seoDescription: $object->seo_description,
             publicationTime: $object->publication_time,
             priceForMeter: $object->price,
             price: $object->price,
@@ -256,15 +270,25 @@ class ObjectRepository implements ObjectRepositoryContract
     public function getObjectsBySimilar(string $objectSeo, string $typeSimilar): array
     {
         $rangePercentage = 0.1;
+
         $object = ObjectModel::query()
             ->where('seo_url', $objectSeo)
             ->first();
+
         if (is_null($object)) {
-            throw  new ModelNotFoundException;
+            throw new ModelNotFoundException;
         }
 
-        $minValue = $typeSimilar->$typeSimilar - ($typeSimilar * $rangePercentage);
-        $maxValue = $typeSimilar->$typeSimilar + ($typeSimilar * $rangePercentage);
+        $fieldValue = 1;
+
+        if ($typeSimilar === 'min_area') {
+            $fieldValue = (float)$object->min_area;
+        } else if($typeSimilar === 'price') {
+            $fieldValue = (float)$object->price;
+        }
+        $minValue = $fieldValue - ($fieldValue * $rangePercentage);
+        $maxValue = $fieldValue + ($fieldValue * $rangePercentage);
+
         $similarObjects = ObjectModel::query()
             ->where('id', '!=', $object->id)
             ->whereBetween($typeSimilar, [$minValue, $maxValue])
@@ -392,13 +416,13 @@ class ObjectRepository implements ObjectRepositoryContract
             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id");
 
         match ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
-            ObjectSortEnum::FLAT_NUMBER => $query->orderByRaw("CAST(flat_number_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
-            ObjectSortEnum::SECTION => $query->orderByRaw("CAST(section_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
-            ObjectSortEnum::PRICE => $query->orderByRaw("CAST(price_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
+            ObjectSortEnum::FLAT_NUMBER => $query->orderBy("flat_number_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::SECTION => $query->orderBy("section_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
+            ObjectSortEnum::PRICE => $query->orderBy("price_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
             ObjectSortEnum::ROOM => $query->orderBy("room_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy),
-            ObjectSortEnum::FLOOR => $query->orderByRaw("CAST(floor_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
+            ObjectSortEnum::FLOOR => $query->orderBy("floor_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
             ObjectSortEnum::FINISH_TYPE => $query->orderBy("finish_type_cf_answer.answer", $getObjectsByNewBuildingIdByOrderDto->orderBy),
-            ObjectSortEnum::SQUARE => $query->orderByRaw("CAST(square_cf_value.value AS DECIMAL(10,2)) {$getObjectsByNewBuildingIdByOrderDto->orderBy}"),
+            ObjectSortEnum::SQUARE => $query->orderBy("square_cf_value.value", $getObjectsByNewBuildingIdByOrderDto->orderBy),
             default => $query->orderBy("$objectTable.id", $getObjectsByNewBuildingIdByOrderDto->orderBy),
         };
 

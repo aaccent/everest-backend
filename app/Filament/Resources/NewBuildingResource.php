@@ -6,6 +6,7 @@ use App\Filament\Resources\GalleryRelationManagerResource\RelationManagers\Galle
 use App\Filament\Resources\NewBuildingResource\Pages;
 use App\Filament\Resources\NewBuildingResource\RelationManagers;
 use App\Modules\Catalog\Models\Complex\Complex;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -29,11 +30,11 @@ class NewBuildingResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\TextInput::make('code')
                     ->label('Код')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
@@ -51,7 +52,7 @@ class NewBuildingResource extends Resource
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес')
                     ->nullable()
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\FileUpload::make('developer_logo')
                     ->label('Лого застройщика')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
@@ -151,12 +152,19 @@ class NewBuildingResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name',)
+                            ->options(function () {
+                                return CustomField::where('instance_type', 'complex')
+                                    ->pluck('name', 'id')
+                                    ->toArray();
+                            })
                             ->required()
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
                                 $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
                                 $set('has_answers', $hasAnswers);
-                            }),
+                            })->distinct()->validationMessages([
+                                'distinct' => 'Не выбирайте одинаковые значения.',
+                            ]),
 
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')

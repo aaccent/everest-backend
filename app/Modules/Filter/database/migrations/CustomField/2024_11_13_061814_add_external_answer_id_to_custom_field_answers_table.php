@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('filter.custom_field_answers', function (Blueprint $table) {
-            $table->jsonb('number_of_answer')->nullable();
+            $table->jsonb('external_answer_id')->nullable();
         });
     }
 
@@ -23,7 +23,7 @@ return new class extends Migration
     {
         if(!app()->isProduction()) {
             Schema::table('filter.custom_field_answers', function (Blueprint $table) {
-                $table->dropColumn('number_of_answer');
+                $table->dropColumn('external_answer_id');
             });
         }
     }

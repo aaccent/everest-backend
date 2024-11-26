@@ -15,6 +15,7 @@ use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
+use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use Aws\S3\S3Client;
 use Exception;
 use Illuminate\Console\Command;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+USE App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
 
 class ParsTopnlab extends Command
 {
@@ -42,8 +44,19 @@ class ParsTopnlab extends Command
 
     protected $timeout = 3600;
 
+    protected $slugs = [];
+
     public function handle()
     {
+        $excludedValuesForSlugs = ['furnish', 'road', 'price', 'water', 'sewerage', 'heating'];
+        $allCases = CustomFieldSlugEnum::cases();
+        $this->slugs = array_map(function($case) {
+            return $case->value;
+        }, array_filter($allCases, function($case) use ($excludedValuesForSlugs) {
+            return !in_array($case->value, $excludedValuesForSlugs);
+        }));
+        $this->slugs = array_values($this->slugs);
+
         $this->info('Starting to fetch order IDs...');
 
         $processedIds = [];
@@ -90,19 +103,19 @@ class ParsTopnlab extends Command
         }
 
         $realtyTypeMap = [
-            'flat' => ['Квартира', 1],
-            'penthouses' => ['Пентхаус', 1],
+            'flat' => ['Квартиры', 1],
+            'penthouses' => ['Пентхаусы', 1],
             'complexes' => ['Жилые комплексы', 1],
-            'kvartira' => ['Квартира', 2],
-            'room' => ['Комната', 2],
+            'kvartira' => ['Квартиры', 2],
+            'room' => ['Комнатаы', 2],
             'commerce' => ['Коммерция', 2],
 //            'house' => ['Загородный дом', 2],
-            'land' => ['Участок', 2],
-            'garage' => ['Машиноместо/гараж', 2],
-            'apartment' => ['Аппартаменты', 2],
-            'small-house' => ['Малосемейка', 2],
-            'dormitory' => ['Общежитие', 2],
-            'penthouses' => ['Пентхаус', 2],
+//            'land' => ['Участок', 2],
+//            'garage' => ['Машиноместо/гараж', 2],
+//            'apartment' => ['Аппартаменты', 2],
+//            'small-house' => ['Малосемейка', 2],
+//            'dormitory' => ['Общежитие', 2],
+//            'penthouses' => ['Пентхаус', 2],
         ];
 
         foreach ($realtyTypeMap as $key => $value) {
@@ -217,6 +230,17 @@ class ParsTopnlab extends Command
 
         $values = $this->prepareObjectValues($data, $rooms);
 
+        $objectType = 0;
+        if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
+            $objectType = match ($data['realty_type']) {
+                'house' => ObjectTypeEnum::HOUSE->value,
+                'garage' => ObjectTypeEnum::GARAGE->value,
+                'land' => ObjectTypeEnum::PLOT->value,
+            };
+        }else{
+            $objectType = $data['is_new_house'] === true ? ObjectTypeEnum::NEW_BUILDING->value : ObjectTypeEnum::SECONDARY->value;
+        }
+
         $object = ObjectModel::create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
@@ -226,12 +250,13 @@ class ParsTopnlab extends Command
             'seo_url' => Str::slug(($data['ad_title'] ?? 'Новое здание') . ' ' . $data['id']),
             'name' => ($data['ad_title'] ?? "Новое здание") . ' ' . $data['id'],
             'min_area' => $data['area_common'],
-            'type_object' => $data['is_new_house'] === true ? ObjectTypeEnum::NEW_BUILDING->value : ObjectTypeEnum::SECONDARY->value,
+            'type_object' => $objectType,
             'price' => $data['price'],
             'price_per_metre' => $data['price_per_meter'],
             'user_id' => $userId,
 //            'main_img_path' => $data['photos'][0]['medium_hash'] ?? null,
             'deal_type' => $data['action'],
+            'short_term_rent' => $data['can_rent_day'] ? true : false,
             'publication_time' => $data['ad_date'],
             'address' => $data['short_address'],
             'house_number' => $data['house'],
@@ -325,7 +350,10 @@ class ParsTopnlab extends Command
     private function insertObjectCategory($data, $objectId)
     {
         if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
-            $categoryId = Category::where('seo_url', $data['realty_type'])->inRandomOrder()->value('id');
+            $realty_type = $data['realty_type'] == 'land' ? 'plot' : $data['realty_type'];
+            $categoryId = Category::whereHas('type', function ($typeQuery) use ($realty_type){
+                $typeQuery->where('seo_url',  $realty_type);
+            })->inRandomOrder()->value('id');
         } else {
             $categoryId = isset($data['is_new_house'])
                 ? Category::where('seo_url', $data['realty_type'])->first()->id
@@ -346,28 +374,36 @@ class ParsTopnlab extends Command
     private function insertCustomFieldValues($values, $objectId, $realty_type)
     {
         $customFields = CustomField::query()
-            ->whereIn('slug', [
-                'square_kitchen', 'floor', 'floors', 'floors_flat',
-                'rooms', 'square', 'area_room', 'area_living', 'area_hallway',
-                'roof_height', 'bathroom', 'heating', 'window_view', 'cadastral_num',
-                'layout', 'corpus', 'city_distance', 'house_serial', 'building_type',
-                'elevator', 'garbage_chute', 'built_year', 'has_electricity', 'electricity',
-                'water', 'area_land', 'sewerage', 'pool', 'cadastral_num_land', 'sauna',
-                'loggia', 'loggia_area', 'gaz',
-            ])
+            ->whereIn('slug', $this->slugs)
             ->get()
             ->keyBy('slug');
 
         if ($realty_type == 'flat' || $realty_type == 'house') {
-            $loggiaField = CustomField::where('slug', 'furnish')
+            $furnishAnswer = CustomField::where('slug', CustomFieldSlugEnum::FURNISH->value)
                 ->when($realty_type == 'flat', function ($query) {
-                    $query->where('category_field_id', 'flat');
+                    $query->where('category_field_id', CategoryFieldTypeEnum::FLAT->value);
                 }, function ($query) {
-                    $query->where('category_field_id', 'house');
+                    $query->where('category_field_id', CategoryFieldTypeEnum::HOUSE->value);
                 })
                 ->first();
-            $customFields->put('furnish', $loggiaField);
+
+            $customFields->put('furnish', $furnishAnswer);
         }
+
+        if(isset($values['road'])){
+            $roadAnswer = CustomField::where('slug', CustomFieldSlugEnum::ROAD->value)
+                ->when($realty_type == 'land', function ($query) {
+                    $query->where('category_field_id', CategoryFieldTypeEnum::PLOT->value);
+                }, function ($query) {
+                    $query->where('category_field_id', CategoryFieldTypeEnum::YARD->value);
+                })
+                ->first();
+            $customFields->put('road', $roadAnswer);
+        }
+
+        $customFields->put('water', $this->getCustomField(CustomFieldSlugEnum::WATER->value, $realty_type));
+        $customFields->put('sewerage', $this->getCustomField(CustomFieldSlugEnum::SAWERAGE->value, $realty_type));
+        $customFields->put('heating', $this->getCustomField(CustomFieldSlugEnum::HEATING->value, $realty_type));
 
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
@@ -380,7 +416,7 @@ class ParsTopnlab extends Command
                 if (!$customField->answers->isEmpty()) {
                     $customFieldAnswerId = CustomFieldAnswer::
                     where('custom_field_id', $customField->id)
-                        ->where('number_of_answer', $answerNumber)
+                        ->where('external_answer_id', $answerNumber)
                         ->pluck('id')->first();
                 }
                 if (is_null($customFieldAnswerId)) {
@@ -428,35 +464,27 @@ class ParsTopnlab extends Command
             'floor' => $data['floor'],
             'square_kitchen' => $data['area_kitchen'],
             'floors' => $data['floors'],
-            'floors_flat' => $data['floors_flat'],
+            'floor_flat' => $data['floors_flat'],
             'square' => $data['area_common'],
             'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
             'area_living' => $data['area_living'],
             'area_hallway' => $data['area_hallway'],
             'roof_height' => $data['roof_height'],
-            'bathroom' => $data['bathroom'],
-            'heating' => $data['heating'],
-            'window_view' => $data['window_view'],
             'cadastral_num' => $data['cadastral_num'],
-            'layout' => $data['layout'],
             'corpus' => $data['corpus'],
             'city_distance' => $data['city_distance'],
-            'building_type' => $data['building_type'],
-            'elevator' => $data['elevator'],
             'garbage_chute' => $data['garbage_chute'],
             'built_year' => $data['built_year'],
             'has_electricity' => $data['has_electricity'],
             'electricity' => $data['electricity'],
-            'water' => $data['water'],
             'area_land' => $data['area_land'],
-            'sewerage' => $data['sewerage'],
             'pool' => $data['pool'],
             'cadastral_num_land' => $data['cadastral_num_land'],
             'sauna' => $data['sauna'],
-            'loggia' => $data['loggia_type'],
             'loggia_area' => $data['loggia_area'] ? array_sum(array_values(array_filter(explode('+', $data['loggia_area'])))) : null,
             'gaz' => $data['gaz'],
             'house_serial' => $data['house_serial'],
+            'flat_number' => $data['flat'],
         ];
 
         if ($data['realty_type'] == 'house' || $data['realty_type'] =='flat') {
@@ -467,6 +495,26 @@ class ParsTopnlab extends Command
             $values['rooms'] = $rooms;
         }
 
+
+        $fields = ['road', 'rent', 'layout', 'furnish', 'loggia_type', 'window_view', 'sewerage',
+                   'heating', 'water', 'building_type', 'elevator', 'parking', 'bathroom'];
+
+        foreach ($fields as $field) {
+            if (!is_null($data[$field])) {
+                $values[$field] = $data[$field];
+            }
+        }
+
         return $values;
+    }
+
+    function getCustomField($slug, $realty_type) {
+        return CustomField::where('slug', $slug)
+            ->when($realty_type == 'land', function ($query) {
+                $query->where('category_field_id', CategoryFieldTypeEnum::PLOT->value);
+            }, function ($query) {
+                $query->where('category_field_id', CategoryFieldTypeEnum::COMMUNICATION->value);
+            })
+            ->first();
     }
 }

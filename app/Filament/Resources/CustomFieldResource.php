@@ -30,12 +30,12 @@ class CustomFieldResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Название')
-                    ->rules(['required'])
+                    ->required()
                     ->maxLength(255),
                 Forms\Components\Select::make('category_field_id')
                     ->label('ID категории поля')
                     ->options(CategoryFieldTypeEnum::class)
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\Select::make('field_type')
                     ->label('Тип поля')
                     ->options(CustomFieldTypeEnum::getOptions())

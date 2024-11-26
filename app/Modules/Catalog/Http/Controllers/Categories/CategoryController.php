@@ -23,6 +23,7 @@ use App\Modules\Catalog\Http\Requests\GetNewBuildingComplexDetailLayoutTypesRequ
 use App\Modules\Catalog\Http\Requests\GetRentOneDayObjectsRequest;
 use App\Modules\Catalog\Http\Requests\GetSimilarRequest;
 use App\Modules\Catalog\Http\Resources\CatalogResource;
+use App\Modules\Catalog\Http\Resources\Category\CategoryRentSaleResource;
 use App\Modules\Catalog\Http\Resources\Category\CategoryResource;
 use App\Modules\Catalog\Http\Resources\GetRentOneDayObjectsResource;
 use App\Modules\Catalog\Http\Resources\NewBuildingComplex\GetNewBuildingComplexDetailBuildingProgressDateResource;
@@ -264,6 +265,20 @@ class CategoryController extends Controller
                     example: true
                 ),
             ),
+            new OA\Parameter(
+                name: 'dealType',
+                description: 'Аренда или покупка',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    default: null,
+                    enum: [
+                        'rent',
+                        'sale',
+                    ]
+                ),
+            ),
         ],
         responses: [
             new OA\Response(
@@ -295,10 +310,7 @@ class CategoryController extends Controller
             string: $path,
             characters: '/'
         ));
-
-        $breadcrumbType = $objectType === ObjectTypeEnum::NEW_BUILDING
-            ? ObjectTypeEnum::NEW_BUILDING
-            : ObjectTypeEnum::SECONDARY;
+        $breadcrumbType = $objectType;
 
         $objects = $this->catalogService->getObjectCatalog(
             getObjectsToCatalogDto: new GetObjectsToCatalogDto(
@@ -317,7 +329,8 @@ class CategoryController extends Controller
             ) : null,
             complexSeo: $request->get('complexSeo'),
             typeOfLayoutId: $request->integer('typeOfLayoutId', null),
-            isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ?  true : false,
+            isNewObjects: ($request->has('new-objects') && $request->query('new-objects') === 'true') ? true : false,
+            dealType: $request->query('dealType')
         );
 
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType);
@@ -346,7 +359,7 @@ class CategoryController extends Controller
     #[OA\Post(
         path: '/api/v1/catalog/complexes/{complexCode}',
         description: 'Получить детальную информацию о жилом комплексе и его объекты',
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -533,8 +546,8 @@ class CategoryController extends Controller
     public function getSimilar(GetSimilarRequest $request): JsonResponse
     {
         $similarObjects = $this->catalogService->getSimilarObjects(
-            objectSeoUrl: $request->get('objectUrl'),
-            type: $request->get('type')
+            objectSeoUrl: $request->string('objectUrl'),
+            type: $request->string('type')
         );
 
         return $this->successResponse(SimmilarObjectResource::collection($similarObjects));
@@ -548,7 +561,7 @@ class CategoryController extends Controller
                 ref: "#/components/schemas/GetComplexObjectsRequest",
             )
         ),
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -582,13 +595,13 @@ class CategoryController extends Controller
     )]
     public function getComplexDetailObjects(string $complexSeoUrl, GetComplexObjectsRequest $request): JsonResponse
     {
-        $response =  $this->catalogService->getNewBuildingComplexDetailObjects(
+        $response = $this->catalogService->getNewBuildingComplexDetailObjects(
             new GetNewBuildingComplexDetailObjectDto(
                 newBuildingSeoUrl: $complexSeoUrl,
                 houseNumber: $request->integer('houseNumber'),
                 perPage: $request->integer('perPage', 10),
                 page: $request->integer('page', 1),
-                objectSortEnum: $request->enum(ObjectSortEnum::class, 'orderByWord'),
+                objectSortEnum: $request->enum('orderByWord', ObjectSortEnum::class),
                 orderBy: $request->string('orderBy', 'asc'),
                 filters: $request->toFilterDto(),
             )
@@ -611,7 +624,7 @@ class CategoryController extends Controller
                 ref: "#/components/schemas/GetNewBuildingComplexDetailLayoutTypesRequest",
             )
         ),
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -653,7 +666,7 @@ class CategoryController extends Controller
                 ref: "#/components/schemas/GetComplexBuildingProgressRequest",
             )
         ),
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -699,7 +712,7 @@ class CategoryController extends Controller
     #[OA\Get(
         path: '/api/v1/catalog/complexes/{complexCode}/building-progress/date',
         description: 'Получение хода строительства',
-        tags: ['Catalog'],
+        tags: ['Complex'],
         parameters: [
             new OA\Parameter(
                 name: 'complexCode',
@@ -785,7 +798,7 @@ class CategoryController extends Controller
     {
         $categories = $this->catalogService->getCategoriesByObjectDealType($dealType);
 
-        return $this->successResponse(CategoryResource::collection($categories));
+        return $this->successResponse(CategoryRentSaleResource::collection($categories));
     }
 
     /**

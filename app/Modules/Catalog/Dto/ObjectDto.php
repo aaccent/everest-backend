@@ -26,6 +26,7 @@ class ObjectDto
         public ?float         $latitude = null,
         public ?float         $longitude = null,
         public ?string        $complexName = null,
+        public ?string        $address = null,
     )
     {
     }

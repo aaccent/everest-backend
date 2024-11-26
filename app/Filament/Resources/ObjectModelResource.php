@@ -8,6 +8,7 @@ use App\Modules\Account\Models\User;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
@@ -33,13 +34,13 @@ class ObjectModelResource extends Resource
                     ->default(false)
                     ->reactive(),
                 Forms\Components\Select::make('complex_id')
-                ->label('Жилой Комплекс')
+                    ->label('Жилой Комплекс')
                     ->options(Complex::all()->pluck('name', 'id'))
                     ->nullable()
                     ->searchable()
                     ->disabled(fn($get) => !$get('use_cpmplex_id')),
                 Forms\Components\TextInput::make('title')
-                    ->label('Заголовок объекта')->rules(['required']),
+                    ->label('Заголовок объекта')->required(),
                 Forms\Components\TextInput::make('name')
                     ->label('Имя объекта'),
                 Forms\Components\TextInput::make('address')
@@ -48,15 +49,16 @@ class ObjectModelResource extends Resource
                     ->label('Номер дома'),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо объекта')
-                    ->rules(['required']),
+                    ->required()
+                ,
                 Forms\Components\TextInput::make('min_area')
                     ->label('Минимальная площадь'),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\TextInput::make('price')
                     ->label('Цена')
-                    ->rules(['required'])
+                    ->required()
                     ->numeric(),
                 Forms\Components\TextInput::make('price_per_metre')
                     ->label('Цена за метр')
@@ -68,15 +70,41 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('type_object')
                     ->label('Тип объекта')
                     ->options(Type::all()->pluck('name', 'id'))
-                    ->rules(['required'])
+                    ->required()
                     ->searchable()
-                    ->default(2),
+                    ->default(2)
+                    ->reactive()
+                    ->afterStateUpdated(function ($state, $set) {
+                        $type = Type::find($state);
+                        if ($type['seo_url'] == 'new-building') {
+                            $characteristics = CustomField::where('instance_type', 'complex')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        } elseif ($type['seo_url'] == 'house') {
+                            $characteristics = CustomField::where('category_field_id', 'house')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        } elseif ($type['seo_url'] == 'plot') {
+                            $characteristics = CustomField::where('category_field_id', 'plot')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        } else {
+                            $characteristics = CustomField::
+                            where('category_field_id', '!=', 'plot')
+                                ->where('category_field_id', '!=', 'house')
+                                ->where('instance_type', '!=', 'complex')
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        }
+
+                        $set('characteristics', $characteristics);
+                    }),
                 Forms\Components\Select::make('deal_type')
                     ->label('Тип сделки')
                     ->options([
                         'sale' => 'Продажа',
                         'rent' => 'Аренда',
-                    ])->rules(['required']),
+                    ])->required(),
                 Forms\Components\Repeater::make('gallery')
                     ->label('Галерея')
                     ->relationship('gallery')
@@ -105,7 +133,7 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('categories')
                     ->label('Категории')
                     ->relationship('categories', 'name')
-                    ->rules(['required']),
+                    ->required(),
                 Forms\Components\Select::make('user_id')
                     ->label('Хозяин объекта')
                     ->options(User::all()->pluck('name', 'id')),
@@ -120,21 +148,32 @@ class ObjectModelResource extends Resource
                         Forms\Components\Select::make('custom_field_id')
                             ->label('Характеристика')
                             ->relationship('customField', 'name')
-                            ->rules(['required'])
-                            ->disabled(fn ($record) => $record !== null)
+                            ->options(function ($get) {
+                                return $get('../../characteristics') ??
+                                    CustomField::
+                                    where('category_field_id', '!=', 'plot')
+                                        ->where('category_field_id', '!=', 'house')
+                                        ->where('instance_type', '!=', 'complex')
+                                        ->pluck('name', 'id')
+                                        ->toArray();;
+                            })
+                            ->required()
+                            ->disabled(fn($record) => $record !== null)
                             ->reactive()
                             ->afterStateUpdated(function ($state, $set) {
                                 $hasAnswers = CustomFieldAnswer::where('custom_field_id', $state)->exists();
                                 $set('has_answers', $hasAnswers);
                                 $set('changed', true);
-                            }),
+                            })->distinct()->validationMessages([
+                                'distinct' => 'Не выбирайте одинаковые значения.',
+                            ]),
 
                         Forms\Components\Select::make('custom_field_answer_id')
                             ->label('Ответ')
                             ->relationship('answer', 'answer')
-                            ->rules(['required'])
-                            ->visible(fn ($get) =>  !is_null($get('custom_field_answer_id')) || $get('has_answers'))
-                            ->default(fn ($get) => $get('value'))
+                            ->required()
+                            ->visible(fn($get) => !is_null($get('custom_field_answer_id')) || $get('has_answers'))
+                            ->default(fn($get) => $get('value'))
                             ->reactive()
                             ->options(function ($get) {
                                 $customFieldId = $get('custom_field_id');
@@ -147,10 +186,10 @@ class ObjectModelResource extends Resource
                             }),
                         Forms\Components\TextInput::make('value')
                             ->label('Ответ')
-                            ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
+                            ->visible(fn($get) => is_null($get('custom_field_answer_id')) && !$get('has_answers'))
 //                            ->required(fn ($get) => !$get('has_answers'))
-                            ->rules(['required'])
-                            ->default(fn ($get) => $get('value'))
+                            ->required()
+                            ->default(fn($get) => $get('value'))
                             ->afterStateHydrated(function ($component, $state) {
                                 $component->state(str_replace(['"', "'"], '', $state));
                             })

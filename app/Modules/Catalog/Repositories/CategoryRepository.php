@@ -246,7 +246,8 @@ class CategoryRepository implements CategoryRepositoryContract
                     userId: null,
                     mainImagePath: $object->main_img_path,
                     publicationTime: $object->publication_time,
-                    complexName: null
+                    complexName: null,
+                    address: $object->address
                 );
             })->toArray();
 
@@ -358,15 +359,21 @@ class CategoryRepository implements CategoryRepositoryContract
      * @param int $categoryId
      * @return int
      */
-    public function getCountObjectByCategory(int $categoryId): int
+    public function getCountObjectByCategory(int $categoryId, mixed $dealType): int
     {
         $objectCategoryCount = ObjectCategory::query()
             ->where('category_id', $categoryId)
+            ->when(!is_null($dealType), function ($query) use ($dealType){
+                $query->whereHas('object', function ($objectQuery) use ($dealType){
+                    $objectQuery->where('deal_type', $dealType);
+                });
+            })
             ->count();
 
         $newBuildingCount = Complex::query()
             ->where('category_id', $categoryId)
             ->count();
+
 
         return $objectCategoryCount + $newBuildingCount;
     }
@@ -386,7 +393,7 @@ class CategoryRepository implements CategoryRepositoryContract
 
         return Category::whereHas('objects', function ($objectsQuery) use ($dealType) {
             $objectsQuery->where('deal_type', $dealType);
-        })->get()->map(function ($category) {
+        })->get()->map(function ($category) use ($dealType){
             return new CategoryDto(
                 id: $category['id'],
                 iconPath: $category['icon_url'],
@@ -395,7 +402,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 seoTitle: $category['seo_title'] ?? null,
                 seoDescription: $category['seo_description'] ?? null,
                 typeId: $category['type_id'],
-                count: CatalogHelper::getCountCategories($category['id']),
+                count: CatalogHelper::getCountCategories($category['id'] , $dealType),
             );
         })->toArray();
     }
