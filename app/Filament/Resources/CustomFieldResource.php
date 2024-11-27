@@ -47,6 +47,9 @@ class CustomFieldResource extends Resource
                 Forms\Components\Toggle::make('is_main')
                     ->label('Основной')
                     ->default(false),
+                Forms\Components\Toggle::make('is_hidden')
+                    ->label('Скрыт')
+                    ->default(false),
                 Forms\Components\Select::make('prefix')
                     ->label('Префикс')
                     ->options([
