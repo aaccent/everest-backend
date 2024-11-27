@@ -1110,6 +1110,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,
             'slug' => 'cadastral_num',
+            'is_hidden' => true,
         ]);
 
         CustomField::create([
@@ -1119,6 +1120,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,
             'slug' => 'cadastral_num_land',
+            'is_hidden' => true,
         ]);
 
        CustomField::create([
