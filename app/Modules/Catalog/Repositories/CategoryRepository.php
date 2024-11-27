@@ -376,6 +376,11 @@ class CategoryRepository implements CategoryRepositoryContract
 
         $newBuildingCount = Complex::query()
             ->where('category_id', $categoryId)
+            ->when(!is_null($dealType), function ($query) use ($dealType){
+                $query->whereHas('objects', function ($objectQuery) use ($dealType){
+                    $objectQuery->where('deal_type', $dealType);
+                });
+            })
             ->count();
 
 
