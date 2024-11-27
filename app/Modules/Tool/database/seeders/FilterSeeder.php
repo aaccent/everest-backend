@@ -35,7 +35,6 @@ class FilterSeeder extends Seeder
             CategoryFieldTypeEnum::HOUSE,
             CategoryFieldTypeEnum::COMMUNICATION,
             CategoryFieldTypeEnum::YARD,
-            CategoryFieldTypeEnum::GARAGE,
         ];
 
         foreach ($fields as $field) {
@@ -49,7 +48,7 @@ class FilterSeeder extends Seeder
     public function setUpTypeOBject()
     {
         foreach (ObjectTypeEnum::cases() as $objectType) {
-            $items = $this->getFieldsToRemoveByType($objectType);
+            $items = $this->getFieldsToRemoveByType($objectType);;
 
             foreach ($items as $key => $item) {
 
@@ -83,7 +82,7 @@ class FilterSeeder extends Seeder
     {
         return match ($type) {
             ObjectTypeEnum::NEW_BUILDING => [
-                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12, 14],
+                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12, 14, 68,69, 70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
@@ -91,7 +90,7 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::YARD->value => [],
             ],
             ObjectTypeEnum::SECONDARY => [
-                CategoryFieldTypeEnum::MAIN->value => [8, 13, 14, 12, 10],
+                CategoryFieldTypeEnum::MAIN->value => [8, 13, 14, 12, 10, 68,69,70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 48],
                 CategoryFieldTypeEnum::YARD->value => [],
@@ -99,7 +98,7 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
             ObjectTypeEnum::HOUSE => [
-                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5],
+                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5,68,69,70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 38],
                 CategoryFieldTypeEnum::YARD->value => [45],
@@ -108,7 +107,7 @@ class FilterSeeder extends Seeder
             ],
 
             ObjectTypeEnum::PLOT => [
-                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5],
+                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5, 68,69,70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => ['all'],
                 CategoryFieldTypeEnum::YARD->value => ['all'],
@@ -117,7 +116,7 @@ class FilterSeeder extends Seeder
             ],
 
             ObjectTypeEnum::COMMERCIAL => [
-                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12],
+                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12,68,69,70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
                 CategoryFieldTypeEnum::HOUSE->value => [48],
@@ -126,12 +125,20 @@ class FilterSeeder extends Seeder
             ],
 
             ObjectTypeEnum::RENT => [
-                CategoryFieldTypeEnum::MAIN->value => [18, 27],
+                CategoryFieldTypeEnum::MAIN->value => [18,27,68,69,70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
                 CategoryFieldTypeEnum::HOUSE->value => [48],
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
                 CategoryFieldTypeEnum::YARD->value => [],
+            ],
+            ObjectTypeEnum::GARAGE => [
+                CategoryFieldTypeEnum::MAIN->value => [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,56,57],
+                CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
+                CategoryFieldTypeEnum::FLAT->value => ['all'],
+                CategoryFieldTypeEnum::PLOT->value => ['all'],
+                CategoryFieldTypeEnum::HOUSE->value => ['all'],
+                CategoryFieldTypeEnum::YARD->value => ['all'],
             ],
             default => [],
         };
@@ -241,89 +248,7 @@ class FilterSeeder extends Seeder
     {
         $now = Carbon::now();
 
-        CustomField::create([
-            'name' => 'Этажность',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'этаж',
-            'slug' => 'floors',
-        ]);
 
-        CustomField::create([
-            'name' => 'Этаж',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'floor_flat',
-            'prefix' => 'этаж',
-        ]);
-
-        CustomField::create([
-            'name' => 'Общая площадь',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'м²',
-            'slug' => 'square',
-        ]);
-
-        $customField = CustomField::create([
-            'name' => 'Тип отопления',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'heating'
-        ]);
-
-        CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
-                ['custom_field_id' => $customField->id, 'answer' => 'Индивидуальное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 11],
-                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 0],
-                ['custom_field_id' => $customField->id, 'answer' => 'Котел уголь', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 5],
-                ['custom_field_id' => $customField->id, 'answer' => 'Котел электро', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 6],
-                ['custom_field_id' => $customField->id, 'answer' => 'Печное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
-                ['custom_field_id' => $customField->id, 'answer' => 'Электрообогрев', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 10],
-                ['custom_field_id' => $customField->id, 'answer' => 'Автономное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 12],
-                ['custom_field_id' => $customField->id, 'answer' => 'Камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
-                ['custom_field_id' => $customField->id, 'answer' => 'Печь+камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
-            ]);
-
-        CustomField::create([
-            'name' => 'Номер',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'flat_number',
-            'is_hidden' => true
-        ]);
-
-        CustomField::create([
-            'name' => 'Электричество',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::TOGGLE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
-            'slug' => 'electricity',
-        ]);
-
-        $customField = CustomField::create([
-            'name' => 'Материал стен',
-            'category_field_id' => CategoryFieldTypeEnum::GARAGE,
-            'field_type' => CustomFieldTypeEnum::MULTILIST,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'wall_material'
-        ]);
-
-        CustomFieldAnswer::query()
-            ->insert([
-                ['custom_field_id' => $customField->id, 'answer' => 'Блочный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 6],
-                ['custom_field_id' => $customField->id, 'answer' => 'Бетон', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 7],
-                ['custom_field_id' => $customField->id, 'answer' => 'Кирпичный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 13],
-                ['custom_field_id' => $customField->id, 'answer' => 'Монолитный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 17],
-
-            ]);
 
         $customField = CustomField::create([
             'name' => 'Тип недвижимости',
@@ -435,7 +360,7 @@ class FilterSeeder extends Seeder
         ]);
 
         CustomField::create([
-            'name' => 'Этаж',
+            'name' => 'Этажей в квартире',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
@@ -448,10 +373,20 @@ class FilterSeeder extends Seeder
         CustomField::create([
             'name' => 'Этаж',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'floor',
+            'prefix' => 'этаж',
+        ]);
+
+        CustomField::create([
+            'name' => 'Этажей в квартире',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
             'is_main' => true,
+
             'prefix' => 'этаж',
         ]);
 
@@ -807,7 +742,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'sewerage'
+            'slug' => 'sewerage_plot'
         ]);
 
         CustomFieldAnswer::query()
@@ -835,7 +770,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'heating'
+            'slug' => 'heating_plot'
         ]);
 
         CustomFieldAnswer::query()
@@ -879,7 +814,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'water'
+            'slug' => 'water_plot'
         ]);
 //
         CustomFieldAnswer::query()
@@ -1071,7 +1006,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::YARD,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'road'
+            'slug' => 'road_yard'
         ]);
 
         CustomFieldAnswer::query()
@@ -1088,7 +1023,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::HOUSE,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'furnish'
+            'slug' => 'furnish_house'
         ]);
 
 //        CustomFieldAnswer::query()
@@ -1283,6 +1218,107 @@ class FilterSeeder extends Seeder
             'is_main' => false,
             'prefix' => 'м²',
             'slug' => 'house_serial',
+        ]);
+
+        CustomField::create([
+            'name' => 'Этажность',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'этаж',
+            'slug' => 'floors_garage',
+        ]);
+
+        CustomField::create([
+            'name' => 'Этажей в гараже',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'floor_flat_garage',
+            'prefix' => 'этаж',
+        ]);
+
+        CustomField::create([
+            'name' => 'Этаж',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'floor_garage',
+            'prefix' => 'этаж',
+        ]);
+
+        CustomField::create([
+            'name' => 'Общая площадь',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'prefix' => 'м²',
+            'slug' => 'square_garage',
+        ]);
+
+        $customField = CustomField::create([
+            'name' => 'Тип отопления',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'heating_garage'
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Центральное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 2],
+                ['custom_field_id' => $customField->id, 'answer' => 'Индивидуальное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 11],
+                ['custom_field_id' => $customField->id, 'answer' => 'Нет', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 0],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел уголь', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 5],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел электро', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 6],
+                ['custom_field_id' => $customField->id, 'answer' => 'Печное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 1],
+                ['custom_field_id' => $customField->id, 'answer' => 'Электрообогрев', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 10],
+                ['custom_field_id' => $customField->id, 'answer' => 'Автономное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 12],
+                ['custom_field_id' => $customField->id, 'answer' => 'Камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
+                ['custom_field_id' => $customField->id, 'answer' => 'Печь+камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
+            ]);
+
+        CustomField::create([
+            'name' => 'Номер',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::RANGE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'flat_number_garage',
+            'is_hidden' => true
+        ]);
+
+        CustomField::create([
+            'name' => 'Наличие электричества',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
+            'slug' => 'has_electricity_garage',
+        ]);
+
+        $customField = CustomField::create([
+            'name' => 'Материал стен',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::MULTILIST,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'wall_material'
+        ]);
+
+        CustomFieldAnswer::query()
+            ->insert([
+                ['custom_field_id' => $customField->id, 'answer' => 'Блочный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 6],
+                ['custom_field_id' => $customField->id, 'answer' => 'Бетон', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Кирпичный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 13],
+                ['custom_field_id' => $customField->id, 'answer' => 'Монолитный', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 17],
+
+            ]);
+
+        CustomField::create([
+            'name' => 'Мусоропровод',
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
+            'field_type' => CustomFieldTypeEnum::TOGGLE,
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'slug' => 'garbage_chute_garage',
         ]);
     }
 }
