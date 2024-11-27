@@ -31,7 +31,6 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             TypeSeeder::class,
             NewBuildingSeeder::class,
-
             SecondarySeeder::class
         ]);
 
