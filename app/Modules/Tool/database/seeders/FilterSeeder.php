@@ -125,7 +125,7 @@ class FilterSeeder extends Seeder
             ],
 
             ObjectTypeEnum::RENT => [
-                CategoryFieldTypeEnum::MAIN->value => [18,68,69,70,71,72,73,74,75,76,77],
+                CategoryFieldTypeEnum::MAIN->value => [18,27,68,69,70,71,72,73,74,75,76,77],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::PLOT->value => [],
                 CategoryFieldTypeEnum::HOUSE->value => [48],
