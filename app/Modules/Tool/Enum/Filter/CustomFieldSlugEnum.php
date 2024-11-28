@@ -17,22 +17,27 @@ enum CustomFieldSlugEnum: string implements HasLabel
     case FLAT_NUMBER = 'flat_number';
     case SQUARE = 'square';
     case FLOOR_FLAT = 'floor_flat';
+    case FLOOR = 'floor';
     case CITY_DISTANCE = 'city_distance';
     case RENT = 'rent';
     case LAYOUT = 'layout';
     case FURNISH = 'furnish';
+    case FURNISH_HOUSE = 'furnish_house';
     case SQUARE_KITCHEN = 'square_kitchen';
     case LOGGIA = 'loggia';
     case LOGGIA_AREA = 'loggia_area';
     case WINDOW_VIEW = 'window_view';
     case ROAD = 'road';
+    case ROAD_YARD = 'roadyard';
     case HEATING = 'heating';
+    case HEATING_PLOT = 'heating_plot';
     case BUILDING_TYPE = 'building_type';
     case BUILT_YEAR = 'built_year';
     case ELEVATOR = 'elevator';
     case FLOORS = 'floors';
     case GAZ = 'gaz';
     case WATER = 'water';
+    case WATER_PLOT = 'water_plot';
     case PARKING = 'parking';
     case AREA_LIVING = 'area_living';
     case AREA_HALLWAY = 'area_hallway';
@@ -50,7 +55,18 @@ enum CustomFieldSlugEnum: string implements HasLabel
     case POOL = 'pool';
     case SAUNA = 'sauna';
     case HOUSE_SERIAL = 'house_serial';
-    case SAWERAGE = 'sewerage';
+    case SEWERAGE = 'sewerage';
+    case SEWERAGE_PLOT = 'sewerage_plot';
+    case FLOORS_GARAGE = 'floors_garage';
+    case FLOOR_FLAT_GARAGE = 'floor_flat_garage';
+    case FLOOR_GARAGE = 'floor_garage';
+    case SQUARE_GARAGE = 'square_garage';
+    case HEATING_GARAGE = 'heating_garage';
+    case FLAT_NUMBER_GARAGE = 'flat_number_garage';
+    case HAS_ELECTRICITY_GARAGE = 'has_electricity_garage';
+
+    case WALL_MATERIAL = 'wall_material';
+    case GARBAGE_CHUTE_GARAGE = 'garbage_chute_garage';
 
 
     public function getLabel(): string
@@ -61,23 +77,28 @@ enum CustomFieldSlugEnum: string implements HasLabel
           self::SECTION => 'Секция',
           self::FLAT_NUMBER => 'Номер квартиры',
           self::SQUARE => 'Общая площадь',
+          self::FLOOR_FLAT => 'Этажей в квартире',
           self::FLOOR_FLAT => 'Этаж',
           self::CITY_DISTANCE => 'До города',
           self::RENT => 'Период аренды',
           self::LAYOUT => 'Тип планировки',
           self::FURNISH => 'Тип отделки',
+          self::FURNISH_HOUSE => 'Тип отделки',
           self::SQUARE_KITCHEN => 'Площадь кухни',
           self::LOGGIA => 'Балкон',
           self::LOGGIA_AREA => 'Площадь балкона',
           self::WINDOW_VIEW => 'Вид из окон',
           self::ROAD => 'Дорога',
+          self::ROAD_YARD => 'Дорога',
           self::HEATING => 'Тип отопления',
+          self::HEATING_PLOT => 'Тип отопления',
           self::BUILDING_TYPE => 'Тип постройки',
           self::BUILT_YEAR => 'Год постройки',
           self::ELEVATOR => 'Лифт',
           self::FLOORS => 'Этажность',
           self::GAZ => 'Газ',
           self::WATER => 'Тип водоснабжения',
+          self::WATER_PLOT => 'Тип водоснабжения',
           self::PARKING => 'Парковка',
           self::AREA_LIVING => 'Жилая площадь',
           self::AREA_HALLWAY => 'Площадь прихожей',
@@ -95,7 +116,17 @@ enum CustomFieldSlugEnum: string implements HasLabel
           self::POOL => 'Бассейн',
           self::SAUNA => 'Сауна',
           self::HOUSE_SERIAL => 'Серийный номер дома',
-          self::SAWERAGE => 'Тип канализации',
+          self::SEWERAGE => 'Тип канализации',
+          self::SEWERAGE_PLOT => 'Тип канализации',
+          self::FLOORS_GARAGE => 'Этажность',
+          self::FLOOR_FLAT_GARAGE => 'Этажей в гараже',
+          self::FLOOR_GARAGE => 'Этаж',
+          self::SQUARE_GARAGE => 'Общая площадь',
+          self::HEATING_GARAGE => 'Тип отопления',
+          self::FLAT_NUMBER_GARAGE => 'Номер',
+          self::HAS_ELECTRICITY_GARAGE => 'Наличие электричества',
+          self::WALL_MATERIAL => 'Материал стен',
+          self::GARBAGE_CHUTE_GARAGE => 'Мусоропровод',
         };
     }
 }

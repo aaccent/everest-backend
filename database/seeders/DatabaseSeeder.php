@@ -31,16 +31,9 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             TypeSeeder::class,
             NewBuildingSeeder::class,
+            SecondarySeeder::class
         ]);
-        if (app()->environment() == 'dev') {
-            $this->call([
-                SecondarySeeder::class
-            ]);
-        } else {
-            $this->call([
-                CategorySeeder::class
-            ]);
-        }
+
         $this->call([
             FilterSeeder::class,
             ServiceBannerSeeder::class,

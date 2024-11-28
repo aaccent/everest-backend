@@ -182,6 +182,7 @@ class CatalogService implements CatalogServiceContract
 
         $gallery = $this->objectRepository->getObjectGalleryByObjectId($object->id);
 
+
         $characteristics = $this->objectRepository->getCharacteristics($object->id, $objectType->value);
 
         return new ObjectDetailPageDto(

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\NewBuildingObjectResource\RelationManagers;
 use App\Filament\Resources\ObjectModelResource\Pages;
 use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
@@ -97,7 +98,13 @@ class ObjectModelResource extends Resource
                                 ->toArray();
                         }
 
+                        $categories = Category::where('type_id', $state)
+                            ->pluck('name', 'id')
+                            ->toArray();;
+
+
                         $set('characteristics', $characteristics);
+                        $set('categories', $categories);
                     }),
                 Forms\Components\Select::make('deal_type')
                     ->label('Тип сделки')
@@ -133,6 +140,20 @@ class ObjectModelResource extends Resource
                 Forms\Components\Select::make('categories')
                     ->label('Категории')
                     ->relationship('categories', 'name')
+                    ->options(function ($get) {
+
+                        if($get('type_object')){
+                            return Category::where('type_id', $get('type_object'))
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        }
+
+                        if( $get('categories')){
+                            return $get('categories');
+                        }else{
+                            return  Category::pluck('name', 'id')->toArray();
+                        }
+                    })
                     ->required(),
                 Forms\Components\Select::make('user_id')
                     ->label('Хозяин объекта')
@@ -155,7 +176,7 @@ class ObjectModelResource extends Resource
                                         ->where('category_field_id', '!=', 'house')
                                         ->where('instance_type', '!=', 'complex')
                                         ->pluck('name', 'id')
-                                        ->toArray();;
+                                        ->toArray();
                             })
                             ->required()
                             ->disabled(fn($record) => $record !== null)
