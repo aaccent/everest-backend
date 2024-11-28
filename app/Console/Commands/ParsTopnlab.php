@@ -379,35 +379,6 @@ class ParsTopnlab extends Command
             ->get()
             ->keyBy('slug');
 
-//        if ($realty_type == 'flat' || $realty_type == 'house') {
-//            $furnishAnswer = CustomField::where('slug', CustomFieldSlugEnum::FURNISH->value)
-//                ->when($realty_type == 'flat', function ($query) {
-//                    $query->where('category_field_id', CategoryFieldTypeEnum::FLAT->value);
-//                }, function ($query) {
-//                    $query->where('category_field_id', CategoryFieldTypeEnum::HOUSE->value);
-//                })
-//                ->first();
-//
-//            $customFields->put('furnish', $furnishAnswer);
-//        }
-
-//        $customFields->put('water', $this->getCustomField(CustomFieldSlugEnum::WATER->value, $realty_type));
-//        $customFields->put('sewerage', $this->getCustomField(CustomFieldSlugEnum::SEWERAGE->value, $realty_type));
-//        $customFields->put('heating', $this->getCustomField(CustomFieldSlugEnum::HEATING->value, $realty_type));
-//
-//
-//        if ($realty_type == 'garage'){
-//            $customFields->put('square', $this->getCustomFieldGarage(CustomFieldSlugEnum::SQUARE->value));
-//            $customFields->put('floors', $this->getCustomFieldGarage(CustomFieldSlugEnum::FLOORS->value));
-//            $customFields->put('floor_flat', $this->getCustomFieldGarage(CustomFieldSlugEnum::FLOOR_FLAT->value));
-//            $customFields->put('heating', $this->getCustomFieldGarage(CustomFieldSlugEnum::HEATING->value));
-//            $customFields->put('flat_number', $this->getCustomFieldGarage(CustomFieldSlugEnum::FLAT_NUMBER->value));
-//            $customFields->put('electricity', $this->getCustomFieldGarage(CustomFieldSlugEnum::ELECTRICITY->value));
-//            $customFields->put('wall_material', $this->getCustomFieldGarage(CustomFieldSlugEnum::WALL_MATERIAL->value));
-//        }
-
-
-
         foreach ($customFields as $slug => $customField) {
             if (array_key_exists($slug, $values)) {
                 $answerNumber = $values[$slug];
