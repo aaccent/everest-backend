@@ -115,14 +115,14 @@ class SecondarySeeder extends Seeder
             [
                 'name' => 'Бокс в гаражном кооперативе',
                 'seo_title' => 'Бокс в гаражном кооперативе',
-                'seo_url' => 'garage',
+                'seo_url' => 'cooperative',
                 'type_id' => ObjectTypeEnum::GARAGE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
             ],
             [
                 'name' => 'Отдельно стоящий гараж',
                 'seo_title' => 'Отдельно стоящий гараж',
-                'seo_url' => 'garage',
+                'seo_url' => 'detached',
                 'type_id' => ObjectTypeEnum::GARAGE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
             ],
