@@ -327,7 +327,6 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => '2', 'created_at' => $now, 'updated_at' => $now , 'external_answer_id' => 2],
                 ['custom_field_id' => $customField->id, 'answer' => '3', 'created_at' => $now, 'updated_at' => $now , 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => '4+', 'created_at' => $now, 'updated_at' => $now , 'external_answer_id' => 4],
-                ['custom_field_id' => $customField->id, 'answer' => 'Свободная планировка', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 99]
             ]);
 
         CustomField::create([
@@ -1110,6 +1109,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,
             'slug' => 'cadastral_num',
+            'is_hidden' => true,
         ]);
 
         CustomField::create([
@@ -1119,6 +1119,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,
             'slug' => 'cadastral_num_land',
+            'is_hidden' => true,
         ]);
 
        CustomField::create([
