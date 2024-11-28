@@ -141,7 +141,18 @@ class ObjectModelResource extends Resource
                     ->label('Категории')
                     ->relationship('categories', 'name')
                     ->options(function ($get) {
-                        return $get('categories') ?? Category::pluck('name', 'id')->toArray();
+
+                        if($get('type_object')){
+                            return Category::where('type_id', $get('type_object'))
+                                ->pluck('name', 'id')
+                                ->toArray();
+                        }
+
+                        if( $get('categories')){
+                            return $get('categories');
+                        }else{
+                            return  Category::pluck('name', 'id')->toArray();
+                        }
                     })
                     ->required(),
                 Forms\Components\Select::make('user_id')
