@@ -71,8 +71,13 @@ class ObjectRepository implements ObjectRepositoryContract
             ])
             ->whereIn("$objectTable.id", $ids)
             ->with(['categories'])
+//            ->when(!is_null($objectType), function ($query) use ($objectType) {
+//                $query->where('type_object', $objectType->value);
+//            })
             ->when(!is_null($objectType), function ($query) use ($objectType) {
-                $query->where('type_object', $objectType->value);
+                $query->whereHas('categories', function ($categoriesQuery) use ($objectType){
+                    $categoriesQuery->where('type_id', $objectType->value);
+                });
             })
             ->when(!is_null($dealType), function ($query) use ($dealType){
                 $query->when($dealType == 'rent', function ($dealTypeQuery){
