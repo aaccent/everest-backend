@@ -91,8 +91,7 @@ class CatalogResource extends JsonResource
             'breadcrumbs' => $this->breadcrumbs,
             'categories' => CategoryWithSubCategoriesResource::collection($this->categories),
             'objects' => ObjectResource::collection($this->objectList),
-//            'total' => CatalogHelper::getCountByArray($this->categories),
-            'total' => $this->total,
+            'total' => CatalogHelper::getCountByArray($this->categories),
             'perPage' => $this->perPage,
             'page' => $this->page
         ];
