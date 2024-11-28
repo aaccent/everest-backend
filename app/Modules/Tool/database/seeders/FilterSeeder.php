@@ -274,7 +274,7 @@ class FilterSeeder extends Seeder
                 ]
             ]);
 
-        $customField = CustomField::create([
+       CustomField::create([
             'name' => 'Стоимость',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 0, 'max' => 17400000]],
@@ -284,22 +284,6 @@ class FilterSeeder extends Seeder
             'prefix' => '₽',
             'slug' => 'price',
         ]);
-
-        CustomFieldAnswer::query()
-            ->insert([
-                [
-                    'custom_field_id' => $customField->id,
-                    'answer' => 'Квартира',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ],
-                [
-                    'custom_field_id' => $customField->id,
-                    'answer' => 'Комната',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]
-            ]);
 
         CustomField::create([
             'name' => 'Стоимость',
