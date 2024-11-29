@@ -95,7 +95,7 @@ class ParsTopnlab extends Command
             ['name' => 'Вторичная недвижимость', 'seo_title' => 'Вторичная недвижимость', 'seo_url' => 'secondary-housing'],
             ['name' => 'Дома', 'seo_title' => 'Дома', 'seo_url' => 'house'],
             ['name' => 'Участок', 'seo_title' => 'Участок', 'seo_url' => 'plot'],
-            ['name' => 'Коммерция', 'seo_title' => 'Коммерция', 'seo_url' => 'commercial'],
+//            ['name' => 'Коммерция', 'seo_title' => 'Коммерция', 'seo_url' => 'commercial'],
         ];
 
         foreach ($types as $type) {
@@ -108,7 +108,7 @@ class ParsTopnlab extends Command
             'complexes' => ['Жилые комплексы', 1],
             'kvartira' => ['Квартиры', 2],
             'room' => ['Комнатаы', 2],
-            'commerce' => ['Коммерция', 2],
+//            'commerce' => ['Коммерция', 2],
 //            'house' => ['Загородный дом', 2],
 //            'land' => ['Участок', 2],
 //            'garage' => ['Машиноместо/гараж', 2],
