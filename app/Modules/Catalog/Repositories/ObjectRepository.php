@@ -193,7 +193,7 @@ class ObjectRepository implements ObjectRepositoryContract
             houseNumber: $object->house_number,
             seoDescription: $object->seo_description,
             publicationTime: $object->publication_time,
-            priceForMeter: $object->price,
+            priceForMeter: $object->price_per_metre,
             price: $object->price,
         );
     }

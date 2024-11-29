@@ -87,6 +87,7 @@ class ObjectModel extends Model
         'type_object',
         'description',
         'price',
+        'price_per_metre',
         'price_discount',
         'user_id',
         'main_img_path',
