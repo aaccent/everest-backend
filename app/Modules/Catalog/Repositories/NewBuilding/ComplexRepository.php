@@ -108,7 +108,7 @@ class ComplexRepository implements ComplexRepositoryContract
                         return $test->map(function ($object) {
                             return new GroupBylLayoutTypeToMainDto(
                                 id: $object->type_of_layout_id,
-                                name: "{$object->room_value} комнатная",
+                                name: is_numeric($object->room_value) ? "{$object->room_value} комнатная" : $object->room_value,
                                 minArea: $object->object_square_value,
                                 minPrice: $object->object_min_price,
                             );
