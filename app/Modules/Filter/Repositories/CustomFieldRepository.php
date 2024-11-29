@@ -48,7 +48,7 @@ class CustomFieldRepository implements CustomFieldRepositoryContract
 
                 $value = $item . " " . $customFieldValue->customField->prefix;
 
-                if ($customFieldValue->customField->slug == CustomFieldSlugEnum::FLOOR_FLAT->value) {
+                if ($customFieldValue->customField->slug == CustomFieldSlugEnum::FLOOR->value) {
                     $value = $item . " " . "этаж";
                 }
 
