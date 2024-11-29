@@ -356,7 +356,8 @@ class ParsTopnlab extends Command
                 $typeQuery->where('seo_url', $realty_type);
             })->inRandomOrder()->value('id');
         } else {
-            $categoryId = isset($data['is_new_house'])
+
+            $categoryId = $data['is_new_house']
                 ? Category::where('seo_url', $data['realty_type'])->first()->id
                 : Category::where('seo_url', 'kvartira')->first()->id;
         }
