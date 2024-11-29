@@ -78,7 +78,7 @@ enum CustomFieldSlugEnum: string implements HasLabel
           self::FLAT_NUMBER => 'Номер квартиры',
           self::SQUARE => 'Общая площадь',
           self::FLOOR_FLAT => 'Этажей в квартире',
-          self::FLOOR_FLAT => 'Этаж',
+          self::FLOOR => 'Этаж',
           self::CITY_DISTANCE => 'До города',
           self::RENT => 'Период аренды',
           self::LAYOUT => 'Тип планировки',

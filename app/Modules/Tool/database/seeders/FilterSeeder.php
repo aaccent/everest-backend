@@ -348,7 +348,6 @@ class FilterSeeder extends Seeder
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => true,
             'slug' => 'floor_flat',
             'prefix' => 'этаж',
         ]);
@@ -358,8 +357,10 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => true,
             'slug' => 'floor',
             'prefix' => 'этаж',
+            'is_hidden' => true
         ]);
 
         CustomField::create([
@@ -368,8 +369,6 @@ class FilterSeeder extends Seeder
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
-            'is_main' => true,
-
             'prefix' => 'этаж',
         ]);
 
@@ -1228,8 +1227,10 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_main' => false,
             'slug' => 'floor_garage',
             'prefix' => 'этаж',
+            'is_hidden' => true
         ]);
 
         CustomField::create([
