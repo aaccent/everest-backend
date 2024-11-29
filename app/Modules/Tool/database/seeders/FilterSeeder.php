@@ -1227,7 +1227,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
+            'is_main' => true,
             'slug' => 'floor_garage',
             'prefix' => 'этаж',
             'is_hidden' => true
