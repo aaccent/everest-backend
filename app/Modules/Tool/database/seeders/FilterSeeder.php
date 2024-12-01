@@ -12,6 +12,7 @@ use App\Modules\Filter\Models\CustomFieldTypeObject\CustomFieldTypeObject;
 use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldTypeEnum;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -24,6 +25,7 @@ class FilterSeeder extends Seeder
         $this->setUp();
         $this->setUpTypeOBject();
         $this->setUpCharacteristics();
+        $this->changeMainFilterByType();
     }
 
     private function setUpCategoryField()
@@ -1307,5 +1309,48 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'garbage_chute_garage',
         ]);
+    }
+
+    private function changeMainFilterByType(): void
+    {
+        CustomFieldTypeObject::query()
+            ->where('type_id', ObjectTypeEnum::GARAGE->value)
+            ->whereHas('customField', function ($query) {
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::SQUARE_GARAGE]);
+            })->update([
+                'is_main' => true
+            ]);
+
+        CustomFieldTypeObject::query()
+            ->where('type_id', ObjectTypeEnum::NEW_BUILDING->value)
+            ->whereHas('customField', function ($query) {
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::ROOMS, CustomFieldSlugEnum::SQUARE, CustomFieldSlugEnum::FLOORS]);
+            })->update([
+                'is_main' => true
+            ]);
+
+        CustomFieldTypeObject::query()
+            ->where('type_id', ObjectTypeEnum::SECONDARY->value)
+            ->whereHas('customField', function ($query) {
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::ROOMS, CustomFieldSlugEnum::SQUARE, CustomFieldSlugEnum::FLOORS]);
+            })->update([
+                'is_main' => true
+            ]);
+
+        CustomFieldTypeObject::query()
+            ->where('type_id', ObjectTypeEnum::HOUSE->value)
+            ->whereHas('customField', function ($query) {
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::ROOMS, CustomFieldSlugEnum::SQUARE, CustomFieldSlugEnum::FLOORS]);
+            })->update([
+                'is_main' => true
+            ]);
+
+        CustomFieldTypeObject::query()
+            ->where('type_id', ObjectTypeEnum::PLOT->value)
+            ->whereHas('customField', function ($query) {
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::SQUARE_PLOT, CustomFieldSlugEnum::CITY_DISTANCE]);
+            })->update([
+                'is_main' => true
+            ]);
     }
 }
