@@ -438,12 +438,13 @@ class FilterSeeder extends Seeder
             ]);
 
         CustomField::create([
-            'name' => 'Площадь участка, сот',
+            'name' => 'Площадь участка',
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => ['value' => ['min' => 11, 'max' => 127]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'м²',
+            'prefix' => 'сот',
+            'slug' => 'square_plot',
         ]);
 
         CustomField::create([
