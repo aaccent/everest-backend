@@ -115,23 +115,23 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
 
-            ObjectTypeEnum::COMMERCIAL => [
-                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12,68,69,70,71,72,73,74,75,76,77],
-                CategoryFieldTypeEnum::FLAT->value => [],
-                CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::HOUSE->value => [48],
-                CategoryFieldTypeEnum::COMMUNICATION->value => [],
-                CategoryFieldTypeEnum::YARD->value => [],
-            ],
-
-            ObjectTypeEnum::RENT => [
-                CategoryFieldTypeEnum::MAIN->value => [18,27,68,69,70,71,72,73,74,75,76,77],
-                CategoryFieldTypeEnum::FLAT->value => [],
-                CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::HOUSE->value => [48],
-                CategoryFieldTypeEnum::COMMUNICATION->value => [],
-                CategoryFieldTypeEnum::YARD->value => [],
-            ],
+//            ObjectTypeEnum::COMMERCIAL => [
+//                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12,68,69,70,71,72,73,74,75,76,77],
+//                CategoryFieldTypeEnum::FLAT->value => [],
+//                CategoryFieldTypeEnum::PLOT->value => [],
+//                CategoryFieldTypeEnum::HOUSE->value => [48],
+//                CategoryFieldTypeEnum::COMMUNICATION->value => [],
+//                CategoryFieldTypeEnum::YARD->value => [],
+//            ],
+//
+//            ObjectTypeEnum::RENT => [
+//                CategoryFieldTypeEnum::MAIN->value => [18,27,68,69,70,71,72,73,74,75,76,77],
+//                CategoryFieldTypeEnum::FLAT->value => [],
+//                CategoryFieldTypeEnum::PLOT->value => [],
+//                CategoryFieldTypeEnum::HOUSE->value => [48],
+//                CategoryFieldTypeEnum::COMMUNICATION->value => [],
+//                CategoryFieldTypeEnum::YARD->value => [],
+//            ],
             ObjectTypeEnum::GARAGE => [
                 CategoryFieldTypeEnum::MAIN->value => [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,56,57],
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
