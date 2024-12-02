@@ -549,7 +549,7 @@ class ParsTopnlab extends Command
     private function setObjectToHidden($externalId)
     {
         $object = $this->isObjectExist($externalId);
-        $object->status = ObjectStatusEnum::HIDDEN;
+        $object->update(['status' => ObjectStatusEnum::HIDDEN]);
         $object->save();
     }
 
