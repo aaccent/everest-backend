@@ -3,12 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Modules\Account\Models\User;
+use App\Modules\Catalog\Enums\ObjectStatusEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Catalog\Scopes\ActiveObjectStatusScope;
 use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
@@ -155,6 +157,9 @@ class ParsTopnlab extends Command
                         $this->info("Processing object ID: $id");
                         $this->processObject($data, $processedIds);
                     } else {
+                        if($this->isObjectExist($id)){
+                            $this->setObjectToHidden($id);
+                        }
                         $this->info("Object ID $id is not in ad and will be skipped.");
                     }
                 }
@@ -163,6 +168,10 @@ class ParsTopnlab extends Command
             if ($detailsResponse->serverError()) {
                 $this->error('Status Code: ' . $detailsResponse->status());
                 $this->error('Failed to fetch details for ID: ' . $id);
+            }
+        }else{
+            if($this->isObjectExist($id)){
+                $this->setObjectToHidden($id);
             }
         }
     }
@@ -188,7 +197,7 @@ class ParsTopnlab extends Command
     {
         DB::beginTransaction();
         try {
-            $existingObject = ObjectModel::where('external_id', $data['id'])->first();
+            $existingObject = $this->isObjectExist($data['id']);
             if ($existingObject) {
                 $this->info("Object with external_id {$data['id']} already exists. Skipping...");
                 return;
@@ -515,7 +524,7 @@ class ParsTopnlab extends Command
         return $values;
     }
 
-    function getCustomField($slug, $realty_type)
+    private function getCustomField($slug, $realty_type)
     {
         return CustomField::where('slug', $slug)
             ->when($realty_type == 'land', function ($query) {
@@ -525,9 +534,23 @@ class ParsTopnlab extends Command
             })->first();
     }
 
-    function getCustomFieldGarage($slug)
+    private function getCustomFieldGarage($slug)
     {
         return CustomField::where('slug', $slug)->first();
+    }
+
+    private function isObjectExist($externalId)
+    {
+        return ObjectModel::where('external_id', $externalId)
+            ->withoutGlobalScope(ActiveObjectStatusScope::class)
+            ->first();
+    }
+
+    private function setObjectToHidden($externalId)
+    {
+        $object = $this->isObjectExist($externalId);
+        $object->status = ObjectStatusEnum::HIDDEN;
+        $object->save();
     }
 
 
