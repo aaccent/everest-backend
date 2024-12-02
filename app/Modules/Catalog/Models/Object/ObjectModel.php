@@ -5,10 +5,12 @@ namespace App\Modules\Catalog\Models\Object;
 use App\Modules\Account\Models\User;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use App\Modules\Catalog\Enums\ObjectStatusEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Complex\NewBuildingList;
+use App\Modules\Catalog\Scopes\ActiveObjectStatusScope;
 use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Tool\Models\Tag\ObjectTag;
@@ -100,7 +102,8 @@ class ObjectModel extends Model
         'type_of_layout_id',
         'address',
         'latitude',
-        'longitude'
+        'longitude',
+        'status',
     ];
 
     protected $casts = [
@@ -192,6 +195,8 @@ class ObjectModel extends Model
                     ]);
             }
         });
+
+        static::addGlobalScope(new ActiveObjectStatusScope());
     }
 
     public function toDto(): ObjectDto

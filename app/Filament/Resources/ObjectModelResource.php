@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Catalog\Scopes\ActiveObjectStatusScope;
 use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use Filament\Forms;
@@ -162,6 +163,14 @@ class ObjectModelResource extends Resource
                     ->label('Широта'),
                 Forms\Components\TextInput::make('longitude')
                     ->label('Долгота'),
+                Forms\Components\Select::make('status')
+                    ->label('Статус')
+                    ->options([
+                        'moderation' => 'На модерации',
+                        'show' => 'Показывать',
+                        'hidden' => 'Скрыт',
+                    ])
+                    ->required(),
                 Forms\Components\Repeater::make('customFieldsValues')
                     ->label('Характеристики')
                     ->relationship('customFieldsValues')
@@ -221,6 +230,7 @@ class ObjectModelResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->query(ObjectModel::withoutGlobalScope(ActiveObjectStatusScope::class))
             ->columns([
                 Tables\Columns\TextColumn::make('complexes.name')
                     ->label('Жилой Комплекс')
