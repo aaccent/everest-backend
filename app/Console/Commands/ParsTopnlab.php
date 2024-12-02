@@ -359,14 +359,14 @@ class ParsTopnlab extends Command
 
     private function insertObjectCategory($data, $objectId)
     {
-        $data['realty_type'] = $data['realty_type'] == 'commerce' ? 'commercial' : $data['realty_type'];
+
         if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
             $realty_type = $data['realty_type'] == 'land' ? 'plot' : $data['realty_type'];
             $categoryId = Category::whereHas('type', function ($typeQuery) use ($realty_type) {
                 $typeQuery->where('seo_url', $realty_type);
             })->inRandomOrder()->value('id');
         } else {
-
+            $data['realty_type'] = $data['realty_type'] == 'commerce' ? 'commercial' : $data['realty_type'];
             $categoryId = $data['is_new_house']
                 ? Category::where('seo_url', $data['realty_type'])->first()->id
                 : Category::where('seo_url', 'kvartira')->first()->id;
