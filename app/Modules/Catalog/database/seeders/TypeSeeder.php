@@ -42,21 +42,21 @@ class TypeSeeder extends Seeder
             'icon_url' => '/images/three.png'
         ]);
 
-        Type::create([
-            'id' => ObjectTypeEnum::COMMERCIAL->value,
-            'name' => 'Коммерция',
-            'seo_title' => 'Коммерция',
-            'seo_url' => ObjectTypeEnum::COMMERCIAL->getStringValue(),
-            'icon_url' => '/images/commerce.png'
-        ]);
-
-        Type::create([
-            'id' => ObjectTypeEnum::RENT->value,
-            'name' => 'Аренда',
-            'seo_title' => 'Аренда',
-            'seo_url' => ObjectTypeEnum::RENT->getStringValue(),
-            'icon_url' => '/images/rent.png'
-        ]);
+//        Type::create([
+//            'id' => ObjectTypeEnum::COMMERCIAL->value,
+//            'name' => 'Коммерция',
+//            'seo_title' => 'Коммерция',
+//            'seo_url' => ObjectTypeEnum::COMMERCIAL->getStringValue(),
+//            'icon_url' => '/images/commerce.png'
+//        ]);
+//
+//        Type::create([
+//            'id' => ObjectTypeEnum::RENT->value,
+//            'name' => 'Аренда',
+//            'seo_title' => 'Аренда',
+//            'seo_url' => ObjectTypeEnum::RENT->getStringValue(),
+//            'icon_url' => '/images/rent.png'
+//        ]);
 
         Type::create([
             'id' => ObjectTypeEnum::GARAGE->value,
