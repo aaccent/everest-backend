@@ -350,7 +350,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'floor_flat',
-            'prefix' => 'этаж',
+            'prefix' => 'Этажей в квартире',
         ]);
 
         CustomField::create([
@@ -370,7 +370,7 @@ class FilterSeeder extends Seeder
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
-            'prefix' => 'этаж',
+            'prefix' => 'Этажей в квартире',
         ]);
 
         $customField = CustomField::create([
@@ -905,7 +905,7 @@ class FilterSeeder extends Seeder
 //            'value' => ['value' => ['min' => 11, 'max' => 12]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'этаж',
+            'prefix' => 'Этажность',
             'slug' => 'floors',
         ]);
 
@@ -1235,7 +1235,7 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'этаж',
+            'prefix' => 'Этажность',
             'slug' => 'floors_garage',
             'is_hidden' => false
         ]);
@@ -1246,7 +1246,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'floor_flat_garage',
-            'prefix' => 'этаж',
+            'prefix' => 'Этажей в гараже',
             'is_hidden' => false
         ]);
 
