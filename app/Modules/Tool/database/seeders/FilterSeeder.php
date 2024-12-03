@@ -1237,7 +1237,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'этаж',
             'slug' => 'floors_garage',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomField::create([
@@ -1247,7 +1247,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'floor_flat_garage',
             'prefix' => 'этаж',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomField::create([
@@ -1258,7 +1258,7 @@ class FilterSeeder extends Seeder
             'is_main' => true,
             'slug' => 'floor_garage',
             'prefix' => 'этаж',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomField::create([
@@ -1267,8 +1267,9 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'м²',
+            'is_main' => true,
             'slug' => 'square_garage',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         $customField = CustomField::create([
@@ -1277,7 +1278,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'heating_garage',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomFieldAnswer::query()
@@ -1300,7 +1301,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'flat_number_garage',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomField::create([
@@ -1310,7 +1311,7 @@ class FilterSeeder extends Seeder
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'is_main' => false,
             'slug' => 'has_electricity_garage',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         $customField = CustomField::create([
@@ -1319,7 +1320,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'wall_material',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomFieldAnswer::query()
@@ -1337,7 +1338,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::TOGGLE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'garbage_chute_garage',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
     }
 
