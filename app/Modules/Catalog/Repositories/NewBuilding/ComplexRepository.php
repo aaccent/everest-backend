@@ -273,6 +273,12 @@ class ComplexRepository implements ComplexRepositoryContract
                 developer_logo: $complex->developer_logo,
                 presentation_link: $complex->presentation_link,
                 minPrice: $complex->min_price,
+                tags: $complex->tags->map(function (ObjectTag $objectTag) {
+                    return new TagDto(
+                        id: $objectTag->tag->id,
+                        name: $objectTag->tag->name,
+                    );
+                })->toArray()
             );
         })->toArray();
     }

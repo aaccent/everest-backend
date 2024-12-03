@@ -97,16 +97,7 @@ class NewBuildingBannerResource extends JsonResource
             'minPrice' => $this->minPrice,
             'address' => $this->address?? 'ул. Тестовая, д.5',
             'status' => $this->status,
-            'tags' => [
-                [
-                    'id' => 1,
-                    'name' => '🔥 tag test'
-                ],
-                [
-                    'id' => 2,
-                    'name' => '🔥 tag 2 test'
-                ]
-            ],
+            'tags' => $this->tags,
             'seoUrl' => $this->code,
             'mainImg' => S3Helper::getUrl($this->main_img),
             'description' => $this->description,
