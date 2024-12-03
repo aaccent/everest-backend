@@ -48,6 +48,11 @@ class FeedbackResource extends Resource
                 DateTimePicker::make('created_at')
                     ->disabled()
                     ->label('Дата обращения'),
+                TextInput::make('url')
+                    ->label('Адрес страницы')
+                    ->helperText('Адрес страницы, с которого была отправлена заявка.')
+                    ->disabled()
+                    ->required(),
             ]);
     }
 
