@@ -171,6 +171,11 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 
     public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?int $complexId = null): array
     {
+        $checkTypeQuery = function ($query) use ($objectTypeEnum) {
+            $query->whereHas('categories', function ($categoriesQuery) use ($objectTypeEnum) {
+                $categoriesQuery->where('type_id', $objectTypeEnum->value);
+            });
+        };
 
         return CustomField::query()
             ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
@@ -180,16 +185,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     ->where('is_main', true);
             })
             ->get()
-            ->map(function (CustomField $customField) use ($objectTypeEnum, $complexId) {
+            ->map(function (CustomField $customField) use ($objectTypeEnum, $complexId, $checkTypeQuery) {
 //                вынести
                 $values = null;
-
-                $checkTypeQuery = function ($query) use ($objectTypeEnum) {
-                    $query->whereHas('categories', function ($categoriesQuery) use ($objectTypeEnum) {
-                        $categoriesQuery->where('type_id', $objectTypeEnum->value);
-                    });
-                };
-
 
                 if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
                     $min = CustomFieldValue::query()
