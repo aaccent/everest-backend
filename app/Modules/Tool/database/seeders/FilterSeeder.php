@@ -361,7 +361,7 @@ class FilterSeeder extends Seeder
             'is_main' => true,
             'slug' => 'floor',
             'prefix' => 'этаж',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
         CustomField::create([
