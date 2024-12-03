@@ -27,6 +27,7 @@ class NewBuildingBannerDto
         public ?string $developer_logo,
         public string  $presentation_link,
         public ?float  $minPrice,
+        public ?array  $tags = null,
     )
     {
     }
