@@ -255,7 +255,6 @@ class ParsTopnlab extends Command
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
             'description' => $data['mydescription'],
-            'price_discount' => $data['price'],
             'h1' => '<h1>' . ($data['ad_title'] ?? 'Новое здание') . ' ' . $data['id'] . '</h1>',
             'seo_url' => Str::slug(($data['ad_title'] ?? 'Новое здание') . ' ' . $data['id']),
             'name' => ($data['ad_title'] ?? "Новое здание") . ' ' . $data['id'],
