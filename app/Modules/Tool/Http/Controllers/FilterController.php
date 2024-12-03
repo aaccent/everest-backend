@@ -100,7 +100,7 @@ class FilterController extends Controller
                         'secondary-housing',
                         'house',
                         'plot',
-                        'commercial'
+                        'garage'
                     ],
                 )
             ),
