@@ -81,7 +81,7 @@ class ComplexRepository implements ComplexRepositoryContract
                                         $query->select(DB::raw(1))
                                             ->from('filter.custom_fields as room_cf')
                                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
-                                            ->where('room_cf.slug', '=', 'room');
+                                            ->where('room_cf.slug', '=', 'rooms');
                                     });
                             })
                             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
@@ -108,7 +108,7 @@ class ComplexRepository implements ComplexRepositoryContract
                         return $test->map(function ($object) {
                             return new GroupBylLayoutTypeToMainDto(
                                 id: $object->type_of_layout_id,
-                                name: "{$object->room_value} комнатная",
+                                name: ( is_numeric($object->room_value) ||  $object->room_value == '4+') ? "{$object->room_value} комнатная" : $object->room_value,
                                 minArea: $object->object_square_value,
                                 minPrice: $object->object_min_price,
                             );
