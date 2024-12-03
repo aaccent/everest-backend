@@ -17,8 +17,11 @@ use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Models\Area\Area;
 use App\Modules\Location\Models\City\City;
 use App\Modules\Location\Models\Country\Country;
+use App\Modules\Logger\Dto\Info\TelegramInfo;
+use App\Modules\Logger\Helpers\LoggerHelper;
 use App\Modules\Tool\Enum\Filter\CategoryFieldTypeEnum;
 use Aws\S3\S3Client;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +51,8 @@ class ParsTopnlab extends Command
 
     protected $slugs = [];
 
+    private int $countAddedObject = 0;
+
     public function handle()
     {
         $excludedValuesForSlugs = ['price'];
@@ -63,22 +68,33 @@ class ParsTopnlab extends Command
 
         $processedIds = [];
 
+        $this->sendTelegram("Начало работы парсера " . Carbon::now()->toDateTimeString());
+
         try {
             $this->initializeDatabase();
 
             $response = $this->fetchIds();
+
             if ($response->successful()) {
                 $ids = $response->json();
+
                 foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
                 }
-            } else {
+            }
+
+            if ($response->failed()) {
                 $this->error('Failed to fetch IDs.');
             }
+
         } catch (\Exception $e) {
+            $this->sendTelegram("Ошибка при работе парсера " . Carbon::now()->toDateTimeString() . " " . $e->getMessage());
+
             $this->error('Transaction failed. Error: ' . $e->getMessage());
             throw $e;
         }
+
+        $this->sendTelegram("Завершение работы парсера " . Carbon::now()->toDateTimeString());
 
         $this->info('Finished processing.');
     }
@@ -101,7 +117,7 @@ class ParsTopnlab extends Command
         ];
 
         foreach ($types as $type) {
-            Type::updateOrInsert(['seo_url' => $type['seo_url']], $type);
+            Type::query()->updateOrInsert(['seo_url' => $type['seo_url']], $type);
         }
 
         $realtyTypeMap = [
@@ -144,36 +160,47 @@ class ParsTopnlab extends Command
             ]);
     }
 
-    private function processId($id, &$processedIds)
+    private function processId($id, &$processedIds): void
     {
         $this->info("Fetching details for ID: $id");
 
         $detailsResponse = $this->fetchDetails($id);
-        if ($detailsResponse != null) {
-            if ($detailsResponse->successful()) {
-                $details = $detailsResponse->json();
-                foreach ($details as $id => $data) {
-                    if (isset($data['in_ad']) && $data['in_ad'] === true) {
-                        $this->info("Processing object ID: $id");
-                        $this->processObject($data, $processedIds);
-                    } else {
-                        if($this->isObjectExist($id)){
-                            $this->setObjectToHidden($id);
-                        }
-                        $this->info("Object ID $id is not in ad and will be skipped.");
-                    }
+
+        if ($detailsResponse === null) return;
+
+        if ($detailsResponse->successful()) {
+
+            $details = $detailsResponse->json();
+
+            foreach ($details as $id => $data) {
+
+                if (isset($data['in_ad']) && (boolean)$data['in_ad'] === true) {
+                    $this->info("Processing object ID: $id");
+
+                    $this->processObject($data, $processedIds);
+
+                    continue;
                 }
+
+                if ($this->isObjectExist($id)) {
+                    $this->setObjectToHidden($id);
+                }
+
+                $this->info("Object ID $id is not in ad and will be skipped.");
             }
 
-            if ($detailsResponse->serverError()) {
-                $this->error('Status Code: ' . $detailsResponse->status());
-                $this->error('Failed to fetch details for ID: ' . $id);
-            }
-        }else{
-            if($this->isObjectExist($id)){
-                $this->setObjectToHidden($id);
-            }
         }
+
+        if ($detailsResponse->serverError()) {
+            $this->error('Status Code: ' . $detailsResponse->status());
+            $this->error('Failed to fetch details for ID: ' . $id);
+        }
+
+        if ($this->isObjectExist($id)) {
+            $this->setObjectToHidden($id);
+        }
+
+        $this->sendTelegram("Добавленно " . $this->countAddedObject);
     }
 
     private function fetchDetails($id)
@@ -189,32 +216,45 @@ class ParsTopnlab extends Command
                     'type' => 'realty',
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
+
+            $this->sendTelegram("Ошибка во время подключения к CRM " . $e->getMessage());
+
             return null;
         }
     }
 
-    private function processObject($data, &$processedIds)
+    private function processObject($data, &$processedIds): void
     {
+        $existingObject = $this->isObjectExist($data['id']);
+
+        if ($existingObject) {
+            $this->info("Object with external_id {$data['id']} already exists. Skipping...");
+
+            return;
+        }
+
         DB::beginTransaction();
         try {
-            $existingObject = $this->isObjectExist($data['id']);
-            if ($existingObject) {
-                $this->info("Object with external_id {$data['id']} already exists. Skipping...");
-                return;
-            }
             $userId = $this->updateOrInsertUser($data['user']);
+
             $objectId = $this->insertObject($data, $userId);
+
             $this->insertPhotos($data['photos'], $objectId);
-            $this->updateOrInsertCity($data);
+
+            $countryId = Country::query()->where('slug', 'russia')->first()->id;
+
+            $this->updateOrInsertCity($data, $countryId);
+
             $this->insertObjectCategory($data, $objectId);
 
             $processedIds[] = $objectId;
 
             DB::commit();
 
-            return $objectId;
+            return;
         } catch (Exception $exception) {
             DB::rollBack();
+            $this->sendTelegram($exception->getMessage());
 
             $this->error($exception->getMessage());
         }
@@ -222,7 +262,7 @@ class ParsTopnlab extends Command
 
     private function updateOrInsertUser($userData)
     {
-        $user = User::updateOrCreate(
+        $user = User::query()->updateOrCreate(
             ['email' => $userData['email']],
             [
                 'name' => $userData['name'],
@@ -234,24 +274,23 @@ class ParsTopnlab extends Command
         return $user->id;
     }
 
-    private function insertObject($data, $userId)
+    private function insertObject($data, $userId): ObjectModel
     {
         $rooms = $this->getRooms($data['rooms']);
 
         $values = $this->prepareObjectValues($data, $rooms);
 
-        $objectType = 0;
-        if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
-            $objectType = match ($data['realty_type']) {
+        $objectType = match (true) {
+            in_array($data['realty_type'], ['house', 'land', 'garage']) => match ($data['realty_type']) {
                 'house' => ObjectTypeEnum::HOUSE->value,
-                'garage' => ObjectTypeEnum::GARAGE->value,
                 'land' => ObjectTypeEnum::PLOT->value,
-            };
-        } else {
-            $objectType = $data['is_new_house'] === true ? ObjectTypeEnum::NEW_BUILDING->value : ObjectTypeEnum::SECONDARY->value;
-        }
+                'garage' => ObjectTypeEnum::GARAGE->value,
+            },
+            $data['is_new_house'] === true => ObjectTypeEnum::NEW_BUILDING->value,
+            default => ObjectTypeEnum::SECONDARY->value,
+        };
 
-        $object = ObjectModel::create([
+        $object = ObjectModel::query()->create([
             'external_id' => $data['id'],
             'title' => ($data['ad_title'] ?? "Объект") . ' ' . $data['id'],
             'description' => $data['mydescription'],
@@ -272,6 +311,8 @@ class ParsTopnlab extends Command
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
         ])->id;
+
+        $this->countAddedObject++;
 
         $this->insertCustomFieldValues($values, $object, $data['realty_type']);
 
@@ -323,34 +364,35 @@ class ParsTopnlab extends Command
                         'image_path' => $relativePath,
                         'object_id' => $objectId,
                     ]);
-
                 } else {
-                    Log::error("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
+                    $this->sendTelegram("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
                 }
             } catch (\Exception $e) {
+                $this->sendTelegram($e->getMessage());
+
                 Log::error($e->getMessage());
             }
         }
 
     }
 
-    private function updateOrInsertCity($data)
+    private function updateOrInsertCity($data, int $countryId): void
     {
         $cityName = $data['city_name'] ?? "Неизвестный город";
         $slug = Str::slug($cityName, '-') ?: 'unknown-city-' . Str::random(32);
 
-        $city = City::updateOrCreate(
+        $city = City::query()->updateOrCreate(
             ['slug' => $slug],
             [
                 'name' => $cityName,
                 'slug' => $slug,
                 'latitude' => $data['latitude'],
                 'longitude' => $data['longitude'],
-                'country_id' => $this->getCountryId(),
+                'country_id' => $countryId,
             ]
         );
 
-        Area::updateOrCreate([
+        Area::query()->updateOrCreate([
             'name' => $cityName,
             'city_id' => $city->id,
         ]);
@@ -366,9 +408,9 @@ class ParsTopnlab extends Command
             })->inRandomOrder()->value('id');
         } else {
 
-            if( $data['realty_type'] == 'commerce'){
+            if ($data['realty_type'] == 'commerce') {
                 $categoryId = Category::where('seo_url', 'commercial')->first()->id;
-            }else{
+            } else {
                 $categoryId = $data['is_new_house']
                     ? Category::where('seo_url', $data['realty_type'])->first()->id
                     : Category::where('seo_url', 'kvartira')->first()->id;
@@ -381,12 +423,7 @@ class ParsTopnlab extends Command
         ]);
     }
 
-    private function getCountryId()
-    {
-        return Country::where('slug', 'russia')->first()->id;
-    }
-
-    private function insertCustomFieldValues($values, $objectId, $realty_type)
+    private function insertCustomFieldValues($values, $objectId, $realty_type): void
     {
         $customFields = CustomField::query()
             ->whereIn('slug', $this->slugs)
@@ -394,41 +431,46 @@ class ParsTopnlab extends Command
             ->keyBy('slug');
 
         foreach ($customFields as $slug => $customField) {
-            if (array_key_exists($slug, $values)) {
-                $answerNumber = $values[$slug];
-                if (is_array($answerNumber)) {
-                    $answerNumber = json_encode($answerNumber);
-                }
+            if (!array_key_exists($slug, $values)) continue;
 
-                $customFieldAnswerId = null;
-                if (!$customField->answers->isEmpty()) {
-                    $customFieldAnswerId = CustomFieldAnswer::
-                    where('custom_field_id', $customField->id)
-                        ->where('external_answer_id', $answerNumber)
-                        ->pluck('id')->first();
-                }
-                if (is_null($customFieldAnswerId)) {
-                    $customFieldAnswerId = CustomFieldAnswer::
-                    where('custom_field_id', $customField->id)
-                        ->pluck('id')->first();
-                }
+            $answerNumber = $values[$slug];
 
-                if (!is_null($values[$slug]) || $customFieldAnswerId) {
-                    if (is_string($values[$slug])) {
-                        $values[$slug] = '"' . $values[$slug] . '"';
-                    }
-                    CustomFieldValue::query()->updateOrCreate([
-                        'custom_field_answer_id' => $customFieldAnswerId,
-                        'custom_field_id' => $customField->id,
-                        'value' => $customFieldAnswerId ? null : $values[$slug],
-                        'instance_id' => $objectId,
-                    ]);
+            if (is_array($answerNumber)) {
+                $answerNumber = json_encode($answerNumber);
+            }
+
+            $customFieldAnswerId = null;
+
+            if (!$customField->answers->isEmpty()) {
+                $customFieldAnswerId = CustomFieldAnswer::query()
+                    ->where('custom_field_id', $customField->id)
+                    ->where('external_answer_id', $answerNumber)
+                    ->pluck('id')
+                    ->first();
+            }
+
+            if (is_null($customFieldAnswerId)) {
+                $customFieldAnswerId = CustomFieldAnswer::query()
+                    ->where('custom_field_id', $customField->id)
+                    ->pluck('id')
+                    ->first();
+            }
+
+            if (!is_null($values[$slug]) || $customFieldAnswerId) {
+                if (is_string($values[$slug])) {
+                    $values[$slug] = '"' . $values[$slug] . '"';
                 }
+                CustomFieldValue::query()->updateOrCreate([
+                    'custom_field_answer_id' => $customFieldAnswerId,
+                    'custom_field_id' => $customField->id,
+                    'value' => $customFieldAnswerId ? null : $values[$slug],
+                    'instance_id' => $objectId,
+                ]);
             }
         }
     }
 
-    private function getRooms($rooms)
+    private function getRooms($rooms): ?int
     {
         $roomMapping = [
             10 => 10,
@@ -449,7 +491,6 @@ class ParsTopnlab extends Command
     private function prepareObjectValues($data, $rooms)
     {
         $values = [
-
             'square_kitchen' => $data['area_kitchen'],
             'area_room' => $data['area_room'] ? array_sum(array_values(array_filter(explode('+', $data['area_room'])))) : null,
             'area_living' => $data['area_living'],
@@ -479,83 +520,84 @@ class ParsTopnlab extends Command
             'wall_material' => $data['wall_material'],
         ];
 
-        if($data['realty_type'] == 'garage'){
-            $values['floors_garage'] = $data['floors'];
-            $values['floor_flat_garage'] = $data['floors_flat'];
-            $values['square_garage'] = $data['area_common'];
-            $values['heating_garage'] = $data['heating'];
-            $values['flat_number_garage'] = $data['flat'];
-            $values['electricity_garage'] = $data['electricity'];
-            $values['floor_garage'] = $data['floor'];
-            $values['garbage_chute_garage'] = $data['garbage_chute'];
-        }elseif ($data['realty_type'] == 'land'){
-            $values['road'] = $data['road'];
-            $values['water_plot'] = $data['water'];
-            $values['sewerage_plot'] = $data['sewerage'];
-            $values['heating_plot'] = $data['heating'];
-        }
-        else{
-            $values['floor'] = $data['floor'];
-            $values['floors'] = $data['floors'];
-            $values['floor_flat'] = $data['floors_flat'];
-            $values['square'] = $data['area_common'];
-            $values['heating'] = $data['heating'];
-            $values['flat_number'] = $data['flat'];
-            $values['electricity'] = $data['electricity'];
-            $values['road_yard'] = $data['road'];
-            $values['water'] = $data['water'];
-            $values['sewerage'] = $data['sewerage'];
-            $values['garbage_chute'] = $data['garbage_chute'];
-        }
 
-        if ($data['realty_type'] == 'house' || $data['realty_type'] == 'flat') {
-            if($data['realty_type'] == 'house'){
-                $values['furnish_house'] = $data['furnish'];
-            }else{
-                $values['furnish'] = $data['furnish'];
-            }
+        // TODO перепроверить работает лм так
+        $additionalValues = match ($data['realty_type']) {
+            'garage' => [
+                'floors_garage' => $data['floors'] ?? null,
+                'floor_flat_garage' => $data['floors_flat'] ?? null,
+                'square_garage' => $data['area_common'] ?? null,
+                'heating_garage' => $data['heating'] ?? null,
+                'flat_number_garage' => $data['flat'] ?? null,
+                'electricity_garage' => $data['electricity'] ?? null,
+                'floor_garage' => $data['floor'] ?? null,
+                'garbage_chute_garage' => $data['garbage_chute'] ?? null,
+            ],
+            'land' => [
+                'road' => $data['road'] ?? null,
+                'water_plot' => $data['water'] ?? null,
+                'sewerage_plot' => $data['sewerage'] ?? null,
+                'heating_plot' => $data['heating'] ?? null,
+            ],
+            default => [
+                'floor' => $data['floor'] ?? null,
+                'floors' => $data['floors'] ?? null,
+                'floor_flat' => $data['floors_flat'] ?? null,
+                'square' => $data['area_common'] ?? null,
+                'heating' => $data['heating'] ?? null,
+                'flat_number' => $data['flat'] ?? null,
+                'electricity' => $data['electricity'] ?? null,
+                'road_yard' => $data['road'] ?? null,
+                'water' => $data['water'] ?? null,
+                'sewerage' => $data['sewerage'] ?? null,
+                'garbage_chute' => $data['garbage_chute'] ?? null,
+            ],
+        };
 
+        $values += $additionalValues;
+
+        if (in_array($data['realty_type'], ['house', 'flat'], true)) {
+            $values += $data['realty_type'] === 'house'
+                ? ['furnish_house' => $data['furnish'] ?? null]
+                : ['furnish' => $data['furnish'] ?? null];
         }
 
         if (!is_null($rooms)) {
             $values['rooms'] = $rooms;
         }
 
-        $values = array_filter($values, function ($value) {
-            return !is_null($value) && $value != false;
-        });
+        $values = array_filter($values, static fn($value) => !is_null($value) && $value !== false);
 
         return $values;
     }
 
-    private function getCustomField($slug, $realty_type)
+    private function isObjectExist($externalId): bool
     {
-        return CustomField::where('slug', $slug)
-            ->when($realty_type == 'land', function ($query) {
-                $query->where('category_field_id', CategoryFieldTypeEnum::PLOT->value);
-            }, function ($query) {
-                $query->where('category_field_id', CategoryFieldTypeEnum::COMMUNICATION->value);
-            })->first();
-    }
-
-    private function getCustomFieldGarage($slug)
-    {
-        return CustomField::where('slug', $slug)->first();
-    }
-
-    private function isObjectExist($externalId)
-    {
-        return ObjectModel::where('external_id', $externalId)
+        return ObjectModel::query()
+            ->where('external_id', $externalId)
             ->withoutGlobalScope(ActiveObjectStatusScope::class)
-            ->first();
+            ->exists();
     }
 
-    private function setObjectToHidden($externalId)
+    private function setObjectToHidden($externalId): void
     {
         $object = $this->isObjectExist($externalId);
-        $object->update(['status' => ObjectStatusEnum::HIDDEN]);
-        $object->save();
+
+        if (!$object) {
+            return;
+        }
+
+        ObjectModel::query()->where('id', $externalId)
+            ->update(['status' => ObjectStatusEnum::HIDDEN]);
+
     }
 
-
+    private function sendTelegram(string $message): void
+    {
+        LoggerHelper::log(
+            new TelegramInfo(
+                message: $message,
+            )
+        );
+    }
 }
