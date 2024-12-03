@@ -31,8 +31,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     $query->where('type_id', $objectTypeEnum->value)
                         ->where('instance_type', $instanceType)
                         ->where('is_hidden', false);
-                }])
-                    ->whereHas('customFieldsTypeObjects', function (Builder $query) use ($objectTypeEnum) {
+                }])->whereHas('customFieldsTypeObjects', function (Builder $query) use ($objectTypeEnum) {
                         $query->where('type_id', $objectTypeEnum->value);
                     });
             })
@@ -172,6 +171,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 
     public function getMainCustomFieldByObjectType(ObjectTypeEnum $objectTypeEnum, ?int $complexId = null): array
     {
+
         return CustomField::query()
             ->where('instance_type', CustomFieldInstanceEnum::OBJECT)
             ->where('is_hidden', false)
@@ -184,6 +184,13 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
 //                вынести
                 $values = null;
 
+                $checkTypeQuery = function ($query) use ($objectTypeEnum) {
+                    $query->whereHas('categories', function ($categoriesQuery) use ($objectTypeEnum) {
+                        $categoriesQuery->where('type_id', $objectTypeEnum->value);
+                    });
+                };
+
+
                 if ($customField->field_type === CustomFieldTypeEnum::RANGE) {
                     $min = CustomFieldValue::query()
                         ->where('custom_field_id', $customField->id)
@@ -193,6 +200,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
+                        ->whereHas('object', $checkTypeQuery)
                         ->value('min_value');
 
                     $max = CustomFieldValue::query()
@@ -203,6 +211,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
+                        ->whereHas('object',$checkTypeQuery)
                         ->value('max_value');
 
                     $values = [
@@ -218,6 +227,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
+                        ->whereHas('object',$checkTypeQuery)
                         ->get()
                         ->pluck('custom_field_answer_id')
                         ->toArray();
@@ -225,6 +235,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     $values = CustomFieldAnswer::query()
                         ->whereIn('id', $ids)
                         ->get()
+                        ->whereHas('object',$checkTypeQuery)
                         ->pluck('answer')
                         ->toArray();
                 }
