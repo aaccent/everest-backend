@@ -457,7 +457,7 @@ class ParsTopnlab extends Command
             'roof_height' => $data['roof_height'],
             'cadastral_num' => $data['cadastral_num'],
             'corpus' => $data['corpus'],
-            'city_distance' => $data['city_distance'],
+            'city_distance' => floatval($data['city_distance']),
             'built_year' => $data['built_year'],
             'has_electricity' => $data['has_electricity'],
             'electricity_kw' => $data['electricity_kw'],
