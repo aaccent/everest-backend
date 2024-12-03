@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::table('filter.custom_field_values', function (Blueprint $table) {
             $table->foreign('instance_id')
                 ->references('id')
-                ->on('objects')  // Replace with the actual table if different
+                ->on('objects')
                 ->onDelete('cascade');
         });
     }
