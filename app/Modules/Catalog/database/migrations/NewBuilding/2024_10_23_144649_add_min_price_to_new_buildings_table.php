@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('catalog.complexes', function (Blueprint $table) {
-            $table->float('min_price', 10, 2)->after('status');
+            $table->dropColumn('min_price');
         });
     }
 };

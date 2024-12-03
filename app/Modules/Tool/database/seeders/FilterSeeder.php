@@ -510,7 +510,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::MAIN,
 //            'value' => null,
             'field_type' => CustomFieldTypeEnum::TOGGLE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT
+            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+            'is_hidden' => true,
         ]);
 
         $customField = CustomField::create([

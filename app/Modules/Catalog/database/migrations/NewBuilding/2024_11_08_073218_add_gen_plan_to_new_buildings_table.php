@@ -23,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('catalog.complexes', function (Blueprint $table) {
-            $table->float('gen_plan_img', 10, 2);
+            $table->dropColumn('gen_plan_img');
         });
     }
 };

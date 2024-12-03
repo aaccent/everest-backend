@@ -12,7 +12,7 @@ class SendFeedBackRequest extends FormRequest
      */
     #[OA\Schema(
         schema: 'SendFeedBackRequest',
-        required: ['name', 'phone', 'text'],
+        required: ['name', 'phone', 'text', 'url'],
         properties: [
             new OA\Property(
                 property: 'name',
@@ -29,6 +29,11 @@ class SendFeedBackRequest extends FormRequest
                 description: 'текст',
                 type: 'string',
             ),
+            new OA\Property(
+                property: 'url',
+                description: 'адрес страницы',
+                type: 'string',
+            ),
         ]
     )]
     public function rules(): array
@@ -37,6 +42,7 @@ class SendFeedBackRequest extends FormRequest
             'name' => ['required'],
             'phone' => ['required'],
             'time' => ['required'],
+            'url' => ['required'],
         ];
     }
 }
