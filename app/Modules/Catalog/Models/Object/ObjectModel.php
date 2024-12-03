@@ -197,6 +197,10 @@ class ObjectModel extends Model
         });
 
         static::addGlobalScope(new ActiveObjectStatusScope());
+
+        static::deleting(function ($object) {
+            $object->customFieldsValues()->delete();
+        });
     }
 
     public function toDto(): ObjectDto

@@ -91,7 +91,8 @@ class Complex extends Model
         });
 
         static::deleting(function ($newBuilding) {
-            $newBuilding->tags()->detach();
+            $newBuilding->tags()->delete();
+            $newBuilding->customFieldsValues()->delete();
         });
     }
 
