@@ -185,7 +185,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     ->where('is_main', true);
             })
             ->get()
-            ->map(function (CustomField $customField) use ($objectTypeEnum, $complexId, $checkTypeQuery) {
+            ->map(function (CustomField $customField) use ($objectTypeEnum, $complexId,$checkTypeQuery) {
 //                вынести
                 $values = null;
 
@@ -209,7 +209,7 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
-                        ->whereHas('object',$checkTypeQuery)
+                        ->whereHas('object', $checkTypeQuery)
                         ->value('max_value');
 
                     $values = [
@@ -225,15 +225,15 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
-                        ->whereHas('object',$checkTypeQuery)
+                        ->whereHas('object', $checkTypeQuery)
                         ->get()
+
                         ->pluck('custom_field_answer_id')
                         ->toArray();
 
                     $values = CustomFieldAnswer::query()
                         ->whereIn('id', $ids)
                         ->get()
-                        ->whereHas('object',$checkTypeQuery)
                         ->pluck('answer')
                         ->toArray();
                 }
