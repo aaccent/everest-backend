@@ -1371,7 +1371,7 @@ class FilterSeeder extends Seeder
         CustomFieldTypeObject::query()
             ->where('type_id', ObjectTypeEnum::HOUSE->value)
             ->whereHas('customField', function ($query) {
-                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::ROOMS, CustomFieldSlugEnum::SQUARE, CustomFieldSlugEnum::FLOORS]);
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::ROOMS, CustomFieldSlugEnum::SQUARE, CustomFieldSlugEnum::FLOOR]);
             })->update([
                 'is_main' => true
             ]);
