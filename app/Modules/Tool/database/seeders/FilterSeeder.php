@@ -100,7 +100,7 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
             ObjectTypeEnum::HOUSE => [
-                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77],
+                CategoryFieldTypeEnum::MAIN->value => [6, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 38],
                 CategoryFieldTypeEnum::YARD->value => [45],
@@ -447,9 +447,9 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'сот',
-            'is_main' => false,
+            'is_main' => true,
             'slug' => 'square_plot',
-            'is_hidden' => true,
+            'is_hidden' => false,
         ]);
 
         CustomField::create([
@@ -459,8 +459,9 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'км',
+            'is_rent' => true,
             'slug' => 'city_distance',
-            'is_hidden' => true,
+            'is_hidden' => false,
         ]);
 
         $customField = CustomField::create([
