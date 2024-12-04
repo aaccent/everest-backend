@@ -109,7 +109,7 @@ class FilterSeeder extends Seeder
             ],
 
             ObjectTypeEnum::PLOT => [
-                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77],
+                CategoryFieldTypeEnum::MAIN->value => [1, 4, 6, 7, 8, 9, 13, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 19, 20, 17, 35, 36, 47],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => ['all'],
                 CategoryFieldTypeEnum::YARD->value => ['all'],
@@ -690,7 +690,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'road'
+            'slug' => 'road',
+            'is_hidden' => false,
         ]);
 
         CustomFieldAnswer::query()
@@ -763,7 +764,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'heating_plot'
+            'slug' => 'heating_plot',
+            'is_hidden' => false,
         ]);
 
         CustomFieldAnswer::query()
@@ -807,7 +809,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'water_plot'
+            'slug' => 'water_plot',
+            'is_hidden' => false,
         ]);
 //
         CustomFieldAnswer::query()
