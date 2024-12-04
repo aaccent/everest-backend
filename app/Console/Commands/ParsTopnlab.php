@@ -202,7 +202,7 @@ class ParsTopnlab extends Command
 
 
 
-        $this->sendTelegram("Добавленно " . $this->countAddedObject);
+
     }
 
     private function fetchDetails($id)
@@ -252,7 +252,7 @@ class ParsTopnlab extends Command
             $processedIds[] = $objectId;
 
             DB::commit();
-
+            $this->sendTelegram("Добавленно " . $this->countAddedObject);
             return;
         } catch (Exception $exception) {
             DB::rollBack();
