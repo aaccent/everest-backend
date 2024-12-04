@@ -69,7 +69,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                         $query->where('complex_id', $complexId);
                                     });
                                 })
-                                ->whereHas('object', $checkTypeQuery)
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
+                                })
                                 ->pluck('instance_id');
 
                             if ($categoryId) {
@@ -95,7 +97,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
-                                ->whereHas('object', $checkTypeQuery)
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
+                                })
                                 ->value('min_value');
 
                             $max = CustomFieldValue::query()
@@ -110,7 +114,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
-                                ->whereHas('object', $checkTypeQuery)
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
+                                })
                                 ->value('max_value');
 
                             $values = [
@@ -129,7 +135,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                         $query->where('complex_id', $complexId);
                                     });
                                 })
-                                ->whereHas('object', $checkTypeQuery)
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
+                                })
                                 ->pluck('instance_id');
 
                             if ($categoryId) {
