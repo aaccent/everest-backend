@@ -1365,7 +1365,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'realty_class',
-            'is_hidden' => false
+            'is_hidden' => true
         ]);
 
         CustomFieldAnswer::query()
