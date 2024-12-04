@@ -105,7 +105,7 @@ class FilterController extends Controller
                 )
             ),
             new OA\Parameter(
-                name: 'complexId',
+                name: 'complex_id',
                 in: 'query',
                 schema: new OA\Schema(
                     type: 'integer',
@@ -137,7 +137,7 @@ class FilterController extends Controller
         $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
 
         $response = new FilterDto(
-            filters: $this->filterService->getMainFilters($type, $request->get('complexId')),
+            filters: $this->filterService->getMainFilters($type, $request->get('complex_id')),
             sorts: SortFilterEnum::cases(),
         );
 
