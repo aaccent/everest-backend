@@ -93,9 +93,8 @@ class ParsTopnlab extends Command
             $this->error('Transaction failed. Error: ' . $e->getMessage());
             throw $e;
         }
-
+        $this->sendTelegram("Добавленно " . $this->countAddedObject);
         $this->sendTelegram("Завершение работы парсера " . Carbon::now()->toDateTimeString());
-
         $this->info('Finished processing.');
     }
 
@@ -252,7 +251,7 @@ class ParsTopnlab extends Command
             $processedIds[] = $objectId;
 
             DB::commit();
-            $this->sendTelegram("Добавленно " . $this->countAddedObject);
+
             return;
         } catch (Exception $exception) {
             DB::rollBack();
