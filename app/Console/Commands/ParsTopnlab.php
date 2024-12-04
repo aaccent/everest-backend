@@ -477,6 +477,8 @@ class ParsTopnlab extends Command
             'parking' => $data['parking'],
             'bathroom' => $data['bathroom'],
             'wall_material' => $data['wall_material'],
+            'entrance' => $data['entrance_type'],
+            'realty_class' => $data['realty_class'],
         ];
 
         if($data['realty_type'] == 'garage'){
