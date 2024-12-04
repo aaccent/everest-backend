@@ -88,7 +88,9 @@ class ParsTopnlab extends Command
             }
 
         } catch (\Exception $e) {
-            $this->sendTelegram("Ошибка при работе парсера " . Carbon::now()->toDateTimeString() . " " . $e->getMessage());
+            $message = Carbon::now()->toDateTimeString() . " " . $e->getMessage();
+
+            $this->sendTelegram("Ошибка при работе парсера " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
 
             $this->error('Transaction failed. Error: ' . $e->getMessage());
             throw $e;
@@ -193,13 +195,11 @@ class ParsTopnlab extends Command
             $this->error('Failed to fetch details for ID: ' . $id);
         }
 
-        if ($detailsResponse === null)  {
+        if ($detailsResponse === null) {
             if ($this->isObjectExist($id)) {
                 $this->setObjectToHidden($id);
             }
         }
-
-
 
 
     }
@@ -217,8 +217,9 @@ class ParsTopnlab extends Command
                     'type' => 'realty',
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
+            $message = $e->getMessage();
 
-            $this->sendTelegram("Ошибка во время подключения к CRM " . $e->getMessage());
+            $this->sendTelegram("Ошибка во время подключения к CRM " . "```\n $message \n```",  __CLASS__ . "@" . __FUNCTION__);
 
             return null;
         }
@@ -369,7 +370,9 @@ class ParsTopnlab extends Command
                     $this->sendTelegram("Failed to upload file from URL: " . $photoUrl . " to S3 path: " . $fileName);
                 }
             } catch (\Exception $e) {
-                $this->sendTelegram($e->getMessage());
+                $message = $e->getMessage();
+
+                $this->sendTelegram("```\n $message \n```",  __CLASS__ . "@" . __FUNCTION__);
 
                 Log::error($e->getMessage());
             }
@@ -595,8 +598,10 @@ class ParsTopnlab extends Command
 
     }
 
-    private function sendTelegram(string $message): void
+    private function sendTelegram(string $message, string $class = null): void
     {
+        $message = !is_null($class) ? $class . "\n". $message : $message;
+
         LoggerHelper::log(
             new TelegramInfo(
                 message: $message,
