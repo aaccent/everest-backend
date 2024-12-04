@@ -440,6 +440,7 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Премиум-класс', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
+
 //        CustomField::create([
 //            'name' => 'Площадь участка',
 //            'category_field_id' => CategoryFieldTypeEnum::PLOT,
@@ -451,6 +452,7 @@ class FilterSeeder extends Seeder
 //            'slug' => 'square_plot',
 //            'is_hidden' => true,
 //        ]);
+
 
         CustomField::create([
             'name' => 'До города',
