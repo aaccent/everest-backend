@@ -84,28 +84,28 @@ class FilterSeeder extends Seeder
     {
         return match ($type) {
             ObjectTypeEnum::NEW_BUILDING => [
-                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12, 14, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77],
+                CategoryFieldTypeEnum::MAIN->value => [18, 13, 12, 14, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 15, 62, 19, 17, 64],
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
                 CategoryFieldTypeEnum::FLAT->value => [],
-                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::PLOT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => [48],
                 CategoryFieldTypeEnum::YARD->value => [],
             ],
             ObjectTypeEnum::SECONDARY => [
-                CategoryFieldTypeEnum::MAIN->value => [8, 13, 14, 12, 10, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79],
+                CategoryFieldTypeEnum::MAIN->value => [8, 13, 14, 12, 10, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 19, 17, 64, 18],
                 CategoryFieldTypeEnum::FLAT->value => [],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 48],
                 CategoryFieldTypeEnum::YARD->value => [],
-                CategoryFieldTypeEnum::PLOT->value => [],
+                CategoryFieldTypeEnum::PLOT->value => ['all'],
                 CategoryFieldTypeEnum::COMMUNICATION->value => [],
             ],
             ObjectTypeEnum::HOUSE => [
-                CategoryFieldTypeEnum::MAIN->value => [6, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79],
+                CategoryFieldTypeEnum::MAIN->value => [6, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 19, 17, 64, 1],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => [35, 38],
                 CategoryFieldTypeEnum::YARD->value => [45],
                 CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::COMMUNICATION->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
             ],
 
             ObjectTypeEnum::PLOT => [
@@ -114,7 +114,7 @@ class FilterSeeder extends Seeder
                 CategoryFieldTypeEnum::HOUSE->value => ['all'],
                 CategoryFieldTypeEnum::YARD->value => ['all'],
                 CategoryFieldTypeEnum::PLOT->value => [],
-                CategoryFieldTypeEnum::COMMUNICATION->value => [],
+                CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
             ],
 
 //            ObjectTypeEnum::COMMERCIAL => [
@@ -135,7 +135,7 @@ class FilterSeeder extends Seeder
 //                CategoryFieldTypeEnum::YARD->value => [],
 //            ],
             ObjectTypeEnum::GARAGE => [
-                CategoryFieldTypeEnum::MAIN->value => [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 56, 57, 79],
+                CategoryFieldTypeEnum::MAIN->value => [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 56, 57, 79, 62, 74, 71],
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::PLOT->value => ['all'],
@@ -350,7 +350,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'floor_flat',
-            'prefix' => 'Этажей в квартире',
+            'prefix' => 'Этаж',
         ]);
 
         CustomField::create([
@@ -370,7 +370,7 @@ class FilterSeeder extends Seeder
 //            'value' => ['value' => ['min' => 6, 'max' => 24]],
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::COMPLEX,
-            'prefix' => 'Этажей в квартире',
+            'prefix' => 'Этаж',
         ]);
 
         $customField = CustomField::create([
@@ -1252,7 +1252,7 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'slug' => 'floor_flat_garage',
-            'prefix' => 'Этажей в гараже',
+            'prefix' => 'Этаж',
             'is_hidden' => false
         ]);
 
