@@ -166,8 +166,6 @@ class ParsTopnlab extends Command
 
         $detailsResponse = $this->fetchDetails($id);
 
-        if ($detailsResponse === null) return;
-
         if ($detailsResponse->successful()) {
 
             $details = $detailsResponse->json();
@@ -196,9 +194,13 @@ class ParsTopnlab extends Command
             $this->error('Failed to fetch details for ID: ' . $id);
         }
 
-        if ($this->isObjectExist($id)) {
-            $this->setObjectToHidden($id);
+        if ($detailsResponse === null)  {
+            if ($this->isObjectExist($id)) {
+                $this->setObjectToHidden($id);
+            }
         }
+
+
 
         $this->sendTelegram("Добавленно " . $this->countAddedObject);
     }
@@ -274,7 +276,7 @@ class ParsTopnlab extends Command
         return $user->id;
     }
 
-    private function insertObject($data, $userId): ObjectModel
+    private function insertObject($data, $userId): int
     {
         $rooms = $this->getRooms($data['rooms']);
 
@@ -587,7 +589,7 @@ class ParsTopnlab extends Command
             return;
         }
 
-        ObjectModel::query()->where('id', $externalId)
+        ObjectModel::query()->where('external_id', $externalId)
             ->update(['status' => ObjectStatusEnum::HIDDEN]);
 
     }
