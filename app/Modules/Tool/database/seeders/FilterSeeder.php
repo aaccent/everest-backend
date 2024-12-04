@@ -447,9 +447,9 @@ class FilterSeeder extends Seeder
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
             'prefix' => 'сот',
-            'is_main' => true,
+            'is_main' => false,
             'slug' => 'square_plot',
-            'is_hidden' => false,
+            'is_hidden' => true,
         ]);
 
         CustomField::create([
@@ -1189,13 +1189,13 @@ class FilterSeeder extends Seeder
 
         CustomField::create([
             'name' => 'Площадь земельного участка',
-            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
+            'is_main' => true,
             'prefix' => 'м²',
             'slug' => 'area_land',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
 
