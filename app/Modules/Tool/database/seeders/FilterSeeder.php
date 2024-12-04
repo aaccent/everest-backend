@@ -109,7 +109,7 @@ class FilterSeeder extends Seeder
             ],
 
             ObjectTypeEnum::PLOT => [
-                CategoryFieldTypeEnum::MAIN->value => [4, 6, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79],
+                CategoryFieldTypeEnum::MAIN->value => [1, 4, 6, 7, 8, 9, 13, 18, 14, 10, 5, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 19, 20, 17, 35, 36, 47],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::HOUSE->value => ['all'],
                 CategoryFieldTypeEnum::YARD->value => ['all'],
@@ -440,17 +440,17 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Премиум-класс', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
-        CustomField::create([
-            'name' => 'Площадь участка',
-            'category_field_id' => CategoryFieldTypeEnum::MAIN,
-//            'value' => ['value' => ['min' => 11, 'max' => 127]],
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'сот',
-            'is_main' => true,
-            'slug' => 'square_plot',
-            'is_hidden' => false,
-        ]);
+//        CustomField::create([
+//            'name' => 'Площадь участка',
+//            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+////            'value' => ['value' => ['min' => 11, 'max' => 127]],
+//            'field_type' => CustomFieldTypeEnum::RANGE,
+//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+//            'prefix' => 'сот',
+//            'is_main' => false,
+//            'slug' => 'square_plot',
+//            'is_hidden' => true,
+//        ]);
 
         CustomField::create([
             'name' => 'До города',
@@ -690,7 +690,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'road'
+            'slug' => 'road',
+            'is_hidden' => false,
         ]);
 
         CustomFieldAnswer::query()
@@ -763,7 +764,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'heating_plot'
+            'slug' => 'heating_plot',
+            'is_hidden' => false,
         ]);
 
         CustomFieldAnswer::query()
@@ -807,7 +809,8 @@ class FilterSeeder extends Seeder
             'category_field_id' => CategoryFieldTypeEnum::PLOT,
             'field_type' => CustomFieldTypeEnum::MULTILIST,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'slug' => 'water_plot'
+            'slug' => 'water_plot',
+            'is_hidden' => false,
         ]);
 //
         CustomFieldAnswer::query()
@@ -1189,13 +1192,13 @@ class FilterSeeder extends Seeder
 
         CustomField::create([
             'name' => 'Площадь земельного участка',
-            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
+            'is_main' => true,
             'prefix' => 'м²',
             'slug' => 'area_land',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
 
@@ -1412,7 +1415,7 @@ class FilterSeeder extends Seeder
         CustomFieldTypeObject::query()
             ->where('type_id', ObjectTypeEnum::PLOT->value)
             ->whereHas('customField', function ($query) {
-                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::SQUARE_PLOT, CustomFieldSlugEnum::CITY_DISTANCE]);
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::AREA_LAND, CustomFieldSlugEnum::CITY_DISTANCE]);
             })->update([
                 'is_main' => true
             ]);
