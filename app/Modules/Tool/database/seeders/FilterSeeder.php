@@ -440,17 +440,17 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Премиум-класс', 'created_at' => $now, 'updated_at' => $now]
             ]);
 
-        CustomField::create([
-            'name' => 'Площадь участка',
-            'category_field_id' => CategoryFieldTypeEnum::MAIN,
-//            'value' => ['value' => ['min' => 11, 'max' => 127]],
-            'field_type' => CustomFieldTypeEnum::RANGE,
-            'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'prefix' => 'сот',
-            'is_main' => true,
-            'slug' => 'square_plot',
-            'is_hidden' => false,
-        ]);
+//        CustomField::create([
+//            'name' => 'Площадь участка',
+//            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+////            'value' => ['value' => ['min' => 11, 'max' => 127]],
+//            'field_type' => CustomFieldTypeEnum::RANGE,
+//            'instance_type' => CustomFieldInstanceEnum::OBJECT,
+//            'prefix' => 'сот',
+//            'is_main' => false,
+//            'slug' => 'square_plot',
+//            'is_hidden' => true,
+//        ]);
 
         CustomField::create([
             'name' => 'До города',
@@ -1189,13 +1189,13 @@ class FilterSeeder extends Seeder
 
         CustomField::create([
             'name' => 'Площадь земельного участка',
-            'category_field_id' => CategoryFieldTypeEnum::PLOT,
+            'category_field_id' => CategoryFieldTypeEnum::MAIN,
             'field_type' => CustomFieldTypeEnum::RANGE,
             'instance_type' => CustomFieldInstanceEnum::OBJECT,
-            'is_main' => false,
+            'is_main' => true,
             'prefix' => 'м²',
             'slug' => 'area_land',
-            'is_hidden' => true
+            'is_hidden' => false
         ]);
 
 
@@ -1380,7 +1380,7 @@ class FilterSeeder extends Seeder
         CustomFieldTypeObject::query()
             ->where('type_id', ObjectTypeEnum::PLOT->value)
             ->whereHas('customField', function ($query) {
-                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::SQUARE_PLOT, CustomFieldSlugEnum::CITY_DISTANCE]);
+                $query->whereIn('slug', [CustomFieldSlugEnum::PRICE, CustomFieldSlugEnum::AREA_LAND, CustomFieldSlugEnum::CITY_DISTANCE]);
             })->update([
                 'is_main' => true
             ]);
