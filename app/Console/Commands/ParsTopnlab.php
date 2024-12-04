@@ -501,7 +501,7 @@ class ParsTopnlab extends Command
             'cadastral_num' => $data['cadastral_num'],
             'corpus' => $data['corpus'],
             'city_distance' => floatval($data['city_distance']),
-            'built_year' => $data['built_year'],
+            'built_year' => (int)$data['built_year'],
             'has_electricity' => $data['has_electricity'],
             'electricity_kw' => $data['electricity_kw'],
             'area_land' => $data['area_land'],
