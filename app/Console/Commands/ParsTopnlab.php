@@ -82,7 +82,7 @@ class ParsTopnlab extends Command
 
             if ($response->successful()) {
                 $ids = $response->json();
-                foreach ([38890751] as $id) {
+                foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
                 }
             }
