@@ -15,7 +15,7 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         $schedule->command(UpdateCustomFieldAnswersCommand::class)->daily()->runInBackground();
-        $schedule->command('app:pars')->cron('0 */5 * * *');
+//        $schedule->command('app:pars')->cron('0 */5 * * *');
     }
     protected $commands = [
         \App\Console\Commands\ParsTopnlab::class
