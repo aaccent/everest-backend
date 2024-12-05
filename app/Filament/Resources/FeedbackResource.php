@@ -24,9 +24,9 @@ class FeedbackResource extends Resource
     protected static ?string $slug = 'feedback';
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    protected static ?string $navigationLabel = 'Обратная связь';
-    protected static ?string $modelLabel = 'Обратная связь';
-    protected static ?string $navigationGroup = 'Обратная связь';
+    protected static ?string $navigationLabel = 'Обратная связь ';
+    protected static ?string $modelLabel = 'Обратная связь ';
+    protected static ?string $navigationGroup = 'Обратная связь ';
 
     public static function form(Form $form): Form
     {
