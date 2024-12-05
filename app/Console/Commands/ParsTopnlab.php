@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
+use Illuminate\Support\Facades\Artisan;
 
 class ParsTopnlab extends Command
 {
@@ -55,6 +56,9 @@ class ParsTopnlab extends Command
 
     public function handle()
     {
+
+        Artisan::call('optimize:clear');
+
         $excludedValuesForSlugs = ['price'];
         $allCases = CustomFieldSlugEnum::cases();
         $this->slugs = array_map(function ($case) {
@@ -77,7 +81,6 @@ class ParsTopnlab extends Command
 
             if ($response->successful()) {
                 $ids = $response->json();
-
                 foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
                 }
@@ -91,6 +94,7 @@ class ParsTopnlab extends Command
             $message = Carbon::now()->toDateTimeString() . " " . $e->getMessage();
 
             $this->sendTelegram("Ошибка при работе парсера " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
+            $this->sendTelegram("ID объекта " . "```\n $id \n```");
 
             $this->error('Transaction failed. Error: ' . $e->getMessage());
             throw $e;
@@ -250,13 +254,14 @@ class ParsTopnlab extends Command
             $this->insertObjectCategory($data, $objectId);
 
             $processedIds[] = $objectId;
-
+            $this->countAddedObject++;
             DB::commit();
 
             return;
         } catch (Exception $exception) {
             DB::rollBack();
             $this->sendTelegram($exception->getMessage());
+            $this->sendTelegram("ID объекта " . $data['id'] . "``` \n```");
 
             $this->error($exception->getMessage());
         }
@@ -314,7 +319,7 @@ class ParsTopnlab extends Command
             'longitude' => $data['longitude'],
         ])->id;
 
-        $this->countAddedObject++;
+
 
         $this->insertCustomFieldValues($values, $object, $data['realty_type']);
 
@@ -601,7 +606,6 @@ class ParsTopnlab extends Command
     private function sendTelegram(string $message, string $class = null): void
     {
         $message = !is_null($class) ? $class . "\n". $message : $message;
-
         LoggerHelper::log(
             new TelegramInfo(
                 message: $message,
