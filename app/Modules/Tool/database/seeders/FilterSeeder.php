@@ -782,6 +782,10 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Автономное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 12],
                 ['custom_field_id' => $customField->id, 'answer' => 'Камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Печь+камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел солярка', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел газ', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Паровое', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 8],
+
             ]);
 
         $customField = CustomField::create([
@@ -804,6 +808,9 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Автономное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 12],
                 ['custom_field_id' => $customField->id, 'answer' => 'Камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Печь+камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел солярка', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел газ', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Паровое', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 8],
             ]);
 
         $customField = CustomField::create([
@@ -1300,6 +1307,9 @@ class FilterSeeder extends Seeder
                 ['custom_field_id' => $customField->id, 'answer' => 'Автономное', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 12],
                 ['custom_field_id' => $customField->id, 'answer' => 'Камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 3],
                 ['custom_field_id' => $customField->id, 'answer' => 'Печь+камин', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 9],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел солярка', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 4],
+                ['custom_field_id' => $customField->id, 'answer' => 'Котел газ', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 7],
+                ['custom_field_id' => $customField->id, 'answer' => 'Паровое', 'created_at' => $now, 'updated_at' => $now, 'external_answer_id' => 8],
             ]);
 
         CustomField::create([
