@@ -16,7 +16,7 @@ class ObjectDto
         public string         $category,
         public string         $description,
         public float          $price,
-        public float          $priceDiscount,
+        public ?float         $priceDiscount,
         public ?string        $h1,
         public ?int           $userId,
         public ?string        $mainImagePath,

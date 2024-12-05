@@ -35,6 +35,7 @@ class Feedback extends Model
     protected $fillable = [
         'name',
         'phone',
-        'time'
+        'time',
+        'url',
     ];
 }

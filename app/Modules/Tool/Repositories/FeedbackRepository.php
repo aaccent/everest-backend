@@ -18,6 +18,7 @@ class FeedbackRepository implements FeedbackRepositoryContract
                 'name' => $feedbackDto->name,
                 'phone' => $feedbackDto->phone,
                 'time' => $feedbackDto->time,
+                'url' => $feedbackDto->url,
             ]);
     }
 

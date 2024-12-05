@@ -8,6 +8,7 @@ class SendFeedBackDto
         public string $name,
         public string $phone,
         public string $time,
+        public string $url,
     )
     {
     }

@@ -27,10 +27,10 @@ class DeployOkStatusSend extends Command
      */
     public function handle()
     {
-        LoggerHelper::log(
-            new TelegramInfo(
-                message: 'Деплой прошел успешно'
-            )
-        );
+//        LoggerHelper::log(
+//            new TelegramInfo(
+//                message: 'Деплой прошел успешно'
+//            )
+//        );
     }
 }

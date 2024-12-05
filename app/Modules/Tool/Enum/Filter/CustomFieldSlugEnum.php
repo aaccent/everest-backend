@@ -68,6 +68,8 @@ enum CustomFieldSlugEnum: string implements HasLabel
     case WALL_MATERIAL = 'wall_material';
     case GARBAGE_CHUTE_GARAGE = 'garbage_chute_garage';
     case SQUARE_PLOT = 'square_plot';
+    case ENTRANCE_TYPE = 'entrance_type';
+    case REALTY_CLASS = 'realty_class';
 
     public function getLabel(): string
     {
@@ -127,7 +129,9 @@ enum CustomFieldSlugEnum: string implements HasLabel
             self::HAS_ELECTRICITY_GARAGE => 'Наличие электричества',
             self::WALL_MATERIAL => 'Материал стен',
             self::GARBAGE_CHUTE_GARAGE => 'Мусоропровод',
-            self::SQUARE_PLOT => 'Площадь участка, сот'
+            self::SQUARE_PLOT => 'Площадь участка, сот',
+            self::ENTRANCE_TYPE => 'Вход',
+            self::REALTY_CLASS => 'Вид здания',
         };
     }
 }

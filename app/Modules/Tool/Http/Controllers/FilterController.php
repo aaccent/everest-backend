@@ -100,12 +100,12 @@ class FilterController extends Controller
                         'secondary-housing',
                         'house',
                         'plot',
-                        'commercial'
+                        'garage'
                     ],
                 )
             ),
             new OA\Parameter(
-                name: 'complexId',
+                name: 'complex_id',
                 in: 'query',
                 schema: new OA\Schema(
                     type: 'integer',

@@ -5,6 +5,7 @@ namespace App\Modules\Logger\Repositories;
 use App\Modules\Logger\Contracts\TelegramLoggerRepositoryContract;
 use App\Modules\Logger\Enum\TelegramLoggerTypeEnum;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class TelegramLoggerRepository implements TelegramLoggerRepositoryContract
@@ -21,7 +22,8 @@ class TelegramLoggerRepository implements TelegramLoggerRepositoryContract
             ]);
 
             return true;
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::error($exception->getMessage());
             return false;
         }
 
