@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
+use Illuminate\Support\Facades\Artisan;
 
 class ParsTopnlab extends Command
 {
@@ -55,6 +56,10 @@ class ParsTopnlab extends Command
 
     public function handle()
     {
+
+
+        Artisan::call('optimize:clear');
+
         $excludedValuesForSlugs = ['price'];
         $allCases = CustomFieldSlugEnum::cases();
         $this->slugs = array_map(function ($case) {
@@ -77,7 +82,6 @@ class ParsTopnlab extends Command
 
             if ($response->successful()) {
                 $ids = $response->json();
-
                 foreach ($ids as $id) {
                     $this->processId($id, $processedIds);
                 }
@@ -91,6 +95,7 @@ class ParsTopnlab extends Command
             $message = Carbon::now()->toDateTimeString() . " " . $e->getMessage();
 
             $this->sendTelegram("Ошибка при работе парсера " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
+            $this->sendTelegram("ID объекта " . "```\n $id \n```");
 
             $this->error('Transaction failed. Error: ' . $e->getMessage());
             throw $e;
@@ -164,41 +169,36 @@ class ParsTopnlab extends Command
     private function processId($id, &$processedIds): void
     {
         $this->info("Fetching details for ID: $id");
-
         $detailsResponse = $this->fetchDetails($id);
+        if ($detailsResponse != null) {
+            if ($detailsResponse->successful()) {
+                $details = $detailsResponse->json();
+                foreach ($details as $id => $data) {
+                    if (isset($data['in_ad']) && (boolean)$data['in_ad'] === true) {
+                        $this->info("Processing object ID: $id");
 
-        if ($detailsResponse->successful()) {
+                        $this->processObject($data, $processedIds);
 
-            $details = $detailsResponse->json();
+                        continue;
+                    }
+                    if ($this->isObjectExist($id)) {
+                        $this->setObjectToHidden($id);
+                    }
 
-            foreach ($details as $id => $data) {
-
-                if (isset($data['in_ad']) && (boolean)$data['in_ad'] === true) {
-                    $this->info("Processing object ID: $id");
-
-                    $this->processObject($data, $processedIds);
-
-                    continue;
+                    $this->info("Object ID $id is not in ad and will be skipped.");
                 }
 
-                if ($this->isObjectExist($id)) {
-                    $this->setObjectToHidden($id);
-                }
-
-                $this->info("Object ID $id is not in ad and will be skipped.");
+            }
+        } else {
+            if ($detailsResponse->serverError()) {
+                $this->error('Status Code: ' . $detailsResponse->status());
+                $this->error('Failed to fetch details for ID: ' . $id);
             }
 
-        }
-
-        if ($detailsResponse->serverError()) {
-            $this->error('Status Code: ' . $detailsResponse->status());
-            $this->error('Failed to fetch details for ID: ' . $id);
-        }
-
-        if ($detailsResponse === null) {
             if ($this->isObjectExist($id)) {
                 $this->setObjectToHidden($id);
             }
+
         }
 
 
@@ -218,8 +218,8 @@ class ParsTopnlab extends Command
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $message = $e->getMessage();
-
-            $this->sendTelegram("Ошибка во время подключения к CRM " . "```\n $message \n```",  __CLASS__ . "@" . __FUNCTION__);
+            $this->sendTelegram("ID объекта " . $id . "``` \n```");
+            $this->sendTelegram("Ошибка во время подключения к CRM " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
 
             return null;
         }
@@ -250,13 +250,14 @@ class ParsTopnlab extends Command
             $this->insertObjectCategory($data, $objectId);
 
             $processedIds[] = $objectId;
-
+            $this->countAddedObject++;
             DB::commit();
 
             return;
         } catch (Exception $exception) {
             DB::rollBack();
             $this->sendTelegram($exception->getMessage());
+            $this->sendTelegram("ID объекта " . $data['id'] . "``` \n```");
 
             $this->error($exception->getMessage());
         }
@@ -314,7 +315,6 @@ class ParsTopnlab extends Command
             'longitude' => $data['longitude'],
         ])->id;
 
-        $this->countAddedObject++;
 
         $this->insertCustomFieldValues($values, $object, $data['realty_type']);
 
@@ -372,7 +372,7 @@ class ParsTopnlab extends Command
             } catch (\Exception $e) {
                 $message = $e->getMessage();
 
-                $this->sendTelegram("```\n $message \n```",  __CLASS__ . "@" . __FUNCTION__);
+                $this->sendTelegram("```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
 
                 Log::error($e->getMessage());
             }
@@ -407,9 +407,18 @@ class ParsTopnlab extends Command
 
         if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
             $realty_type = $data['realty_type'] == 'land' ? 'plot' : $data['realty_type'];
+
+            $getTypeKey = match ($data['realty_type'] ) {
+                'garage' => 'garage_type',
+                'land' => 'type_land',
+                'house' => 'house_type',
+            };
+
+            $ExternalCategoryId = $data[$getTypeKey];
             $categoryId = Category::whereHas('type', function ($typeQuery) use ($realty_type) {
                 $typeQuery->where('seo_url', $realty_type);
-            })->inRandomOrder()->value('id');
+            })->where('external_category_id', $ExternalCategoryId)->value('id');
+
         } else {
 
             if ($data['realty_type'] == 'commerce') {
@@ -600,8 +609,7 @@ class ParsTopnlab extends Command
 
     private function sendTelegram(string $message, string $class = null): void
     {
-        $message = !is_null($class) ? $class . "\n". $message : $message;
-
+        $message = !is_null($class) ? $class . "\n" . $message : $message;
         LoggerHelper::log(
             new TelegramInfo(
                 message: $message,

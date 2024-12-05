@@ -42,6 +42,7 @@ class NewBuildingResource extends Resource
                     ->image()
                     ->helperText('Небольше 1MB')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
+                    ->required()
                     ->maxSize(1024),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
