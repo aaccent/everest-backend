@@ -354,7 +354,6 @@ class ObjectRepository implements ObjectRepositoryContract
             ->distinct()
             ->where('complex_id', $getObjectsByNewBuildingIdByOrderDto->complexId)
             ->where("$objectTable.house_number", $getObjectsByNewBuildingIdByOrderDto->houseNumber)
-
             ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -374,7 +373,6 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
-
             ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -384,7 +382,6 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('floor_cf.slug', '=', CustomFieldSlugEnum::FLOOR->value);
                     });
             })
-
             ->leftJoin($customFieldValueTable . ' as finish_type_cf_value', function ($join) use ($objectTable) {
                 $join->on('finish_type_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -454,7 +451,7 @@ class ObjectRepository implements ObjectRepositoryContract
             return new GetNewBuildingComplexDetailObjectsDto(
                 id: $object->id,
                 square: $object->square_value,
-                room: (int)$object->room_value,
+                room: $object->room_value,
                 floor: $object->floor_value,
                 floors: $object->floors_value,
                 finishType: $object->finish_type_value,
