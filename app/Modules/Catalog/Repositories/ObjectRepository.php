@@ -105,7 +105,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId, $objectTable) {
                 $query->where("$objectTable.type_of_layout_id", $typeOfLayoutId);
             })
-            ->when($complexId, function ($query) use ($complexId, $objectTable) {
+            ->when(!is_null($complexId), function ($query) use ($complexId, $objectTable) {
                 $query->where("$objectTable.complex_id", $complexId);
             })->when($isNewObjects, function ($query) {
                 $query->orderByDesc('created_at');
