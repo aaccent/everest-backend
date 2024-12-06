@@ -59,6 +59,9 @@ class ParsTopnlab extends Command
 
 
         Artisan::call('optimize:clear');
+        $artisanOutput = Artisan::output();
+        $this->sendTelegram($artisanOutput);
+
 
         $excludedValuesForSlugs = ['price'];
         $allCases = CustomFieldSlugEnum::cases();
@@ -190,10 +193,9 @@ class ParsTopnlab extends Command
 
             }
         } else {
-            if ($detailsResponse->serverError()) {
-                $this->error('Status Code: ' . $detailsResponse->status());
-                $this->error('Failed to fetch details for ID: ' . $id);
-            }
+            $this->error('Status: Object doesnt exist');
+            $this->error('Failed to fetch details for ID: ' . $id);
+
 
             if ($this->isObjectExist($id)) {
                 $this->setObjectToHidden($id);
@@ -217,9 +219,8 @@ class ParsTopnlab extends Command
                     'type' => 'realty',
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
-            $message = $e->getMessage();
             $this->sendTelegram("ID объекта " . $id . "``` \n```");
-            $this->sendTelegram("Ошибка во время подключения к CRM " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
+            $this->sendTelegram("Объект был удален из CRM");
 
             return null;
         }
@@ -325,12 +326,12 @@ class ParsTopnlab extends Command
     {
         $s3Client = new S3Client([
             'version' => 'latest',
-            'region' => env('AWS_DEFAULT_REGION'),
+            'region' => env('AWS_DEFAULT_REGION', 'ru-1'),
             'credentials' => [
-                'key' => env('AWS_ACCESS_KEY_ID'),
-                'secret' => env('AWS_SECRET_ACCESS_KEY'),
+                'key' => env('AWS_ACCESS_KEY_ID', 'XR1363AWVPAG1L9PXVUI'),
+                'secret' => env('AWS_SECRET_ACCESS_KEY', 'gGPMdLfNjQTEi943ams4g2D0gzo8vRt0LgCJVvCv'),
             ],
-            'endpoint' => env('AWS_ENDPOINT'),
+            'endpoint' => env('AWS_ENDPOINT', 'https://s3.timeweb.cloud'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'http' => [
                 'verify' => false,
@@ -408,7 +409,7 @@ class ParsTopnlab extends Command
         if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
             $realty_type = $data['realty_type'] == 'land' ? 'plot' : $data['realty_type'];
 
-            $getTypeKey = match ($data['realty_type'] ) {
+            $getTypeKey = match ($data['realty_type']) {
                 'garage' => 'garage_type',
                 'land' => 'type_land',
                 'house' => 'house_type',
