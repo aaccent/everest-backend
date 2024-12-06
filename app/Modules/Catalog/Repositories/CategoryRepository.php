@@ -373,9 +373,6 @@ class CategoryRepository implements CategoryRepositoryContract
                     $objectQuery->where('deal_type', $dealType);
                 });
             })
-            ->whereHas('object', function ($objectQuery){
-                $objectQuery->where('status',  ObjectStatusEnum::SHOW);
-            })
             ->count();
 
         $newBuildingCount = Complex::query()
@@ -384,8 +381,6 @@ class CategoryRepository implements CategoryRepositoryContract
                 $query->whereHas('objects', function ($objectQuery) use ($dealType){
                     $objectQuery->where('deal_type', $dealType);
                 });
-            })->whereHas('objects', function ($objectQuery){
-                $objectQuery->where('status', ObjectStatusEnum::SHOW);
             })
             ->count();
 
