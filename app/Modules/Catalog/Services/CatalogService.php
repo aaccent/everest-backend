@@ -157,7 +157,7 @@ class CatalogService implements CatalogServiceContract
      * @param string $code
      * @return NewBuildingDetailDto
      */
-    public function getNewBuildingComplex(string $code): NewBuildingDetailDto
+    public function getComplexBySeo(string $code): NewBuildingDetailDto
     {
         return $this->catalogRepository->getComplexDetailByCode($code);
     }
@@ -166,7 +166,7 @@ class CatalogService implements CatalogServiceContract
      * @param $newBuildingId
      * @return array
      */
-    public function getObjectsByNewBuildingId($newBuildingId): array
+    public function getObjectsCountByComplexId($newBuildingId): int
     {
         return $this->newBuildingRepository->getObjectsByNewBuildingId($newBuildingId);
     }

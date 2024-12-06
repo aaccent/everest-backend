@@ -19,7 +19,7 @@ interface ComplexRepositoryContract
     public function getById(int $newBuildingId): NewBuildingDto;
     public function getByCode(string $code): NewBuildingDto;
 
-    public function getObjectsByNewBuildingId(int $newBuildingId): array;
+    public function getObjectsByNewBuildingId(int $newBuildingId): int;
 
     public function newBuildingsObjects(array $ids): array;
 

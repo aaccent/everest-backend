@@ -9,7 +9,7 @@ class NewBuildingComplexDetailDTO
      * @param NewBuildingDetailDto $complex
      * @param array $characteristics
      * @param array $gallery
-     * @param array $objects
+     * @param int $objectCount
      * @param array $houseNumbers
      */
     public function __construct(
@@ -17,7 +17,7 @@ class NewBuildingComplexDetailDTO
         public NewBuildingDetailDto $complex,
         public array                $characteristics,
         public array                $gallery,
-        public array                $objects,
+        public int                  $objectCount,
         public array                $houseNumbers,
     )
     {

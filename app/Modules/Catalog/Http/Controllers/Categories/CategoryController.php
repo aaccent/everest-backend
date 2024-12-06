@@ -395,13 +395,13 @@ class CategoryController extends Controller
     )]
     public function getComplexDetail(string $complexCode): JsonResponse
     {
-        $newBuilding = $this->catalogService->getNewBuildingComplex($complexCode);
+        $complex = $this->catalogService->getComplexBySeo($complexCode);
 
-        $objects = $this->catalogService->getObjectsByNewBuildingId($newBuilding->id);
+        $objectCount = $this->catalogService->getObjectsCountByComplexId($complex->id);
 
         $gallery = [];
 
-        $characteristics = $this->catalogService->getComplexCharacteristics($newBuilding->id);
+        $characteristics = $this->catalogService->getComplexCharacteristics($complex->id);
 
         $houseNumbers = $this->catalogService->getComplexDetailObjectsHouseNumbers($complexCode);
 
@@ -409,13 +409,13 @@ class CategoryController extends Controller
             breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbsComplex(
                 ObjectTypeEnum::NEW_BUILDING,
                 [$complexCode],
-                $newBuilding->name,
-                $newBuilding->code
+                $complex->name,
+                $complex->code
             ),
-            complex: $newBuilding,
+            complex: $complex,
             characteristics: $characteristics,
             gallery: $gallery,
-            objects: $objects,
+            objectCount: $objectCount,
             houseNumbers: $houseNumbers,
         );
 

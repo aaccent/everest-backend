@@ -161,40 +161,11 @@ class ComplexRepository implements ComplexRepositoryContract
      * @param int $newBuildingId
      * @return array
      */
-    public function getObjectsByNewBuildingId(int $newBuildingId): array
+    public function getObjectsByNewBuildingId(int $newBuildingId): int
     {
-        $objects = ObjectModel::query()
+        return ObjectModel::query()
             ->where('complex_id', $newBuildingId)
-            ->with('gallery')
-            ->get();
-
-        $groupedByHouseNumber = $objects->groupBy('house_number');
-
-        return $groupedByHouseNumber->map(function ($group) {
-            return new GroupedObjectDto(
-                objects: $group->map(function ($object) {
-                    return [
-                        'id' => $object->id,
-                        'title' => $object->title,
-                        'h1' => $object->h1,
-                        'seoUrl' => $object->seo_url,
-                        'name' => $object->name,
-                        'min_area' => $object->min_area,
-                        'description' => $object->description,
-                        'price' => $object->price,
-                        'price_discount' => $object->price_discount,
-                        'type_object' => $object->type_object,
-                        'main_img_path' => $object->main_img_path,
-                        'deal_type' => $object->deal_type,
-                        'house_number' => $object->house_number,
-                        'section' => $object->section,
-                        'gallery' => $object->gallery->map(function ($image) {
-                            return S3Helper::getUrl($image->image_path);
-                        })->toArray(),
-                    ];
-                })->toArray()
-            );
-        })->toArray();
+            ->count();
     }
 
     public function newBuildingsObjects(array $ids): array
