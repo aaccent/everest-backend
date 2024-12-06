@@ -341,7 +341,9 @@ class ObjectRepository implements ObjectRepositoryContract
                 "$objectTable.*",
                 "$typeOfLayoutTable.layout_path as layout_path",
                 "square_cf_value.value as square_value",
+
                 "room_cf_answer.answer as room_value",
+
                 "floor_cf_value.value as floor_value",
                 "finish_type_cf_answer.answer as finish_type_value",
                 "price_cf_value.value as price_value",
@@ -368,7 +370,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as room_cf')
                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
-                            ->where('room_cf.slug', '=', 'room');
+                            ->where('room_cf.slug', '=', CustomFieldSlugEnum::ROOMS->value);
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
@@ -389,7 +391,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as finish_type_cf')
                             ->whereRaw('finish_type_cf.id = finish_type_cf_value.custom_field_id')
-                            ->where('finish_type_cf.slug', '=', 'finish_type');
+                            ->where('finish_type_cf.slug', '=', CustomFieldSlugEnum::FURNISH->value);
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as finish_type_cf_answer', 'finish_type_cf_answer.id', '=', 'finish_type_cf_value.custom_field_answer_id')
