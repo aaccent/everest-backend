@@ -2,9 +2,7 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TypeOfLayout\Pages;
-use App\Filament\Resources\TagResource\RelationManagers;
-use App\Filament\Resources\TypeOfLayout\Pages\ListTypeOfLayoutModel;
+use App\Filament\Resources\TypeOfLayoutResource\Pages;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use Filament\Forms\Form;

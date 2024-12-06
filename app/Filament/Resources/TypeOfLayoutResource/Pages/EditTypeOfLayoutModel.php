@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\TypeOfLayout\Pages;
+namespace App\Filament\Resources\TypeOfLayoutResource\Pages;
 
 
 use App\Filament\Resources\TypeOfLayoutResource;
