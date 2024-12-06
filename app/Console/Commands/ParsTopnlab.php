@@ -57,8 +57,10 @@ class ParsTopnlab extends Command
     public function handle()
     {
 
-
         Artisan::call('optimize:clear');
+        $artisanOutput = Artisan::output();
+        $this->sendTelegram($artisanOutput);
+
 
         $excludedValuesForSlugs = ['price'];
         $allCases = CustomFieldSlugEnum::cases();
@@ -190,10 +192,9 @@ class ParsTopnlab extends Command
 
             }
         } else {
-            if ($detailsResponse->serverError()) {
-                $this->error('Status Code: ' . $detailsResponse->status());
-                $this->error('Failed to fetch details for ID: ' . $id);
-            }
+            $this->error('Status: Object doesnt exist');
+            $this->error('Failed to fetch details for ID: ' . $id);
+
 
             if ($this->isObjectExist($id)) {
                 $this->setObjectToHidden($id);
@@ -217,9 +218,8 @@ class ParsTopnlab extends Command
                     'type' => 'realty',
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
-            $message = $e->getMessage();
             $this->sendTelegram("ID объекта " . $id . "``` \n```");
-            $this->sendTelegram("Ошибка во время подключения к CRM " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
+            $this->sendTelegram("Объект был удален из CRM");
 
             return null;
         }
@@ -408,7 +408,7 @@ class ParsTopnlab extends Command
         if ($data['realty_type'] == 'house' || $data['realty_type'] == 'land' || $data['realty_type'] == 'garage') {
             $realty_type = $data['realty_type'] == 'land' ? 'plot' : $data['realty_type'];
 
-            $getTypeKey = match ($data['realty_type'] ) {
+            $getTypeKey = match ($data['realty_type']) {
                 'garage' => 'garage_type',
                 'land' => 'type_land',
                 'house' => 'house_type',
