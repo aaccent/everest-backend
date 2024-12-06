@@ -57,6 +57,7 @@ class ParsTopnlab extends Command
     public function handle()
     {
 
+
         Artisan::call('optimize:clear');
         $artisanOutput = Artisan::output();
         $this->sendTelegram($artisanOutput);
@@ -325,12 +326,12 @@ class ParsTopnlab extends Command
     {
         $s3Client = new S3Client([
             'version' => 'latest',
-            'region' => env('AWS_DEFAULT_REGION'),
+            'region' => env('AWS_DEFAULT_REGION', 'ru-1'),
             'credentials' => [
-                'key' => env('AWS_ACCESS_KEY_ID'),
-                'secret' => env('AWS_SECRET_ACCESS_KEY'),
+                'key' => env('AWS_ACCESS_KEY_ID', 'XR1363AWVPAG1L9PXVUI'),
+                'secret' => env('AWS_SECRET_ACCESS_KEY', 'gGPMdLfNjQTEi943ams4g2D0gzo8vRt0LgCJVvCv'),
             ],
-            'endpoint' => env('AWS_ENDPOINT'),
+            'endpoint' => env('AWS_ENDPOINT', 'https://s3.timeweb.cloud'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'http' => [
                 'verify' => false,
