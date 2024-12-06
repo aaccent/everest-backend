@@ -11,6 +11,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Dto\Type\TypeDto;
 use App\Modules\Catalog\Enums\ObjectDealTypeEnum;
+use App\Modules\Catalog\Enums\ObjectStatusEnum;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Helpers\CatalogHelper;
 use App\Modules\Catalog\Models\Category\Category;
@@ -372,6 +373,9 @@ class CategoryRepository implements CategoryRepositoryContract
                     $objectQuery->where('deal_type', $dealType);
                 });
             })
+            ->whereHas('object', function ($objectQuery){
+                $objectQuery->where('status',  ObjectStatusEnum::SHOW);
+            })
             ->count();
 
         $newBuildingCount = Complex::query()
@@ -380,6 +384,8 @@ class CategoryRepository implements CategoryRepositoryContract
                 $query->whereHas('objects', function ($objectQuery) use ($dealType){
                     $objectQuery->where('deal_type', $dealType);
                 });
+            })->whereHas('objects', function ($objectQuery){
+                $objectQuery->where('status', ObjectStatusEnum::SHOW);
             })
             ->count();
 
