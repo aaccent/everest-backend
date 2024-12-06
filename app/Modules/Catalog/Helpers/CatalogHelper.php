@@ -38,7 +38,7 @@ class CatalogHelper
 
         return ObjectCategory::query()
             ->where('category_id', $categoryId)
-            ->whereHas('objects', function ($objectQuery){
+            ->whereHas('object', function ($objectQuery){
                 $objectQuery->where('status', ObjectStatusEnum::SHOW);
             })
             ->count();
