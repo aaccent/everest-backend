@@ -38,9 +38,6 @@ class CatalogHelper
 
         return ObjectCategory::query()
             ->where('category_id', $categoryId)
-            ->whereHas('object', function ($objectQuery){
-                $objectQuery->where('status', ObjectStatusEnum::SHOW);
-            })
             ->count();
     }
     public static function getGalleryByObjectId(int $objectId): array
