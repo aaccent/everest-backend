@@ -352,6 +352,7 @@ class ObjectRepository implements ObjectRepositoryContract
             ->distinct()
             ->where('complex_id', $getObjectsByNewBuildingIdByOrderDto->complexId)
             ->where("$objectTable.house_number", $getObjectsByNewBuildingIdByOrderDto->houseNumber)
+
             ->leftJoin($customFieldValueTable . ' as square_cf_value', function ($join) use ($objectTable) {
                 $join->on('square_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
@@ -371,15 +372,17 @@ class ObjectRepository implements ObjectRepositoryContract
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
+
             ->leftJoin($customFieldValueTable . ' as floor_cf_value', function ($join) use ($objectTable) {
                 $join->on('floor_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
-                            ->where('floor_cf.slug', '=', 'floor_flat');
+                            ->where('floor_cf.slug', '=', CustomFieldSlugEnum::FLOOR->value);
                     });
             })
+
             ->leftJoin($customFieldValueTable . ' as finish_type_cf_value', function ($join) use ($objectTable) {
                 $join->on('finish_type_cf_value.instance_id', '=', "$objectTable.id")
                     ->whereExists(function ($query) {
