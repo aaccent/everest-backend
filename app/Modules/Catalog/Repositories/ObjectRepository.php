@@ -67,7 +67,7 @@ class ObjectRepository implements ObjectRepositoryContract
         $query = ObjectModel::query()
             ->whereIn("id", $ids)
             ->with(['categories'])
-            ->when(!is_null($objectType), function ($query) use ($objectType) {
+            ->when((!is_null($objectType) && is_null($complexId)), function ($query) use ($objectType) {
                 $query->whereHas('categories', function ($categoriesQuery) use ($objectType) {
                     $categoriesQuery->where('type_id', $objectType->value);
                 });
