@@ -534,7 +534,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
-                            ->where('floor_cf.slug', '=', 'floor_flat');
+                            ->where('floor_cf.slug', '=', CustomFieldSlugEnum::FLOOR->value);
                     });
             })
             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
@@ -543,7 +543,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as room_cf')
                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
-                            ->where('room_cf.slug', '=', 'room');
+                            ->where('room_cf.slug', '=', CustomFieldSlugEnum::ROOMS->value);
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
