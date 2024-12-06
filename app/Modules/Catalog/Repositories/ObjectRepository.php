@@ -585,9 +585,10 @@ class ObjectRepository implements ObjectRepositoryContract
 
         $resultCollection = $result->map(function ($object) {
             $roomValue = (int)$object->room_value === 0 ? "$object->room_value" : "$object->room_value комн";
+            $text = (int)$object->room_value === 0 ? "$object->room_value" : "$object->room_value комнатная";
 
             return new GroupBylLayoutTypeDto(
-                name: "$object->room_value комнатная $object->type_of_layout_name",
+                name: "$text $object->type_of_layout_name",
                 id: $object->type_of_layout_id,
                 params: [
                     $roomValue,
