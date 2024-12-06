@@ -26,6 +26,7 @@ use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
 use App\Modules\Tool\Helpers\S3Helper;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -72,14 +73,14 @@ class ObjectRepository implements ObjectRepositoryContract
             ->whereIn("$objectTable.id", $ids)
             ->with(['categories'])
             ->when(!is_null($objectType), function ($query) use ($objectType) {
-                $query->whereHas('categories', function ($categoriesQuery) use ($objectType){
+                $query->whereHas('categories', function ($categoriesQuery) use ($objectType) {
                     $categoriesQuery->where('type_id', $objectType->value);
                 });
             })
-            ->when(!is_null($dealType), function ($query) use ($dealType){
-                $query->when($dealType == 'rent', function ($dealTypeQuery){
+            ->when(!is_null($dealType), function ($query) use ($dealType) {
+                $query->when($dealType == 'rent', function ($dealTypeQuery) {
                     $dealTypeQuery->where('deal_type', 'rent');
-                }, function ($dealTypeQuery){
+                }, function ($dealTypeQuery) {
                     $dealTypeQuery->where('deal_type', 'sale');
                 });
             })
@@ -285,7 +286,7 @@ class ObjectRepository implements ObjectRepositoryContract
 
         if ($typeSimilar === 'min_area') {
             $fieldValue = (float)$object->min_area;
-        } else if($typeSimilar === 'price') {
+        } else if ($typeSimilar === 'price') {
             $fieldValue = (float)$object->price;
         }
         $minValue = $fieldValue - ($fieldValue * $rangePercentage);
@@ -346,6 +347,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 "price_cf_value.value as price_value",
                 "section_cf_value.value as section_value",
                 "flat_number_cf_value.value as flat_number_value",
+                "floors_cf_value.value as floors_value",
             ])
             ->distinct()
             ->where('complex_id', $getObjectsByNewBuildingIdByOrderDto->complexId)
@@ -415,6 +417,15 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('flat_number_cf.slug', '=', 'flat_number');
                     });
             })
+            ->leftJoin($customFieldValueTable . ' as floors_cf_value', function ($join) use ($objectTable) {
+                $join->on('floors_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('filter.custom_fields as floors_cf')
+                            ->whereRaw('floors_cf.id = floors_cf_value.custom_field_id')
+                            ->where('floors_cf.slug', '=', CustomFieldSlugEnum::FLOORS->value);
+                    });
+            })
             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id");
 
         match ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
@@ -440,7 +451,7 @@ class ObjectRepository implements ObjectRepositoryContract
                 square: $object->square_value,
                 room: (int)$object->room_value,
                 floor: $object->floor_value,
-                floors: 9,
+                floors: $object->floors_value,
                 finishType: $object->finish_type_value,
                 price: (float)$object->price_value,
                 section: $object->section_value,
