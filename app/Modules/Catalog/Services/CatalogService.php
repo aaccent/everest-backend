@@ -89,6 +89,7 @@ class CatalogService implements CatalogServiceContract
 
         $newBuildingObjectIds = [];
 
+        //TODO рефакторинг
 
         foreach ($newBuildingsObject as $newBuildingId) {
             $newBuildingObjectIds = array_merge(
@@ -96,9 +97,14 @@ class CatalogService implements CatalogServiceContract
             );
         }
 
-        $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
 
-        $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
+        if (!empty($getObjectsToCatalogDto->pathParts)) {
+            $allObjectsNewBuildings = array_unique(array_merge($objectCategory, $newBuildingObjectIds));
+
+            $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
+        } else {
+            $newObjects = [$objectIds];
+        }
 
         if (!is_null($complexSeo)) {
             $complex = $this->newBuildingRepository->getByCode($complexSeo);
