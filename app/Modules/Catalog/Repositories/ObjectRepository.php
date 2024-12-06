@@ -64,13 +64,8 @@ class ObjectRepository implements ObjectRepositoryContract
 
     ): LengthAwarePaginator
     {
-        $objectTable = (new ObjectModel())->getTable();
-
         $query = ObjectModel::query()
-            ->select([
-                $objectTable . '.*',
-            ])
-            ->whereIn("$objectTable.id", $ids)
+            ->whereIn("id", $ids)
             ->with(['categories'])
             ->when(!is_null($objectType), function ($query) use ($objectType) {
                 $query->whereHas('categories', function ($categoriesQuery) use ($objectType) {
@@ -102,11 +97,11 @@ class ObjectRepository implements ObjectRepositoryContract
                         [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
                     );
             })
-            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId, $objectTable) {
-                $query->where("$objectTable.type_of_layout_id", $typeOfLayoutId);
+            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId) {
+                $query->where("type_of_layout_id", $typeOfLayoutId);
             })
-            ->when(!is_null($complexId), function ($query) use ($complexId, $objectTable) {
-                $query->where("$objectTable.complex_id", $complexId);
+            ->when(!is_null($complexId), function ($query) use ($complexId) {
+                $query->where("complex_id", $complexId);
             })->when($isNewObjects, function ($query) {
                 $query->orderByDesc('created_at');
             });
