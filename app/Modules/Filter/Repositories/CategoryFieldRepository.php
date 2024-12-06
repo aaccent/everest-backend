@@ -25,6 +25,12 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
      */
     public function getCustomFieldByObjectType(?ObjectTypeEnum $objectTypeEnum, ?int $complexId, ?string $categoryPath = null, CustomFieldInstanceEnum $instanceType = CustomFieldInstanceEnum::OBJECT): array
     {
+        $checkTypeQuery = function ($query) use ($objectTypeEnum) {
+            $query->whereHas('categories', function ($categoriesQuery) use ($objectTypeEnum) {
+                $categoriesQuery->where('type_id', $objectTypeEnum->value);
+            });
+        };
+
         return CategoryField::query()
             ->when(!is_null($objectTypeEnum), function ($query) use ($objectTypeEnum, $instanceType) {
                 $query->with(['customFieldsTypeObjects' => function ($query) use ($instanceType, $objectTypeEnum) {
@@ -36,11 +42,11 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                     });
             })
             ->get()
-            ->map(function (CategoryField $categoryField) use ($instanceType, $categoryPath, $objectTypeEnum, $complexId) {
+            ->map(function (CategoryField $categoryField) use ($instanceType, $categoryPath, $objectTypeEnum, $complexId,$checkTypeQuery) {
                 return new CategoryFieldDto(
                     id: $categoryField->id,
                     name: $categoryField->name,
-                    filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) use ($instanceType, $categoryPath, $objectTypeEnum, $complexId) {
+                    filters: $categoryField->customFieldsTypeObjects->map(function (CustomFieldTypeObject $customFieldTypeObject) use ($instanceType, $categoryPath, $objectTypeEnum, $complexId, $checkTypeQuery) {
                         $categoryId = null;
 
                         if (!is_null($categoryPath)) {
@@ -62,6 +68,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                     $query->withWhereHas('object', function ($query) use ($complexId) {
                                         $query->where('complex_id', $complexId);
                                     });
+                                })
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
                                 })
                                 ->pluck('instance_id');
 
@@ -88,6 +97,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->selectRaw('MIN((value->>0)::FLOAT) as min_value')
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
+                                })
                                 ->value('min_value');
 
                             $max = CustomFieldValue::query()
@@ -102,6 +114,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 })
                                 ->where('custom_field_id', $customFieldTypeObject->customField->id)
                                 ->selectRaw('MAX((value->>0)::FLOAT) as max_value')
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
+                                })
                                 ->value('max_value');
 
                             $values = [
@@ -119,6 +134,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                     $query->withWhereHas('object', function ($query) use ($complexId) {
                                         $query->where('complex_id', $complexId);
                                     });
+                                })
+                                ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                                    $query->whereHas('object', $checkTypeQuery);
                                 })
                                 ->pluck('instance_id');
 
@@ -198,7 +216,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
-                        ->whereHas('object', $checkTypeQuery)
+                        ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                            $query->whereHas('object', $checkTypeQuery);
+                        })
                         ->value('min_value');
 
                     $max = CustomFieldValue::query()
@@ -209,7 +229,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
-                        ->whereHas('object', $checkTypeQuery)
+                        ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                            $query->whereHas('object', $checkTypeQuery);
+                        })
                         ->value('max_value');
 
                     $values = [
@@ -225,7 +247,9 @@ class CategoryFieldRepository implements CategoryFieldRepositoryContact
                                 $query->where('complex_id', $complexId);
                             });
                         })
-                        ->whereHas('object', $checkTypeQuery)
+                        ->when(is_null($complexId), function ($query)use ($complexId, $checkTypeQuery){
+                            $query->whereHas('object', $checkTypeQuery);
+                        })
                         ->get()
 
                         ->pluck('custom_field_answer_id')

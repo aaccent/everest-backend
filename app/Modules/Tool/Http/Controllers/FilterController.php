@@ -105,7 +105,7 @@ class FilterController extends Controller
                 )
             ),
             new OA\Parameter(
-                name: 'complexId',
+                name: 'complex_id',
                 in: 'query',
                 schema: new OA\Schema(
                     type: 'integer',

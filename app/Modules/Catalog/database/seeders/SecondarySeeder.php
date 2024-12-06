@@ -69,6 +69,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'house',
                 'type_id' => ObjectTypeEnum::HOUSE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 1,
             ],
             [
                 'name' => 'Дача',
@@ -76,6 +77,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'country-house',
                 'type_id' => ObjectTypeEnum::HOUSE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 3,
             ],
             [
                 'name' => 'Дуплекс',
@@ -83,6 +85,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'duplex',
                 'type_id' => ObjectTypeEnum::HOUSE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 5,
             ],
             [
                 'name' => 'Коттедж',
@@ -90,6 +93,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'cottage',
                 'type_id' => ObjectTypeEnum::HOUSE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 4,
             ],
             [
                 'name' => 'Таунхаус',
@@ -97,6 +101,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'town-house',
                 'type_id' => ObjectTypeEnum::HOUSE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 2,
             ],
             [
                 'name' => 'Под коммерцию',
@@ -104,6 +109,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'commercial',
                 'type_id' => ObjectTypeEnum::PLOT->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 2,
             ],
             [
                 'name' => 'Под частную застройку',
@@ -111,6 +117,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'development',
                 'type_id' => ObjectTypeEnum::PLOT->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 1,
             ],
             [
                 'name' => 'Бокс в гаражном кооперативе',
@@ -118,6 +125,7 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'cooperative',
                 'type_id' => ObjectTypeEnum::GARAGE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 1,
             ],
             [
                 'name' => 'Отдельно стоящий гараж',
@@ -125,6 +133,39 @@ class SecondarySeeder extends Seeder
                 'seo_url' => 'detached',
                 'type_id' => ObjectTypeEnum::GARAGE->value,
                 'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 4,
+            ],
+            [
+                'name' => 'Внутри жилого комплекса',
+                'seo_title' => 'Внутри жилого комплекса',
+                'seo_url' => 'inside-complex',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 2,
+            ],
+            [
+                'name' => 'Крытая стоянка',
+                'seo_title' => 'Крытая стоянка',
+                'seo_url' => 'covered-parking',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 3,
+            ],
+            [
+                'name' => 'Отдельно стоящий паркинг',
+                'seo_title' => 'Отдельно стоящий паркинг',
+                'seo_url' => 'detached-parking',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 5,
+            ],
+            [
+                'name' => 'Открытая стоянка',
+                'seo_title' => 'Открытая стоянка',
+                'seo_url' => 'open-parking',
+                'type_id' => ObjectTypeEnum::GARAGE->value,
+                'icon_url' => '/images/Rectangle 1909.png',
+                'external_category_id' => 6,
             ],
 
         ];
