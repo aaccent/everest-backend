@@ -2,6 +2,7 @@
 
 namespace App\Modules\Filter\Services;
 
+use App\Modules\Catalog\Contracts\NewBuilding\ComplexRepositoryContract;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Filter\Contracts\CustomField\CustomFieldRepositoryContract;
 use App\Modules\Filter\Contracts\Filter\CategoryFieldRepositoryContact;
@@ -18,6 +19,7 @@ class FilterService implements FilterServiceContract
         private CategoryFieldRepositoryContact $categoryFieldRepository,
         private FilterRepositoryContract       $filterRepository,
         private CustomFieldRepositoryContract  $customFieldRepository,
+        private ComplexRepositoryContract      $complexRepository
     )
     {
     }
@@ -28,11 +30,13 @@ class FilterService implements FilterServiceContract
      */
     public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath, ?int $complexId): array
     {
-        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum,$complexId, $categoryPath[0]);
+        return $this->categoryFieldRepository->getCustomFieldByObjectType($objectTypeEnum, $complexId, $categoryPath[0]);
     }
 
-    public function getMainFilters(ObjectTypeEnum $objectTypeEnum, ?int $complexId = null): array
+    public function getMainFilters(ObjectTypeEnum $objectTypeEnum, ?string $complexSeo = null): array
     {
+        $complexId = is_null($complexSeo) ?? $this->complexRepository->getByCode($complexSeo);
+
         return $this->categoryFieldRepository->getMainCustomFieldByObjectType($objectTypeEnum, $complexId);
     }
 
