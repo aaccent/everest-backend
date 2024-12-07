@@ -36,6 +36,18 @@ class BreadcrumbHelper
         );
 
         if ($path[0] === '') {
+
+            if (!is_null($complexSeo)) {
+                $complex = $complexRepository->getByCode($complexSeo);
+
+                $complex = new BreadcrumbDto(
+                    name: $complex->name,
+                    seo: $complex->code
+                );
+
+                return [$type, $complex];
+            }
+
             return [$type];
         }
 
@@ -46,17 +58,6 @@ class BreadcrumbHelper
                 name: $category->seoTitle,
                 seo: $category->code
             );
-        }
-
-        if (!is_null($complexSeo)) {
-            $complex = $complexRepository->getByCode($complexSeo);
-
-            $complex = new BreadcrumbDto(
-                name: $complex->name,
-                seo: $complex->code
-            );
-
-            return [$type, ...$array, $complex];
         }
 
         return [$type, ...$array];
