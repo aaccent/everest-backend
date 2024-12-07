@@ -357,6 +357,9 @@ class CategoryRepository implements CategoryRepositoryContract
     {
         return Category::query()
             ->where('id', $categoryId)
+            ->whereHas('objects', function ($objectQuery){
+                $objectQuery->where('status', ObjectStatusEnum::SHOW);
+            })
             ->count();
     }
 
@@ -381,6 +384,9 @@ class CategoryRepository implements CategoryRepositoryContract
                 $query->whereHas('objects', function ($objectQuery) use ($dealType){
                     $objectQuery->where('deal_type', $dealType);
                 });
+            })
+            ->whereHas('objects', function ($objectQuery){
+                $objectQuery->where('status', ObjectStatusEnum::SHOW);
             })
             ->count();
 
@@ -476,6 +482,9 @@ class CategoryRepository implements CategoryRepositoryContract
         return Category::query()
             ->where('type_id', $typeId)
             ->join($objectCategoryTable, "$objectCategoryTable.category_id", "=", "$categoryTable.id")
+            ->whereHas('objects', function ($objectQuery){
+                $objectQuery->where('status', ObjectStatusEnum::SHOW);
+            })
             ->count();
     }
 
