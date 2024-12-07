@@ -177,7 +177,7 @@ class ComplexRepository implements ComplexRepositoryContract
             ->toArray();
     }
 
-    public function getNewBuildingObjectIds(int $newBuildingId): array
+    public function getObjectIdsByComplexId(int $newBuildingId): array
     {
         return ObjectModel::query()
             ->where('complex_id', $newBuildingId)

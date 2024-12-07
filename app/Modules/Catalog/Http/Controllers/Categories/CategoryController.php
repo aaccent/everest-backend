@@ -35,6 +35,7 @@ use App\Modules\Catalog\Http\Resources\Object\ObjectPageDetailResource;
 use App\Modules\Catalog\Http\Resources\Object\SimmilarObjectResource;
 use App\Modules\Catalog\Http\Resources\ObjectResource;
 use App\Modules\Catalog\Http\Resources\Type\TypeResource;
+use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Http\Resources\CustomPaginatorResource;
@@ -302,6 +303,7 @@ class CategoryController extends Controller
     )]
     public function getCatalog(string $typeObject, CatalogRequest $request): JsonResponse
     {
+        // TODO рефакторинг вынести все в sevice
         $objectType = ObjectTypeEnum::getEnumByStringValue($typeObject);
 
         $path = $request->get('chainUrl');
@@ -334,14 +336,13 @@ class CategoryController extends Controller
             dealType: $dealType
         );
 
-
         $categories = $this->catalogService->getCategoriesByPath($pathParts, $objectType, $dealType);
 
         $typeDto = $this->typeService->getTypeByEnum($objectType);
 
         $data = new CatalogDto(
             type: $typeDto,
-            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($breadcrumbType, $pathParts),
+            breadcrumbs: BreadcrumbHelper::make()->getBreadcrumbs($breadcrumbType, $pathParts, $request->get('complexSeo')),
             objectList: $objects->items(),
             total: $objects->total(),
             page: $objects->currentPage(),

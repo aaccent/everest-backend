@@ -29,7 +29,7 @@ class CatalogService implements CatalogServiceContract
     public function __construct(
         public CategoryRepositoryContract $catalogRepository,
         public ObjectRepositoryContract   $objectRepository,
-        public ComplexRepositoryContract  $newBuildingRepository,
+        public ComplexRepositoryContract  $complexRepository,
         public FilterServiceContract      $filterService,
         public TagRepositoryContract      $tagRepository,
     )
@@ -77,7 +77,7 @@ class CatalogService implements CatalogServiceContract
             ids: $ids
         );
 
-        $newBuildingsObject = $this->newBuildingRepository->newBuildingsObjects($ids);
+        $newBuildingsObject = $this->complexRepository->newBuildingsObjects($ids);
 
         $objectIds = $this->filterService->getObjectWithFilter(
             filters: $getObjectsToCatalogDto->filters,
@@ -94,7 +94,7 @@ class CatalogService implements CatalogServiceContract
 
         foreach ($newBuildingsObject as $newBuildingId) {
             $newBuildingObjectIds = array_merge(
-                $newBuildingObjectIds, $this->newBuildingRepository->getNewBuildingObjectIds($newBuildingId)
+                $newBuildingObjectIds, $this->complexRepository->getObjectIdsByComplexId($newBuildingId)
             );
         }
 
@@ -103,7 +103,7 @@ class CatalogService implements CatalogServiceContract
         $newObjects = array_intersect($objectIds, $allObjectsNewBuildings);
 
         if (!is_null($complexSeo)) {
-            $complex = $this->newBuildingRepository->getByCode($complexSeo);
+            $complex = $this->complexRepository->getByCode($complexSeo);
 
             $complexId = $complex->id;
         } else {
@@ -170,12 +170,12 @@ class CatalogService implements CatalogServiceContract
      */
     public function getObjectsCountByComplexId($newBuildingId): int
     {
-        return $this->newBuildingRepository->getObjectsByNewBuildingId($newBuildingId);
+        return $this->complexRepository->getObjectsByNewBuildingId($newBuildingId);
     }
 
     public function getComplexCharacteristics(int $complexId): array
     {
-        return $this->newBuildingRepository->getComplexCharacteristics($complexId);
+        return $this->complexRepository->getComplexCharacteristics($complexId);
     }
 
     public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto
@@ -206,7 +206,7 @@ class CatalogService implements CatalogServiceContract
             filters: $getNewBuildingComplexDetailObjectDto->filters
         );
 
-        $complex = $this->newBuildingRepository->getByCode($getNewBuildingComplexDetailObjectDto->newBuildingSeoUrl);
+        $complex = $this->complexRepository->getByCode($getNewBuildingComplexDetailObjectDto->newBuildingSeoUrl);
 
         return $this->objectRepository->getObjectsByNewBuildingIdByOrder(
             new GetObjectsByNewBuildingIdByOrderDto(
@@ -229,7 +229,7 @@ class CatalogService implements CatalogServiceContract
      */
     public function getComplexDetailObjectsHouseNumbers(string $complexSeoUrl): array
     {
-        $complex = $this->newBuildingRepository->getByCode($complexSeoUrl);
+        $complex = $this->complexRepository->getByCode($complexSeoUrl);
 
         return $this->objectRepository->getComplexDetailObjectsHouseNumbers($complex->id);
     }
@@ -242,16 +242,16 @@ class CatalogService implements CatalogServiceContract
      */
     public function getNewBuildingComplexDetailBuildingProgress(string $complexSeoUrl, Carbon $dateFrom, Carbon $dateTo): array
     {
-        $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
+        $newBuilding = $this->complexRepository->getByCode($complexSeoUrl);
 
-        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
+        return $this->complexRepository->getNewBuildingComplexDetailBuildingProgress($newBuilding->id, $dateFrom, $dateTo);
     }
 
     public function getNewBuildingComplexDetailBuildingProgressDate(string $complexSeoUrl): GetNewBuildingComplexDetailBuildingProgressDateDto
     {
-        $newBuilding = $this->newBuildingRepository->getByCode($complexSeoUrl);
+        $newBuilding = $this->complexRepository->getByCode($complexSeoUrl);
 
-        return $this->newBuildingRepository->getNewBuildingComplexDetailBuildingProgressDate($newBuilding->id);
+        return $this->complexRepository->getNewBuildingComplexDetailBuildingProgressDate($newBuilding->id);
     }
 
     /**
