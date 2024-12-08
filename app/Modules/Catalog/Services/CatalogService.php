@@ -109,7 +109,7 @@ class CatalogService implements CatalogServiceContract
         } else {
             $complexId = null;
         }
-        return $this->objectRepository->getByIds($newObjects, $page, $perPage, $locationObjectDto, $complexId, $typeOfLayoutId, $getObjectsToCatalogDto->objectType, $isNewObjects, $dealType);
+        return $this->objectRepository->getByIds($newObjects, $page, $perPage,$locationObjectDto, $complexId, $typeOfLayoutId, $getObjectsToCatalogDto->objectType, $isNewObjects, $dealType, $getObjectsToCatalogDto->sortType);
     }
 
     /**

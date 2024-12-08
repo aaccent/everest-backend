@@ -10,6 +10,7 @@ use App\Modules\Catalog\Dto\ObjectDto;
 use App\Modules\Catalog\Enums\ObjectTypeEnum;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Location\Dto\LocationObjectDto;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ObjectRepositoryContract
@@ -31,11 +32,12 @@ interface ObjectRepositoryContract
         int                $page,
         int                $perPage,
         ?LocationObjectDto $locationObjectDto = null,
-        ?int            $complexId = null,
+        ?int               $complexId = null,
         ?int               $typeOfLayoutId = null,
         ?ObjectTypeEnum    $objectType = null,
         ?bool              $isNewObjects = null,
         ?string            $dealType = null,
+        SortFilterEnum     $sortFilter = SortFilterEnum::DEFAULT,
     ): LengthAwarePaginator;
 
     /**

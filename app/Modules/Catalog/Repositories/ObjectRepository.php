@@ -27,6 +27,7 @@ use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Helpers\S3Helper;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -61,7 +62,7 @@ class ObjectRepository implements ObjectRepositoryContract
         ?ObjectTypeEnum    $objectType = null,
         ?bool              $isNewObjects = null,
         ?string            $dealType = null,
-
+        SortFilterEnum     $sortFilter = SortFilterEnum::DEFAULT,
     ): LengthAwarePaginator
     {
         $query = ObjectModel::query()
@@ -105,6 +106,16 @@ class ObjectRepository implements ObjectRepositoryContract
             })->when($isNewObjects, function ($query) {
                 $query->orderByDesc('created_at');
             });
+
+        match ($sortFilter) {
+            SortFilterEnum::DEFAULT => $query->orderBy('id'),
+            SortFilterEnum::CHEAP_FIRST => $query->orderBy('price'),
+            SortFilterEnum::EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
+            SortFilterEnum::PRICE_PER_M2_CHEAP_FIRST => $query->orderBy('price'),
+            SortFilterEnum::PRICE_PER_M2_EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
+            SortFilterEnum::DATE => $query->orderBy('created_at', 'desc'),
+            SortFilterEnum::POPULARITY => $query->orderBy('price', 'desc'),
+        };
 
         $objectsCount = $query->count();
 
