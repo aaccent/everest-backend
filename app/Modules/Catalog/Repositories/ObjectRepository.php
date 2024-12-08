@@ -114,7 +114,7 @@ class ObjectRepository implements ObjectRepositoryContract
             SortFilterEnum::PRICE_PER_M2_CHEAP_FIRST => $query->orderBy('price'),
             SortFilterEnum::PRICE_PER_M2_EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
             SortFilterEnum::DATE => $query->orderBy('created_at', 'desc'),
-            SortFilterEnum::POPULARITY => $query->orderBy('price', 'desc'),
+            SortFilterEnum::POPULARITY => $query->orderBy('id', 'desc'),
         };
 
         $objectsCount = $query->count();
