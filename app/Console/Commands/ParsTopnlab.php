@@ -353,7 +353,7 @@ class ParsTopnlab extends Command
                 }
                 $content = $response->body();
                 $result = $s3Client->putObject([
-                    'Bucket' => env('AWS_BUCKET'),
+                    'Bucket' => env('AWS_BUCKET', 'fb44783f-c46d91fc-d1f3-4fbb-915e-3fea5507aa85'),
                     'Key' => $fileName,
                     'Body' => $content,
                     'ACL' => 'public-read',
