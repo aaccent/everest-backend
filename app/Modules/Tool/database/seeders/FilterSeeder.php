@@ -135,7 +135,7 @@ class FilterSeeder extends Seeder
 //                CategoryFieldTypeEnum::YARD->value => [],
 //            ],
             ObjectTypeEnum::GARAGE => [
-                CategoryFieldTypeEnum::MAIN->value => [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 56, 57, 79, 62, 74, 71, 73, 79, 64],
+                CategoryFieldTypeEnum::MAIN->value => [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 56, 57, 79, 62, 74, 73, 79, 64],
                 CategoryFieldTypeEnum::COMMUNICATION->value => ['all'],
                 CategoryFieldTypeEnum::FLAT->value => ['all'],
                 CategoryFieldTypeEnum::PLOT->value => ['all'],

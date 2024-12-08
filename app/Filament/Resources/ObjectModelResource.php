@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
+use App\Modules\Catalog\Models\TypeOfLayout\TypeOfLayout;
 use App\Modules\Catalog\Scopes\ActiveObjectStatusScope;
 use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
@@ -51,10 +52,12 @@ class ObjectModelResource extends Resource
                     ->label('Номер дома'),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо объекта')
+                    ->unique(ignoreRecord: true)
                     ->required()
                 ,
                 Forms\Components\TextInput::make('min_area')
-                    ->label('Минимальная площадь'),
+                    ->label('Минимальная площадь')
+                    ->helperText('Это поле для отображения минимальной площади у объекта'),
                 Forms\Components\Textarea::make('description')
                     ->label('Описание')
                     ->required(),
@@ -136,8 +139,6 @@ class ObjectModelResource extends Resource
 
                 Forms\Components\Checkbox::make('on_home_page')
                     ->label('Показывать на главной странице'),
-                Forms\Components\TextInput::make('main_img_path')
-                    ->label('Путь к главному изображению'),
                 Forms\Components\Select::make('categories')
                     ->label('Категории')
                     ->relationship('categories', 'name')
@@ -171,6 +172,15 @@ class ObjectModelResource extends Resource
                         'hidden' => 'Скрыт',
                     ])
                     ->required(),
+                Forms\Components\Select::make('type_of_layout_id')
+                    ->label('Тип планировки')
+                    ->options(TypeOfLayout::all()->pluck('name', 'id'))
+                    ->nullable()
+                    ->helperText(
+                        'Группируем по характеристикам: комнатность,етраж, отделка и метраж кухни
+                             все 1ки 2ки 3ки 4+ метраж от метража 1ки ± 2кв.м? отделка - чистовая или черновая?
+                             метраж кухни брать по 1 первому объекту и так же сравнивать ± 2 кв.м')
+                    ->searchable(),
                 Forms\Components\Repeater::make('customFieldsValues')
                     ->label('Характеристики')
                     ->relationship('customFieldsValues')

@@ -52,7 +52,7 @@ class FeedBackController extends Controller
                 name: $request->string('name'),
                 phone: $request->string('phone'),
                 time: $request->string('time'),
-                url: $request->string('url'),
+                url: $request->get('url') ?? $request->url(),
             )
         );
 

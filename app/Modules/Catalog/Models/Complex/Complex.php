@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  *
@@ -106,6 +107,11 @@ class Complex extends Model
     {
         return $this->hasMany(ObjectTag::class, 'instance_id', 'id')
             ->where('instance_type', $this->getMorphClass());
+    }
+
+    public function tagsMorph(): MorphMany
+    {
+        return $this->morphMany(ObjectTag::class, 'instance');
     }
 
     public function customFieldsValues(): HasMany

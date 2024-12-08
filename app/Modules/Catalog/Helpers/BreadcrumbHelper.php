@@ -19,10 +19,12 @@ class BreadcrumbHelper
      * @param array<string> $path
      * @return array[]|BreadcrumbDto[]
      */
-    public function getBreadcrumbs(ObjectTypeEnum $typeEnum, array $path): array
+    public function getBreadcrumbs(ObjectTypeEnum $typeEnum, array $path, ?string $complexSeo = null): array
     {
+        // TODO рефакториг мб, что-то придумать с app(...)
         $typeRepository = app(TypeRepositoryContract::class);
         $categoryRepository = app(CategoryRepositoryContract::class);
+        $complexRepository = app(ComplexRepositoryContract::class);
 
         $typeTitle = $typeRepository->getByEnumType($typeEnum);
 
@@ -34,6 +36,18 @@ class BreadcrumbHelper
         );
 
         if ($path[0] === '') {
+
+            if (!is_null($complexSeo)) {
+                $complex = $complexRepository->getByCode($complexSeo);
+
+                $complex = new BreadcrumbDto(
+                    name: $complex->name,
+                    seo: $complex->code
+                );
+
+                return [$type, $complex];
+            }
+
             return [$type];
         }
 
@@ -58,9 +72,9 @@ class BreadcrumbHelper
      */
     public function getBreadcrumbsComplex(
         ObjectTypeEnum $typeEnum,
-        array $path,
-        ?string $lastBreadcrumbName = null,
-        ?string $lastBreadcrumbCode = null
+        array          $path,
+        ?string        $lastBreadcrumbName = null,
+        ?string        $lastBreadcrumbCode = null
     ): array
     {
         $typeRepository = app(TypeRepositoryContract::class);

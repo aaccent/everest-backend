@@ -42,7 +42,7 @@ class SendFeedBackRequest extends FormRequest
             'name' => ['required'],
             'phone' => ['required'],
             'time' => ['required'],
-            'url' => ['required'],
+            'url' => ['nullable'],
         ];
     }
 }

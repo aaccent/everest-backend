@@ -17,7 +17,7 @@ interface FilterServiceContract
      */
     public function getFilters(ObjectTypeEnum $objectTypeEnum, ?array $categoryPath, ?int $complexId): array;
 
-    public function getMainFilters(ObjectTypeEnum $objectTypeEnum): array;
+    public function getMainFilters(ObjectTypeEnum $objectTypeEnum, ?string $complexSeo = null): array;
 
     /**
      * @param FilterCustomFieldDto[] $filters

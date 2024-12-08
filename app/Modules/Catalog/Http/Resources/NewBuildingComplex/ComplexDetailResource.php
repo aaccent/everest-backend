@@ -136,15 +136,13 @@ class ComplexDetailResource extends JsonResource
                 )
             ),
             new OA\Property(
-                property: 'objects',
-                type: 'array',
-                items: new OA\Items(ref: '#/components/schemas/ObjectComplexDetailResource')
-            ),
-            new OA\Property(
                 property: 'houseNumbers',
                 description: 'номера домов'
             ),
-
+            new OA\Property(
+                property: 'objectCount',
+                description: 'кол-во квартир'
+            ),
         ],
         type: 'object'
     )]
@@ -173,7 +171,7 @@ class ComplexDetailResource extends JsonResource
                 'genPlanImg' => S3Helper::getUrl($this->complex->genPlanImg),
             ],
             'gallery' => $this->complex->gallery,
-            'objectCount' => count($this->objects),
+            'objectCount' => $this->objectCount,
             'houseNumbers' => $this->houseNumbers,
         ];
     }

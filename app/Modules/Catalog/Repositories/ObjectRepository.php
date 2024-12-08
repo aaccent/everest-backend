@@ -26,6 +26,8 @@ use App\Modules\Filter\Models\CustomFieldValue\CustomFieldValue;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Dto\TagDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
+use App\Modules\Tool\Enum\Filter\CustomFieldSlugEnum;
+use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Helpers\S3Helper;
 use App\Modules\Tool\Models\Tag\ObjectTag;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -60,26 +62,21 @@ class ObjectRepository implements ObjectRepositoryContract
         ?ObjectTypeEnum    $objectType = null,
         ?bool              $isNewObjects = null,
         ?string            $dealType = null,
-
+        SortFilterEnum     $sortFilter = SortFilterEnum::DEFAULT,
     ): LengthAwarePaginator
     {
-        $objectTable = (new ObjectModel())->getTable();
-
         $query = ObjectModel::query()
-            ->select([
-                $objectTable . '.*',
-            ])
-            ->whereIn("$objectTable.id", $ids)
+            ->whereIn("id", $ids)
             ->with(['categories'])
-            ->when(!is_null($objectType), function ($query) use ($objectType) {
-                $query->whereHas('categories', function ($categoriesQuery) use ($objectType){
+            ->when((!is_null($objectType) && is_null($complexId)), function ($query) use ($objectType) {
+                $query->whereHas('categories', function ($categoriesQuery) use ($objectType) {
                     $categoriesQuery->where('type_id', $objectType->value);
                 });
             })
-            ->when(!is_null($dealType), function ($query) use ($dealType){
-                $query->when($dealType == 'rent', function ($dealTypeQuery){
+            ->when(!is_null($dealType), function ($query) use ($dealType) {
+                $query->when($dealType == 'rent', function ($dealTypeQuery) {
                     $dealTypeQuery->where('deal_type', 'rent');
-                }, function ($dealTypeQuery){
+                }, function ($dealTypeQuery) {
                     $dealTypeQuery->where('deal_type', 'sale');
                 });
             })
@@ -101,14 +98,24 @@ class ObjectRepository implements ObjectRepositoryContract
                         [$locationObjectDto->latitude, $locationObjectDto->longitude, $locationObjectDto->latitude, $locationObjectDto->radius]
                     );
             })
-            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId, $objectTable) {
-                $query->where("$objectTable.type_of_layout_id", $typeOfLayoutId);
+            ->when($typeOfLayoutId, function ($query) use ($typeOfLayoutId) {
+                $query->where("type_of_layout_id", $typeOfLayoutId);
             })
-            ->when($complexId, function ($query) use ($complexId, $objectTable) {
-                $query->where("$objectTable.complex_id", $complexId);
+            ->when(!is_null($complexId), function ($query) use ($complexId) {
+                $query->where("complex_id", $complexId);
             })->when($isNewObjects, function ($query) {
                 $query->orderByDesc('created_at');
             });
+
+        match ($sortFilter) {
+            SortFilterEnum::DEFAULT => $query->orderBy('id'),
+            SortFilterEnum::CHEAP_FIRST => $query->orderBy('price'),
+            SortFilterEnum::EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
+            SortFilterEnum::PRICE_PER_M2_CHEAP_FIRST => $query->orderBy('price'),
+            SortFilterEnum::PRICE_PER_M2_EXPENSIVE_FIRST => $query->orderBy('price', 'desc'),
+            SortFilterEnum::DATE => $query->orderBy('created_at', 'desc'),
+            SortFilterEnum::POPULARITY => $query->orderBy('id', 'desc'),
+        };
 
         $objectsCount = $query->count();
 
@@ -285,7 +292,7 @@ class ObjectRepository implements ObjectRepositoryContract
 
         if ($typeSimilar === 'min_area') {
             $fieldValue = (float)$object->min_area;
-        } else if($typeSimilar === 'price') {
+        } else if ($typeSimilar === 'price') {
             $fieldValue = (float)$object->price;
         }
         $minValue = $fieldValue - ($fieldValue * $rangePercentage);
@@ -340,12 +347,15 @@ class ObjectRepository implements ObjectRepositoryContract
                 "$objectTable.*",
                 "$typeOfLayoutTable.layout_path as layout_path",
                 "square_cf_value.value as square_value",
+
                 "room_cf_answer.answer as room_value",
+
                 "floor_cf_value.value as floor_value",
                 "finish_type_cf_answer.answer as finish_type_value",
                 "price_cf_value.value as price_value",
                 "section_cf_value.value as section_value",
                 "flat_number_cf_value.value as flat_number_value",
+                "floors_cf_value.value as floors_value",
             ])
             ->distinct()
             ->where('complex_id', $getObjectsByNewBuildingIdByOrderDto->complexId)
@@ -365,7 +375,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as room_cf')
                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
-                            ->where('room_cf.slug', '=', 'room');
+                            ->where('room_cf.slug', '=', CustomFieldSlugEnum::ROOMS->value);
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
@@ -375,7 +385,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
-                            ->where('floor_cf.slug', '=', 'floor_flat');
+                            ->where('floor_cf.slug', '=', CustomFieldSlugEnum::FLOOR->value);
                     });
             })
             ->leftJoin($customFieldValueTable . ' as finish_type_cf_value', function ($join) use ($objectTable) {
@@ -384,7 +394,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as finish_type_cf')
                             ->whereRaw('finish_type_cf.id = finish_type_cf_value.custom_field_id')
-                            ->where('finish_type_cf.slug', '=', 'finish_type');
+                            ->where('finish_type_cf.slug', '=', CustomFieldSlugEnum::FURNISH->value);
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as finish_type_cf_answer', 'finish_type_cf_answer.id', '=', 'finish_type_cf_value.custom_field_answer_id')
@@ -415,6 +425,15 @@ class ObjectRepository implements ObjectRepositoryContract
                             ->where('flat_number_cf.slug', '=', 'flat_number');
                     });
             })
+            ->leftJoin($customFieldValueTable . ' as floors_cf_value', function ($join) use ($objectTable) {
+                $join->on('floors_cf_value.instance_id', '=', "$objectTable.id")
+                    ->whereExists(function ($query) {
+                        $query->select(DB::raw(1))
+                            ->from('filter.custom_fields as floors_cf')
+                            ->whereRaw('floors_cf.id = floors_cf_value.custom_field_id')
+                            ->where('floors_cf.slug', '=', CustomFieldSlugEnum::FLOORS->value);
+                    });
+            })
             ->join($typeOfLayoutTable, "$typeOfLayoutTable.id", '=', "$objectTable.type_of_layout_id");
 
         match ($getObjectsByNewBuildingIdByOrderDto->sortWord) {
@@ -438,9 +457,9 @@ class ObjectRepository implements ObjectRepositoryContract
             return new GetNewBuildingComplexDetailObjectsDto(
                 id: $object->id,
                 square: $object->square_value,
-                room: (int)$object->room_value,
+                room: $object->room_value,
                 floor: $object->floor_value,
-                floors: 9,
+                floors: $object->floors_value,
                 finishType: $object->finish_type_value,
                 price: (float)$object->price_value,
                 section: $object->section_value,
@@ -521,7 +540,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as floor_cf')
                             ->whereRaw('floor_cf.id = floor_cf_value.custom_field_id')
-                            ->where('floor_cf.slug', '=', 'floor_flat');
+                            ->where('floor_cf.slug', '=', CustomFieldSlugEnum::FLOOR->value);
                     });
             })
             ->leftJoin($customFieldValueTable . ' as room_cf_value', function ($join) use ($objectTable) {
@@ -530,7 +549,7 @@ class ObjectRepository implements ObjectRepositoryContract
                         $query->select(DB::raw(1))
                             ->from('filter.custom_fields as room_cf')
                             ->whereRaw('room_cf.id = room_cf_value.custom_field_id')
-                            ->where('room_cf.slug', '=', 'room');
+                            ->where('room_cf.slug', '=', CustomFieldSlugEnum::ROOMS->value);
                     });
             })
             ->leftJoin($customFieldAnswerTable . ' as room_cf_answer', 'room_cf_answer.id', '=', 'room_cf_value.custom_field_answer_id')
@@ -571,11 +590,14 @@ class ObjectRepository implements ObjectRepositoryContract
         $result = $query->forPage($page, $perPage)->get();
 
         $resultCollection = $result->map(function ($object) {
+            $roomValue = (int)$object->room_value === 0 ? "$object->room_value" : "$object->room_value комн";
+            $text = (int)$object->room_value === 0 ? "$object->room_value" : "$object->room_value комнатная";
+
             return new GroupBylLayoutTypeDto(
-                name: "$object->room_value комнатная $object->type_of_layout_name",
+                name: "$text $object->type_of_layout_name",
                 id: $object->type_of_layout_id,
                 params: [
-                    "$object->room_value комн",
+                    $roomValue,
                     "$object->square_value м²",
                     "$object->floor_value этаж",
                 ],

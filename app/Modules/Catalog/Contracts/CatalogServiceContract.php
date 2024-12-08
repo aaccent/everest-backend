@@ -106,13 +106,13 @@ interface CatalogServiceContract
      * @param string $code
      * @return NewBuildingDetailDto
      */
-    public function getNewBuildingComplex(string $code): NewBuildingDetailDto;
+    public function getComplexBySeo(string $code): NewBuildingDetailDto;
 
     /**
      * @param $newBuildingId
      * @return array
      */
-    public function getObjectsByNewBuildingId($newBuildingId): array;
+    public function getObjectsCountByComplexId($newBuildingId): int;
 
     public function getObjectDetailPage(ObjectTypeEnum $objectType, string $objectCode, array $pathParts): ObjectDetailPageDto;
 

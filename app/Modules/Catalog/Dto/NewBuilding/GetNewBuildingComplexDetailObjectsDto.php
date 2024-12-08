@@ -7,7 +7,7 @@ class GetNewBuildingComplexDetailObjectsDto
     public function __construct(
         public int     $id,
         public ?int    $square,
-        public ?int    $room,
+        public ?string $room,
         public ?int    $floor,
         public ?int    $floors,
         public ?string $finishType,

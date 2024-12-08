@@ -2,10 +2,11 @@
 
 namespace App\Modules\Catalog\Models\Object;
 
+use App\Modules\Catalog\Enums\ObjectStatusEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use Illuminate\Database\Eloquent\Builder;
 /**
  *
  *
@@ -49,5 +50,16 @@ class ObjectCategory extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::addGlobalScope('show', function (Builder $builder) {
+            $builder->whereHas('object', function ($objectQuery) {
+                $objectQuery->where('status', ObjectStatusEnum::SHOW);
+            });
+        });
     }
 }

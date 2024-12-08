@@ -6,6 +6,7 @@ use App\Modules\Catalog\Contracts\CategoryRepositoryContract;
 use App\Modules\Catalog\Contracts\ObjectRepositoryContract;
 use App\Modules\Catalog\Contracts\TypeOfLayoutRepositoryContract;
 use App\Modules\Catalog\Dto\CategoryDto;
+use App\Modules\Catalog\Enums\ObjectStatusEnum;
 use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
@@ -32,7 +33,11 @@ class CatalogHelper
         $category = Category::query()->find($categoryId);
 
         if ($category->seo_url === 'complexes') {
-            return Complex::query()->where('category_id', $categoryId)->count();
+            return Complex::query()->where('category_id', $categoryId)
+                ->whereHas('objects', function ($objectQuery){
+                    $objectQuery->where('status', ObjectStatusEnum::SHOW);
+                })
+                ->count();
         }
 
         return ObjectCategory::query()

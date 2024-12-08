@@ -8,6 +8,7 @@ use App\Filament\Resources\NewBuildingResource\RelationManagers;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
+use App\Modules\Tool\Models\Tag\Tag;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -39,6 +40,7 @@ class NewBuildingResource extends Resource
                 Forms\Components\FileUpload::make('main_img')
                     ->label('Главное изображение')
                     ->directory('images')
+                    ->disk('s3')
                     ->image()
                     ->helperText('Небольше 1MB')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/tiff'])
@@ -275,8 +277,24 @@ class NewBuildingResource extends Resource
                             ->defaultItems(0)
                             ->columns(1),
                     ]),
+
+                Forms\Components\Repeater::make('tagsMorph')
+                    ->label('Теги')
+                    ->relationship('tagsMorph')
+                    ->schema([
+                        Forms\Components\Select::make('tag_id')
+                            ->label('Тег')
+                            ->options(Tag::all()->pluck('name', 'id'))
+                            ->distinct()->validationMessages([
+                                'distinct' => 'Не выбирайте одинаковые значения.',
+                            ])
+                            ->required(),
+                    ])
+
+                    ->columns(1)
             ]);
     }
+
 
     public static function table(Table $table): Table
     {
@@ -295,6 +313,7 @@ class NewBuildingResource extends Resource
                     ->sortable(),
                 Tables\Columns\ImageColumn::make('main_img')
                     ->label('Главное изображение')
+                    ->disk('s3')
                     ->size(100),
                 Tables\Columns\IconColumn::make('on_home_page')
                     ->label('На главной ')

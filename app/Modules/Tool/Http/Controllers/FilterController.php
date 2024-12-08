@@ -137,7 +137,7 @@ class FilterController extends Controller
         $type = ObjectTypeEnum::getEnumByStringValue($objectTypeEnum);
 
         $response = new FilterDto(
-            filters: $this->filterService->getMainFilters($type, $request->get('complexId')),
+            filters: $this->filterService->getMainFilters($type, $request->get('complexSeo')),
             sorts: SortFilterEnum::cases(),
         );
 
