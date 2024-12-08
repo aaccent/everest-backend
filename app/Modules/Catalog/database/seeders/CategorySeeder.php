@@ -96,7 +96,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Под коммерцию',
                 'seo_title' => 'Под коммерцию',
-                'seo_url' => 'commercial',
+                'seo_url' => 'commercial-plot',
                 'type_id' => ObjectTypeEnum::PLOT->value,
                 'icon_url' => '/images/Rectangle 1909.png',
                 'external_category_id' => 2,
