@@ -35,7 +35,7 @@ class FilterService implements FilterServiceContract
 
     public function getMainFilters(ObjectTypeEnum $objectTypeEnum, ?string $complexSeo = null): array
     {
-        $complexId = !is_null($complexSeo) ?? $this->complexRepository->getByCode($complexSeo);
+        $complexId = !is_null($complexSeo) ? $this->complexRepository->getByCode($complexSeo)->id : null;
 
         return $this->categoryFieldRepository->getMainCustomFieldByObjectType($objectTypeEnum, $complexId);
     }
