@@ -306,7 +306,7 @@ class ComplexRepository implements ComplexRepositoryContract
                             seoUrl: $object->seo_url,
                             minArea: $object->customFieldsValues?->first()->value,
                             typeObject: $object->type_object,
-                            category: $objectModel->categories->first()?->seo_url ?? '',
+                            category: $object->categories->first()?->seo_url ?? '',
                             description: $object->description,
                             price: $object->price,
                             priceDiscount: $object->price_discount,
