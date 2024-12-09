@@ -263,7 +263,7 @@ class ComplexRepository implements ComplexRepositoryContract
     public function getComplexBuildingsWithinDistance(float $latitude, float $longitude, int $radius): array
     {
         return Complex::query()
-            ->select('new_buildings.*')
+            ->select('complexes.*')
             ->selectRaw("
     (6371 * acos(
         cos(radians(?)) *
