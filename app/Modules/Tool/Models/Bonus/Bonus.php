@@ -10,6 +10,7 @@ class Bonus extends Model
         'photo_path',
         'title',
         'text',
+        'is_visible',
     ];
 
     protected $table = 'tool.bonuses';
