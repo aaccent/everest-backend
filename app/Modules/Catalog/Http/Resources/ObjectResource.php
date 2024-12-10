@@ -135,6 +135,7 @@ class ObjectResource extends JsonResource
             'characteristics' => $customField->getShortCharacterisation($this->id),// костыль
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
+            'description' => $this->description,
         ];
     }
 }
