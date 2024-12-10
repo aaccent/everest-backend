@@ -14,4 +14,15 @@ class CreateNewBuilding extends CreateRecord
     {
         return 'Создать ЖК';
     }
+
+    protected function beforeCreate(): void
+    {
+        foreach ($this->data['customFieldsValues'] as $key => $value){
+            if(!is_numeric($this->data['customFieldsValues'][$key]['value'])){
+                if(!is_numeric($this->data['customFieldsValues'][$key]['value'])){
+                    $this->data['customFieldsValues'][$key]['value'] = '"' . $this->data['customFieldsValues'][$key]['value'] . '"';
+                }
+            }
+        }
+    }
 }

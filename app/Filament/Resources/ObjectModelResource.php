@@ -49,7 +49,8 @@ class ObjectModelResource extends Resource
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес объекта'),
                 Forms\Components\TextInput::make('house_number')
-                    ->label('Номер дома'),
+                    ->label('Номер дома')
+                    ->required(),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо объекта')
                     ->unique(ignoreRecord: true)
@@ -67,6 +68,7 @@ class ObjectModelResource extends Resource
                     ->numeric(),
                 Forms\Components\TextInput::make('price_per_metre')
                     ->label('Цена за метр')
+                    ->required()
                     ->numeric(),
                 Forms\Components\TextInput::make('price_discount')
                     ->label('Цена со скидкой')
@@ -81,11 +83,13 @@ class ObjectModelResource extends Resource
                     ->reactive()
                     ->afterStateUpdated(function ($state, $set) {
                         $type = Type::find($state);
-                        if ($type['seo_url'] == 'new-building') {
-                            $characteristics = CustomField::where('instance_type', 'complex')
-                                ->pluck('name', 'id')
-                                ->toArray();
-                        } elseif ($type['seo_url'] == 'house') {
+//                        if ($type['seo_url'] == 'new-building') {
+//                            $characteristics = CustomField::where('instance_type', 'complex')
+//                                ->pluck('name', 'id')
+//                                ->toArray();
+//                        } else
+
+                        if ($type['seo_url'] == 'house') {
                             $characteristics = CustomField::where('category_field_id', 'house')
                                 ->pluck('name', 'id')
                                 ->toArray();
@@ -144,16 +148,16 @@ class ObjectModelResource extends Resource
                     ->relationship('categories', 'name')
                     ->options(function ($get) {
 
-                        if($get('type_object')){
+                        if ($get('type_object')) {
                             return Category::where('type_id', $get('type_object'))
                                 ->pluck('name', 'id')
                                 ->toArray();
                         }
 
-                        if( $get('categories')){
+                        if ($get('categories')) {
                             return $get('categories');
-                        }else{
-                            return  Category::pluck('name', 'id')->toArray();
+                        } else {
+                            return Category::pluck('name', 'id')->toArray();
                         }
                     })
                     ->required(),
