@@ -187,6 +187,9 @@ class NewBuildingResource extends Resource
                         Forms\Components\TextInput::make('value')
                             ->label('Ответ')
                             ->visible(fn ($get) =>  is_null($get('custom_field_answer_id')) && !$get('has_answers'))
+                            ->afterStateHydrated(function ($component, $state) {
+                                $component->state(str_replace(['"', "'"], '', $state));
+                            })
                             ->required(fn ($get) => !$get('has_answers')),
                     ])
                     ->defaultItems(1)
