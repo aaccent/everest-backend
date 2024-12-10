@@ -21,4 +21,13 @@ class EditNewBuilding extends EditRecord
     {
         return 'Редактировать ';
     }
+
+    protected function beforeSave(): void
+    {
+        foreach ($this->data['customFieldsValues'] as $key => $value){
+            if(!is_numeric($this->data['customFieldsValues'][$key]['value'])){
+                $this->data['customFieldsValues'][$key]['value'] = '"' . $this->data['customFieldsValues'][$key]['value'] . '"';
+            }
+        }
+    }
 }

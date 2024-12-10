@@ -81,11 +81,13 @@ class ObjectModelResource extends Resource
                     ->reactive()
                     ->afterStateUpdated(function ($state, $set) {
                         $type = Type::find($state);
-                        if ($type['seo_url'] == 'new-building') {
-                            $characteristics = CustomField::where('instance_type', 'complex')
-                                ->pluck('name', 'id')
-                                ->toArray();
-                        } elseif ($type['seo_url'] == 'house') {
+//                        if ($type['seo_url'] == 'new-building') {
+//                            $characteristics = CustomField::where('instance_type', 'complex')
+//                                ->pluck('name', 'id')
+//                                ->toArray();
+//                        } else
+
+                        if ($type['seo_url'] == 'house') {
                             $characteristics = CustomField::where('category_field_id', 'house')
                                 ->pluck('name', 'id')
                                 ->toArray();
@@ -97,7 +99,6 @@ class ObjectModelResource extends Resource
                             $characteristics = CustomField::
                             where('category_field_id', '!=', 'plot')
                                 ->where('category_field_id', '!=', 'house')
-                                ->where('instance_type', '!=', 'complex')
                                 ->pluck('name', 'id')
                                 ->toArray();
                         }
@@ -144,16 +145,16 @@ class ObjectModelResource extends Resource
                     ->relationship('categories', 'name')
                     ->options(function ($get) {
 
-                        if($get('type_object')){
+                        if ($get('type_object')) {
                             return Category::where('type_id', $get('type_object'))
                                 ->pluck('name', 'id')
                                 ->toArray();
                         }
 
-                        if( $get('categories')){
+                        if ($get('categories')) {
                             return $get('categories');
-                        }else{
-                            return  Category::pluck('name', 'id')->toArray();
+                        } else {
+                            return Category::pluck('name', 'id')->toArray();
                         }
                     })
                     ->required(),
@@ -193,7 +194,6 @@ class ObjectModelResource extends Resource
                                     CustomField::
                                     where('category_field_id', '!=', 'plot')
                                         ->where('category_field_id', '!=', 'house')
-                                        ->where('instance_type', '!=', 'complex')
                                         ->pluck('name', 'id')
                                         ->toArray();
                             })
