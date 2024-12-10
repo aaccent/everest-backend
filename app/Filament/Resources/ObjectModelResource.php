@@ -49,7 +49,8 @@ class ObjectModelResource extends Resource
                 Forms\Components\TextInput::make('address')
                     ->label('Адрес объекта'),
                 Forms\Components\TextInput::make('house_number')
-                    ->label('Номер дома'),
+                    ->label('Номер дома')
+                    ->required(),
                 Forms\Components\TextInput::make('seo_url')
                     ->label('Сэо объекта')
                     ->unique(ignoreRecord: true)
@@ -67,6 +68,7 @@ class ObjectModelResource extends Resource
                     ->numeric(),
                 Forms\Components\TextInput::make('price_per_metre')
                     ->label('Цена за метр')
+                    ->required()
                     ->numeric(),
                 Forms\Components\TextInput::make('price_discount')
                     ->label('Цена со скидкой')
