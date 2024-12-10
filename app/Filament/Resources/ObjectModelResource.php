@@ -101,6 +101,7 @@ class ObjectModelResource extends Resource
                             $characteristics = CustomField::
                             where('category_field_id', '!=', 'plot')
                                 ->where('category_field_id', '!=', 'house')
+                                ->where('instance_type', '!=', 'complex')
                                 ->pluck('name', 'id')
                                 ->toArray();
                         }
@@ -196,6 +197,7 @@ class ObjectModelResource extends Resource
                                     CustomField::
                                     where('category_field_id', '!=', 'plot')
                                         ->where('category_field_id', '!=', 'house')
+                                        ->where('instance_type', '!=', 'complex')
                                         ->pluck('name', 'id')
                                         ->toArray();
                             })
