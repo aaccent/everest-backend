@@ -102,8 +102,8 @@ class NewBuildingResource extends JsonResource
             return [
                 'id' => $row->min_id,
                 'name' => CustomFieldAnswer::query()->where('id', $row->custom_field_answer_id)->first()->answer,
-                'minArea' => $row->min_area,
-                'minPrice' => $row->min_price,
+                'minArea' => (float)$row->min_area,
+                'minPrice' => (float)$row->min_price,
             ];
         })->toArray();
 
