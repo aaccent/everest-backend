@@ -89,7 +89,7 @@ class NewBuildingResource extends JsonResource
         $results = DB::table('catalog.objects')
             ->leftJoin('filter.custom_field_values', 'catalog.objects.id', '=', 'filter.custom_field_values.instance_id')
             ->join('filter.custom_fields', 'filter.custom_field_values.custom_field_id', '=', 'filter.custom_fields.id')
-            ->select('custom_field_answer_id', DB::raw('MIN(price) as min_price'), DB::raw('MIN(min_area) as min_area'))
+            ->select('custom_field_answer_id', DB::raw('MIN(price) as min_price'), DB::raw('MIN(min_area) as min_area'), DB::raw('MIN(id) as min_id'))
             ->where('filter.custom_fields.instance_type', 'object')
             ->where('filter.custom_fields.slug', 'rooms')
             ->where('catalog.objects.complex_id', 10)
@@ -99,6 +99,7 @@ class NewBuildingResource extends JsonResource
 
         $array = $results->map(function ($row) {
             return [
+                'id' => $row->id,
                 'name' => $row->custom_field_answer_id,
                 'minArea' => $row->min_area,
                 'minPrice' => $row->min_price,
