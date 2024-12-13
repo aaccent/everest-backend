@@ -101,7 +101,7 @@ class NewBuildingResource extends JsonResource
         $array = $results->map(function ($row) {
             return [
                 'id' => $row->min_id,
-                'name' => CustomFieldAnswer::query()->where('id', $row->custom_field_answer_id)->first()->answer,
+                'name' => $this->getText($row->custom_field_answer_id),
                 'minArea' => (float)$row->min_area,
                 'minPrice' => (float)$row->min_price,
             ];
@@ -124,5 +124,16 @@ class NewBuildingResource extends JsonResource
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];
+    }
+
+    private  function getText(int $customFieldAnswerId): string
+    {
+        $answer = CustomFieldAnswer::query()->where('id', $customFieldAnswerId)->first()->answer;
+
+        if ($answer !== 'Студия') {
+            $answer = "$answer - комнатные";
+        }
+
+        return $answer;
     }
 }
