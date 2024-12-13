@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources\NewBuildingComplex;
 
 use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
+use App\Modules\Filter\Models\CustomField\CustomFieldAnswer;
 use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -100,7 +101,7 @@ class NewBuildingResource extends JsonResource
         $array = $results->map(function ($row) {
             return [
                 'id' => $row->min_id,
-                'name' => $row->custom_field_answer_id,
+                'name' => CustomFieldAnswer::query()->where('id', $row->custom_field_answer_id)->first()->answer,
                 'minArea' => $row->min_area,
                 'minPrice' => $row->min_price,
             ];
