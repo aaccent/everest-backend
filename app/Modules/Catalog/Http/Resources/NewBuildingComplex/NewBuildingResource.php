@@ -109,7 +109,7 @@ class NewBuildingResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => S3Helper::getUrl($this->developer_logo),
             'presentationLink' => S3Helper::getUrl($this->presentation_link),
-            'objectsType' => NewBuildingObjectTypeResource::collection($results),
+            'objectsType' => NewBuildingObjectTypeResource::collection($results->toArray()),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];
