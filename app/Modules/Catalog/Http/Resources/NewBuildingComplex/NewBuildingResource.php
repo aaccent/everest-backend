@@ -97,11 +97,11 @@ class NewBuildingResource extends JsonResource
             ->orderByDesc(DB::raw('MIN(price)'))
             ->get();
 
-        $array = array_map(function  (array $row) {
+        $array = array_map(function (array $row) {
             return [
-                'name' => $this['custom_field_answer_id'],
-                'minArea' => $this['min'],
-                'minPrice' => $this['min_price'],
+                'name' => $row['custom_field_answer_id'],
+                'minArea' => $row['min'],
+                'minPrice' => $row['min_price'],
             ];
         }, $results->toArray());
 
