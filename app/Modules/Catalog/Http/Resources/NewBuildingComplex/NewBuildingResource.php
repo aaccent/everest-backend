@@ -6,6 +6,7 @@ use App\Modules\Catalog\Dto\NewBuilding\NewBuildingDto;
 use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 
@@ -85,6 +86,17 @@ class NewBuildingResource extends JsonResource
     {
         /** @var NewBuildingDto $this */
 
+        $results = DB::table('catalog.objects')
+            ->leftJoin('filter.custom_field_values', 'catalog.objects.id', '=', 'filter.custom_field_values.instance_id')
+            ->join('filter.custom_fields', 'filter.custom_field_values.custom_field_id', '=', 'filter.custom_fields.id')
+            ->select('custom_field_answer_id', DB::raw('MIN(price) as min_price'), DB::raw('MIN(min_area) as min_area'))
+            ->where('filter.custom_fields.instance_type', 'object')
+            ->where('filter.custom_fields.slug', 'rooms')
+            ->where('catalog.objects.complex_id', 10)
+            ->groupBy('custom_field_answer_id')
+            ->orderByDesc(DB::raw('MIN(price)'))
+            ->get();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -97,7 +109,7 @@ class NewBuildingResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => S3Helper::getUrl($this->developer_logo),
             'presentationLink' => S3Helper::getUrl($this->presentation_link),
-            'objectsType' => NewBuildingObjectTypeResource::collection($this->objects),
+            'objectsType' => NewBuildingObjectTypeResource::collection($results),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];

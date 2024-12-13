@@ -12,11 +12,6 @@ class NewBuildingObjectTypeResource extends JsonResource
         schema: 'NewBuildingObjectTypeResource',
         properties: [
             new OA\Property(
-                property: 'id',
-                description: 'id объекта',
-                type: 'integer',
-            ),
-            new OA\Property(
                 property: 'name',
                 description: 'Название',
                 type: 'string',
@@ -33,12 +28,11 @@ class NewBuildingObjectTypeResource extends JsonResource
     )]
     public function toArray(Request $request): array
     {
-        /** @var ObjectDto $this */
+        /** @var array $this */
         return [
-            'id' => $this->id,
-            'name' => $this->h1,
-            'minArea' => $this->minArea,
-            'minPrice' => $this->price,
+            'name' => $this['custom_field_answer_id'],
+            'minArea' => $this['min'],
+            'minPrice' => $this['min_price'],
         ];
     }
 }
