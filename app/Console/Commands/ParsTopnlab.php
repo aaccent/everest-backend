@@ -231,7 +231,11 @@ class ParsTopnlab extends Command
         $existingObject = $this->isObjectExist($data['id']);
 
         if ($existingObject) {
-            $this->setObjectStatus($data['id'], ObjectStatusEnum::SHOW);
+
+            if($this->isObjectHiddenExist($data['id'])){
+                $this->setObjectStatus($data['id'], ObjectStatusEnum::SHOW);
+            }
+
             $this->info("Object with external_id {$data['id']} already exists. Skipping...");
 
             return;
@@ -619,5 +623,14 @@ class ParsTopnlab extends Command
                 message: $message,
             )
         );
+    }
+
+    private function isObjectHiddenExist($externalId): bool
+    {
+        return ObjectModel::query()
+            ->where('external_id', $externalId)
+            ->where('status', ObjectStatusEnum::HIDDEN)
+            ->withoutGlobalScope(ActiveObjectStatusScope::class)
+            ->exists();
     }
 }
