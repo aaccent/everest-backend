@@ -210,7 +210,14 @@ class CategoryRepository implements CategoryRepositoryContract
                 $query->whereIn('id', $ids);
             })
             ->where('category_id', $category->id)
-            ->with(['objects'])
+            ->with(['objects' => function ($objectsQuery) {
+                $objectsQuery->join('custom_field_values', 'custom_field_values.instance_id', '=', 'objects.id')
+                    ->join('custom_field_answers', 'custom_field_answers.id', '=', 'custom_field_values.custom_field_answer_id')
+                    ->join('custom_fields', 'custom_fields.id', '=', 'custom_field_values.custom_field_id')
+                    ->where('custom_fields.slug', 'rooms')
+                    ->orderBy('custom_field_answers.id')
+                    ->select('objects.*', 'custom_field_answers.answer');
+            }])
             ->when(!is_null($locationObjectDto), function ($query) use ($locationObjectDto) {
                 $query->selectRaw("
                 *,
@@ -252,7 +259,6 @@ class CategoryRepository implements CategoryRepositoryContract
                     address: $object->address
                 );
             })->toArray();
-
             return new NewBuildingDto(
                 id: $newBuilding->id,
                 name: $newBuilding->name,
