@@ -97,6 +97,14 @@ class NewBuildingResource extends JsonResource
             ->orderByDesc(DB::raw('MIN(price)'))
             ->get();
 
+        $array = array_map(function  (array $row) {
+            return [
+                'name' => $this['custom_field_answer_id'],
+                'minArea' => $this['min'],
+                'minPrice' => $this['min_price'],
+            ];
+        }, $results->toArray());
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -109,7 +117,7 @@ class NewBuildingResource extends JsonResource
             'description' => $this->description,
             'developerLogo' => S3Helper::getUrl($this->developer_logo),
             'presentationLink' => S3Helper::getUrl($this->presentation_link),
-            'objectsType' => NewBuildingObjectTypeResource::collection($results->toArray()),
+            'objectsType' => $array,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];
