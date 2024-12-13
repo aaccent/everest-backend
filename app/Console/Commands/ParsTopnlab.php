@@ -220,7 +220,7 @@ class ParsTopnlab extends Command
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $this->sendTelegram("ID объекта " . $id . "``` \n```");
-            $this->sendTelegram("Объект был удален из CRM");
+            $this->sendTelegram("Ошибка при подключении к CRM");
 
             return null;
         }
