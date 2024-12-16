@@ -18,14 +18,17 @@ use App\Modules\Catalog\Models\Category\Category;
 use App\Modules\Catalog\Models\Complex\Complex;
 use App\Modules\Catalog\Models\Object\ObjectCategory;
 use App\Modules\Catalog\Models\Object\ObjectGallery;
+use App\Modules\Catalog\Models\Object\ObjectModel;
 use App\Modules\Catalog\Models\Type\Type;
 use App\Modules\Filter\Contracts\Filter\FilterRepositoryContract;
+use App\Modules\Filter\Models\CustomField\CustomField;
 use App\Modules\Location\Dto\LocationObjectDto;
 use App\Modules\Tool\Enum\Filter\CustomFieldInstanceEnum;
 use App\Modules\Tool\Enum\Filter\SortFilterEnum;
 use App\Modules\Tool\Helpers\S3Helper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -240,25 +243,26 @@ class CategoryRepository implements CategoryRepositoryContract
         $newBuildings = $newBuildingsQuery->paginate($perPage, ['*'], 'page', $page);
 
         $newBuildings->getCollection()->transform(function ($newBuilding) {
-            $objects = $newBuilding->objects->map(function ($object) {
-                return new ObjectDto(
-                    id: $object->id,
-                    name: $object->name,
-                    seoUrl: $object->seo_url,
-                    minArea: $object->min_area,
-                    typeObject: $object->type_object,
-                    category: $object->categories->first()?->seo_url ?? '',
-                    description: $object->description,
-                    price: $object->price,
-                    priceDiscount: $object->price_discount,
-                    h1: $object->h1,
-                    userId: null,
-                    mainImagePath: $object->main_img_path,
-                    publicationTime: $object->publication_time,
-                    complexName: null,
-                    address: $object->address
-                );
-            })->toArray();
+//            $objects = $newBuilding->objects->map(function ($object) {
+//                return new ObjectDto(
+//                    id: $object->id,
+//                    name: $object->name,
+//                    seoUrl: $object->seo_url,
+//                    minArea: $object->min_area,
+//                    typeObject: $object->type_object,
+//                    category: $object->categories->first()?->seo_url ?? '',
+//                    description: $object->description,
+//                    price: $object->price,
+//                    priceDiscount: $object->price_discount,
+//                    h1: $object->h1,
+//                    userId: null,
+//                    mainImagePath: $object->main_img_path,
+//                    publicationTime: $object->publication_time,
+//                    complexName: null,
+//                    address: $object->address
+//                );
+//            })->toArray();
+
             return new NewBuildingDto(
                 id: $newBuilding->id,
                 name: $newBuilding->name,
@@ -267,7 +271,7 @@ class CategoryRepository implements CategoryRepositoryContract
                 description: $newBuilding->description,
                 developer_logo: $newBuilding->developer_logo,
                 presentation_link: $newBuilding->presentation_link,
-                objects: $objects,
+                objects: [],
                 tags: null,
                 status: $newBuilding->status,
                 latitude: $newBuilding->latitude,
