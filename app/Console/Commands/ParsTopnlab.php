@@ -220,7 +220,7 @@ class ParsTopnlab extends Command
                 ]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $message = Carbon::now()->toDateTimeString() . " " . $e->getMessage();
-            $this->sendTelegram("Ошибка при работе парсера " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
+            $this->sendTelegram("Ошибки при подключенииgit branch к CRM " . "```\n $message \n```", __CLASS__ . "@" . __FUNCTION__);
             $this->sendTelegram("ID объекта " . $id . "``` \n```");
             return null;
         }
