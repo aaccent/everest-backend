@@ -19,13 +19,6 @@ class SendFeedbackEmailJob implements ShouldQueue
     public SendFeedBackDto $feedbackDto;
 
     /**
-     * The queue that should be used for the job.
-     *
-     * @var string
-     */
-    public string $queue = 'send_email_job';
-
-    /**
      * Create a new job instance.
      *
      * @param SendFeedBackDto $feedbackDto
@@ -34,6 +27,7 @@ class SendFeedbackEmailJob implements ShouldQueue
     public function __construct(SendFeedBackDto $feedbackDto)
     {
         $this->feedbackDto = $feedbackDto;
+        $this->onQueue('emails'); // ← Установка очереди через метод
     }
 
     /**
