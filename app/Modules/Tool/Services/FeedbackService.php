@@ -6,6 +6,7 @@ use App\Modules\Tool\Contracts\Feedback\FeedbackRepositoryContract;
 use App\Modules\Tool\Contracts\Feedback\FeedbackServiceContract;
 use App\Modules\Tool\Dto\FeedBack\BranchDto;
 use App\Modules\Tool\Dto\FeedBack\SendFeedBackDto;
+use App\Modules\Tool\Jobs\SendFeedbackEmailJob;
 
 class FeedbackService implements FeedbackServiceContract
 {
@@ -18,6 +19,12 @@ class FeedbackService implements FeedbackServiceContract
     public function send(SendFeedBackDto $feedbackDto): void
     {
         $this->feedbackRepository->send($feedbackDto);
+
+        dispatch(
+            job: new SendFeedbackEmailJob(
+                $feedbackDto
+            )
+        );
     }
 
     /**

@@ -104,6 +104,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Feedback Recipient Address
+    |--------------------------------------------------------------------------
+    |
+    | This address will receive all feedback notifications.
+    |
+    */
+
+    'feedback_recipient' => env('FEEDBACK_RECIPIENT_EMAIL', 'feedback@example.com'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Markdown Mail Settings
     |--------------------------------------------------------------------------
     |
