@@ -271,7 +271,7 @@ class ParsTopnlab extends Command
             [
                 'name' => $userData['name'],
                 'email' => $userData['email'],
-                'password' => Hash::make(fake()->password),
+                'password' => Hash::make(Str::random(32)),
             ]
         );
 
