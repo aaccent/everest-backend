@@ -27,7 +27,8 @@ class SendFeedbackEmailJob implements ShouldQueue
     public function __construct(SendFeedBackDto $feedbackDto)
     {
         $this->feedbackDto = $feedbackDto;
-        $this->onQueue('emails'); // ← Установка очереди через метод
+        $this->onQueue('emails');
+        $this->onConnection('database');
     }
 
     /**
